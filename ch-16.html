@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 16: Ensemble Learning, Random Forests and Boosting · ML Field Guide</title>
+<meta name="description" content="Chapter 16 of the ML Field Guide: Ensemble Learning, Random Forests and Boosting. Many mediocre models, one excellent prediction">
+<meta property="og:title" content="Chapter 16: Ensemble Learning, Random Forests and Boosting · ML Field Guide"><meta property="og:description" content="Chapter 16 of the ML Field Guide: Ensemble Learning, Random Forests and Boosting. Many mediocre models, one excellent prediction"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FF6B6B" data-id="ch-16" data-title="Chapter 16: Ensemble Learning, Random Forests and Boosting">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>16</b></div>
+<div class="opmain"><h1>Ensemble Learning, Random Forests and Boosting</h1><p class="opsub">Many mediocre models, one excellent prediction</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"One decision tree is a wobbly guess. Five hundred decision trees are a democracy. A thousand boosted trees are a Kaggle leaderboard."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why ensembles work (the wisdom of crowds) and when they help</li><li>Build hard- and soft-voting ensembles</li><li>Use bagging, pasting, out-of-bag evaluation and random subspaces</li><li>Train random forests and extra-trees and read their feature importances</li><li>Explain AdaBoost and gradient boosting step by step, including learning rate and early stopping</li><li>Use XGBoost, LightGBM, CatBoost and stacking, and compare bagging with boosting</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c16-s1">16.1 The wisdom of the crowd</a><a href="#c16-s2">16.2 Voting classifiers</a><a href="#c16-s3">16.3 Bagging and pasting</a><a href="#c16-s4">16.4 Random forests</a><a href="#c16-s5">16.5 Boosting</a><a href="#c16-s6">16.6 Stacking</a><a href="#c16-s7">16.7 Bagging vs boosting</a></nav>
+<div class="prose"><h2 id="c16-s1"><span class="secnum">16.1</span> The wisdom of the crowd</h2>
+<p>Ask a complex question to thousands of random people and aggregate their answers: the aggregate is often better than an expert's. In the same way, aggregating the predictions of a group of models (an <strong>ensemble</strong>) often beats the best individual model. An ensemble method is how you build and combine them.</p>
+<p>Why does it work? Imagine a slightly biased coin with 51% chance of heads. After 10 tosses, getting a majority of heads is barely more likely than not. After 10,000 tosses, the probability of a heads majority is about 97%: the <strong>law of large numbers</strong> makes the ratio converge to 51%.</p>
+<figure class="fig" id="fig-f16_coins"><img src="figs/f16_coins.svg" loading="lazy" decoding="async" alt="As the number of tosses grows, every series converges to 51% heads, so the majority is almost always heads."><figcaption><b>Figure 16.1</b> As the number of tosses grows, every series converges to 51% heads, so the majority is almost always heads.</figcaption></figure>
+
+<p>Now picture 1,000 classifiers each correct only 51% of the time. If their errors were <em>independent</em>, a majority vote would be right about 75% of the time. The catch is independence: models trained on the same data make correlated errors. Ensembles work best when the models are <strong>as diverse as possible</strong>: different algorithms, different training subsets, different features, or different random seeds.</p>
+<h2 id="c16-s2"><span class="secnum">16.2</span> Voting classifiers</h2>
+<p>The simplest ensemble trains several different models and lets them vote.</p>
+<ul>
+<li><strong>Hard voting:</strong> each model predicts a class; the majority wins.</li>
+<li><strong>Soft voting:</strong> each model outputs class probabilities; average them and pick the highest. Soft voting usually performs better because it gives more weight to confident votes. All models must be able to estimate probabilities.</li>
+</ul>
+<figure class="fig" id="fig-f16_voting"><img src="figs/f16_voting.svg" loading="lazy" decoding="async" alt="A voting ensemble of four diverse classifiers."><figcaption><b>Figure 16.2</b> A voting ensemble of four diverse classifiers.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">VotingClassifier</span><span class="p">,</span> <span class="n">RandomForestClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">SVC</span>
+
+<span class="n">voting_clf</span> <span class="o">=</span> <span class="n">VotingClassifier</span><span class="p">(</span>
+    <span class="n">estimators</span><span class="o">=</span><span class="p">[(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)),</span>
+                <span class="p">(</span><span class="s2">"rf"</span><span class="p">,</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)),</span>
+                <span class="p">(</span><span class="s2">"svc"</span><span class="p">,</span> <span class="n">SVC</span><span class="p">(</span><span class="n">probability</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">))],</span>
+    <span class="n">voting</span><span class="o">=</span><span class="s2">"soft"</span><span class="p">)</span>
+<span class="n">voting_clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+</code></pre></div>
+
+<p>On the half-moons dataset, Géron's example shows each model scoring 0.86–0.90 alone and the soft-voting ensemble 0.92.</p>
+<h2 id="c16-s3"><span class="secnum">16.3</span> Bagging and pasting</h2>
+<p>Instead of different algorithms, use <strong>one algorithm trained on different random subsets</strong> of the training data.</p>
+<ul>
+<li><strong>Bagging</strong> (bootstrap aggregating, Leo Breiman 1996) samples <strong>with replacement</strong>: each subset (a <em>bootstrap sample</em>) has the same size as the training set but contains some instances several times and leaves others out.</li>
+<li><strong>Pasting</strong> samples <strong>without replacement</strong>.</li>
+</ul>
+<p>Each model sees a slightly different dataset, so its errors differ. The ensemble aggregates them: the <strong>statistical mode</strong> (most frequent class) for classification, the <strong>average</strong> for regression. Each individual predictor has higher bias than one trained on all the data, but aggregation reduces <strong>both bias and variance</strong>, and in practice the ensemble has similar bias and much lower variance than a single model. Training and prediction parallelise across CPU cores.</p>
+<figure class="fig" id="fig-f16_bagging"><img src="figs/f16_bagging.svg" loading="lazy" decoding="async" alt="Bagging: train the same algorithm on many bootstrap samples and aggregate."><figcaption><b>Figure 16.3</b> Bagging: train the same algorithm on many bootstrap samples and aggregate.</figcaption></figure>
+
+<figure class="fig" id="fig-f16_tree_vs_bag"><img src="figs/f16_tree_vs_bag.svg" loading="lazy" decoding="async" alt="A single tree overfits; 500 bagged trees produce a smoother boundary that generalises better."><figcaption><b>Figure 16.4</b> A single tree overfits; 500 bagged trees produce a smoother boundary that generalises better.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaggingClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span>
+<span class="n">bag_clf</span> <span class="o">=</span> <span class="n">BaggingClassifier</span><span class="p">(</span><span class="n">DecisionTreeClassifier</span><span class="p">(),</span> <span class="n">n_estimators</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+                            <span class="n">max_samples</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">bootstrap</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Bagging's extra diversity makes it usually better than pasting, which is why it's more popular.</p>
+<h3>Out-of-bag evaluation</h3>
+<p>A bootstrap sample of size <span class="arithmatex">\(m\)</span> drawn from <span class="arithmatex">\(m\)</span> instances contains each instance with probability <span class="arithmatex">\(1-(1-1/m)^m\to1-1/e\approx63.2\%\)</span>. So each predictor never sees about <strong>37%</strong> of the training instances, its <strong>out-of-bag (OOB)</strong> instances. Evaluate each predictor on its OOB instances and average: you get a free validation score without setting aside a validation set.</p>
+<figure class="fig" id="fig-f16_oob"><img src="figs/f16_oob.svg" loading="lazy" decoding="async" alt="The fraction of distinct instances in a bootstrap sample approaches 63.2% for large datasets."><figcaption><b>Figure 16.5</b> The fraction of distinct instances in a bootstrap sample approaches 63.2% for large datasets.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">bag_clf</span> <span class="o">=</span> <span class="n">BaggingClassifier</span><span class="p">(</span><span class="n">DecisionTreeClassifier</span><span class="p">(),</span> <span class="n">n_estimators</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+                            <span class="n">oob_score</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">bag_clf</span><span class="o">.</span><span class="n">oob_score_</span>                  <span class="c1"># ~0.896, close to the test accuracy</span>
+<span class="n">bag_clf</span><span class="o">.</span><span class="n">oob_decision_function_</span>      <span class="c1"># OOB class probabilities per training instance</span>
+</code></pre></div>
+
+<h3>Random patches and random subspaces</h3>
+<p>You can also sample <strong>features</strong>: each predictor trains on a random subset of the input features (<code>max_features</code>, <code>bootstrap_features</code>). Sampling both instances and features is the <strong>random patches</strong> method; keeping all instances but sampling features is <strong>random subspaces</strong>. Feature sampling adds diversity, trading a bit more bias for lower variance, and is especially useful with high-dimensional data such as images.</p>
+<h2 id="c16-s4"><span class="secnum">16.4</span> Random forests</h2>
+<p>A <strong>random forest</strong> is a bagging ensemble of decision trees with one extra twist: when growing each tree, <strong>at every split the algorithm only considers a random subset of the features</strong> (by default <span class="arithmatex">\(\sqrt{n}\)</span> for classification). This makes trees more different from one another, decorrelating their errors, which lowers the ensemble's variance further.</p>
+<figure class="fig" id="fig-f16_rf_diagram"><img src="figs/f16_rf_diagram.svg" loading="lazy" decoding="async" alt="A random forest: bootstrap samples plus random feature subsets at every split."><figcaption><b>Figure 16.6</b> A random forest: bootstrap samples plus random feature subsets at every split.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span><span class="p">,</span> <span class="n">RandomForestRegressor</span>
+<span class="n">rnd_clf</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">max_leaf_nodes</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+                                 <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Key hyperparameters: <code>n_estimators</code> (more is better until it plateaus; costs time), <code>max_features</code> (smaller = more diversity), and the usual tree controls (<code>max_depth</code>, <code>min_samples_leaf</code>, <code>max_leaf_nodes</code>). Random forests are robust, hard to overfit by adding trees, need little tuning, handle mixed feature types and work out of the box. They're a superb first model for any tabular problem.</p>
+<h3>Extra-trees</h3>
+<p><strong>Extremely randomised trees</strong> (<code>ExtraTreesClassifier</code>) go further: at each node, instead of searching for the best threshold for each candidate feature, they draw <strong>random thresholds</strong> and pick the best of those. Even more diversity (more bias, less variance), and much faster training because finding the best threshold is the most expensive part of growing a tree. It's hard to know in advance which is better; try both with cross-validation.</p>
+<h3>Feature importance</h3>
+<p>Random forests give a handy measure of feature importance: the average impurity decrease from splits on each feature, weighted by the number of samples at each node and averaged over all trees.</p>
+<figure class="fig" id="fig-f16_rf_importance"><img src="figs/f16_rf_importance.svg" loading="lazy" decoding="async" alt="Pixel importances from a random forest trained on handwritten digits: the centre of the image matters, the borders don&#x27;t."><figcaption><b>Figure 16.7</b> Pixel importances from a random forest trained on handwritten digits: the centre of the image matters, the borders don't.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">iris</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">rnd_clf</span><span class="o">.</span><span class="n">feature_importances_</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>   <span class="c1"># petal length 0.44, petal width 0.42, sepal ...</span>
+</code></pre></div>
+
+<h2 id="c16-s5"><span class="secnum">16.5</span> Boosting</h2>
+<p><strong>Boosting</strong> combines several <strong>weak learners</strong> (models only slightly better than random guessing) into a strong learner by training them <strong>sequentially</strong>, each trying to correct its predecessors. Unlike bagging, boosting can't be parallelised across models, since each depends on the previous one.</p>
+<h3>AdaBoost</h3>
+<p><strong>AdaBoost</strong> (Adaptive Boosting, Freund and Schapire 1996) makes each new predictor focus on the training instances the previous ones got wrong, by increasing their weights.</p>
+<ol>
+<li>Start with equal weights <span class="arithmatex">\(w^{(i)} = 1/m\)</span>.</li>
+<li>Train predictor <span class="arithmatex">\(j\)</span> on the weighted data and compute its weighted error rate</li>
+</ol>
+<div class="arithmatex">\[r_j = \frac{\sum_{\hat{y}_j^{(i)}\neq y^{(i)}}w^{(i)}}{\sum_i w^{(i)}}.\]</div>
+<ol start="3">
+<li>Give the predictor a weight (its "say" in the final vote)</li>
+</ol>
+<div class="arithmatex">\[\alpha_j = \eta\log\frac{1-r_j}{r_j}.\]</div>
+<p>Accurate predictors get large <span class="arithmatex">\(\alpha\)</span>; a random guesser (<span class="arithmatex">\(r=0.5\)</span>) gets 0; a worse-than-random one gets a negative weight.
+4. Boost the misclassified instances: <span class="arithmatex">\(w^{(i)}\leftarrow w^{(i)}\exp(\alpha_j)\)</span> if misclassified, then normalise all weights to sum to 1.
+5. Repeat until the desired number of predictors, or a perfect predictor is found.</p>
+<p>To predict, each predictor votes with weight <span class="arithmatex">\(\alpha_j\)</span> and the class with the largest weighted vote wins.</p>
+<figure class="fig" id="fig-f16_adaboost_steps"><img src="figs/f16_adaboost_steps.svg" loading="lazy" decoding="async" alt="AdaBoost in action. Dot size shows instance weight: points the previous predictors got wrong grow, and the next predictor bends towards them."><figcaption><b>Figure 16.8</b> AdaBoost in action. Dot size shows instance weight: points the previous predictors got wrong grow, and the next predictor bends towards them.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdaBoostClassifier</span>
+<span class="n">ada_clf</span> <span class="o">=</span> <span class="n">AdaBoostClassifier</span><span class="p">(</span><span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>   <span class="c1"># "decision stumps"</span>
+                             <span class="n">n_estimators</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+
+<p>A depth-1 tree (one split) is called a <strong>decision stump</strong>, the classic weak learner. scikit-learn implements <strong>SAMME</strong>, the multiclass version of AdaBoost. If AdaBoost overfits, reduce the number of estimators or regularise the base estimator more.</p>
+<h3>Gradient boosting</h3>
+<p><strong>Gradient boosting</strong> also adds predictors sequentially, but instead of reweighting instances, <strong>each new predictor is trained to predict the residual errors of the ensemble so far</strong>.</p>
+<div class="admonition example">
+<p class="admonition-title">Gradient boosting by hand, for regression</p>
+<ol>
+<li>Fit tree 1 to the targets: <span class="arithmatex">\(h_1(\mathbf{x})\approx y\)</span>.</li>
+<li>Compute residuals <span class="arithmatex">\(r_2 = y - h_1(\mathbf{x})\)</span>. Fit tree 2 to them.</li>
+<li>Compute new residuals <span class="arithmatex">\(r_3 = r_2 - h_2(\mathbf{x})\)</span>. Fit tree 3 to them.</li>
+<li>Predict with the sum: <span class="arithmatex">\(\hat{y} = h_1(\mathbf{x}) + h_2(\mathbf{x}) + h_3(\mathbf{x})\)</span>.</li>
+</ol>
+</div>
+<div class="hl"><pre><span></span><code><span class="n">tree_reg1</span> <span class="o">=</span> <span class="n">DecisionTreeRegressor</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">y2</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="n">tree_reg1</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">tree_reg2</span> <span class="o">=</span> <span class="n">DecisionTreeRegressor</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y2</span><span class="p">)</span>
+<span class="n">y3</span> <span class="o">=</span> <span class="n">y2</span> <span class="o">-</span> <span class="n">tree_reg2</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">tree_reg3</span> <span class="o">=</span> <span class="n">DecisionTreeRegressor</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y3</span><span class="p">)</span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_new</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">tree_reg1</span><span class="p">,</span> <span class="n">tree_reg2</span><span class="p">,</span> <span class="n">tree_reg3</span><span class="p">))</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f16_gb_residuals"><img src="figs/f16_gb_residuals.svg" loading="lazy" decoding="async" alt="Left: each tree is fitted to what&#x27;s left over. Right: the running sum gets steadily closer to the data."><figcaption><b>Figure 16.9</b> Left: each tree is fitted to what's left over. Right: the running sum gets steadily closer to the data.</figcaption></figure>
+
+<p><strong>Why "gradient"?</strong> For squared error <span class="arithmatex">\(L = \frac12(y-F(\mathbf{x}))^2\)</span>, the negative gradient with respect to the current prediction <span class="arithmatex">\(F\)</span> is exactly the residual <span class="arithmatex">\(y-F(\mathbf{x})\)</span>. So fitting residuals = taking a gradient-descent step <strong>in function space</strong>. For any differentiable loss (log loss for classification, absolute error, Huber, quantile loss) gradient boosting fits each new tree to the <strong>negative gradient</strong> (the <em>pseudo-residuals</em>) and adds it with a small step size:</p>
+<div class="arithmatex">\[F_{j}(\mathbf{x}) = F_{j-1}(\mathbf{x}) + \eta\,h_j(\mathbf{x}).\]</div>
+<p><strong>Shrinkage.</strong> The learning rate <span class="arithmatex">\(\eta\)</span> scales each tree's contribution. With a low rate (e.g. 0.05–0.1) you need many more trees, but the ensemble usually generalises better. Learning rate and number of trees go hand in hand; tune them together, and find the number of trees with <strong>early stopping</strong>.</p>
+<figure class="fig" id="fig-f16_gb_lr"><img src="figs/f16_gb_lr.svg" loading="lazy" decoding="async" alt="Too few trees with a large learning rate underfit. A small learning rate with many trees fits well."><figcaption><b>Figure 16.10</b> Too few trees with a large learning rate underfit. A small learning rate with many trees fits well.</figcaption></figure>
+
+<figure class="fig" id="fig-f16_gb_early"><img src="figs/f16_gb_early.svg" loading="lazy" decoding="async" alt="Validation error during boosting. It bottoms out and then rises slightly as the ensemble starts overfitting; stop at the best point."><figcaption><b>Figure 16.11</b> Validation error during boosting. It bottoms out and then rises slightly as the ensemble starts overfitting; stop at the best point.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">GradientBoostingRegressor</span><span class="p">,</span> <span class="n">HistGradientBoostingClassifier</span>
+<span class="n">gbrt</span> <span class="o">=</span> <span class="n">GradientBoostingRegressor</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">n_estimators</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
+                                 <span class="n">n_iter_no_change</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">validation_fraction</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+                                 <span class="n">subsample</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>     <span class="c1"># early stopping, stochastic GB</span>
+<span class="n">hgb</span> <span class="o">=</span> <span class="n">HistGradientBoostingClassifier</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+                                     <span class="n">categorical_features</span><span class="o">=</span><span class="s2">"from_dtype"</span><span class="p">,</span> <span class="n">early_stopping</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Setting <code>subsample</code> below 1 trains each tree on a random fraction of the rows: <strong>stochastic gradient boosting</strong>, which adds diversity and speed. <strong>Histogram-based gradient boosting</strong> bins continuous features into at most 255 buckets, which makes split finding dramatically faster on large datasets; it also handles missing values and categorical features natively.</p>
+<h3>XGBoost, LightGBM and CatBoost</h3>
+<p>Three libraries dominate gradient boosting in practice, and they win a large share of tabular-data competitions.</p>
+<ul>
+<li><strong>XGBoost</strong> (Chen and Guestrin, 2016) adds an explicit regularisation term on tree complexity, <span class="arithmatex">\(\Omega(h) = \gamma T + \frac12\lambda\sum_j w_j^2\)</span> (<span class="arithmatex">\(T\)</span> leaves with leaf values <span class="arithmatex">\(w_j\)</span>), and uses a <strong>second-order</strong> Taylor expansion of the loss (gradients <span class="arithmatex">\(g_i\)</span> <em>and</em> Hessians <span class="arithmatex">\(h_i\)</span>). The optimal leaf value and the gain of a split then have closed forms:</li>
+</ul>
+<div class="arithmatex">\[w_j^* = -\frac{G_j}{H_j+\lambda}, \qquad \text{Gain} = \tfrac12\left[\frac{G_L^2}{H_L+\lambda}+\frac{G_R^2}{H_R+\lambda}-\frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right]-\gamma,\]</div>
+<p>where <span class="arithmatex">\(G\)</span> and <span class="arithmatex">\(H\)</span> are sums of gradients and Hessians in each child. It also handles sparse/missing values (learning a default direction), parallelises split finding, and supports column subsampling.
+- <strong>LightGBM</strong> (Microsoft) uses histogram binning and grows trees <strong>leaf-wise</strong> (always splitting the leaf with the largest gain), which converges faster but can overfit small data without <code>num_leaves</code>/<code>min_data_in_leaf</code> limits. It adds tricks such as Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling, making it very fast on large data.
+- <strong>CatBoost</strong> (Yandex) shines with <strong>categorical features</strong>: it uses <em>ordered</em> target statistics (target encoding computed only from preceding rows in a random permutation) to avoid leakage, and <em>ordered boosting</em> to reduce prediction shift. It grows symmetric (oblivious) trees, which are fast at inference and robust with default settings.</p>
+<figure class="fig" id="fig-f16_growth"><img src="figs/f16_growth.svg" loading="lazy" decoding="async" alt="Level-wise versus leaf-wise tree growth."><figcaption><b>Figure 16.12</b> Level-wise versus leaf-wise tree growth.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span><span class="o">,</span><span class="w"> </span><span class="nn">lightgbm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lgb</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">catboost</span><span class="w"> </span><span class="kn">import</span> <span class="n">CatBoostClassifier</span>
+<span class="n">xgb</span><span class="o">.</span><span class="n">XGBClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">subsample</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>
+                  <span class="n">colsample_bytree</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">reg_lambda</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">early_stopping_rounds</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="n">lgb</span><span class="o">.</span><span class="n">LGBMClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">num_leaves</span><span class="o">=</span><span class="mi">31</span><span class="p">,</span> <span class="n">min_child_samples</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">CatBoostClassifier</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">cat_features</span><span class="o">=</span><span class="n">cat_cols</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">Tuning boosted trees, the 80/20 version</p>
+<ol>
+<li>Set a small learning rate (0.03–0.1) and a large number of trees, with early stopping on a validation set.</li>
+<li>Tune tree complexity: <code>max_depth</code> 3–8 (or <code>num_leaves</code> 15–255), <code>min_child_samples</code> / <code>min_child_weight</code>.</li>
+<li>Add randomness: <code>subsample</code> and <code>colsample_bytree</code> around 0.7–0.9.</li>
+<li>Then regularisation (<code>reg_lambda</code>, <code>reg_alpha</code>, <code>gamma</code>).</li>
+<li>Finally, lower the learning rate further and retrain for the last bit of accuracy.</li>
+</ol>
+</div>
+<h2 id="c16-s6"><span class="secnum">16.6</span> Stacking</h2>
+<p><strong>Stacking</strong> (stacked generalisation, David Wolpert 1992) replaces the trivial aggregation of a voting ensemble with a <strong>model that learns how to combine</strong> the base predictions. The base models make predictions; a <strong>blender</strong> (meta-learner) takes those predictions as its input features and outputs the final prediction.</p>
+<p>The blender must be trained on predictions the base models made on data they didn't train on, otherwise it learns to trust overfit models. The standard approach uses <strong>out-of-fold predictions</strong>: run cross-validation on each base model, collect its predictions on each held-out fold, and train the blender on these. Then retrain the base models on all the data. (<strong>Blending</strong> is the simpler variant that uses a single hold-out set.)</p>
+<figure class="fig" id="fig-f16_stacking"><img src="figs/f16_stacking.svg" loading="lazy" decoding="async" alt="Stacking: a meta-learner combines the base models&#x27; out-of-fold predictions."><figcaption><b>Figure 16.13</b> Stacking: a meta-learner combines the base models' out-of-fold predictions.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">StackingClassifier</span>
+<span class="n">stacking_clf</span> <span class="o">=</span> <span class="n">StackingClassifier</span><span class="p">(</span>
+    <span class="n">estimators</span><span class="o">=</span><span class="p">[(</span><span class="s2">"lr"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">()),</span> <span class="p">(</span><span class="s2">"rf"</span><span class="p">,</span> <span class="n">RandomForestClassifier</span><span class="p">()),</span>
+                <span class="p">(</span><span class="s2">"svc"</span><span class="p">,</span> <span class="n">SVC</span><span class="p">(</span><span class="n">probability</span><span class="o">=</span><span class="kc">True</span><span class="p">))],</span>
+    <span class="n">final_estimator</span><span class="o">=</span><span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">43</span><span class="p">),</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Multi-layer stacks are possible but quickly become slow and hard to maintain; the gains over a well-tuned gradient boosting model are usually small.</p>
+<h2 id="c16-s7"><span class="secnum">16.7</span> Bagging vs boosting</h2>
+<figure class="fig" id="fig-f16_bias_variance"><img src="figs/f16_bias_variance.svg" loading="lazy" decoding="async" alt="Bagging averages independent models to reduce variance; boosting builds models sequentially to reduce bias."><figcaption><b>Figure 16.14</b> Bagging averages independent models to reduce variance; boosting builds models sequentially to reduce bias.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Bagging / random forest</th>
+<th>Boosting (AdaBoost, GBM, XGBoost…)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td>parallel, independent</td>
+<td>sequential, each corrects the last</td>
+</tr>
+<tr>
+<td>Base learner</td>
+<td>strong, deep trees (low bias, high variance)</td>
+<td>weak, shallow trees (high bias)</td>
+</tr>
+<tr>
+<td>Mainly reduces</td>
+<td>variance</td>
+<td>bias (and variance via shrinkage)</td>
+</tr>
+<tr>
+<td>Overfitting</td>
+<td>adding trees doesn't overfit</td>
+<td>too many trees can overfit; use early stopping</td>
+</tr>
+<tr>
+<td>Tuning</td>
+<td>forgiving</td>
+<td>needs care (learning rate, depth, trees)</td>
+</tr>
+<tr>
+<td>Typical accuracy on tabular data</td>
+<td>very good</td>
+<td>usually the best</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition fun">
+<p class="admonition-title">A tale of two ensembles</p>
+<p>Random forest is a panel of 500 independent experts who never talk to each other and then vote. Gradient boosting is one expert who keeps writing sticky notes: "Last time you got these 37 wrong, look again." Both work. One of them needs a lot more coffee.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>Ensembles combine diverse models; independence of errors is the key ingredient.</li>
+<li><strong>Voting:</strong> hard (majority) or soft (average probabilities, usually better).</li>
+<li><strong>Bagging</strong> (with replacement) / <strong>pasting</strong> (without); <strong>OOB</strong> evaluation gives a free validation score; <strong>random patches/subspaces</strong> sample features.</li>
+<li><strong>Random forests</strong> = bagged trees + random feature subsets at each split; <strong>extra-trees</strong> use random thresholds; both give feature importances.</li>
+<li><strong>AdaBoost</strong> reweights misclassified instances; predictors get weight <span class="arithmatex">\(\alpha = \eta\log\frac{1-r}{r}\)</span>.</li>
+<li><strong>Gradient boosting</strong> fits each new tree to the residuals / negative gradient; use <strong>shrinkage</strong> and <strong>early stopping</strong>; <strong>XGBoost, LightGBM, CatBoost</strong> and histogram GBMs are the industrial versions.</li>
+<li><strong>Stacking</strong> trains a meta-model on out-of-fold predictions.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>If you've trained five models that each reach 95% precision, can you combine them for better results? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: yes, often, especially if they're diverse (different algorithms or data); try a voting or stacking ensemble.</span></li>
+<li>What fraction of training instances does each bagged predictor typically not see? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: about 37%.</span></li>
+<li>Your gradient boosting model overfits. Should you raise or lower the learning rate? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: lower it (and use early stopping / fewer trees, shallower trees, subsampling).</span></li>
+<li>Can you speed up AdaBoost training by distributing it across servers? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: not across predictors, since each depends on the previous one; bagging and random forests can be.</span></li>
+<li>Why use out-of-fold predictions to train a stacking blender? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: to give it predictions that reflect how base models behave on unseen data, avoiding leakage from overfit base models.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Random forest vs gradient boosting?"</em> Parallel vs sequential; variance vs bias reduction; robustness vs accuracy; tuning effort.</li>
+<li><em>"How does XGBoost differ from classic gradient boosting?"</em> Regularised objective, second-order gradients, sparsity-aware splits, parallel split finding, column subsampling.</li>
+<li><em>"What is OOB error?"</em> Validation score computed on the instances each tree didn't see in its bootstrap.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 7 (voting classifiers, bagging and pasting, out-of-bag evaluation, random patches and subspaces, random forests, extra-trees, feature importance, AdaBoost, gradient boosting, stacking); CampusX <em>100 Days of ML</em> (ensemble learning introduction, voting, bagging, random forest series, AdaBoost step by step, gradient boosting for regression and classification, XGBoost, stacking and blending); and Stanford CS229 Lecture 10 (bagging, random forests, boosting).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-15.html"><small>← Previous</small><b>Chapter 15: Decision Trees</b></a><a class="nx" href="ch-17.html"><small>Next →</small><b>Chapter 17: Dimensionality Reduction</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

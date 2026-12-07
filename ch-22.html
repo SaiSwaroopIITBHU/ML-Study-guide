@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 22: Training Deep Networks · ML Field Guide</title>
+<meta name="description" content="Chapter 22 of the ML Field Guide: Training Deep Networks. Initialisation, normalisation, optimisers and regularisation">
+<meta property="og:title" content="Chapter 22: Training Deep Networks · ML Field Guide"><meta property="og:description" content="Chapter 22 of the ML Field Guide: Training Deep Networks. Initialisation, normalisation, optimisers and regularisation"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#4EA8DE" data-id="ch-22" data-title="Chapter 22: Training Deep Networks">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>22</b></div>
+<div class="opmain"><h1>Training Deep Networks</h1><p class="opsub">Initialisation, normalisation, optimisers and regularisation</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="49" r="8" fill="#fff"/><circle cx="75" cy="49" r="8" fill="#fff"/><circle cx="44" cy="51" r="4" fill="#1D3557"/><circle cx="74" cy="51" r="4" fill="#1D3557"/><path d="M35 36 L52 40 M85 36 L68 40" stroke="#1D3557" stroke-width="3" stroke-linecap="round"/><path d="M96 30 q4 8 0 12 q-4 -4 0 -12" fill="#9ad0ff"/>
+  <g transform="translate(0,-4)"><path d="M44 74 Q60 62 76 74" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Training a deep network is like baking a soufflé: the recipe is simple, but if the oven, timing or eggs are slightly off, it collapses. Here are the oven settings."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain vanishing and exploding gradients and how initialisation (Xavier/Glorot, He) prevents them</li><li>Use batch normalisation, layer normalisation and gradient clipping</li><li>Compare SGD, momentum, Nesterov, AdaGrad, RMSProp, Adam and AdamW</li><li>Choose learning rates with range tests, warm-up and schedules</li><li>Regularise with weight decay, dropout, early stopping, data augmentation and label smoothing</li><li>Debug training systematically and know sensible defaults</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c22-s1">22.1 Why deep networks are hard to train</a><a href="#c22-s2">22.2 Vanishing and exploding gradients</a><a href="#c22-s3">22.3 Normalisation layers</a><a href="#c22-s4">22.4 Gradient clipping</a><a href="#c22-s5">22.5 Faster optimisers</a><a href="#c22-s6">22.6 Learning rates and schedules</a><a href="#c22-s7">22.7 Regularisation for deep networks</a><a href="#c22-s8">22.8 Putting it together: defaults and debugging</a></nav>
+<div class="prose"><h2 id="c22-s1"><span class="secnum">22.1</span> Why deep networks are hard to train</h2>
+<p>Stacking many layers lets a network learn rich features, but it introduces problems a shallow model never faces:</p>
+<ul>
+<li><strong>Vanishing and exploding gradients:</strong> gradients shrink or grow exponentially as they flow back through many layers, so early layers learn nothing or training blows up.</li>
+<li><strong>Slow training:</strong> millions of parameters and ill-conditioned loss surfaces.</li>
+<li><strong>Overfitting:</strong> millions of parameters can memorise the training set.</li>
+<li><strong>Not enough labelled data:</strong> addressed by transfer learning and self-supervised pretraining (Chapters 23, 26–30).</li>
+</ul>
+<p>This chapter is the toolkit that makes deep learning work in practice. Most of it was developed between 2010 and 2017 and is now standard in every framework.</p>
+<h2 id="c22-s2"><span class="secnum">22.2</span> Vanishing and exploding gradients</h2>
+<p>Backprop multiplies gradients by each layer's weights and activation derivatives (Chapter 21, equation 2). Multiply many numbers smaller than 1 and you get almost zero; many numbers larger than 1 and you get infinity.</p>
+<p>The sigmoid makes vanishing gradients almost inevitable: its derivative is at most 0.25, and for large <span class="arithmatex">\(|z|\)</span> it's nearly 0. In 2010, Xavier Glorot and Yoshua Bengio showed another cause: with the then-popular initialisation (weights from a normal distribution with standard deviation 1), the <strong>variance of activations grows layer after layer</strong>, pushing sigmoids and tanhs into saturation, where gradients die.</p>
+<figure class="fig" id="fig-f22_vanish"><img src="figs/f22_vanish.svg" loading="lazy" decoding="async" alt="How gradient size changes as it flows back through 20 layers. Sigmoid shrinks it exponentially; tanh with proper initialisation and ReLU with He initialisation keep it roughly constant."><figcaption><b>Figure 22.1</b> How gradient size changes as it flows back through 20 layers. Sigmoid shrinks it exponentially; tanh with proper initialisation and ReLU with He initialisation keep it roughly constant.</figcaption></figure>
+
+<figure class="fig" id="fig-f22_act_hist"><img src="figs/f22_act_hist.svg" loading="lazy" decoding="async" alt="Activation histograms in a 10-layer network. With badly scaled weights, tanh units saturate at ±1; with He initialisation, ReLU activations keep a healthy spread."><figcaption><b>Figure 22.2</b> Activation histograms in a 10-layer network. With badly scaled weights, tanh units saturate at ±1; with He initialisation, ReLU activations keep a healthy spread.</figcaption></figure>
+
+<h3>Glorot (Xavier) and He initialisation</h3>
+<p>For signals to flow well in both directions, each layer's output variance should equal its input variance, and gradients should keep the same variance before and after flowing backwards through a layer. That's impossible exactly unless a layer has equal inputs and outputs, but a good compromise is to initialise weights randomly with variance depending on the number of inputs (<span class="arithmatex">\(\text{fan}_{\text{in}}\)</span>) and outputs (<span class="arithmatex">\(\text{fan}_{\text{out}}\)</span>), <span class="arithmatex">\(\text{fan}_{\text{avg}} = (\text{fan}_{\text{in}}+\text{fan}_{\text{out}})/2\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>Initialisation</th>
+<th>Activation functions</th>
+<th>Variance <span class="arithmatex">\(\sigma^2\)</span> (normal)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Glorot / Xavier</strong></td>
+<td>none, tanh, sigmoid, softmax</td>
+<td><span class="arithmatex">\(1/\text{fan}_{\text{avg}}\)</span></td>
+</tr>
+<tr>
+<td><strong>He / Kaiming</strong></td>
+<td>ReLU and variants, GELU, Swish</td>
+<td><span class="arithmatex">\(2/\text{fan}_{\text{in}}\)</span></td>
+</tr>
+<tr>
+<td><strong>LeCun</strong></td>
+<td>SELU</td>
+<td><span class="arithmatex">\(1/\text{fan}_{\text{in}}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>(For a uniform distribution on <span class="arithmatex">\([-r, r]\)</span>, use <span class="arithmatex">\(r = \sqrt{3\sigma^2}\)</span>.) ReLU zeros out half its inputs, which is why He initialisation doubles the variance. Biases are usually initialised to zero. Keras defaults to Glorot uniform; PyTorch's <code>Linear</code> uses a Kaiming-style uniform; you can set either explicitly.</p>
+<div class="hl"><pre><span></span><code><span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">,</span> <span class="n">kernel_initializer</span><span class="o">=</span><span class="s2">"he_normal"</span><span class="p">)</span>     <span class="c1"># Keras</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">init</span><span class="o">.</span><span class="n">kaiming_normal_</span><span class="p">(</span><span class="n">layer</span><span class="o">.</span><span class="n">weight</span><span class="p">,</span> <span class="n">nonlinearity</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">)</span>         <span class="c1"># PyTorch</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Never initialise all weights to the same value</p>
+<p>If every weight in a layer starts equal, every neuron computes the same thing and receives the same gradient: they stay identical forever (the <strong>symmetry problem</strong>). Random initialisation breaks the symmetry.</p>
+</div>
+<h3>Non-saturating activations</h3>
+<p>The second fix is activations that don't saturate (Chapter 20): ReLU and its relatives. ReLU's weakness is <strong>dying ReLUs</strong>: if a neuron's weights shift so its input is negative for every training example, it outputs 0 and gets zero gradient forever. Leaky ReLU, ELU, SELU, GELU and Swish keep a small gradient for negative inputs. A rough preference order for hidden layers: ReLU for a fast, simple baseline; Swish/GELU for best accuracy in larger models; SELU for plain deep MLPs (with LeCun init and no other normalisation).</p>
+<h2 id="c22-s3"><span class="secnum">22.3</span> Normalisation layers</h2>
+<h3>Batch normalisation</h3>
+<p>Even with good initialisation, the distribution of each layer's inputs shifts during training as earlier layers change. In 2015, Sergey Ioffe and Christian Szegedy introduced <strong>batch normalisation (BN)</strong>: just before or after each hidden layer's activation, normalise each feature over the current mini-batch, then let the model rescale and shift it:</p>
+<div class="arithmatex">\[\boldsymbol\mu_B = \frac{1}{m_B}\sum_i\mathbf{x}^{(i)},\qquad \boldsymbol\sigma_B^2 = \frac{1}{m_B}\sum_i(\mathbf{x}^{(i)}-\boldsymbol\mu_B)^2,\qquad \hat{\mathbf{x}}^{(i)} = \frac{\mathbf{x}^{(i)}-\boldsymbol\mu_B}{\sqrt{\boldsymbol\sigma_B^2+\varepsilon}},\qquad \mathbf{z}^{(i)} = \boldsymbol\gamma\odot\hat{\mathbf{x}}^{(i)}+\boldsymbol\beta .\]</div>
+<p><span class="arithmatex">\(\boldsymbol\gamma\)</span> (scale) and <span class="arithmatex">\(\boldsymbol\beta\)</span> (offset) are learned per feature, so the network can undo the normalisation if that's best. At <strong>inference</strong> there may be no batch (or a batch of one), so BN uses <strong>running averages</strong> of the mean and variance collected during training.</p>
+<figure class="fig" id="fig-f22_batchnorm"><img src="figs/f22_batchnorm.svg" loading="lazy" decoding="async" alt="Batch normalisation in four steps. At inference time, running averages replace batch statistics."><figcaption><b>Figure 22.3</b> Batch normalisation in four steps. At inference time, running averages replace batch statistics.</figcaption></figure>
+
+<p>Benefits: much less sensitivity to initialisation, much larger learning rates, faster convergence, and a mild regularising effect (each instance's normalisation depends on the random batch it's in). Costs: extra computation, behaviour that differs between training and inference (a classic source of bugs: always call <code>model.eval()</code> in PyTorch before evaluating), and poor performance with very small batches.</p>
+<figure class="fig" id="fig-f22_bn_curves"><img src="figs/f22_bn_curves.svg" loading="lazy" decoding="async" alt="Training with and without batch normalisation."><figcaption><b>Figure 22.4</b> Training with and without batch normalisation.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(</span><span class="n">input_shape</span><span class="o">=</span><span class="p">[</span><span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">]),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">kernel_initializer</span><span class="o">=</span><span class="s2">"he_normal"</span><span class="p">,</span> <span class="n">use_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">BatchNormalization</span><span class="p">(),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Activation</span><span class="p">(</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">kernel_initializer</span><span class="o">=</span><span class="s2">"he_normal"</span><span class="p">,</span> <span class="n">use_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">BatchNormalization</span><span class="p">(),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Activation</span><span class="p">(</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"softmax"</span><span class="p">)])</span>
+</code></pre></div>
+
+<p>(The layer before BN doesn't need a bias, since BN's β plays that role.)</p>
+<h3>Layer normalisation and friends</h3>
+<p><strong>Layer normalisation</strong> normalises across the <em>features of each instance</em> instead of across the batch. It behaves identically in training and inference, works with any batch size, and suits sequences of varying length, so it's the standard in RNNs and <strong>transformers</strong> (Chapter 25). Modern LLMs often use <strong>RMSNorm</strong>, which skips the mean subtraction and only divides by the root mean square. <em>Group</em> and <em>instance</em> normalisation are used in vision models with small batches and in style transfer.</p>
+<h2 id="c22-s4"><span class="secnum">22.4</span> Gradient clipping</h2>
+<p>Exploding gradients are common in recurrent networks. <strong>Gradient clipping</strong> caps them: clipping by value limits each component (which can change the gradient's direction); <strong>clipping by norm</strong> rescales the whole gradient vector if its norm exceeds a threshold, preserving direction. Norm clipping (e.g. at 1.0) is standard in transformer and LLM training.</p>
+<figure class="fig" id="fig-f22_clipping"><img src="figs/f22_clipping.svg" loading="lazy" decoding="async" alt="Clipping by norm keeps the gradient&#x27;s direction; clipping by value can distort it."><figcaption><b>Figure 22.5</b> Clipping by norm keeps the gradient's direction; clipping by value can distort it.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">optimizer</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">clipnorm</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>                       <span class="c1"># Keras</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">clip_grad_norm_</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">max_norm</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>     <span class="c1"># PyTorch, before opt.step()</span>
+</code></pre></div>
+
+<h2 id="c22-s5"><span class="secnum">22.5</span> Faster optimisers</h2>
+<p>Plain gradient descent (Chapter 8) takes steps proportional to the current gradient only. On loss surfaces with ravines, plateaus and saddles it's slow. These optimisers fix that.</p>
+<h3>Momentum</h3>
+<p>Imagine a ball rolling down a hill: it starts slowly, then picks up speed. <strong>Momentum optimisation</strong> (Polyak, 1964) keeps a velocity vector that accumulates past gradients:</p>
+<div class="arithmatex">\[\mathbf{m}\leftarrow\beta\mathbf{m}-\eta\nabla_{\boldsymbol\theta}J(\boldsymbol\theta), \qquad \boldsymbol\theta\leftarrow\boldsymbol\theta+\mathbf{m},\]</div>
+<p>with momentum <span class="arithmatex">\(\beta\)</span> typically 0.9. Gradients act like acceleration rather than speed. In consistent directions, steps grow up to <span class="arithmatex">\(1/(1-\beta)\)</span> times larger (10× for β = 0.9); oscillating components cancel out. It rolls through ravines, plateaus and small bumps.</p>
+<figure class="fig" id="fig-f22_momentum_ball"><img src="figs/f22_momentum_ball.svg" loading="lazy" decoding="async" alt="Momentum lets the optimiser coast through small bumps that would stop plain gradient descent."><figcaption><b>Figure 22.6</b> Momentum lets the optimiser coast through small bumps that would stop plain gradient descent.</figcaption></figure>
+
+<p><strong>Nesterov accelerated gradient (NAG)</strong> evaluates the gradient slightly ahead, at <span class="arithmatex">\(\boldsymbol\theta+\beta\mathbf{m}\)</span>, where momentum is about to take you. This small change corrects course earlier and almost always speeds convergence (<code>SGD(momentum=0.9, nesterov=True)</code>).</p>
+<h3>Adaptive learning rates: AdaGrad and RMSProp</h3>
+<p>In an elongated valley, a single learning rate is too large for the steep direction and too small for the flat one. <strong>AdaGrad</strong> scales each parameter's step by the inverse square root of the sum of its past squared gradients:</p>
+<div class="arithmatex">\[\mathbf{s}\leftarrow\mathbf{s}+\nabla J\odot\nabla J, \qquad \boldsymbol\theta\leftarrow\boldsymbol\theta-\eta\,\nabla J\oslash\sqrt{\mathbf{s}+\varepsilon}.\]</div>
+<p>Steep dimensions get smaller steps, flat ones larger. But the sum only grows, so the learning rate eventually shrinks to nothing; AdaGrad often stops too early for deep nets (it's still good for sparse problems).</p>
+<p><strong>RMSProp</strong> (Hinton) fixes this by using an exponentially decaying average of recent squared gradients, <span class="arithmatex">\(\mathbf{s}\leftarrow\rho\mathbf{s}+(1-\rho)\nabla J\odot\nabla J\)</span> with <span class="arithmatex">\(\rho\approx0.9\)</span>.</p>
+<h3>Adam and AdamW</h3>
+<p><strong>Adam</strong> (adaptive moment estimation, Kingma and Ba 2014) combines momentum and RMSProp:</p>
+<div class="arithmatex">\[\begin{aligned}
+\mathbf{m}&amp;\leftarrow\beta_1\mathbf{m}+(1-\beta_1)\nabla J &amp;&amp; \text{(momentum: mean of gradients)}\\
+\mathbf{s}&amp;\leftarrow\beta_2\mathbf{s}+(1-\beta_2)\nabla J\odot\nabla J &amp;&amp; \text{(RMSProp: mean of squared gradients)}\\
+\hat{\mathbf{m}}&amp;=\frac{\mathbf{m}}{1-\beta_1^t},\quad\hat{\mathbf{s}}=\frac{\mathbf{s}}{1-\beta_2^t} &amp;&amp; \text{(bias correction for early steps)}\\
+\boldsymbol\theta&amp;\leftarrow\boldsymbol\theta-\eta\,\hat{\mathbf{m}}\oslash\sqrt{\hat{\mathbf{s}}+\varepsilon}
+\end{aligned}\]</div>
+<p>Defaults: <span class="arithmatex">\(\beta_1 = 0.9\)</span>, <span class="arithmatex">\(\beta_2 = 0.999\)</span>, <span class="arithmatex">\(\varepsilon = 10^{-7}\)</span> or <span class="arithmatex">\(10^{-8}\)</span>, <span class="arithmatex">\(\eta = 0.001\)</span>. Because it adapts per parameter, Adam needs much less learning-rate tuning. Variants: <strong>Nadam</strong> (Adam + Nesterov), <strong>AdaMax</strong>, and <strong>AdamW</strong>, which fixes how weight decay interacts with Adam (below). <strong>AdamW is the default optimiser for training transformers and LLMs.</strong></p>
+<figure class="fig" id="fig-f22_optimizers"><img src="figs/f22_optimizers.svg" loading="lazy" decoding="async" alt="Four optimisers on the same narrow valley. SGD zig-zags; momentum overshoots then settles; RMSProp and Adam adapt each direction&#x27;s step size."><figcaption><b>Figure 22.7</b> Four optimisers on the same narrow valley. SGD zig-zags; momentum overshoots then settles; RMSProp and Adam adapt each direction's step size.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Optimiser</th>
+<th>Convergence speed</th>
+<th>Quality of solution</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SGD</td>
+<td>slow</td>
+<td>good</td>
+<td>robust, simple; needs tuning</td>
+</tr>
+<tr>
+<td>SGD + momentum (+Nesterov)</td>
+<td>faster</td>
+<td>good</td>
+<td>strong for CNNs with a schedule</td>
+</tr>
+<tr>
+<td>AdaGrad</td>
+<td>fast early</td>
+<td>often stops too early</td>
+<td>sparse features</td>
+</tr>
+<tr>
+<td>RMSProp</td>
+<td>fast</td>
+<td>ok–good</td>
+<td>RNNs</td>
+</tr>
+<tr>
+<td>Adam / Nadam</td>
+<td>fast</td>
+<td>ok–good</td>
+<td>great default</td>
+</tr>
+<tr>
+<td>AdamW</td>
+<td>fast</td>
+<td>good</td>
+<td>transformers, LLMs</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition intuition">
+<p class="admonition-title">Adaptive methods don't always generalise best</p>
+<p>A 2017 study found adaptive optimisers can generalise slightly worse than well-tuned SGD with momentum on some problems. If you're squeezing out the last percent on image classification, try SGD + Nesterov momentum with a good schedule; otherwise Adam(W) is the sensible default.</p>
+</div>
+<h3>Second-order methods</h3>
+<p>Methods using the Hessian (Newton, Chapter 8) need <span class="arithmatex">\(n^2\)</span> memory and <span class="arithmatex">\(n^3\)</span> compute, impossible for millions of parameters. Approximations (L-BFGS, K-FAC, Shampoo) exist but are rarely used in everyday deep learning.</p>
+<h2 id="c22-s6"><span class="secnum">22.6</span> Learning rates and schedules</h2>
+<p>The learning rate remains the most important hyperparameter. A robust way to find a good one is the <strong>learning-rate range test</strong>: train for a few hundred iterations while increasing <span class="arithmatex">\(\eta\)</span> exponentially from tiny (1e-6) to large (10), plot loss against <span class="arithmatex">\(\eta\)</span>, and pick a value roughly 10× below the point where the loss is lowest (just before it shoots up).</p>
+<figure class="fig" id="fig-f22_lr_finder"><img src="figs/f22_lr_finder.svg" loading="lazy" decoding="async" alt="The learning-rate range test."><figcaption><b>Figure 22.8</b> The learning-rate range test.</figcaption></figure>
+
+<p>Then vary <span class="arithmatex">\(\eta\)</span> during training with a <strong>schedule</strong> (Chapter 8 introduced several):</p>
+<ul>
+<li><strong>Exponential / step decay:</strong> divide by 10 every few epochs.</li>
+<li><strong>Performance scheduling</strong> (<code>ReduceLROnPlateau</code>): divide when validation loss stops improving.</li>
+<li><strong>1cycle</strong> (Leslie Smith): increase <span class="arithmatex">\(\eta\)</span> linearly to a maximum over half of training, decrease it back, then drop it further for the last few epochs; momentum does the opposite. Often trains much faster.</li>
+<li><strong>Linear warm-up + cosine decay:</strong> the standard for transformers. Warm-up avoids huge, destabilising updates while Adam's statistics are still unreliable at the start.</li>
+</ul>
+<figure class="fig" id="fig-f22_warmup_cosine"><img src="figs/f22_warmup_cosine.svg" loading="lazy" decoding="async" alt="Warm-up + cosine and 1cycle schedules."><figcaption><b>Figure 22.9</b> Warm-up + cosine and 1cycle schedules.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">sched</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">lr_scheduler</span><span class="o">.</span><span class="n">OneCycleLR</span><span class="p">(</span><span class="n">opt</span><span class="p">,</span> <span class="n">max_lr</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span> <span class="n">total_steps</span><span class="o">=</span><span class="n">n_steps</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_cosine_schedule_with_warmup</span>
+<span class="n">sched</span> <span class="o">=</span> <span class="n">get_cosine_schedule_with_warmup</span><span class="p">(</span><span class="n">opt</span><span class="p">,</span> <span class="n">num_warmup_steps</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">num_training_steps</span><span class="o">=</span><span class="n">n_steps</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c22-s7"><span class="secnum">22.7</span> Regularisation for deep networks</h2>
+<h3>L1/L2 penalties and weight decay</h3>
+<p>Add <span class="arithmatex">\(\lambda\sum w^2\)</span> (or <span class="arithmatex">\(\sum|w|\)</span>) to the loss as in Chapter 9, typically on weights but not biases or normalisation parameters. <strong>Weight decay</strong> directly shrinks weights each step, <span class="arithmatex">\(\boldsymbol\theta\leftarrow(1-\eta\lambda)\boldsymbol\theta - \eta\nabla J\)</span>. For plain SGD this equals L2 regularisation; for Adam it does not (the adaptive scaling distorts the L2 gradient), which is why <strong>AdamW</strong> applies weight decay <em>decoupled</em> from the gradient update. Typical values: 0.01–0.1 for AdamW.</p>
+<h3>Dropout</h3>
+<p><strong>Dropout</strong> (Hinton et al., 2012) is one of the most popular regularisers. At every training step, each neuron (excluding output neurons) is temporarily "dropped out" with probability <span class="arithmatex">\(p\)</span> (the <strong>dropout rate</strong>, typically 10–50%): it outputs 0 for this step. After training, all neurons are used.</p>
+<figure class="fig" id="fig-f22_dropout"><img src="figs/f22_dropout.svg" loading="lazy" decoding="async" alt="Dropout randomly silences neurons at each training step."><figcaption><b>Figure 22.10</b> Dropout randomly silences neurons at each training step.</figcaption></figure>
+
+<p>Why does it work? Neurons can't co-adapt with specific neighbours, because those might vanish at any moment; each must be useful on its own and robust to missing inputs. Each training step uses a different random sub-network, so the final network acts like an averaged <strong>ensemble</strong> of an enormous number of thinned networks. Implementation detail: to keep the expected input to each neuron the same, surviving activations are divided by <span class="arithmatex">\(1-p\)</span> during training ("inverted dropout"), so nothing changes at inference.</p>
+<div class="hl"><pre><span></span><code><span class="n">layers</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">rate</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>                 <span class="c1"># Keras</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>                  <span class="c1"># PyTorch: active only in model.train() mode</span>
+</code></pre></div>
+
+<p>Tips: if the model overfits, raise the rate; if it underfits, lower it. Use higher rates for large layers, lower for small ones. Dropout slows convergence but usually gives a better model. <strong>Monte Carlo dropout</strong> keeps dropout active at inference and averages many stochastic predictions, giving better probability estimates and an uncertainty measure for free.</p>
+<figure class="fig" id="fig-f22_reg_curves"><img src="figs/f22_reg_curves.svg" loading="lazy" decoding="async" alt="Without regularisation the validation loss turns upwards; with dropout and weight decay the curves stay close."><figcaption><b>Figure 22.11</b> Without regularisation the validation loss turns upwards; with dropout and weight decay the curves stay close.</figcaption></figure>
+
+<h3>Early stopping, max-norm and data augmentation</h3>
+<ul>
+<li><strong>Early stopping</strong> (Chapter 9) is essentially free and should almost always be used.</li>
+<li><strong>Max-norm regularisation</strong> constrains each neuron's incoming weight vector to <span class="arithmatex">\(\|\mathbf{w}\|_2\le r\)</span>, rescaling after each step. It helps against unstable gradients too.</li>
+<li><strong>Data augmentation</strong> generates new training instances by applying label-preserving transformations: for images, flips, crops, rotations, scaling, colour jitter, cutout, mixup; for audio, time shifts and noise; for text, synonym replacement, back-translation. The model becomes invariant to those transformations and overfits less. Augment only the training set, on the fly each epoch.</li>
+</ul>
+<figure class="fig" id="fig-f22_augment"><img src="figs/f22_augment.svg" loading="lazy" decoding="async" alt="One photo, many training examples."><figcaption><b>Figure 22.12</b> One photo, many training examples.</figcaption></figure>
+
+<h3>Label smoothing</h3>
+<p>With one-hot targets, cross-entropy pushes the model to make its correct-class logit infinitely larger than the others, encouraging over-confidence. <strong>Label smoothing</strong> replaces the target 1 with <span class="arithmatex">\(1-\varepsilon\)</span> and spreads <span class="arithmatex">\(\varepsilon\)</span> evenly over all classes. It improves calibration and often accuracy; it's standard in large image classifiers and translation models.</p>
+<figure class="fig" id="fig-f22_label_smooth"><img src="figs/f22_label_smooth.svg" loading="lazy" decoding="async" alt="A hard one-hot target and a smoothed one."><figcaption><b>Figure 22.13</b> A hard one-hot target and a smoothed one.</figcaption></figure>
+
+<h2 id="c22-s8"><span class="secnum">22.8</span> Putting it together: defaults and debugging</h2>
+<p>A sensible default configuration, adapted from Géron's recommendations:</p>
+<table>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initialisation</td>
+<td>He (ReLU family) / Glorot (tanh, sigmoid)</td>
+</tr>
+<tr>
+<td>Activation</td>
+<td>ReLU for shallow nets; Swish/GELU for deep ones</td>
+</tr>
+<tr>
+<td>Normalisation</td>
+<td>batch norm for deep CNN/MLPs; layer norm for transformers/RNNs</td>
+</tr>
+<tr>
+<td>Regularisation</td>
+<td>early stopping; weight decay; dropout if overfitting</td>
+</tr>
+<tr>
+<td>Optimiser</td>
+<td>AdamW (or SGD + Nesterov momentum with a schedule)</td>
+</tr>
+<tr>
+<td>Learning-rate schedule</td>
+<td>warm-up + cosine, 1cycle, or ReduceLROnPlateau</td>
+</tr>
+<tr>
+<td>Batch size</td>
+<td>as large as fits on the GPU (with warm-up), or 32–256</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Debugging recipe</strong> when training misbehaves:</p>
+<ol>
+<li><strong>Check the initial loss.</strong> For <span class="arithmatex">\(K\)</span> balanced classes it should be about <span class="arithmatex">\(\ln K\)</span> (2.30 for 10 classes). Far off means a bug in data, labels or the output layer.</li>
+<li><strong>Overfit a tiny batch</strong> (say, 10 examples). If the model can't reach near-zero loss, something is broken: learning rate, architecture, gradients, or the data pipeline.</li>
+<li><strong>Visualise inputs right before they enter the model</strong> (after preprocessing and augmentation).</li>
+<li><strong>Watch learning curves, gradient norms and activation statistics</strong> (TensorBoard, Weights &amp; Biases).</li>
+<li><strong>Change one thing at a time.</strong></li>
+</ol>
+<h3>Mixed precision and batch size</h3>
+<p>Modern GPUs compute much faster in 16-bit floats. <strong>Mixed-precision training</strong> keeps a 32-bit master copy of the weights but runs most operations in FP16 or BF16 (with loss scaling for FP16), roughly doubling speed and halving memory. Larger batches use hardware better and give smoother gradients but may generalise slightly worse; scale the learning rate with the batch size and use warm-up. <strong>Gradient accumulation</strong> simulates large batches on small GPUs by summing gradients over several mini-batches before each optimiser step.</p>
+<div class="hl"><pre><span></span><code><span class="n">scaler</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">amp</span><span class="o">.</span><span class="n">GradScaler</span><span class="p">()</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">autocast</span><span class="p">(</span><span class="n">device_type</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">):</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">model</span><span class="p">(</span><span class="n">xb</span><span class="p">),</span> <span class="n">yb</span><span class="p">)</span>
+<span class="n">scaler</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">loss</span><span class="p">)</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">scaler</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">opt</span><span class="p">);</span> <span class="n">scaler</span><span class="o">.</span><span class="n">update</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="admonition fun">
+<p class="admonition-title">The five stages of training a neural network</p>
+<p>Denial ("the loss will go down eventually"). Anger ("why is it NaN?"). Bargaining ("what if I lower the learning rate by 10×?"). Depression ("it's 9% accuracy, which is literally random"). Acceptance ("ah. I forgot to shuffle the labels together with the images").</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Vanishing/exploding gradients</strong> come from multiplying many small or large factors; fix with <strong>Glorot/He initialisation</strong>, non-saturating activations, normalisation and <strong>gradient clipping</strong>.</li>
+<li><strong>Batch norm</strong> normalises per feature over the batch (running stats at inference); <strong>layer norm/RMSNorm</strong> per instance (transformers).</li>
+<li>Optimisers: <strong>momentum/Nesterov</strong> add velocity; <strong>AdaGrad/RMSProp</strong> adapt per-parameter step sizes; <strong>Adam</strong> combines both; <strong>AdamW</strong> decouples weight decay.</li>
+<li>Find learning rates with a <strong>range test</strong>; use <strong>warm-up + cosine</strong>, <strong>1cycle</strong> or plateau schedules.</li>
+<li>Regularise with <strong>weight decay</strong>, <strong>dropout</strong> (inverted; MC dropout for uncertainty), <strong>early stopping</strong>, <strong>max-norm</strong>, <strong>data augmentation</strong>, <strong>label smoothing</strong>.</li>
+<li>Debug: initial loss ≈ ln K, overfit a tiny batch, inspect inputs and curves; speed up with <strong>mixed precision</strong>.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Which initialisation for a ReLU network? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: He (Kaiming): variance 2/fan_in.</span></li>
+<li>Why does batch norm behave differently at inference? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it uses running averages of mean and variance instead of the current batch's statistics.</span></li>
+<li>What two ideas does Adam combine? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: momentum (first moment) and RMSProp-style adaptive scaling (second moment), plus bias correction.</span></li>
+<li>Why divide by (1 − p) in dropout during training? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: to keep the expected activation the same as at inference, when no units are dropped.</span></li>
+<li>Your 10-class model starts at loss 9.8. What do you suspect? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a bug: expected ≈ 2.3; check labels, the output layer/loss (e.g. softmax applied twice), or initialisation scale.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"What is the vanishing gradient problem and how do you fix it?"</em> Saturating activations and poor init; ReLU, He/Xavier init, BN/LN, residual connections (Chapter 23), LSTMs (Chapter 24).</li>
+<li><em>"Batch norm vs layer norm?"</em> Normalise across the batch vs across features; train/inference difference; LN for sequences and transformers.</li>
+<li><em>"Explain Adam. Why AdamW?"</em> Moments + bias correction; decoupled weight decay works correctly with adaptive scaling.</li>
+<li><em>"How does dropout regularise?"</em> Prevents co-adaptation; implicit ensemble of thinned networks.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron's published 2nd edition, Chapter 11 (vanishing/exploding gradients, Glorot and He initialisation, non-saturating activations, batch normalisation, gradient clipping, reusing pretrained layers, momentum, Nesterov, AdaGrad, RMSProp, Adam/Nadam/AdamW, learning-rate scheduling, ℓ1/ℓ2 regularisation, dropout, MC dropout, max-norm, practical guidelines); CampusX <em>100 Days of Deep Learning</em> (improving neural network performance, vanishing gradients, early stopping, data scaling, dropout, regularisation, activation functions, weight initialisation, batch normalisation, optimisers from EWMA through SGD with momentum, NAG, AdaGrad, RMSProp and Adam, Keras Tuner); and Alammar &amp; Grootendorst Chapter 3 (RMSNorm and normalisation in transformer blocks).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-21.html"><small>← Previous</small><b>Chapter 21: Backpropagation</b></a><a class="nx" href="ch-23.html"><small>Next →</small><b>Chapter 23: Convolutional Neural Networks</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

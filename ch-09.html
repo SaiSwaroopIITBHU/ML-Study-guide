@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 9: Polynomial Regression, Bias–Variance and Regularisation · ML Field Guide</title>
+<meta name="description" content="Chapter 9 of the ML Field Guide: Polynomial Regression, Bias–Variance and Regularisation. Bending the line without breaking the model">
+<meta property="og:title" content="Chapter 9: Polynomial Regression, Bias–Variance and Regularisation · ML Field Guide"><meta property="og:description" content="Chapter 9 of the ML Field Guide: Polynomial Regression, Bias–Variance and Regularisation. Bending the line without breaking the model"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FF6B6B" data-id="ch-09" data-title="Chapter 9: Polynomial Regression, Bias–Variance and Regularisation">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>9</b></div>
+<div class="opmain"><h1>Polynomial Regression, Bias–Variance and Regularisation</h1><p class="opsub">Bending the line without breaking the model</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Give a model enough freedom and it will memorise your training data, your phone number and your mother's birthday. Regularisation is the curfew."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Fit non-linear data with polynomial regression</li><li>Diagnose under- and overfitting with learning curves and validation curves</li><li>Decompose expected error into bias², variance and irreducible noise</li><li>Apply ridge (L2), lasso (L1) and elastic net, and explain why lasso gives sparse weights</li><li>Use early stopping as regularisation</li><li>See regularisation as a Bayesian prior (MAP estimation)</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c9-s1">9.1 Polynomial regression</a><a href="#c9-s2">9.2 Diagnosing with learning curves</a><a href="#c9-s3">9.3 The bias–variance trade-off</a><a href="#c9-s4">9.4 Regularisation: constraining the model</a><a href="#c9-s5">9.5 Early stopping</a><a href="#c9-s6">9.6 Regularisation as a prior belief</a></nav>
+<div class="prose"><h2 id="c9-s1"><span class="secnum">9.1</span> Polynomial regression</h2>
+<p>What if your data is curved? Surprisingly, you can still use a linear model: add powers of each feature as new features, then fit a linear model on this extended set. This is <strong>polynomial regression</strong>. With one feature <span class="arithmatex">\(x\)</span> and degree 2, the model is</p>
+<div class="arithmatex">\[\hat{y} = \theta_0 + \theta_1x + \theta_2x^2 .\]</div>
+<p>It is still <em>linear in the parameters</em>, so all the machinery of Chapter 7 (normal equation, gradient descent) applies unchanged. With several features, <code>PolynomialFeatures</code> also adds the cross terms (<span class="arithmatex">\(x_1x_2\)</span>, …), which lets the model capture interactions.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolynomialFeatures</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="n">poly_reg</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">PolynomialFeatures</span><span class="p">(</span><span class="n">degree</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">include_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span>
+                         <span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">LinearRegression</span><span class="p">())</span>
+<span class="n">poly_reg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>      <span class="c1"># on y = 0.5x² + x + 2 + noise, recovers ~[1.0, 0.5] and 2.0</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f09_poly_fits"><img src="figs/f09_poly_fits.svg" loading="lazy" decoding="async" alt="The same 30 points fitted with polynomials of degree 1, 2 and 20. The straight line is too rigid; the degree-20 curve passes near every point but swings wildly between them."><figcaption><b>Figure 9.1</b> The same 30 points fitted with polynomials of degree 1, 2 and 20. The straight line is too rigid; the degree-20 curve passes near every point but swings wildly between them.</figcaption></figure>
+
+<p>The degree is a hyperparameter, and choosing it is our first concrete encounter with the central tension of machine learning: too simple and you <strong>underfit</strong>, too flexible and you <strong>overfit</strong>. How do you tell which is happening when you can't plot the data (because it has 50 features)?</p>
+<h2 id="c9-s2"><span class="secnum">9.2</span> Diagnosing with learning curves</h2>
+<p>Cross-validation tells you <em>how good</em> a model is; <strong>learning curves</strong> tell you <em>why</em>. Train the model on increasingly large subsets of the training set and plot both the training error and the validation error against the subset size.</p>
+<figure class="fig" id="fig-f09_learning_curves"><img src="figs/f09_learning_curves.svg" loading="lazy" decoding="async" alt="Left: an underfitting model&#x27;s curves plateau close together at a high error. Right: an overfitting model has low training error and a persistent gap to the validation error."><figcaption><b>Figure 9.2</b> Left: an underfitting model's curves plateau close together at a high error. Right: an overfitting model has low training error and a persistent gap to the validation error.</figcaption></figure>
+
+<ul>
+<li><strong>Underfitting:</strong> with one or two points the model fits training data perfectly, but as data grows, training error rises to a plateau; validation error falls to roughly the same plateau. Both are high and close. <strong>More data won't help</strong>; you need a more complex model or better features.</li>
+<li><strong>Overfitting:</strong> training error stays much lower than validation error, with a clear gap. <strong>More data helps</strong> (the curves converge as data grows), and so does regularisation or a simpler model.</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">learning_curve</span>
+<span class="n">sizes</span><span class="p">,</span> <span class="n">train_scores</span><span class="p">,</span> <span class="n">valid_scores</span> <span class="o">=</span> <span class="n">learning_curve</span><span class="p">(</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">train_sizes</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+    <span class="n">scoring</span><span class="o">=</span><span class="s2">"neg_root_mean_squared_error"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c9-s3"><span class="secnum">9.3</span> The bias–variance trade-off</h2>
+<p>Statistics gives us a precise way to think about under- and overfitting. Imagine you could draw many different training sets from the same source and train the same kind of model on each. For a new point <span class="arithmatex">\(\mathbf{x}\)</span> with true value <span class="arithmatex">\(y = f(\mathbf{x}) + \varepsilon\)</span> (noise variance <span class="arithmatex">\(\sigma^2\)</span>), the expected squared error of the trained model's prediction <span class="arithmatex">\(\hat{f}(\mathbf{x})\)</span> splits into three parts:</p>
+<div class="arithmatex">\[\mathbb{E}\left[(y-\hat{f}(\mathbf{x}))^2\right] = \underbrace{\left(f(\mathbf{x}) - \mathbb{E}[\hat{f}(\mathbf{x})]\right)^2}_{\text{bias}^2} + \underbrace{\mathbb{E}\left[\left(\hat{f}(\mathbf{x})-\mathbb{E}[\hat{f}(\mathbf{x})]\right)^2\right]}_{\text{variance}} + \underbrace{\sigma^2}_{\text{irreducible error}} .\]</div>
+<ul>
+<li><strong>Bias</strong> is error from wrong assumptions: how far the <em>average</em> model is from the truth. A straight line fitted to a sine wave is biased however much data you give it.</li>
+<li><strong>Variance</strong> is error from sensitivity to the particular training sample: how much the model changes from one training set to another. A degree-20 polynomial changes wildly.</li>
+<li><strong>Irreducible error</strong> is noise in the data itself. Only cleaning the data (better sensors, fixing labels) reduces it.</li>
+</ul>
+<figure class="fig" id="fig-f09_darts"><img src="figs/f09_darts.svg" loading="lazy" decoding="async" alt="The dartboard picture. Bias is about where the throws land on average; variance is how scattered they are."><figcaption><b>Figure 9.3</b> The dartboard picture. Bias is about where the throws land on average; variance is how scattered they are.</figcaption></figure>
+
+<figure class="fig" id="fig-f09_bv_sim"><img src="figs/f09_bv_sim.svg" loading="lazy" decoding="async" alt="Twenty-five models of each kind, each trained on a different random sample of the same sine-shaped data. Degree 1: low variance, high bias. Degree 12: low bias, high variance."><figcaption><b>Figure 9.4</b> Twenty-five models of each kind, each trained on a different random sample of the same sine-shaped data. Degree 1: low variance, high bias. Degree 12: low bias, high variance.</figcaption></figure>
+
+<p>Increasing model complexity typically lowers bias and raises variance. The total error is minimised somewhere in between: that's the <strong>bias–variance trade-off</strong>.</p>
+<figure class="fig" id="fig-f09_tradeoff"><img src="figs/f09_tradeoff.svg" loading="lazy" decoding="async" alt="As complexity grows, bias² falls and variance rises. The best model balances the two."><figcaption><b>Figure 9.5</b> As complexity grows, bias² falls and variance rises. The best model balances the two.</figcaption></figure>
+
+<div class="admonition math">
+<p class="admonition-title">Where the decomposition comes from</p>
+<p>Write <span class="arithmatex">\(\bar{f} = \mathbb{E}[\hat{f}]\)</span>. Then <span class="arithmatex">\(y - \hat{f} = (f - \bar{f}) + (\bar{f}-\hat{f}) + \varepsilon\)</span>. Square and take expectations. The cross terms vanish because <span class="arithmatex">\(\varepsilon\)</span> has mean zero and is independent of the training set, and <span class="arithmatex">\(\mathbb{E}[\bar{f}-\hat{f}] = 0\)</span>. What's left is <span class="arithmatex">\((f-\bar{f})^2 + \mathbb{E}[(\hat{f}-\bar{f})^2] + \sigma^2\)</span>.</p>
+</div>
+<div class="admonition intuition">
+<p class="admonition-title">Modern twist: double descent</p>
+<p>Very large models such as deep neural networks sometimes break the classic U-curve: past the point where they can fit the training data exactly, test error can <em>decrease again</em> as they grow. This "double descent" is an active research area, but for classic ML and for choosing hyperparameters, the trade-off picture remains the right working model.</p>
+</div>
+<h2 id="c9-s4"><span class="secnum">9.4</span> Regularisation: constraining the model</h2>
+<p>A good way to reduce overfitting is to <strong>regularise</strong> the model: constrain it so it has fewer effective degrees of freedom. For polynomial models, lower the degree. For linear models, constrain the weights. Three standard ways follow; each adds a penalty term to the cost function <strong>during training only</strong> (you evaluate the final model with the plain, unregularised metric). All of them require scaled features, since the penalty treats all weights alike.</p>
+<h3>Ridge regression (L2, Tikhonov)</h3>
+<div class="arithmatex">\[J(\boldsymbol\theta) = \text{MSE}(\boldsymbol\theta) + \alpha\sum_{i=1}^{n}\theta_i^2 \quad\left(= \text{MSE} + \alpha\,\|\mathbf{w}\|_2^2\right).\]</div>
+<p>The penalty pushes all weights towards zero, keeping them as small as possible while still fitting the data. The bias term <span class="arithmatex">\(\theta_0\)</span> is not regularised. The hyperparameter <span class="arithmatex">\(\alpha\)</span> controls the strength: <span class="arithmatex">\(\alpha = 0\)</span> gives ordinary linear regression; a huge <span class="arithmatex">\(\alpha\)</span> makes all weights almost zero and the model predicts roughly the mean.</p>
+<figure class="fig" id="fig-f09_ridge_fits"><img src="figs/f09_ridge_fits.svg" loading="lazy" decoding="async" alt="A degree-12 polynomial with different ridge penalties. Increasing α flattens the curve, trading variance for bias."><figcaption><b>Figure 9.6</b> A degree-12 polynomial with different ridge penalties. Increasing α flattens the curve, trading variance for bias.</figcaption></figure>
+
+<p>Ridge has a closed form that looks like the normal equation with a twist:</p>
+<div class="arithmatex">\[\hat{\boldsymbol\theta} = (\mathbf{X}^\top\mathbf{X} + \alpha\mathbf{A})^{-1}\mathbf{X}^\top\mathbf{y},\]</div>
+<p>where <span class="arithmatex">\(\mathbf{A}\)</span> is the identity matrix with a 0 in the top-left (so the bias isn't penalised). Adding <span class="arithmatex">\(\alpha\)</span> to the diagonal also makes the matrix <strong>always invertible</strong>, which is why ridge is the go-to fix for multicollinearity: coefficients of correlated features stop exploding and share the effect.</p>
+<figure class="fig" id="fig-f09_ridge_path"><img src="figs/f09_ridge_path.svg" loading="lazy" decoding="async" alt="The ridge path. As α grows, every coefficient shrinks smoothly towards zero, but none becomes exactly zero."><figcaption><b>Figure 9.7</b> The ridge path. As α grows, every coefficient shrinks smoothly towards zero, but none becomes exactly zero.</figcaption></figure>
+
+<h3>Lasso regression (L1)</h3>
+<p><strong>Lasso</strong> (Least Absolute Shrinkage and Selection Operator) uses the L1 norm:</p>
+<div class="arithmatex">\[J(\boldsymbol\theta) = \text{MSE}(\boldsymbol\theta) + 2\alpha\sum_{i=1}^{n}|\theta_i| .\]</div>
+<p>Its signature property: it tends to set the weights of the least important features <strong>exactly to zero</strong>. Lasso performs automatic <strong>feature selection</strong> and outputs a <strong>sparse</strong> model (see the Lasso path in Chapter 6).</p>
+<p>Why exactly zero? Two explanations:</p>
+<ul>
+<li><strong>Geometry.</strong> Minimising MSE + penalty is equivalent to minimising MSE subject to keeping the weights inside a region: a circle (sphere) for L2, a diamond (cross-polytope) for L1. The solution is where the expanding MSE contours first touch the region. A circle has no corners, so the touch point generally has all coordinates non-zero. A diamond's corners stick out along the axes, so the contours very often touch a corner, where some coordinates are exactly zero.</li>
+<li><strong>Gradients.</strong> The L2 penalty's gradient <span class="arithmatex">\(2\alpha\theta_i\)</span> shrinks as <span class="arithmatex">\(\theta_i\)</span> shrinks, so it never quite pushes the weight to zero. The L1 penalty's gradient is <span class="arithmatex">\(\pm\alpha\)</span> whatever the size of <span class="arithmatex">\(\theta_i\)</span>: a constant push towards zero that can overpower a small data gradient and pin the weight at zero.</li>
+</ul>
+<figure class="fig" id="fig-f09_l1_l2_geometry"><img src="figs/f09_l1_l2_geometry.svg" loading="lazy" decoding="async" alt="Constrained-optimisation view. The MSE contours (purple) meet the L2 circle at a point with both weights non-zero, and the L1 diamond at a corner where θ₂ = 0."><figcaption><b>Figure 9.8</b> Constrained-optimisation view. The MSE contours (purple) meet the L2 circle at a point with both weights non-zero, and the L1 diamond at a corner where θ₂ = 0.</figcaption></figure>
+
+<p>The L1 penalty isn't differentiable at zero, so lasso is fitted with <strong>subgradients</strong> or, more commonly, <strong>coordinate descent</strong> (optimise one weight at a time, which has a simple closed-form "soft-thresholding" update).</p>
+<h3>Elastic net</h3>
+<p><strong>Elastic net</strong> mixes the two penalties with a ratio <span class="arithmatex">\(r\)</span>:</p>
+<div class="arithmatex">\[J(\boldsymbol\theta) = \text{MSE}(\boldsymbol\theta) + r\cdot2\alpha\sum|\theta_i| + (1-r)\,\alpha\sum\theta_i^2 .\]</div>
+<p><span class="arithmatex">\(r = 0\)</span> is ridge and <span class="arithmatex">\(r = 1\)</span> is lasso. Elastic net is preferred over lasso when there are more features than instances or when several features are strongly correlated: lasso tends to pick one of a correlated group arbitrarily and behave erratically, while elastic net keeps or drops the group together.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ridge</span><span class="p">,</span> <span class="n">Lasso</span><span class="p">,</span> <span class="n">ElasticNet</span><span class="p">,</span> <span class="n">RidgeCV</span><span class="p">,</span> <span class="n">LassoCV</span>
+<span class="n">Ridge</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">"cholesky"</span><span class="p">)</span>          <span class="c1"># closed form</span>
+<span class="n">Lasso</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">ElasticNet</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">l1_ratio</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">RidgeCV</span><span class="p">(</span><span class="n">alphas</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>       <span class="c1"># built-in efficient CV</span>
+<span class="n">SGDRegressor</span><span class="p">(</span><span class="n">penalty</span><span class="o">=</span><span class="s2">"l2"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span> <span class="o">/</span> <span class="n">m</span><span class="p">)</span>    <span class="c1"># regularised gradient descent</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">Which one should I use?</p>
+<p>Some regularisation is almost always better than none. <strong>Ridge</strong> is a good default. If you suspect only a few features matter, use <strong>lasso</strong> or, more safely, <strong>elastic net</strong>. Choose α by cross-validation.</p>
+</div>
+<figure class="fig" id="fig-f09_validation_curve"><img src="figs/f09_validation_curve.svg" loading="lazy" decoding="async" alt="A validation curve over α. Small α overfits (low training error, higher validation error); large α underfits. Cross-validation picks the minimum."><figcaption><b>Figure 9.9</b> A validation curve over α. Small α overfits (low training error, higher validation error); large α underfits. Cross-validation picks the minimum.</figcaption></figure>
+
+<h2 id="c9-s5"><span class="secnum">9.5</span> Early stopping</h2>
+<p>A completely different way to regularise iterative learners (gradient descent, boosting, neural networks) is to <strong>stop training when the validation error reaches its minimum</strong>. Early in training, both errors fall. Eventually the model starts fitting noise: training error keeps falling while validation error turns upwards. Stop there and keep the best model seen.</p>
+<figure class="fig" id="fig-f09_early_stopping"><img src="figs/f09_early_stopping.svg" loading="lazy" decoding="async" alt="Early stopping: keep the parameters from the epoch with the lowest validation error."><figcaption><b>Figure 9.10</b> Early stopping: keep the parameters from the epoch with the lowest validation error.</figcaption></figure>
+
+<p>Geoffrey Hinton called early stopping a "beautiful free lunch". In practice, with noisy curves, you wait a number of epochs (<em>patience</em>) after the last improvement before stopping, then roll back to the best checkpoint.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
+<span class="n">best_rmse</span><span class="p">,</span> <span class="n">best_model</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">),</span> <span class="kc">None</span>
+<span class="n">sgd</span> <span class="o">=</span> <span class="n">SGDRegressor</span><span class="p">(</span><span class="n">penalty</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eta0</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">500</span><span class="p">):</span>
+    <span class="n">sgd</span><span class="o">.</span><span class="n">partial_fit</span><span class="p">(</span><span class="n">X_train_prep</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>          <span class="c1"># one more epoch</span>
+    <span class="n">rmse</span> <span class="o">=</span> <span class="n">mean_squared_error</span><span class="p">(</span><span class="n">y_valid</span><span class="p">,</span> <span class="n">sgd</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_valid_prep</span><span class="p">))</span> <span class="o">**</span> <span class="mf">0.5</span>
+    <span class="k">if</span> <span class="n">rmse</span> <span class="o">&lt;</span> <span class="n">best_rmse</span><span class="p">:</span>
+        <span class="n">best_rmse</span><span class="p">,</span> <span class="n">best_model</span> <span class="o">=</span> <span class="n">rmse</span><span class="p">,</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">sgd</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c9-s6"><span class="secnum">9.6</span> Regularisation as a prior belief</h2>
+<p>CS229 offers a Bayesian reading. Maximum likelihood (Chapter 7) picks the <span class="arithmatex">\(\boldsymbol\theta\)</span> that maximises <span class="arithmatex">\(p(\text{data}\mid\boldsymbol\theta)\)</span>. A Bayesian adds a <strong>prior</strong> <span class="arithmatex">\(p(\boldsymbol\theta)\)</span>, a belief about plausible parameters before seeing data, and picks the <strong>maximum a posteriori (MAP)</strong> estimate:</p>
+<div class="arithmatex">\[\hat{\boldsymbol\theta}_{\text{MAP}} = \arg\max_{\boldsymbol\theta}\; p(\text{data}\mid\boldsymbol\theta)\,p(\boldsymbol\theta) = \arg\min_{\boldsymbol\theta}\;\left[-\log p(\text{data}\mid\boldsymbol\theta) - \log p(\boldsymbol\theta)\right].\]</div>
+<ul>
+<li>A Gaussian prior <span class="arithmatex">\(\theta_i\sim\mathcal{N}(0,\tau^2)\)</span> gives <span class="arithmatex">\(-\log p(\boldsymbol\theta) = \frac{1}{2\tau^2}\sum\theta_i^2 + \text{const}\)</span>: <strong>ridge</strong>, with <span class="arithmatex">\(\alpha \propto \sigma^2/\tau^2\)</span>.</li>
+<li>A Laplace prior <span class="arithmatex">\(p(\theta_i)\propto e^{-|\theta_i|/b}\)</span> gives an L1 penalty: <strong>lasso</strong>. Its sharp peak at zero is why lasso likes exact zeros.</li>
+</ul>
+<figure class="fig" id="fig-f09_priors"><img src="figs/f09_priors.svg" loading="lazy" decoding="async" alt="Gaussian and Laplace priors. The Laplace prior concentrates more mass exactly at zero."><figcaption><b>Figure 9.11</b> Gaussian and Laplace priors. The Laplace prior concentrates more mass exactly at zero.</figcaption></figure>
+
+<p>So regularisation is not an arbitrary hack: it encodes the belief that, before seeing data, small weights are more plausible than huge ones. A stronger prior (smaller <span class="arithmatex">\(\tau\)</span>) means more regularisation; with lots of data the likelihood dominates the prior, which is why regularisation matters most for small datasets.</p>
+<div class="admonition fun">
+<p class="admonition-title">Occam's razor, ML edition</p>
+<p>Among models that explain the data equally well, prefer the simplest. Or, as every ML teacher eventually says: "If your model needs 47 features to predict whether it'll rain, it is not a weather model, it's a conspiracy theory."</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Polynomial regression</strong> adds powers and interactions as features, then fits a linear model.</li>
+<li><strong>Learning curves</strong>: close and high → underfitting (need more power); big gap → overfitting (more data or regularisation).</li>
+<li>Expected error = <strong>bias² + variance + noise</strong>. Complexity trades bias for variance.</li>
+<li><strong>Ridge (L2)</strong> shrinks weights smoothly, always invertible, great with multicollinearity. <strong>Lasso (L1)</strong> zeros out weights (feature selection) due to the diamond's corners. <strong>Elastic net</strong> mixes both; robust with correlated features. Scale features; tune α by CV.</li>
+<li><strong>Early stopping</strong> halts iterative training at minimum validation error.</li>
+<li>Regularisation = <strong>MAP</strong> estimation: Gaussian prior ↔ ridge, Laplace prior ↔ lasso.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Training RMSE 0.4, validation RMSE 2.9. What two remedies do learning curves suggest? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it's overfitting; get more data and/or regularise or simplify the model.</span></li>
+<li>Why must you scale features before ridge regression? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the penalty treats all weights equally; a feature in small units needs a large weight and would be unfairly penalised.</span></li>
+<li>Which regulariser would you use to find the 10 relevant features among 1,000? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: lasso or elastic net (L1 component gives sparsity).</span></li>
+<li>What prior corresponds to ridge regression? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a zero-mean Gaussian prior on the weights.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain the bias–variance trade-off."</em> Use the dartboard; give the decomposition; relate it to model complexity, data size and regularisation.</li>
+<li><em>"L1 vs L2 regularisation?"</em> Sparsity vs smooth shrinkage; diamond vs circle; Laplace vs Gaussian prior; behaviour with correlated features.</li>
+<li><em>"How do you know your model is overfitting?"</em> Training–validation gap, learning curves, validation curves.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 4 (polynomial regression, learning curves, the bias/variance trade-off, ridge, lasso, elastic net, early stopping); CampusX <em>100 Days of ML</em>, Days 54–58 (polynomial regression, bias–variance trade-off, ridge regression parts 1–4, lasso and why it creates sparsity, elastic net); and Stanford CS229 Lectures 8–9 (bias/variance, regularisation, MAP estimation and Bayesian view).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-08.html"><small>← Previous</small><b>Chapter 8: Gradient Descent</b></a><a class="nx" href="ch-10.html"><small>Next →</small><b>Chapter 10: Logistic Regression, Softmax and GLMs</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

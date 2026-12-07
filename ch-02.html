@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2: The Maths You Actually Need · ML Field Guide</title>
+<meta name="description" content="Chapter 2 of the ML Field Guide: The Maths You Actually Need. Vectors, slopes, chances and surprises, minus the fear">
+<meta property="og:title" content="Chapter 2: The Maths You Actually Need · ML Field Guide"><meta property="og:description" content="Chapter 2 of the ML Field Guide: The Maths You Actually Need. Vectors, slopes, chances and surprises, minus the fear"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FF6B6B" data-id="ch-02" data-title="Chapter 2: The Maths You Actually Need">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part I · Foundations</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>2</b></div>
+<div class="opmain"><h1>The Maths You Actually Need</h1><p class="opsub">Vectors, slopes, chances and surprises, minus the fear</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="49" r="8" fill="#fff"/><circle cx="75" cy="49" r="8" fill="#fff"/><circle cx="44" cy="51" r="4" fill="#1D3557"/><circle cx="74" cy="51" r="4" fill="#1D3557"/><path d="M35 36 L52 40 M85 36 L68 40" stroke="#1D3557" stroke-width="3" stroke-linecap="round"/><path d="M96 30 q4 8 0 12 q-4 -4 0 -12" fill="#9ad0ff"/>
+  <g transform="translate(0,-4)"><path d="M44 74 Q60 62 76 74" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Don't panic. Every equation in this book is just a sentence written in a very compact language. I'll translate."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Read vector and matrix notation and know what a dot product and matrix multiply <em>mean</em></li><li>Explain derivatives, gradients and the chain rule, the engine of all model training</li><li>Use probability rules, Bayes' theorem and common distributions</li><li>Summarise data with statistics and run a basic hypothesis test</li><li>Understand entropy, cross-entropy and KL divergence, the losses behind classifiers and LLMs</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c2-s1">2.1 Why bother with maths?</a><a href="#c2-s2">2.2 Linear algebra: data as arrows and tables</a><a href="#c2-s3">2.3 Calculus: the mathematics of change</a><a href="#c2-s4">2.4 Probability: reasoning under uncertainty</a><a href="#c2-s5">2.5 Statistics: describing data and drawing conclusions</a><a href="#c2-s6">2.6 Information theory: measuring surprise</a></nav>
+<div class="prose"><h2 id="c2-s1"><span class="secnum">2.1</span> Why bother with maths?</h2>
+<p>You can train a model in three lines of scikit-learn without knowing any maths. You cannot, however, tell <em>why</em> it fails, choose between two models sensibly, read a paper, or answer the interviewer who asks "why does Lasso produce sparse weights?". This chapter gives you the minimum maths that makes the rest of the book readable. Each topic comes with the reason it matters.</p>
+<figure class="fig" id="fig-f02_mathmap"><img src="figs/f02_mathmap.svg" loading="lazy" decoding="async" alt="Each branch of maths and where it shows up in machine learning."><figcaption><b>Figure 2.1</b> Each branch of maths and where it shows up in machine learning.</figcaption></figure>
+
+<p>If you have studied these topics before, skim the figures and the boxes and move on. If not, read slowly; every later chapter leans on this one.</p>
+<h2 id="c2-s2"><span class="secnum">2.2</span> Linear algebra: data as arrows and tables</h2>
+<h3>Scalars, vectors, matrices and tensors</h3>
+<ul>
+<li>A <strong>scalar</strong> is a single number, like a temperature: <span class="arithmatex">\(x = 23.5\)</span>. We write scalars in italic lowercase.</li>
+<li>A <strong>vector</strong> is an ordered list of numbers, like the features of one house: <span class="arithmatex">\(\mathbf{x} = [1200, 3, 2.5]\)</span> (area, bedrooms, distance to metro). We write vectors in bold lowercase. A vector with <span class="arithmatex">\(n\)</span> entries lives in <span class="arithmatex">\(n\)</span>-dimensional space, written <span class="arithmatex">\(\mathbf{x} \in \mathbb{R}^n\)</span>. By convention vectors are <strong>columns</strong>; the transpose <span class="arithmatex">\(\mathbf{x}^\top\)</span> turns a column into a row.</li>
+<li>A <strong>matrix</strong> is a rectangular table of numbers, written in bold uppercase. A dataset with <span class="arithmatex">\(m\)</span> rows (instances) and <span class="arithmatex">\(n\)</span> columns (features) is a matrix <span class="arithmatex">\(\mathbf{X} \in \mathbb{R}^{m \times n}\)</span>. The entry in row <span class="arithmatex">\(i\)</span>, column <span class="arithmatex">\(j\)</span> is <span class="arithmatex">\(X_{ij}\)</span>.</li>
+<li>A <strong>tensor</strong> generalises to more axes. A colour image is a 3-D tensor (height × width × 3 colour channels); a batch of 32 images is a 4-D tensor. Deep-learning libraries such as PyTorch and TensorFlow are named after tensors because everything flowing through them is one.</li>
+</ul>
+<p>You can picture a vector in two ways, both useful: as a <strong>point</strong> in space, or as an <strong>arrow</strong> from the origin to that point. The arrow picture makes operations visual.</p>
+<h3>Vector operations</h3>
+<p><strong>Addition</strong> adds entries one by one, <span class="arithmatex">\(\mathbf{a} + \mathbf{b} = [a_1+b_1, \ldots, a_n+b_n]\)</span>. Geometrically you place the arrows tip to tail. <strong>Scalar multiplication</strong> <span class="arithmatex">\(c\,\mathbf{a}\)</span> stretches (or flips, if <span class="arithmatex">\(c&lt;0\)</span>) the arrow.</p>
+<p>The <strong>dot product</strong> (or inner product) multiplies matching entries and adds them up:</p>
+<div class="arithmatex">\[\mathbf{a}\cdot\mathbf{b} = \mathbf{a}^\top\mathbf{b} = \sum_{i=1}^{n} a_i b_i .\]</div>
+<p>It is the single most important operation in this book. A linear model's prediction is a dot product between a weight vector and a feature vector; every neuron computes one; attention in transformers compares words with dot products. Geometrically,</p>
+<div class="arithmatex">\[\mathbf{a}\cdot\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos\theta,\]</div>
+<p>where <span class="arithmatex">\(\theta\)</span> is the angle between the arrows. So the dot product is large and positive when the vectors point the same way, zero when they are perpendicular (<em>orthogonal</em>), and negative when they point in opposite directions. It measures <strong>alignment</strong>, which is why it is used as a similarity score.</p>
+<figure class="fig" id="fig-f02_vectors"><img src="figs/f02_vectors.svg" loading="lazy" decoding="async" alt="Left: adding vectors tip to tail. Right: the dot product relates to the angle between two vectors and to the projection of one onto the other."><figcaption><b>Figure 2.2</b> Left: adding vectors tip to tail. Right: the dot product relates to the angle between two vectors and to the projection of one onto the other.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">Dot product as a recommendation score</p>
+<p>Rate a movie on three features (action, romance, comedy): <span class="arithmatex">\(\mathbf{m} = [0.9, 0.1, 0.4]\)</span>. Rate a user's taste on the same features: <span class="arithmatex">\(\mathbf{u} = [0.8, 0.0, 0.6]\)</span>. Their dot product is <span class="arithmatex">\(0.9\cdot0.8 + 0.1\cdot0 + 0.4\cdot0.6 = 0.96\)</span>, high, so recommend it. For a romance lover <span class="arithmatex">\(\mathbf{u}' = [0.1, 0.9, 0.2]\)</span> the score is <span class="arithmatex">\(0.09 + 0.09 + 0.08 = 0.26\)</span>, low. Recommender systems learn such vectors automatically (Chapter 26).</p>
+</div>
+<h3>Norms: how long is a vector?</h3>
+<p>A <strong>norm</strong> measures the size of a vector. The two you will meet constantly are:</p>
+<ul>
+<li><strong>L2 norm</strong> (Euclidean length): <span class="arithmatex">\(\|\mathbf{x}\|_2 = \sqrt{\sum_i x_i^2}\)</span>. It's the straight-line distance from the origin, Pythagoras in <span class="arithmatex">\(n\)</span> dimensions.</li>
+<li><strong>L1 norm</strong> (Manhattan length): <span class="arithmatex">\(\|\mathbf{x}\|_1 = \sum_i |x_i|\)</span>. It's the distance a taxi drives on a grid of streets.</li>
+</ul>
+<p>The distance between two points is the norm of their difference, <span class="arithmatex">\(\|\mathbf{a}-\mathbf{b}\|\)</span>. Dividing a vector by its L2 norm gives a <strong>unit vector</strong> of length 1. The <strong>cosine similarity</strong> <span class="arithmatex">\(\frac{\mathbf{a}\cdot\mathbf{b}}{\|\mathbf{a}\|\|\mathbf{b}\|} = \cos\theta\)</span> is the dot product of the two unit vectors; it ignores length and only compares direction, which is how text embeddings are usually compared.</p>
+<figure class="fig" id="fig-f02_norms"><img src="figs/f02_norms.svg" loading="lazy" decoding="async" alt="The &quot;unit circle&quot; looks different for each norm. The pointy corners of the L1 diamond explain why L1 regularisation (Lasso) pushes weights to exactly zero (Chapter 9)."><figcaption><b>Figure 2.3</b> The "unit circle" looks different for each norm. The pointy corners of the L1 diamond explain why L1 regularisation (Lasso) pushes weights to exactly zero (Chapter 9).</figcaption></figure>
+
+<h3>Matrices as machines that transform space</h3>
+<p>Multiplying a matrix <span class="arithmatex">\(\mathbf{A}\)</span> by a vector <span class="arithmatex">\(\mathbf{x}\)</span> produces a new vector. Each entry of the result is the dot product of a row of <span class="arithmatex">\(\mathbf{A}\)</span> with <span class="arithmatex">\(\mathbf{x}\)</span>:</p>
+<div class="arithmatex">\[(\mathbf{A}\mathbf{x})_i = \sum_j A_{ij}x_j .\]</div>
+<p>A beautiful way to see this (popularised by 3Blue1Brown) is that a matrix <strong>transforms the whole space</strong>: it moves every point, keeping grid lines parallel and evenly spaced. The first column of <span class="arithmatex">\(\mathbf{A}\)</span> tells you where the horizontal unit vector lands, and the second column where the vertical one lands. Rotations, stretches, shears and reflections are all matrices.</p>
+<figure class="fig" id="fig-f02_matrix_transform"><img src="figs/f02_matrix_transform.svg" loading="lazy" decoding="async" alt="A 2×2 matrix as a transformation. The yellow unit square becomes a parallelogram whose area is multiplied by the determinant of A."><figcaption><b>Figure 2.4</b> A 2×2 matrix as a transformation. The yellow unit square becomes a parallelogram whose area is multiplied by the determinant of A.</figcaption></figure>
+
+<p><strong>Matrix–matrix multiplication</strong> <span class="arithmatex">\(\mathbf{C} = \mathbf{A}\mathbf{B}\)</span> composes two transformations (first <span class="arithmatex">\(\mathbf{B}\)</span>, then <span class="arithmatex">\(\mathbf{A}\)</span>). Entry <span class="arithmatex">\(C_{ij}\)</span> is the dot product of row <span class="arithmatex">\(i\)</span> of <span class="arithmatex">\(\mathbf{A}\)</span> with column <span class="arithmatex">\(j\)</span> of <span class="arithmatex">\(\mathbf{B}\)</span>, so the number of columns of <span class="arithmatex">\(\mathbf{A}\)</span> must equal the number of rows of <span class="arithmatex">\(\mathbf{B}\)</span>. An <span class="arithmatex">\((m\times n)\)</span> matrix times an <span class="arithmatex">\((n\times p)\)</span> matrix gives an <span class="arithmatex">\((m\times p)\)</span> matrix. Order matters: in general <span class="arithmatex">\(\mathbf{A}\mathbf{B} \neq \mathbf{B}\mathbf{A}\)</span>.</p>
+<figure class="fig" id="fig-f02_matmul"><img src="figs/f02_matmul.svg" loading="lazy" decoding="async" alt="Each output entry is a row-times-column dot product. Checking shapes like this catches most bugs in ML code."><figcaption><b>Figure 2.5</b> Each output entry is a row-times-column dot product. Checking shapes like this catches most bugs in ML code.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">Why matrix multiplication is everywhere</p>
+<p>If <span class="arithmatex">\(\mathbf{X}\)</span> holds 1,000 houses (rows) and 3 features (columns), and <span class="arithmatex">\(\boldsymbol\theta\)</span> holds 3 weights, then <span class="arithmatex">\(\mathbf{X}\boldsymbol\theta\)</span> is a vector of 1,000 predictions computed in one go. A neural-network layer with 3 inputs and 64 outputs is a <span class="arithmatex">\(3\times64\)</span> weight matrix; pushing a batch of 1,000 examples through it is a single <span class="arithmatex">\((1000\times3)(3\times64)\)</span> multiplication. GPUs are, at heart, machines for multiplying matrices fast.</p>
+</div>
+<p>A few more facts you'll need:</p>
+<ul>
+<li><strong>Transpose:</strong> <span class="arithmatex">\((\mathbf{A}^\top)_{ij} = A_{ji}\)</span> (flip rows and columns), and <span class="arithmatex">\((\mathbf{A}\mathbf{B})^\top = \mathbf{B}^\top\mathbf{A}^\top\)</span>.</li>
+<li><strong>Identity:</strong> <span class="arithmatex">\(\mathbf{I}\)</span> has ones on the diagonal and zeros elsewhere; <span class="arithmatex">\(\mathbf{I}\mathbf{x} = \mathbf{x}\)</span>.</li>
+<li><strong>Inverse:</strong> <span class="arithmatex">\(\mathbf{A}^{-1}\)</span> undoes <span class="arithmatex">\(\mathbf{A}\)</span>, so <span class="arithmatex">\(\mathbf{A}^{-1}\mathbf{A} = \mathbf{I}\)</span>. Only square matrices that don't squash space into a lower dimension have inverses.</li>
+<li><strong>Determinant</strong> <span class="arithmatex">\(\det(\mathbf{A})\)</span>: the factor by which <span class="arithmatex">\(\mathbf{A}\)</span> scales areas (volumes in 3-D). If it is zero, the matrix squashes space flat and has no inverse; we call it <em>singular</em>. This is what happens when two features are perfect copies of each other.</li>
+<li><strong>Rank:</strong> the number of independent directions the matrix's output spans. A data matrix with redundant (linearly dependent) columns is <em>rank deficient</em>.</li>
+<li><strong>Symmetric</strong> matrices satisfy <span class="arithmatex">\(\mathbf{A} = \mathbf{A}^\top\)</span>. Covariance matrices are symmetric.</li>
+</ul>
+<h3>Solving linear systems</h3>
+<p>Many problems boil down to "find <span class="arithmatex">\(\mathbf{x}\)</span> such that <span class="arithmatex">\(\mathbf{A}\mathbf{x} = \mathbf{b}\)</span>". If <span class="arithmatex">\(\mathbf{A}\)</span> is invertible the answer is <span class="arithmatex">\(\mathbf{x} = \mathbf{A}^{-1}\mathbf{b}\)</span>. Linear regression's closed-form solution (the <em>normal equation</em>, Chapter 7) is exactly such a system. In code you should almost never compute an inverse explicitly; use <code>np.linalg.solve</code> or a least-squares routine, which are faster and numerically safer.</p>
+<h3>Eigenvectors and eigenvalues</h3>
+<p>Most vectors change direction when a matrix acts on them. A few special vectors only get stretched or shrunk. These are the <strong>eigenvectors</strong>, and the stretch factor is the <strong>eigenvalue</strong>:</p>
+<div class="arithmatex">\[\mathbf{A}\mathbf{v} = \lambda\mathbf{v}.\]</div>
+<figure class="fig" id="fig-f02_eigen"><img src="figs/f02_eigen.svg" loading="lazy" decoding="async" alt="The matrix [[2,1],[1,2]] turns the unit circle into an ellipse. The two eigenvectors (red, blue) point along the ellipse&#x27;s axes and are only stretched, by factors 3 and 1."><figcaption><b>Figure 2.6</b> The matrix [[2,1],[1,2]] turns the unit circle into an ellipse. The two eigenvectors (red, blue) point along the ellipse's axes and are only stretched, by factors 3 and 1.</figcaption></figure>
+
+<p>For a symmetric matrix, the eigenvectors are perpendicular to each other and form a natural set of axes for the data. <strong>Principal Component Analysis</strong> (Chapter 17) is literally "find the eigenvectors of the data's covariance matrix and keep the ones with the largest eigenvalues". Eigenvalues also describe curvature in optimisation (the Hessian's eigenvalues tell you whether a valley is a round bowl or a long narrow ravine) and stability of recurrent networks (Chapter 24).</p>
+<p>A closely related tool is the <strong>singular value decomposition (SVD)</strong>, which factorises <em>any</em> matrix as <span class="arithmatex">\(\mathbf{X} = \mathbf{U}\boldsymbol\Sigma\mathbf{V}^\top\)</span>: a rotation, a stretch along the axes, and another rotation. It is how PCA is computed in practice, and it powers recommender systems and data compression.</p>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.</span><span class="p">,</span> <span class="mf">2.</span><span class="p">]])</span>
+<span class="n">vals</span><span class="p">,</span> <span class="n">vecs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">eig</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>        <span class="c1"># eigenvalues [3., 1.]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="p">[</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">3.</span><span class="p">])</span>     <span class="c1"># solves A x = b  -&gt; [1., 1.]</span>
+<span class="n">U</span><span class="p">,</span> <span class="n">S</span><span class="p">,</span> <span class="n">Vt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>          <span class="c1"># singular value decomposition</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">vecs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">vals</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">vecs</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>   <span class="c1"># identical: only stretched</span>
+</code></pre></div>
+
+<h2 id="c2-s3"><span class="secnum">2.3</span> Calculus: the mathematics of change</h2>
+<p>Training a model means adjusting parameters to reduce an error. To know which way to adjust them, we need to know how the error <em>changes</em> when a parameter changes. That is exactly what derivatives measure.</p>
+<h3>Derivatives</h3>
+<p>The <strong>derivative</strong> of a function <span class="arithmatex">\(f(x)\)</span> at a point is the slope of the curve there: how much <span class="arithmatex">\(f\)</span> changes per small change in <span class="arithmatex">\(x\)</span>.</p>
+<div class="arithmatex">\[f'(x) = \frac{df}{dx} = \lim_{h\to0}\frac{f(x+h)-f(x)}{h}.\]</div>
+<figure class="fig" id="fig-f02_derivative"><img src="figs/f02_derivative.svg" loading="lazy" decoding="async" alt="Left: the derivative is the slope of the tangent line, positive where the curve rises, negative where it falls, zero at the top of a hill or bottom of a valley. Right: the definition in action, slopes of ever-shorter secant lines approach the true slope."><figcaption><b>Figure 2.7</b> Left: the derivative is the slope of the tangent line, positive where the curve rises, negative where it falls, zero at the top of a hill or bottom of a valley. Right: the definition in action, slopes of ever-shorter secant lines approach the true slope.</figcaption></figure>
+
+<p>The rules you'll use most:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Derivative</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(c\)</span> (constant)</td>
+<td><span class="arithmatex">\(0\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(x^n\)</span></td>
+<td><span class="arithmatex">\(n x^{n-1}\)</span></td>
+<td>power rule</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(e^x\)</span></td>
+<td><span class="arithmatex">\(e^x\)</span></td>
+<td>its own derivative</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\ln x\)</span></td>
+<td><span class="arithmatex">\(1/x\)</span></td>
+<td></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\sigma(x)=\frac{1}{1+e^{-x}}\)</span></td>
+<td><span class="arithmatex">\(\sigma(x)(1-\sigma(x))\)</span></td>
+<td>the sigmoid, used in logistic regression</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\tanh x\)</span></td>
+<td><span class="arithmatex">\(1-\tanh^2 x\)</span></td>
+<td>activation function</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\max(0,x)\)</span> (ReLU)</td>
+<td><span class="arithmatex">\(1\)</span> if <span class="arithmatex">\(x&gt;0\)</span>, else <span class="arithmatex">\(0\)</span></td>
+<td>the most common activation</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a\,f + b\,g\)</span></td>
+<td><span class="arithmatex">\(a f' + b g'\)</span></td>
+<td>linearity</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(f\,g\)</span></td>
+<td><span class="arithmatex">\(f'g + f g'\)</span></td>
+<td>product rule</td>
+</tr>
+</tbody>
+</table>
+<h3>The chain rule</h3>
+<p>Functions in ML are built by stacking simple functions: a neural network is a function of a function of a function. The <strong>chain rule</strong> says how to differentiate such compositions. If <span class="arithmatex">\(y = f(u)\)</span> and <span class="arithmatex">\(u = g(x)\)</span>, then</p>
+<div class="arithmatex">\[\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}.\]</div>
+<p>In words: the overall rate of change is the product of the local rates along the path.</p>
+<figure class="fig" id="fig-f02_chain"><img src="figs/f02_chain.svg" loading="lazy" decoding="async" alt="The chain rule. Backpropagation (Chapter 21) is nothing more than applying this rule systematically, from the output back to every weight."><figcaption><b>Figure 2.8</b> The chain rule. Backpropagation (Chapter 21) is nothing more than applying this rule systematically, from the output back to every weight.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">Chain rule by hand</p>
+<p>Let <span class="arithmatex">\(y = (3x+1)^2\)</span>. Set <span class="arithmatex">\(u = 3x+1\)</span>, so <span class="arithmatex">\(y = u^2\)</span>. Then <span class="arithmatex">\(dy/du = 2u\)</span> and <span class="arithmatex">\(du/dx = 3\)</span>, so <span class="arithmatex">\(dy/dx = 2u\cdot3 = 6(3x+1)\)</span>. At <span class="arithmatex">\(x=1\)</span> the slope is 24. A neural network does exactly this, except with millions of nested functions, and a computer keeps track of the bookkeeping.</p>
+</div>
+<h3>Partial derivatives and the gradient</h3>
+<p>Models have many parameters, so the error is a function of many variables, <span class="arithmatex">\(J(\theta_1, \theta_2, \ldots, \theta_n)\)</span>. The <strong>partial derivative</strong> <span class="arithmatex">\(\partial J/\partial\theta_j\)</span> is the slope along one axis while all other variables are frozen. Stack all partial derivatives into a vector and you get the <strong>gradient</strong>:</p>
+<div class="arithmatex">\[\nabla_{\boldsymbol\theta} J = \left[\frac{\partial J}{\partial\theta_1}, \frac{\partial J}{\partial\theta_2}, \ldots, \frac{\partial J}{\partial\theta_n}\right]^\top.\]</div>
+<p>The gradient has a magic property: <strong>it points in the direction of steepest ascent</strong>, and its length says how steep the slope is. So to go downhill as fast as possible, step in the direction of the <em>negative</em> gradient. That one sentence is the whole of <strong>gradient descent</strong>, the algorithm that trains almost every model in this book:</p>
+<div class="arithmatex">\[\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\,\nabla_{\boldsymbol\theta}J(\boldsymbol\theta),\]</div>
+<p>where <span class="arithmatex">\(\eta\)</span> (eta) is the step size, called the <strong>learning rate</strong>. Chapter 8 is devoted to it.</p>
+<figure class="fig" id="fig-f02_gradient"><img src="figs/f02_gradient.svg" loading="lazy" decoding="async" alt="A loss surface seen from above (darker = higher). The red arrows show the gradient at each point, always pointing uphill and perpendicular to the contour lines. Gradient descent walks against them, towards the star."><figcaption><b>Figure 2.9</b> A loss surface seen from above (darker = higher). The red arrows show the gradient at each point, always pointing uphill and perpendicular to the contour lines. Gradient descent walks against them, towards the star.</figcaption></figure>
+
+<div class="admonition fun">
+<p class="admonition-title">The blindfolded hiker</p>
+<p>You are blindfolded on a foggy mountain and want to reach the valley. You can't see anything, but you can feel the slope under your feet. Sensible plan: feel which way is steepest downhill, take a step, repeat. That is gradient descent. Taking giant leaps (high learning rate) might send you over the valley onto the next mountain; taking baby steps (low learning rate) means you'll arrive sometime next year.</p>
+</div>
+<h3>Jacobians and Hessians (just the names)</h3>
+<p>When a function outputs a vector instead of a number, its matrix of partial derivatives is the <strong>Jacobian</strong>. The matrix of <em>second</em> derivatives of a scalar function, <span class="arithmatex">\(H_{ij} = \partial^2 J/\partial\theta_i\partial\theta_j\)</span>, is the <strong>Hessian</strong>; it describes curvature. Newton's method (Chapter 8) uses the Hessian to take smarter steps, and the CS229 derivation of logistic regression uses it. You won't need to compute these by hand.</p>
+<h3>Convexity</h3>
+<p>A function is <strong>convex</strong> if the straight line between any two points on its graph lies above the graph, like a bowl. Convex functions have one global minimum and no traps, so gradient descent is guaranteed to find the bottom (with a suitable learning rate). The cost functions of linear regression, logistic regression and SVMs are convex. Neural network losses are not: they have many local minima, saddle points and plateaus, yet in practice gradient descent still finds very good solutions.</p>
+<figure class="fig" id="fig-f02_convex"><img src="figs/f02_convex.svg" loading="lazy" decoding="async" alt="Convex vs non-convex functions. On the right, a gradient-descent walker starting on the right-hand slope would settle in the local minimum."><figcaption><b>Figure 2.10</b> Convex vs non-convex functions. On the right, a gradient-descent walker starting on the right-hand slope would settle in the local minimum.</figcaption></figure>
+
+<h2 id="c2-s4"><span class="secnum">2.4</span> Probability: reasoning under uncertainty</h2>
+<p>Data is noisy, the future is uncertain, and many models output probabilities. Probability is the language for all of this.</p>
+<h3>Events and the basic rules</h3>
+<p>A probability <span class="arithmatex">\(P(A)\)</span> is a number between 0 and 1 that measures how likely event <span class="arithmatex">\(A\)</span> is. The core rules:</p>
+<ul>
+<li><strong>Complement:</strong> <span class="arithmatex">\(P(\text{not }A) = 1 - P(A)\)</span>.</li>
+<li><strong>Addition:</strong> <span class="arithmatex">\(P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)\)</span>.</li>
+<li><strong>Conditional probability:</strong> the probability of <span class="arithmatex">\(A\)</span> given that <span class="arithmatex">\(B\)</span> happened is <span class="arithmatex">\(P(A\mid B) = \dfrac{P(A \text{ and } B)}{P(B)}\)</span>.</li>
+<li><strong>Multiplication:</strong> <span class="arithmatex">\(P(A \text{ and } B) = P(A\mid B)\,P(B)\)</span>.</li>
+<li><strong>Independence:</strong> <span class="arithmatex">\(A\)</span> and <span class="arithmatex">\(B\)</span> are independent if knowing one tells you nothing about the other, i.e. <span class="arithmatex">\(P(A\mid B) = P(A)\)</span>, equivalently <span class="arithmatex">\(P(A\text{ and }B) = P(A)P(B)\)</span>.</li>
+<li><strong>Law of total probability:</strong> <span class="arithmatex">\(P(A) = \sum_k P(A\mid B_k)P(B_k)\)</span> when the <span class="arithmatex">\(B_k\)</span> cover all possibilities without overlap.</li>
+</ul>
+<h3>Bayes' theorem</h3>
+<p>Combining the multiplication rule written both ways gives <strong>Bayes' theorem</strong>, the formula for flipping a conditional probability around:</p>
+<div class="arithmatex">\[P(A\mid B) = \frac{P(B\mid A)\,P(A)}{P(B)}.\]</div>
+<p>In ML language: <span class="arithmatex">\(P(\text{hypothesis}\mid\text{data}) \propto P(\text{data}\mid\text{hypothesis})\times P(\text{hypothesis})\)</span>, or <strong>posterior ∝ likelihood × prior</strong>. Naive Bayes classifiers (Chapter 12) are built directly on it.</p>
+<div class="admonition example">
+<p class="admonition-title">The medical test that fools almost everyone</p>
+<p>A disease affects 1% of people. A test catches 99% of sick people (<em>sensitivity</em>) but also wrongly flags 5% of healthy people (<em>false-positive rate</em>). You test positive. How worried should you be?</p>
+<p>Most people guess about 95–99%. Bayes says:</p>
+<div class="arithmatex">\[P(\text{sick}\mid +) = \frac{0.99\times0.01}{0.99\times0.01 + 0.05\times0.99} = \frac{0.0099}{0.0594} \approx 0.17.\]</div>
+<p>Only 17%! Because healthy people vastly outnumber sick ones, the 5% of false alarms among the healthy swamp the true positives. Always ask about the <strong>base rate</strong>. This exact effect is why accuracy is a terrible metric for rare-event problems such as fraud (Chapter 11).</p>
+</div>
+<figure class="fig" id="fig-f02_bayes"><img src="figs/f02_bayes.svg" loading="lazy" decoding="async" alt="The same calculation with counts instead of percentages, which is the easiest way to get Bayes problems right."><figcaption><b>Figure 2.11</b> The same calculation with counts instead of percentages, which is the easiest way to get Bayes problems right.</figcaption></figure>
+
+<h3>Random variables and distributions</h3>
+<p>A <strong>random variable</strong> is a quantity whose value depends on chance, such as the number of heads in ten flips or tomorrow's temperature. Its <strong>distribution</strong> says how likely each value is.</p>
+<ul>
+<li>A <strong>discrete</strong> variable takes countable values; its distribution is a <strong>probability mass function</strong> (PMF) giving <span class="arithmatex">\(P(X=k)\)</span> for each <span class="arithmatex">\(k\)</span>.</li>
+<li>A <strong>continuous</strong> variable takes values on a continuum; its distribution is a <strong>probability density function</strong> (PDF) <span class="arithmatex">\(p(x)\)</span>. Probabilities are <em>areas</em> under the density: <span class="arithmatex">\(P(a\le X\le b) = \int_a^b p(x)\,dx\)</span>. The density itself can exceed 1; only the total area must equal 1.</li>
+<li>The <strong>cumulative distribution function</strong> (CDF) <span class="arithmatex">\(F(x) = P(X\le x)\)</span> works for both and rises from 0 to 1.</li>
+</ul>
+<figure class="fig" id="fig-f02_distributions"><img src="figs/f02_distributions.svg" loading="lazy" decoding="async" alt="The distributions you will meet most often. Top: discrete. Bottom: continuous."><figcaption><b>Figure 2.12</b> The distributions you will meet most often. Top: discrete. Bottom: continuous.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>Models…</th>
+<th>Parameters</th>
+<th>Mean</th>
+<th>Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bernoulli</td>
+<td>one yes/no trial (click or not)</td>
+<td><span class="arithmatex">\(p\)</span></td>
+<td><span class="arithmatex">\(p\)</span></td>
+<td><span class="arithmatex">\(p(1-p)\)</span></td>
+</tr>
+<tr>
+<td>Binomial</td>
+<td>number of successes in <span class="arithmatex">\(n\)</span> trials</td>
+<td><span class="arithmatex">\(n, p\)</span></td>
+<td><span class="arithmatex">\(np\)</span></td>
+<td><span class="arithmatex">\(np(1-p)\)</span></td>
+</tr>
+<tr>
+<td>Categorical</td>
+<td>one roll of a <span class="arithmatex">\(K\)</span>-sided die (a word chosen by an LLM)</td>
+<td><span class="arithmatex">\(p_1..p_K\)</span></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Poisson</td>
+<td>counts of rare events per interval (calls per hour)</td>
+<td><span class="arithmatex">\(\lambda\)</span></td>
+<td><span class="arithmatex">\(\lambda\)</span></td>
+<td><span class="arithmatex">\(\lambda\)</span></td>
+</tr>
+<tr>
+<td>Uniform</td>
+<td>"anything in <span class="arithmatex">\([a,b]\)</span> equally likely"</td>
+<td><span class="arithmatex">\(a, b\)</span></td>
+<td><span class="arithmatex">\(\frac{a+b}{2}\)</span></td>
+<td><span class="arithmatex">\(\frac{(b-a)^2}{12}\)</span></td>
+</tr>
+<tr>
+<td>Normal (Gaussian)</td>
+<td>sums of many small effects (heights, errors)</td>
+<td><span class="arithmatex">\(\mu, \sigma\)</span></td>
+<td><span class="arithmatex">\(\mu\)</span></td>
+<td><span class="arithmatex">\(\sigma^2\)</span></td>
+</tr>
+<tr>
+<td>Exponential</td>
+<td>waiting time between random events</td>
+<td><span class="arithmatex">\(\lambda\)</span></td>
+<td><span class="arithmatex">\(1/\lambda\)</span></td>
+<td><span class="arithmatex">\(1/\lambda^2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>normal distribution</strong> deserves special attention:</p>
+<div class="arithmatex">\[p(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).\]</div>
+<p>It is symmetric and bell-shaped, centred on the mean <span class="arithmatex">\(\mu\)</span>, with spread set by the standard deviation <span class="arithmatex">\(\sigma\)</span>. Linear regression assumes errors are normal (Chapter 7); Gaussian Discriminant Analysis and Gaussian mixtures assume each class or cluster is normal (Chapters 12, 18); and weights in neural networks are initialised from normal distributions. The <strong>standard normal</strong> has <span class="arithmatex">\(\mu=0,\sigma=1\)</span>, and converting a value to it, <span class="arithmatex">\(z = (x-\mu)/\sigma\)</span>, is called a <strong>z-score</strong>, the basis of <em>standardisation</em> in preprocessing (Chapter 5).</p>
+<figure class="fig" id="fig-f02_normal_rule"><img src="figs/f02_normal_rule.svg" loading="lazy" decoding="async" alt="For any normal distribution, about 68% of values fall within one standard deviation of the mean, 95% within two and 99.7% within three. Values beyond three standard deviations are often treated as outliers."><figcaption><b>Figure 2.13</b> For any normal distribution, about 68% of values fall within one standard deviation of the mean, 95% within two and 99.7% within three. Values beyond three standard deviations are often treated as outliers.</figcaption></figure>
+
+<h3>Expectation, variance and covariance</h3>
+<p>The <strong>expected value</strong> (mean) is the probability-weighted average: <span class="arithmatex">\(\mathbb{E}[X] = \sum_k k\,P(X=k)\)</span> or <span class="arithmatex">\(\int x\,p(x)\,dx\)</span>. Expectation is linear: <span class="arithmatex">\(\mathbb{E}[aX+bY] = a\mathbb{E}[X]+b\mathbb{E}[Y]\)</span> always, even for dependent variables.</p>
+<p>The <strong>variance</strong> measures spread around the mean: <span class="arithmatex">\(\operatorname{Var}(X) = \mathbb{E}[(X-\mu)^2] = \mathbb{E}[X^2]-\mu^2\)</span>. The <strong>standard deviation</strong> <span class="arithmatex">\(\sigma = \sqrt{\operatorname{Var}(X)}\)</span> is in the same units as <span class="arithmatex">\(X\)</span>.</p>
+<p><strong>Covariance</strong> measures whether two variables move together: <span class="arithmatex">\(\operatorname{Cov}(X,Y) = \mathbb{E}[(X-\mu_X)(Y-\mu_Y)]\)</span>. Positive means they rise together; negative means one rises as the other falls. For a vector of features, all pairwise covariances form the <strong>covariance matrix</strong> <span class="arithmatex">\(\boldsymbol\Sigma\)</span>, symmetric with variances on the diagonal. It is the matrix whose eigenvectors PCA finds.</p>
+<h3>Joint, marginal and conditional distributions</h3>
+<p>With two variables, the <strong>joint</strong> distribution <span class="arithmatex">\(p(x,y)\)</span> gives the probability of each combination. Summing (or integrating) out one variable gives the <strong>marginal</strong>: <span class="arithmatex">\(p(x) = \sum_y p(x,y)\)</span>. Dividing the joint by a marginal gives the <strong>conditional</strong>: <span class="arithmatex">\(p(y\mid x) = p(x,y)/p(x)\)</span>. Supervised learning is often framed as estimating <span class="arithmatex">\(p(y\mid\mathbf{x})\)</span>, the distribution of the label given the features. <em>Discriminative</em> models learn <span class="arithmatex">\(p(y\mid\mathbf{x})\)</span> directly; <em>generative</em> models learn <span class="arithmatex">\(p(\mathbf{x}\mid y)\)</span> and <span class="arithmatex">\(p(y)\)</span> and then apply Bayes (Chapter 12).</p>
+<h3>Maximum likelihood estimation</h3>
+<p>Suppose you flip a coin 10 times and see 7 heads. What is your best estimate of <span class="arithmatex">\(p\)</span>, the probability of heads? The <strong>likelihood</strong> of the data for a given <span class="arithmatex">\(p\)</span> is <span class="arithmatex">\(L(p) = p^7(1-p)^3\)</span>. <strong>Maximum likelihood estimation (MLE)</strong> picks the <span class="arithmatex">\(p\)</span> that makes the observed data most probable. Because logs turn products into sums and don't change where the maximum is, we maximise the <strong>log-likelihood</strong> <span class="arithmatex">\(\ell(p) = 7\ln p + 3\ln(1-p)\)</span>. Setting <span class="arithmatex">\(\ell'(p) = 7/p - 3/(1-p) = 0\)</span> gives <span class="arithmatex">\(p = 0.7\)</span>, the obvious answer, now with a principled justification.</p>
+<div class="admonition intuition">
+<p class="admonition-title">MLE is the secret behind most loss functions</p>
+<p>Assume Gaussian noise and maximise likelihood: you get <strong>mean squared error</strong> (linear regression). Assume Bernoulli labels: you get <strong>log loss / binary cross-entropy</strong> (logistic regression). Assume a categorical distribution over the next word: you get the <strong>cross-entropy loss used to train every LLM</strong>. CS229 derives all of these from one recipe, which we'll follow in Chapters 7 and 10.</p>
+</div>
+<h2 id="c2-s5"><span class="secnum">2.5</span> Statistics: describing data and drawing conclusions</h2>
+<p>Probability goes from a known model to data ("if the coin is fair, how likely are 7 heads?"). Statistics goes the other way, from data to conclusions about the model ("I saw 7 heads; is the coin fair?").</p>
+<h3>Descriptive statistics</h3>
+<ul>
+<li><strong>Central tendency:</strong> the <strong>mean</strong> (average) is sensitive to outliers; the <strong>median</strong> (middle value when sorted) is robust to them; the <strong>mode</strong> is the most frequent value. Salaries are a classic case where mean ≫ median because a few huge values pull the mean up.</li>
+<li><strong>Spread:</strong> <strong>range</strong> (max − min), <strong>variance</strong> and <strong>standard deviation</strong>, and the <strong>interquartile range</strong> IQR = Q3 − Q1, where Q1 and Q3 are the 25th and 75th <strong>percentiles</strong>. IQR is robust to outliers and is used to detect them (Chapter 5).</li>
+<li><strong>Shape:</strong> <strong>skewness</strong> measures asymmetry (a long right tail means positive skew, common for incomes and prices); <strong>kurtosis</strong> measures how heavy the tails are.</li>
+</ul>
+<p>The <em>sample</em> variance divides by <span class="arithmatex">\(m-1\)</span> instead of <span class="arithmatex">\(m\)</span> (Bessel's correction) because the sample mean is itself estimated from the same data, which makes the raw spread look slightly too small.</p>
+<h3>Samples, populations and the Central Limit Theorem</h3>
+<p>We almost never see the whole <strong>population</strong>; we see a <strong>sample</strong> and estimate population quantities (<em>parameters</em>) from sample quantities (<em>statistics</em>). The magic that makes this work is the <strong>Central Limit Theorem (CLT)</strong>: whatever the shape of the population, the <em>average</em> of a large enough random sample is approximately normally distributed around the true mean, with standard deviation <span class="arithmatex">\(\sigma/\sqrt{n}\)</span>, called the <strong>standard error</strong>.</p>
+<figure class="fig" id="fig-f02_clt"><img src="figs/f02_clt.svg" loading="lazy" decoding="async" alt="The Central Limit Theorem in action. The population is heavily skewed, yet averages of samples become more and more bell-shaped (and narrower) as the sample size n grows."><figcaption><b>Figure 2.14</b> The Central Limit Theorem in action. The population is heavily skewed, yet averages of samples become more and more bell-shaped (and narrower) as the sample size n grows.</figcaption></figure>
+
+<h3>Confidence intervals and hypothesis tests</h3>
+<p>A <strong>95% confidence interval</strong> for a mean is roughly <span class="arithmatex">\(\bar{x}\pm1.96\,\frac{s}{\sqrt{n}}\)</span>. Its correct interpretation: if you repeated the whole sampling procedure many times, 95% of the intervals built this way would contain the true mean.</p>
+<p><strong>Hypothesis testing</strong> asks whether an observed effect could plausibly be due to chance:</p>
+<ol>
+<li>State a <strong>null hypothesis</strong> <span class="arithmatex">\(H_0\)</span> (no effect: "the new website design has the same conversion rate") and an <strong>alternative</strong> <span class="arithmatex">\(H_1\)</span>.</li>
+<li>Compute a <strong>test statistic</strong> from the data.</li>
+<li>Compute the <strong>p-value</strong>: the probability of seeing a result at least this extreme <em>if <span class="arithmatex">\(H_0\)</span> were true</em>.</li>
+<li>If the p-value is below a pre-chosen <strong>significance level</strong> <span class="arithmatex">\(\alpha\)</span> (often 0.05), reject <span class="arithmatex">\(H_0\)</span>.</li>
+</ol>
+<p>Two errors are possible: a <strong>Type I error</strong> (false positive: rejecting a true <span class="arithmatex">\(H_0\)</span>, probability <span class="arithmatex">\(\alpha\)</span>) and a <strong>Type II error</strong> (false negative: missing a real effect). The <strong>power</strong> of a test is the probability of detecting a real effect.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Use it to…</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>z-test / t-test</td>
+<td>compare a mean to a value, or two means</td>
+<td>Is average delivery time different after the change?</td>
+</tr>
+<tr>
+<td>Paired t-test</td>
+<td>compare before/after on the same subjects</td>
+<td>Model A vs model B errors on the same test cases</td>
+</tr>
+<tr>
+<td>Chi-square test</td>
+<td>test independence of two categorical variables</td>
+<td>Is churn related to subscription plan?</td>
+</tr>
+<tr>
+<td>ANOVA</td>
+<td>compare means of 3+ groups</td>
+<td>Do three marketing campaigns differ in spend?</td>
+</tr>
+<tr>
+<td>Mann–Whitney U</td>
+<td>compare two groups without assuming normality</td>
+<td>Skewed revenue per user</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition pitfall">
+<p class="admonition-title">What a p-value is NOT</p>
+<p>A p-value of 0.03 does <strong>not</strong> mean "there is a 3% chance the null hypothesis is true", and it says nothing about how <em>big</em> or important the effect is. With huge samples, tiny useless effects become "significant". Always report effect sizes and confidence intervals too. And if you test 20 hypotheses at <span class="arithmatex">\(\alpha = 0.05\)</span>, expect one false positive by luck alone.</p>
+</div>
+<h3>Correlation is not causation</h3>
+<p>The <strong>Pearson correlation coefficient</strong> is covariance rescaled to lie between −1 and +1:</p>
+<div class="arithmatex">\[r = \frac{\operatorname{Cov}(X,Y)}{\sigma_X\sigma_Y}.\]</div>
+<p><span class="arithmatex">\(r=+1\)</span> is a perfect increasing line, <span class="arithmatex">\(r=-1\)</span> a perfect decreasing line, <span class="arithmatex">\(r=0\)</span> no <em>linear</em> relationship. <strong>Spearman's</strong> correlation does the same on ranks and catches any monotonic relationship.</p>
+<figure class="fig" id="fig-f02_correlation"><img src="figs/f02_correlation.svg" loading="lazy" decoding="async" alt="Scatter plots with different correlations. The last panel has a perfect (curved) relationship but correlation near zero: r only measures linear association."><figcaption><b>Figure 2.15</b> Scatter plots with different correlations. The last panel has a perfect (curved) relationship but correlation near zero: r only measures linear association.</figcaption></figure>
+
+<p>Ice-cream sales and drownings are positively correlated, but ice cream doesn't cause drowning; hot weather drives both. A hidden common cause like this is called a <strong>confounder</strong>. Predictive models happily exploit correlations, which is fine for prediction but dangerous if you use the model to decide <em>interventions</em>. Causal questions need experiments (A/B tests) or causal-inference methods.</p>
+<h2 id="c2-s6"><span class="secnum">2.6</span> Information theory: measuring surprise</h2>
+<p>Information theory, founded by Claude Shannon in 1948, provides the loss functions used to train classifiers and language models.</p>
+<h3>Entropy</h3>
+<p>The <strong>information</strong> (surprise) of an event with probability <span class="arithmatex">\(p\)</span> is <span class="arithmatex">\(-\log p\)</span>: rare events are surprising, certain events carry no information. <strong>Entropy</strong> is the average surprise of a distribution:</p>
+<div class="arithmatex">\[H(P) = -\sum_k p_k\log p_k .\]</div>
+<p>With <span class="arithmatex">\(\log_2\)</span> it is measured in bits. A fair coin has entropy 1 bit; a coin that always lands heads has entropy 0. Decision trees use entropy to choose splits that make groups "purer" (Chapter 15).</p>
+<h3>Cross-entropy and KL divergence</h3>
+<p>If the true distribution is <span class="arithmatex">\(P\)</span> but you use a model <span class="arithmatex">\(Q\)</span> to encode or predict it, your average surprise is the <strong>cross-entropy</strong>:</p>
+<div class="arithmatex">\[H(P,Q) = -\sum_k p_k\log q_k .\]</div>
+<p>For classification, <span class="arithmatex">\(P\)</span> is the one-hot true label (all probability on the correct class <span class="arithmatex">\(c\)</span>), so cross-entropy simplifies to <span class="arithmatex">\(-\log q_c\)</span>: <em>minus the log of the probability the model gave the right answer</em>. Give the right class probability 0.9 and the loss is 0.105; give it 0.01 and the loss is 4.6. Confident mistakes are punished hard.</p>
+<p>The extra surprise caused by using <span class="arithmatex">\(Q\)</span> instead of <span class="arithmatex">\(P\)</span> is the <strong>Kullback–Leibler (KL) divergence</strong>:</p>
+<div class="arithmatex">\[D_{\mathrm{KL}}(P\,\|\,Q) = \sum_k p_k\log\frac{p_k}{q_k} = H(P,Q) - H(P) \;\ge 0 .\]</div>
+<p>It is zero only when <span class="arithmatex">\(Q = P\)</span>, and it is not symmetric. KL divergence appears in variational autoencoders (Chapter 31), in t-SNE (Chapter 17), in knowledge distillation, and in RLHF, where it stops a fine-tuned LLM from drifting too far from its original behaviour (Chapter 30).</p>
+<figure class="fig" id="fig-f02_entropy"><img src="figs/f02_entropy.svg" loading="lazy" decoding="async" alt="Left: entropy is highest when outcomes are equally likely. Right: the binary cross-entropy loss. Predicting 0.01 for the true class costs far more than predicting 0.4."><figcaption><b>Figure 2.16</b> Left: entropy is highest when outcomes are equally likely. Right: the binary cross-entropy loss. Predicting 0.01 for the true class costs far more than predicting 0.4.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">Why LLM training loss is a cross-entropy</p>
+<p>A language model reads "The cat sat on the" and outputs a probability for every word in its vocabulary. If the next word in the training text is "mat" and the model gave "mat" probability 0.25, the loss for this position is <span class="arithmatex">\(-\ln 0.25 = 1.39\)</span>. Averaged over trillions of positions, training minimises exactly this number. The exponential of the average loss is called <strong>perplexity</strong>: a perplexity of 10 means the model is, on average, as uncertain as if it were choosing uniformly among 10 words.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Vectors</strong> are lists of numbers (points/arrows); <strong>matrices</strong> are tables that transform space. The <strong>dot product</strong> measures alignment and is the basic computation of linear models, neurons and attention.</li>
+<li><strong>Norms</strong> measure length (L2 = straight line, L1 = city blocks). <strong>Cosine similarity</strong> compares directions.</li>
+<li><strong>Eigenvectors</strong> are directions a matrix only stretches; PCA keeps the covariance matrix's top eigenvectors.</li>
+<li>The <strong>derivative</strong> is a slope; the <strong>gradient</strong> collects partial derivatives and points uphill; <strong>gradient descent</strong> steps against it. The <strong>chain rule</strong> multiplies local slopes and powers backpropagation.</li>
+<li><strong>Bayes' theorem</strong>: posterior ∝ likelihood × prior. Watch base rates.</li>
+<li>Know the <strong>normal</strong>, Bernoulli, binomial, categorical and Poisson distributions. <strong>MLE</strong> chooses parameters that make the data most probable, and it generates MSE and cross-entropy losses.</li>
+<li>Describe data with mean/median, standard deviation/IQR and skew. The <strong>CLT</strong> makes sample means approximately normal. Use p-values carefully; correlation ≠ causation.</li>
+<li><strong>Entropy</strong> measures uncertainty; <strong>cross-entropy</strong> is the classification and LLM loss; <strong>KL divergence</strong> measures how far one distribution is from another.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>What is the shape of <span class="arithmatex">\(\mathbf{X}\boldsymbol\theta\)</span> if <span class="arithmatex">\(\mathbf{X}\)</span> is <span class="arithmatex">\(500\times8\)</span> and <span class="arithmatex">\(\boldsymbol\theta\)</span> is <span class="arithmatex">\(8\times1\)</span>? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 500×1, one prediction per instance.</span></li>
+<li>Two embedding vectors have cosine similarity 0. What does that mean? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: they are perpendicular, i.e. unrelated directions.</span></li>
+<li>Differentiate <span class="arithmatex">\(J(\theta) = (2\theta - 4)^2\)</span> and find its minimum. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: <span class="arithmatex">\(J' = 4(2\theta-4) = 0 \Rightarrow \theta = 2\)</span>.</span></li>
+<li>A model gives the true class probability 0.5. What is the cross-entropy loss (natural log)? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: <span class="arithmatex">\(-\ln0.5 \approx 0.693\)</span>.</span></li>
+<li>Why is the median preferred over the mean for house prices? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: house prices are right-skewed with extreme values; the median is robust to them.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain Bayes' theorem with an example."</em> Use the medical-test example and emphasise the base rate.</li>
+<li><em>"What is a p-value?"</em> The probability of data at least this extreme if the null hypothesis is true, not the probability the null is true.</li>
+<li><em>"Why do we use log-likelihood instead of likelihood?"</em> Products of many small probabilities underflow to zero; logs turn them into sums, which are numerically stable and easier to differentiate, without moving the maximum.</li>
+<li><em>"What is the difference between covariance and correlation?"</em> Correlation is covariance normalised by both standard deviations, so it is unit-free and lies in [−1, 1].</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Built from Stanford CS229 Lecture 2 and the linear-algebra/probability review sessions; CampusX <em>100 Days of ML</em> (descriptive statistics, distributions, Bayes and the statistics primers used before EDA); 3Blue1Brown's visual intuition for vectors, matrices and gradients; Géron Chapter 4 (gradients) and the information-theory sidebar on entropy and cross-entropy; Alammar &amp; Grootendorst Chapter 3 (probability distributions over tokens).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-01.html"><small>← Previous</small><b>Chapter 1: What Is Machine Learning?</b></a><a class="nx" href="ch-03.html"><small>Next →</small><b>Chapter 3: Your Toolkit and an End-to-End Project</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

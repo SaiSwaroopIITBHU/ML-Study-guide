@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6: Feature Engineering and Feature Selection · ML Field Guide</title>
+<meta name="description" content="Chapter 6 of the ML Field Guide: Feature Engineering and Feature Selection. Giving your model better things to look at">
+<meta property="og:title" content="Chapter 6: Feature Engineering and Feature Selection · ML Field Guide"><meta property="og:description" content="Chapter 6 of the ML Field Guide: Feature Engineering and Feature Selection. Giving your model better things to look at"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#43AA8B" data-id="ch-06" data-title="Chapter 6: Feature Engineering and Feature Selection">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part II · Data: The Unglamorous 80%</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>6</b></div>
+<div class="opmain"><h1>Feature Engineering and Feature Selection</h1><p class="opsub">Giving your model better things to look at</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#43AA8B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#43AA8B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"A model is only as smart as the features you feed it. I once tried to predict cricket scores from the umpire's shoe size. Do not recommend."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Build new features from ratios, interactions, polynomials, dates, aggregations, text and locations</li><li>Encode cyclical quantities like hours and months properly</li><li>Extract compact features with clustering similarity, PCA and embeddings</li><li>Select features with filter, wrapper and embedded methods</li><li>Measure feature importance with permutation importance, partial dependence and SHAP</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c6-s1">6.1 What feature engineering is</a><a href="#c6-s2">6.2 Feature construction: creating new features</a><a href="#c6-s3">6.3 Feature extraction: compressing information</a><a href="#c6-s4">6.4 Feature selection: keeping what helps</a><a href="#c6-s5">6.5 Understanding what your model uses</a><a href="#c6-s6">6.6 Feature engineering inside pipelines</a></nav>
+<div class="prose"><h2 id="c6-s1"><span class="secnum">6.1</span> What feature engineering is</h2>
+<p>Andrew Ng once summarised applied machine learning as "basically feature engineering". <strong>Features</strong> are the inputs a model sees. <strong>Feature engineering</strong> is everything you do to make those inputs as informative as possible: creating new ones, transforming existing ones, compressing many into a few, and selecting the best subset.</p>
+<figure class="fig" id="fig-f06_overview"><img src="figs/f06_overview.svg" loading="lazy" decoding="async" alt="The four activities of feature engineering. Chapter 5 covered transformations; this chapter covers the other three."><figcaption><b>Figure 6.1</b> The four activities of feature engineering. Chapter 5 covered transformations; this chapter covers the other three.</figcaption></figure>
+
+<p>Why does it matter so much, given that powerful models can learn complicated functions? Because good features make the pattern <strong>easier to learn</strong>: a simpler model will do, less data is needed, training is faster, and the result is more interpretable and robust. Deep learning automates feature learning for images, audio and text, but for tabular data (still the bulk of industry ML) human-designed features regularly beat fancier algorithms.</p>
+<h2 id="c6-s2"><span class="secnum">6.2</span> Feature construction: creating new features</h2>
+<h3>Ratios and differences</h3>
+<p>Raw totals often hide the real signal. Dividing by a sensible denominator removes the effect of size. In the housing data, total rooms in a district says little, but rooms per household says a lot.</p>
+<figure class="fig" id="fig-f06_ratio"><img src="figs/f06_ratio.svg" loading="lazy" decoding="async" alt="A ratio feature can be far more predictive than the raw counts it was built from."><figcaption><b>Figure 6.2</b> A ratio feature can be far more predictive than the raw counts it was built from.</figcaption></figure>
+
+<p>Common examples: price per square foot, debt-to-income ratio, clicks per impression (click-through rate), revenue per customer, goals per match, BMI (weight / height²), time between two events (days since last purchase), difference between two readings (temperature change).</p>
+<h3>Interactions</h3>
+<p>Two features <strong>interact</strong> when the effect of one depends on the value of the other. A discount might boost sales a lot on weekends and barely on weekdays. A linear model can't capture this from the two features separately; give it their product <span class="arithmatex">\(x_1 \times x_2\)</span> and it can.</p>
+<figure class="fig" id="fig-f06_interaction"><img src="figs/f06_interaction.svg" loading="lazy" decoding="async" alt="An interaction effect. If discounts helped equally on all days, the two lines would be parallel."><figcaption><b>Figure 6.3</b> An interaction effect. If discounts helped equally on all days, the two lines would be parallel.</figcaption></figure>
+
+<h3>Polynomial features</h3>
+<p>Adding powers and products of features (<span class="arithmatex">\(x_1^2\)</span>, <span class="arithmatex">\(x_1x_2\)</span>, <span class="arithmatex">\(x_2^2\)</span>, …) lets a linear model fit curves and curved decision boundaries. This idea, lifting data into a higher-dimensional space where it becomes linearly separable, returns in SVM kernels (Chapter 14) and is, in a sense, what the hidden layers of a neural network learn automatically.</p>
+<figure class="fig" id="fig-f06_poly_lift"><img src="figs/f06_poly_lift.svg" loading="lazy" decoding="async" alt="In one dimension, the red points sit on both sides of the blue ones. Adding x² as a second feature makes a straight line enough to separate them."><figcaption><b>Figure 6.4</b> In one dimension, the red points sit on both sides of the blue ones. Adding x² as a second feature makes a straight line enough to separate them.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolynomialFeatures</span>
+<span class="n">poly</span> <span class="o">=</span> <span class="n">PolynomialFeatures</span><span class="p">(</span><span class="n">degree</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">include_bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">poly</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">([[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>      <span class="c1"># -&gt; [[2, 3, 4, 6, 9]] = x1, x2, x1², x1·x2, x2²</span>
+</code></pre></div>
+
+<p>The number of features grows quickly: degree <span class="arithmatex">\(d\)</span> with <span class="arithmatex">\(n\)</span> features creates <span class="arithmatex">\(\binom{n+d}{d}\)</span> columns, so 100 features at degree 3 gives over 170,000. Use with regularisation and care.</p>
+<h3>Date and time features</h3>
+<p>A timestamp is a goldmine: year, month, day of month, day of week, hour, minute, week of year, quarter, is_weekend, is_holiday, is_month_end, season, time since a reference date (account age), time until an event (days to festival).</p>
+<p>Some of these are <strong>cyclical</strong>: hour 23 is next to hour 0, and December is next to January. Encoding hour as 0–23 tells a model they are maximally far apart. The fix is to place them on a circle with two features:</p>
+<div class="arithmatex">\[\text{hour}_{\sin} = \sin\!\left(\frac{2\pi\cdot\text{hour}}{24}\right), \qquad \text{hour}_{\cos} = \cos\!\left(\frac{2\pi\cdot\text{hour}}{24}\right).\]</div>
+<figure class="fig" id="fig-f06_cyclical"><img src="figs/f06_cyclical.svg" loading="lazy" decoding="async" alt="Cyclical encoding puts hours on a clock face, so 23:00 and 00:00 end up neighbours."><figcaption><b>Figure 6.5</b> Cyclical encoding puts hours on a clock face, so 23:00 and 00:00 end up neighbours.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">df</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"date"</span><span class="p">])</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"dow"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">dayofweek</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"is_weekend"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"dow"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">5</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"month_sin"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">df</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"month_cos"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">df</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">month</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"days_since_signup"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="o">-</span> <span class="n">df</span><span class="p">[</span><span class="s2">"signup_date"</span><span class="p">])</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span>
+</code></pre></div>
+
+<h3>Aggregations over groups</h3>
+<p>When your data has several rows per entity (transactions per customer, readings per machine, orders per shop), summarise them with <code>groupby</code>: counts, sums, means, standard deviations, minimum, maximum, most recent value, trends. These often become the most important features in fraud, churn and recommendation models.</p>
+<figure class="fig" id="fig-f06_aggregate"><img src="figs/f06_aggregate.svg" loading="lazy" decoding="async" alt="Turning a transaction log into one row per customer with aggregate features."><figcaption><b>Figure 6.6</b> Turning a transaction log into one row per customer with aggregate features.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">agg</span> <span class="o">=</span> <span class="n">tx</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)[</span><span class="s2">"amount"</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"count"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">,</span> <span class="s2">"std"</span><span class="p">])</span>
+<span class="n">agg</span><span class="p">[</span><span class="s2">"days_since_last"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">today</span> <span class="o">-</span> <span class="n">tx</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">days</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Aggregations can leak the future</p>
+<p>When predicting an event at time t, aggregate only over data available <em>before</em> t. "Average spend over the customer's whole history" includes purchases made after the prediction moment if you're careless.</p>
+</div>
+<h3>Splitting and parsing mixed variables</h3>
+<p>Some columns pack several pieces of information together. Titanic cabin "C85" holds a deck letter (C) and a number; a ticket like "PC 17599" has a prefix; a name contains a title ("Mrs."); an address contains a city and PIN code; a product code may encode category and size. Extract the parts:</p>
+<div class="hl"><pre><span></span><code><span class="n">df</span><span class="p">[</span><span class="s2">"deck"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Cabin"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                                   <span class="c1"># 'C'</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Name"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="sa">r</span><span class="s2">",\s*([^\.]+)\."</span><span class="p">)</span>            <span class="c1"># 'Mrs'</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"family_size"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"SibSp"</span><span class="p">]</span> <span class="o">+</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Parch"</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"is_alone"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"family_size"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Location features</h3>
+<p>Latitude and longitude as raw numbers can be learned by trees, but derived features are often much stronger: distance to the city centre, to the nearest metro station or to the coast (use the <strong>haversine</strong> formula for great-circle distance), cluster IDs of locations, or density of shops nearby.</p>
+<h3>Simple text features</h3>
+<p>Before reaching for language models (Part VI), simple features can go a long way: text length, word count, number of capital letters, exclamation marks, presence of keywords, sentiment scores. The classic way to turn text into many numeric features is the <strong>bag of words</strong>: one column per vocabulary word, counting occurrences. <strong>TF-IDF</strong> reweights counts so that words frequent in one document but rare overall get more weight: <span class="arithmatex">\(\text{tfidf}(w,d) = \text{tf}(w,d)\times\log\frac{N}{\text{df}(w)}\)</span>, where <span class="arithmatex">\(N\)</span> is the number of documents and df is the number of documents containing <span class="arithmatex">\(w\)</span>.</p>
+<figure class="fig" id="fig-f06_bow"><img src="figs/f06_bow.svg" loading="lazy" decoding="async" alt="Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 26 shows how embeddings fix this."><figcaption><b>Figure 6.7</b> Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 26 shows how embeddings fix this.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span><span class="p">,</span> <span class="n">TfidfVectorizer</span>
+<span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">lowercase</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stop_words</span><span class="o">=</span><span class="s2">"english"</span><span class="p">,</span> <span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c6-s3"><span class="secnum">6.3</span> Feature extraction: compressing information</h2>
+<p><strong>Feature extraction</strong> derives a smaller set of informative features from many raw ones.</p>
+<ul>
+<li><strong>Similarity features:</strong> measure how close each instance is to some landmarks. A Gaussian <strong>radial basis function (RBF)</strong> feature <span class="arithmatex">\(\exp(-\gamma\,\|\mathbf{x}-\mathbf{c}\|^2)\)</span> is 1 at the landmark <span class="arithmatex">\(\mathbf{c}\)</span> and decays with distance. Using k-means cluster centres as landmarks gives a compact, non-linear representation (Géron uses exactly this for housing locations).</li>
+<li><strong>PCA</strong> and other dimensionality reduction (Chapter 17) compress correlated features into a few uncorrelated components.</li>
+<li><strong>Embeddings</strong> from neural networks turn text, images, users or products into dense vectors (Chapter 26); you can feed these to any model.</li>
+</ul>
+<figure class="fig" id="fig-f06_rbf"><img src="figs/f06_rbf.svg" loading="lazy" decoding="async" alt="An RBF similarity feature centred on age 35. Larger γ makes the bump narrower."><figcaption><b>Figure 6.8</b> An RBF similarity feature centred on age 35. Larger γ makes the bump narrower.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">rbf_kernel</span>
+<span class="n">age_simil_35</span> <span class="o">=</span> <span class="n">rbf_kernel</span><span class="p">(</span><span class="n">df</span><span class="p">[[</span><span class="s2">"age"</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">35</span><span class="p">]],</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c6-s4"><span class="secnum">6.4</span> Feature selection: keeping what helps</h2>
+<p>Why throw features away? Because irrelevant and redundant features:</p>
+<ul>
+<li><strong>increase overfitting</strong> (the model can find spurious patterns in noise columns);</li>
+<li>suffer from the <strong>curse of dimensionality</strong> (in high dimensions data becomes sparse and distances lose meaning; Chapter 17);</li>
+<li><strong>slow down</strong> training and inference and cost money to collect and store;</li>
+<li>make models <strong>harder to explain</strong>.</li>
+</ul>
+<p>There are three families of selection methods.</p>
+<figure class="fig" id="fig-f06_selection_types"><img src="figs/f06_selection_types.svg" loading="lazy" decoding="async" alt="Filter, wrapper and embedded feature selection."><figcaption><b>Figure 6.9</b> Filter, wrapper and embedded feature selection.</figcaption></figure>
+
+<h3>Filter methods</h3>
+<p>Score each feature on its own using a statistic, then keep the best. They're fast and model-agnostic but ignore interactions between features.</p>
+<ul>
+<li><strong>Variance threshold:</strong> drop constant or nearly constant features.</li>
+<li><strong>Correlation:</strong> drop one of each pair of highly correlated features (|r| &gt; 0.9); rank features by correlation with the target (linear relationships only).</li>
+<li><strong>ANOVA F-test</strong> (numerical feature, categorical target): do the class means of this feature differ?</li>
+<li><strong>Chi-square test</strong> (categorical/count feature, categorical target): is the feature independent of the target?</li>
+<li><strong>Mutual information (MI):</strong> how much knowing the feature reduces uncertainty about the target. MI catches any kind of dependency, including non-linear ones that correlation misses.</li>
+</ul>
+<figure class="fig" id="fig-f06_mutual_info"><img src="figs/f06_mutual_info.svg" loading="lazy" decoding="async" alt="Correlation only sees straight lines; mutual information also detects the U-shaped relationship, and correctly gives near zero to noise."><figcaption><b>Figure 6.10</b> Correlation only sees straight lines; mutual information also detects the U-shaped relationship, and correctly gives near zero to noise.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_selection</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">VarianceThreshold</span><span class="p">,</span> <span class="n">SelectKBest</span><span class="p">,</span>
+                                       <span class="n">f_classif</span><span class="p">,</span> <span class="n">chi2</span><span class="p">,</span> <span class="n">mutual_info_classif</span><span class="p">)</span>
+<span class="n">VarianceThreshold</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">SelectKBest</span><span class="p">(</span><span class="n">mutual_info_classif</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span><span class="o">.</span><span class="n">get_support</span><span class="p">()</span>
+</code></pre></div>
+
+<h3>Wrapper methods</h3>
+<p>Train a model on different subsets of features and keep the subset with the best validation score. They account for interactions but are expensive.</p>
+<ul>
+<li><strong>Forward selection:</strong> start with no features; at each step add the one that improves the CV score most; stop when nothing helps.</li>
+<li><strong>Backward elimination:</strong> start with all features; repeatedly remove the least useful one.</li>
+<li><strong>Recursive Feature Elimination (RFE):</strong> fit a model, drop the features with the smallest importance or coefficients, refit, repeat. <code>RFECV</code> chooses the number of features by cross-validation.</li>
+<li><strong>Exhaustive search:</strong> try every subset; only feasible for a handful of features (<span class="arithmatex">\(2^n\)</span> subsets).</li>
+</ul>
+<figure class="fig" id="fig-f06_forward"><img src="figs/f06_forward.svg" loading="lazy" decoding="async" alt="A forward-selection curve. Scores rise quickly, plateau, then dip as noise features start to cause overfitting."><figcaption><b>Figure 6.11</b> A forward-selection curve. Scores rise quickly, plateau, then dip as noise features start to cause overfitting.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">SequentialFeatureSelector</span><span class="p">,</span> <span class="n">RFECV</span>
+<span class="n">sfs</span> <span class="o">=</span> <span class="n">SequentialFeatureSelector</span><span class="p">(</span><span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">),</span>
+                                <span class="n">n_features_to_select</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">direction</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">rfe</span> <span class="o">=</span> <span class="n">RFECV</span><span class="p">(</span><span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">200</span><span class="p">),</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Embedded methods</h3>
+<p>Some models select features as part of training:</p>
+<ul>
+<li><strong>Lasso (L1) regression</strong> drives the weights of unhelpful features to exactly zero (Chapter 9). <code>SelectFromModel(Lasso(alpha=...))</code> keeps the non-zero ones.</li>
+<li><strong>Tree-based models</strong> report feature importances (how much each feature reduces impurity across all splits). Handy, but biased towards high-cardinality and continuous features.</li>
+<li><strong>Regularised gradient boosting</strong> and neural networks with sparsity penalties.</li>
+</ul>
+<figure class="fig" id="fig-f06_lasso_path"><img src="figs/f06_lasso_path.svg" loading="lazy" decoding="async" alt="The Lasso path. As regularisation grows (moving left), coefficients shrink and drop to exactly zero one at a time; the features that survive longest are the most useful."><figcaption><b>Figure 6.12</b> The Lasso path. As regularisation grows (moving left), coefficients shrink and drop to exactly zero one at a time; the features that survive longest are the most useful.</figcaption></figure>
+
+<h2 id="c6-s5"><span class="secnum">6.5</span> Understanding what your model uses</h2>
+<p>Feature selection and model interpretation overlap. Three tools every practitioner should know:</p>
+<ul>
+<li><strong>Permutation importance:</strong> shuffle one feature's values in the validation set and measure how much the score drops. A big drop means the model relies on that feature. It works with any model and is computed on held-out data, so it's more trustworthy than impurity-based importances. Correlated features share importance, which can make each look less important than it is.</li>
+<li><strong>Partial dependence plots (PDP)</strong> show how the average prediction changes as one feature varies, holding the others at their observed values. <em>Individual conditional expectation (ICE)</em> curves do the same per instance.</li>
+<li><strong>SHAP values</strong> (SHapley Additive exPlanations) split each individual prediction into contributions from each feature, based on Shapley values from cooperative game theory. They give both local explanations ("this loan was rejected mainly because of high debt-to-income") and global importance.</li>
+</ul>
+<figure class="fig" id="fig-f06_perm_importance"><img src="figs/f06_perm_importance.svg" loading="lazy" decoding="async" alt="Left: permutation importance; a deliberately added random-noise column gets zero importance, a useful sanity check. Right: a partial dependence plot shows the shape of a feature&#x27;s effect."><figcaption><b>Figure 6.13</b> Left: permutation importance; a deliberately added random-noise column gets zero importance, a useful sanity check. Right: a partial dependence plot shows the shape of a feature's effect.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.inspection</span><span class="w"> </span><span class="kn">import</span> <span class="n">permutation_importance</span><span class="p">,</span> <span class="n">PartialDependenceDisplay</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">permutation_importance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X_val</span><span class="p">,</span> <span class="n">y_val</span><span class="p">,</span> <span class="n">n_repeats</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">PartialDependenceDisplay</span><span class="o">.</span><span class="n">from_estimator</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X_val</span><span class="p">,</span> <span class="p">[</span><span class="s2">"median_income"</span><span class="p">])</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shap</span>
+<span class="n">shap</span><span class="o">.</span><span class="n">TreeExplainer</span><span class="p">(</span><span class="n">xgb_model</span><span class="p">)</span><span class="o">.</span><span class="n">shap_values</span><span class="p">(</span><span class="n">X_val</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">The random-column trick</p>
+<p>Add a column of pure random numbers to your data before computing importances. Any real feature that scores below the random column is probably useless.</p>
+</div>
+<h2 id="c6-s6"><span class="secnum">6.6</span> Feature engineering inside pipelines</h2>
+<p>To keep everything reproducible and leak-free, put feature construction in the pipeline too. Stateless transformations (ratios, logs, date parts) can use <code>FunctionTransformer</code>; transformations that learn something (cluster centres, target encodings) should be classes with <code>fit</code> and <code>transform</code>.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseEstimator</span><span class="p">,</span> <span class="n">TransformerMixin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">rbf_kernel</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ClusterSimilarity</span><span class="p">(</span><span class="n">BaseEstimator</span><span class="p">,</span> <span class="n">TransformerMixin</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_clusters</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n_clusters</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">gamma</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">random_state</span> <span class="o">=</span> <span class="n">n_clusters</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">random_state</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kmeans_</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_clusters</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                              <span class="n">random_state</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">random_state</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">transform</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">rbf_kernel</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">kmeans_</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">gamma</span><span class="p">)</span>
+
+<span class="n">geo_features</span> <span class="o">=</span> <span class="n">ClusterSimilarity</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Now <code>n_clusters</code> and <code>gamma</code> can even be tuned by grid search like any hyperparameter.</p>
+<div class="admonition fun">
+<p class="admonition-title">Feature engineering, Kaggle edition</p>
+<p>Step 1: create 400 features. Step 2: feature importance says the best one is <code>customer_id</code>. Step 3: realise customer IDs were assigned in order of sign-up date, and your target is churn. Step 4: congratulations, you have accidentally engineered a time machine. (Always ask <em>why</em> a feature is important.)</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>Features matter more than algorithms for most tabular problems.</li>
+<li><strong>Construct</strong> features: ratios, differences, interactions, polynomials, date parts with <strong>cyclical sin/cos encoding</strong>, group <strong>aggregations</strong>, parsed sub-fields, distances, text counts and TF-IDF.</li>
+<li><strong>Extract</strong> compact features: RBF similarity to landmarks or cluster centres, PCA, embeddings.</li>
+<li><strong>Select</strong> features to reduce overfitting and cost: <strong>filter</strong> (variance, correlation, ANOVA, χ², mutual information), <strong>wrapper</strong> (forward, backward, RFE), <strong>embedded</strong> (Lasso, tree importances).</li>
+<li><strong>Interpret</strong> with permutation importance, partial dependence and SHAP; sanity-check with a random column.</li>
+<li>Keep feature engineering <strong>inside pipelines</strong> and avoid <strong>future leakage</strong> in aggregations.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>How would you encode "month" for a linear model? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: as sin(2π·month/12) and cos(2π·month/12), or one-hot if the effect is irregular.</span></li>
+<li>Why might correlation-based filtering miss a useful feature? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: correlation only captures linear relationships; a strong non-linear (e.g. U-shaped) dependency can have near-zero correlation.</span></li>
+<li>How does Lasso perform feature selection? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its L1 penalty drives some coefficients exactly to zero, removing those features.</span></li>
+<li>What is a risk of impurity-based tree importances? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: they are biased towards continuous and high-cardinality features and are computed on training data.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Give examples of features you engineered and why they helped."</em> Have one concrete story: e.g. recency/frequency/monetary aggregates for churn.</li>
+<li><em>"Filter vs wrapper vs embedded selection?"</em> Speed vs accuracy trade-off; filter ignores interactions; wrapper is costly; embedded is built into training.</li>
+<li><em>"How do you explain a model's prediction to a business user?"</em> SHAP waterfall for a single case, permutation importance and PDPs globally.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on CampusX <em>100 Days of ML</em> (feature construction and splitting, handling date-time and mixed variables, feature selection series: filter, wrapper and embedded methods, forward/backward selection, RFE); Géron Chapter 2 (attribute combinations, custom transformers, cluster-similarity features) and Chapter 4 (polynomial features); and scikit-learn's inspection tools.</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-05.html"><small>← Previous</small><b>Chapter 5: Data Preprocessing and Cleaning</b></a><a class="nx" href="ch-07.html"><small>Next →</small><b>Chapter 7: Linear Regression</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 18: Clustering, Gaussian Mixtures and Anomaly Detection · ML Field Guide</title>
+<meta name="description" content="Chapter 18 of the ML Field Guide: Clustering, Gaussian Mixtures and Anomaly Detection. Finding groups nobody told you about">
+<meta property="og:title" content="Chapter 18: Clustering, Gaussian Mixtures and Anomaly Detection · ML Field Guide"><meta property="og:description" content="Chapter 18 of the ML Field Guide: Clustering, Gaussian Mixtures and Anomaly Detection. Finding groups nobody told you about"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-18" data-title="Chapter 18: Clustering, Gaussian Mixtures and Anomaly Detection">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part IV · Unsupervised Learning &amp; Practical ML</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>18</b></div>
+<div class="opmain"><h1>Clustering, Gaussian Mixtures and Anomaly Detection</h1><p class="opsub">Finding groups nobody told you about</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"No labels? No problem. I'll sort these points into groups myself. I've decided there are five. Why five? Vibes. (Then we'll check with the silhouette score.)"</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain what clustering is used for, from segmentation to semi-supervised learning</li><li>Run K-means, understand inertia, k-means++ and mini-batch K-means, and choose k with the elbow and silhouette methods</li><li>Build hierarchical clusterings and read dendrograms</li><li>Use DBSCAN for arbitrary shapes and noise</li><li>Fit Gaussian mixtures with Expectation–Maximisation and choose k with BIC/AIC</li><li>Detect anomalies with density, Isolation Forest, LOF and One-Class SVM</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c18-s1">18.1 What clustering is for</a><a href="#c18-s2">18.2 K-means</a><a href="#c18-s3">18.3 Hierarchical clustering</a><a href="#c18-s4">18.4 DBSCAN</a><a href="#c18-s5">18.5 Gaussian Mixture Models</a><a href="#c18-s6">18.6 Anomaly and novelty detection</a><a href="#c18-s7">18.7 Evaluating clusterings</a></nav>
+<div class="prose"><h2 id="c18-s1"><span class="secnum">18.1</span> What clustering is for</h2>
+<p>Most of the world's data has no labels. <strong>Clustering</strong> is the task of identifying similar instances and assigning them to groups (<strong>clusters</strong>) without any labels. Unlike classification, there's no single right answer, and different algorithms find different kinds of clusters: some look for instances around a centre, some for dense continuous regions of any shape, some for hierarchies of clusters within clusters.</p>
+<p>Applications are everywhere:</p>
+<ul>
+<li><strong>Customer segmentation:</strong> group customers by behaviour to tailor products and campaigns; recommend what others in the same cluster liked.</li>
+<li><strong>Data analysis:</strong> cluster first, then study each cluster separately.</li>
+<li><strong>Dimensionality reduction / feature engineering:</strong> replace an instance by its affinities to each cluster (Chapter 6 used cluster-similarity features for housing).</li>
+<li><strong>Anomaly detection:</strong> instances with low affinity to every cluster are suspicious.</li>
+<li><strong>Semi-supervised learning:</strong> propagate a few labels to whole clusters.</li>
+<li><strong>Search and deduplication:</strong> find images or documents similar to a query; group near-duplicates.</li>
+<li><strong>Image segmentation:</strong> group pixels by colour.</li>
+<li><strong>Topic discovery:</strong> cluster document embeddings into topics (Chapter 28).</li>
+</ul>
+<h2 id="c18-s2"><span class="secnum">18.2</span> K-means</h2>
+<p><strong>K-means</strong> (Stuart Lloyd at Bell Labs, 1957; published 1982) finds <span class="arithmatex">\(k\)</span> blob-shaped clusters, each represented by a <strong>centroid</strong>. Its algorithm is short:</p>
+<ol>
+<li>Pick <span class="arithmatex">\(k\)</span> initial centroids (e.g. <span class="arithmatex">\(k\)</span> random instances).</li>
+<li><strong>Assign</strong> each instance to its nearest centroid.</li>
+<li><strong>Update</strong> each centroid to the mean of the instances assigned to it.</li>
+<li>Repeat steps 2–3 until the assignments stop changing.</li>
+</ol>
+<figure class="fig" id="fig-f18_kmeans_steps"><img src="figs/f18_kmeans_steps.svg" loading="lazy" decoding="async" alt="K-means in four frames. Assignments and centroids alternate until nothing moves."><figcaption><b>Figure 18.1</b> K-means in four frames. Assignments and centroids alternate until nothing moves.</figcaption></figure>
+
+<div class="admonition math">
+<p class="admonition-title">Why K-means converges (the CS229 view)</p>
+<p>Define the <strong>distortion</strong> (scikit-learn calls it <strong>inertia</strong>): the sum of squared distances from each instance to its centroid,</p>
+<div class="arithmatex">\[J(c,\boldsymbol\mu) = \sum_{i=1}^{m}\left\|\mathbf{x}^{(i)}-\boldsymbol\mu_{c^{(i)}}\right\|^2 .\]</div>
+<p>The assignment step minimises <span class="arithmatex">\(J\)</span> over the assignments <span class="arithmatex">\(c\)</span> with centroids fixed; the update step minimises <span class="arithmatex">\(J\)</span> over the centroids <span class="arithmatex">\(\boldsymbol\mu\)</span> with assignments fixed (the mean minimises squared distances). This is <strong>coordinate descent</strong>: <span class="arithmatex">\(J\)</span> never increases, and there are finitely many possible assignments, so the algorithm must converge, usually quickly. But <span class="arithmatex">\(J\)</span> is non-convex, so it converges to a <strong>local</strong> minimum that depends on the initialisation.</p>
+</div>
+<figure class="fig" id="fig-f18_local_opt"><img src="figs/f18_local_opt.svg" loading="lazy" decoding="async" alt="Two random initialisations converge to different solutions. The lower inertia is better."><figcaption><b>Figure 18.2</b> Two random initialisations converge to different solutions. The lower inertia is better.</figcaption></figure>
+
+<h3>Better initialisation</h3>
+<p>Two cures for bad local minima:</p>
+<ul>
+<li>Run the algorithm several times with different random initialisations and keep the solution with the lowest inertia (<code>n_init</code>).</li>
+<li>Use <strong>k-means++</strong> initialisation (Arthur and Vassilvitskii, 2007), the scikit-learn default: choose the first centroid at random, then choose each next centroid with probability proportional to its squared distance from the nearest centroid already chosen. This spreads centroids out and makes bad solutions much rarer.</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">KMeans</span><span class="p">,</span> <span class="n">MiniBatchKMeans</span>
+<span class="n">kmeans</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">kmeans</span><span class="o">.</span><span class="n">fit_predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">kmeans</span><span class="o">.</span><span class="n">cluster_centers_</span>
+<span class="n">kmeans</span><span class="o">.</span><span class="n">inertia_</span>
+<span class="n">kmeans</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_new</span><span class="p">)</span>          <span class="c1"># distance to each centroid (a soft, useful representation)</span>
+</code></pre></div>
+
+<h3>Speeding it up</h3>
+<p>Each iteration of standard K-means costs <span class="arithmatex">\(O(m\,k\,n)\)</span>. Elkan's variant avoids many distance calculations using the triangle inequality. <strong>Mini-batch K-means</strong> updates centroids using small random batches; it's several times faster, handles data that doesn't fit in memory, and gets slightly worse inertia.</p>
+<h3>Choosing k</h3>
+<p>Inertia always decreases as <span class="arithmatex">\(k\)</span> grows (more centroids = closer centroids), so you can't simply minimise it.</p>
+<ul>
+<li><strong>The elbow method:</strong> plot inertia against <span class="arithmatex">\(k\)</span> and look for the point where the decrease slows sharply.</li>
+<li><strong>The silhouette score:</strong> for each instance compute</li>
+</ul>
+<div class="arithmatex">\[s = \frac{b-a}{\max(a,b)},\]</div>
+<p>where <span class="arithmatex">\(a\)</span> is the mean distance to other instances in its own cluster and <span class="arithmatex">\(b\)</span> the mean distance to instances of the nearest other cluster. <span class="arithmatex">\(s\)</span> ranges from −1 (probably in the wrong cluster) through 0 (on a border) to +1 (well inside its cluster). The mean silhouette over all instances is the <strong>silhouette score</strong>: higher is better.</p>
+<figure class="fig" id="fig-f18_elbow_sil"><img src="figs/f18_elbow_sil.svg" loading="lazy" decoding="async" alt="Inertia shows an elbow at k = 4, but the silhouette score suggests 4 and 5 are both good."><figcaption><b>Figure 18.3</b> Inertia shows an elbow at k = 4, but the silhouette score suggests 4 and 5 are both good.</figcaption></figure>
+
+<p>A <strong>silhouette diagram</strong> shows every instance's coefficient, sorted and grouped by cluster. Good clusterings have most instances beyond the average line (dashed) and clusters of similar thickness.</p>
+<figure class="fig" id="fig-f18_silhouette_diag"><img src="figs/f18_silhouette_diag.svg" loading="lazy" decoding="async" alt="Silhouette diagrams for k = 3 to 6. With k = 5 all clusters are fat and extend past the average."><figcaption><b>Figure 18.4</b> Silhouette diagrams for k = 3 to 6. With k = 5 all clusters are fat and extend past the average.</figcaption></figure>
+
+<h3>Limits of K-means</h3>
+<p>K-means assumes clusters are roughly spherical, similarly sized and similarly dense, because it simply assigns each point to the nearest centroid. It struggles with elongated, differently sized or non-convex clusters and is sensitive to outliers. <strong>Scale your features first</strong>, otherwise stretched axes distort the clusters.</p>
+<figure class="fig" id="fig-f18_kmeans_limits"><img src="figs/f18_kmeans_limits.svg" loading="lazy" decoding="async" alt="Three elliptical clusters of different densities. K-means splits them wrongly; a Gaussian mixture handles them."><figcaption><b>Figure 18.5</b> Three elliptical clusters of different densities. K-means splits them wrongly; a Gaussian mixture handles them.</figcaption></figure>
+
+<h3>Clustering in action</h3>
+<p><strong>Image segmentation by colour (colour quantisation).</strong> Treat each pixel's RGB value as a 3-D point and cluster: every pixel is replaced by its cluster's mean colour. It's a simple compression and the basis of many segmentation pipelines.</p>
+<figure class="fig" id="fig-f18_quantize"><img src="figs/f18_quantize.svg" loading="lazy" decoding="async" alt="A photo reduced to 16, 6 and 3 colours with K-means."><figcaption><b>Figure 18.6</b> A photo reduced to 16, 6 and 3 colours with K-means.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">X</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">kmeans</span> <span class="o">=</span> <span class="n">KMeans</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">segmented</span> <span class="o">=</span> <span class="n">kmeans</span><span class="o">.</span><span class="n">cluster_centers_</span><span class="p">[</span><span class="n">kmeans</span><span class="o">.</span><span class="n">labels_</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</code></pre></div>
+
+<p><strong>Semi-supervised learning.</strong> Suppose you have 1,400 digit images but can afford to label only 50. Labelling 50 random images gives a weak classifier. Instead, cluster the data into 50 clusters, label the <strong>representative image</strong> of each cluster (the one closest to its centroid), and train on those: far more informative labels for the same effort. Going further, <strong>propagate</strong> each representative's label to every instance in its cluster (or to the closest fraction of them) and train on everything. This is the spirit of <strong>active learning</strong> too: ask humans to label the instances the model is most uncertain about.</p>
+<figure class="fig" id="fig-f18_semi"><img src="figs/f18_semi.svg" loading="lazy" decoding="async" alt="With the same 50 labels, choosing representative instances beats random ones, and propagating labels to whole clusters does even better."><figcaption><b>Figure 18.7</b> With the same 50 labels, choosing representative instances beats random ones, and propagating labels to whole clusters does even better.</figcaption></figure>
+
+<h2 id="c18-s3"><span class="secnum">18.3</span> Hierarchical clustering</h2>
+<p><strong>Agglomerative clustering</strong> builds a hierarchy bottom-up: start with each instance as its own cluster, then repeatedly <strong>merge the two closest clusters</strong> until only one remains. The full history is a binary tree called a <strong>dendrogram</strong>. Cutting it at a chosen height gives any number of clusters, and you don't have to choose <span class="arithmatex">\(k\)</span> in advance. (<em>Divisive</em> clustering goes top-down instead.)</p>
+<figure class="fig" id="fig-f18_dendrogram"><img src="figs/f18_dendrogram.svg" loading="lazy" decoding="async" alt="A dendrogram. The height of each merge shows how far apart the merged clusters were; a long vertical gap suggests a natural number of clusters."><figcaption><b>Figure 18.8</b> A dendrogram. The height of each merge shows how far apart the merged clusters were; a long vertical gap suggests a natural number of clusters.</figcaption></figure>
+
+<p>How do you measure the distance between two <em>clusters</em>? The <strong>linkage</strong> criterion:</p>
+<ul>
+<li><strong>Single:</strong> distance between the closest pair of points. Finds long, chain-like clusters; prone to "chaining" noise.</li>
+<li><strong>Complete:</strong> distance between the farthest pair. Compact clusters.</li>
+<li><strong>Average:</strong> mean distance between all pairs.</li>
+<li><strong>Ward:</strong> the merge that increases total within-cluster variance the least. Similar to K-means' objective; the scikit-learn default.</li>
+</ul>
+<figure class="fig" id="fig-f18_linkage"><img src="figs/f18_linkage.svg" loading="lazy" decoding="async" alt="On two interleaved moons, only single linkage follows the curved shapes."><figcaption><b>Figure 18.9</b> On two interleaved moons, only single linkage follows the curved shapes.</figcaption></figure>
+
+<p>Agglomerative clustering captures clusters of many shapes and gives a useful hierarchy, but the naive algorithm needs <span class="arithmatex">\(O(m^2)\)</span> memory; a connectivity matrix (e.g. k-nearest-neighbour graph) makes it scale further.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">AgglomerativeClustering</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.cluster.hierarchy</span><span class="w"> </span><span class="kn">import</span> <span class="n">linkage</span><span class="p">,</span> <span class="n">dendrogram</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">AgglomerativeClustering</span><span class="p">(</span><span class="n">n_clusters</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">linkage</span><span class="o">=</span><span class="s2">"ward"</span><span class="p">)</span><span class="o">.</span><span class="n">fit_predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">dendrogram</span><span class="p">(</span><span class="n">linkage</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"ward"</span><span class="p">))</span>
+</code></pre></div>
+
+<h2 id="c18-s4"><span class="secnum">18.4</span> DBSCAN</h2>
+<p><strong>DBSCAN</strong> (Density-Based Spatial Clustering of Applications with Noise) defines clusters as <strong>continuous regions of high density</strong>:</p>
+<ul>
+<li>For each instance, count the instances within distance <strong>ε</strong> (its ε-neighbourhood).</li>
+<li>An instance with at least <strong>min_samples</strong> neighbours (itself included) is a <strong>core instance</strong>: it lies in a dense region.</li>
+<li>All instances in a core instance's neighbourhood belong to its cluster; chains of neighbouring core instances form one cluster.</li>
+<li><strong>Border</strong> instances are in a core's neighbourhood but aren't cores themselves.</li>
+<li>Any instance that is neither is <strong>noise</strong>, labelled −1: an anomaly.</li>
+</ul>
+<figure class="fig" id="fig-f18_dbscan_points"><img src="figs/f18_dbscan_points.svg" loading="lazy" decoding="async" alt="DBSCAN on two moons: core points, border points and noise."><figcaption><b>Figure 18.10</b> DBSCAN on two moons: core points, border points and noise.</figcaption></figure>
+
+<p>DBSCAN finds any number of clusters of <strong>any shape</strong>, is robust to outliers, and has just two hyperparameters. But it struggles when clusters have very different densities, ε is hard to choose in high dimensions, and the scikit-learn class has no <code>predict()</code> for new instances (train a k-NN classifier on the core instances to classify new points). <strong>HDBSCAN</strong> extends it to varying densities by building a hierarchy over many ε values; it needs only a minimum cluster size and is the default clusterer in BERTopic.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.cluster</span><span class="w"> </span><span class="kn">import</span> <span class="n">DBSCAN</span><span class="p">,</span> <span class="n">HDBSCAN</span>
+<span class="n">dbscan</span> <span class="o">=</span> <span class="n">DBSCAN</span><span class="p">(</span><span class="n">eps</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">min_samples</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">dbscan</span><span class="o">.</span><span class="n">labels_</span>                    <span class="c1"># -1 = noise</span>
+<span class="n">HDBSCAN</span><span class="p">(</span><span class="n">min_cluster_size</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">fit_predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Other clustering algorithms</h3>
+<ul>
+<li><strong>Mean-shift:</strong> moves a circle towards the local density peak for every instance; clusters = instances that end at the same peak. Finds <span class="arithmatex">\(k\)</span> automatically; slow.</li>
+<li><strong>Affinity propagation:</strong> instances "vote" for exemplars by exchanging messages; finds <span class="arithmatex">\(k\)</span> automatically; <span class="arithmatex">\(O(m^2)\)</span>.</li>
+<li><strong>Spectral clustering:</strong> embeds a similarity graph using its eigenvectors, then runs K-means in that space; great for complex shapes, not for huge <span class="arithmatex">\(m\)</span>.</li>
+<li><strong>BIRCH:</strong> builds a compact tree summary for very large datasets with few features.</li>
+</ul>
+<figure class="fig" id="fig-f18_compare"><img src="figs/f18_compare.svg" loading="lazy" decoding="async" alt="Four algorithms on three datasets. No single method wins everywhere: centroid-based methods like blobs; density- and connectivity-based methods like arbitrary shapes."><figcaption><b>Figure 18.11</b> Four algorithms on three datasets. No single method wins everywhere: centroid-based methods like blobs; density- and connectivity-based methods like arbitrary shapes.</figcaption></figure>
+
+<h2 id="c18-s5"><span class="secnum">18.5</span> Gaussian Mixture Models</h2>
+<p>A <strong>Gaussian mixture model (GMM)</strong> is a probabilistic model that assumes instances were generated from a mixture of <span class="arithmatex">\(k\)</span> Gaussian distributions with unknown parameters. Each cluster is an ellipsoid with its own centre, shape, size and orientation. The generative story is:</p>
+<ol>
+<li>For each instance, pick a cluster <span class="arithmatex">\(z^{(i)}\)</span> at random with probabilities (weights) <span class="arithmatex">\(\phi_1,\ldots,\phi_k\)</span>.</li>
+<li>Draw the instance from that cluster's Gaussian: <span class="arithmatex">\(\mathbf{x}^{(i)}\sim\mathcal{N}(\boldsymbol\mu_{z^{(i)}},\boldsymbol\Sigma_{z^{(i)}})\)</span>.</li>
+</ol>
+<p>The cluster assignments <span class="arithmatex">\(z^{(i)}\)</span> are <strong>latent</strong> (hidden) variables. Compare GDA (Chapter 12): same model, but there the labels were observed.</p>
+<h3>Expectation–Maximisation</h3>
+<p>If we knew the <span class="arithmatex">\(z\)</span>'s, fitting would be easy (GDA's closed forms). If we knew the parameters, we could compute the <span class="arithmatex">\(z\)</span>'s. The <strong>Expectation–Maximisation (EM)</strong> algorithm alternates between the two, much like K-means but with <strong>soft</strong> assignments:</p>
+<ul>
+<li><strong>E-step:</strong> for every instance, compute the probability that it belongs to each cluster given current parameters, its <strong>responsibilities</strong>:</li>
+</ul>
+<div class="arithmatex">\[w_j^{(i)} = p(z^{(i)}=j\mid\mathbf{x}^{(i)}) = \frac{\phi_j\,\mathcal{N}(\mathbf{x}^{(i)};\boldsymbol\mu_j,\boldsymbol\Sigma_j)}{\sum_l\phi_l\,\mathcal{N}(\mathbf{x}^{(i)};\boldsymbol\mu_l,\boldsymbol\Sigma_l)}.\]</div>
+<ul>
+<li><strong>M-step:</strong> update every cluster using all instances weighted by responsibility:</li>
+</ul>
+<div class="arithmatex">\[\phi_j = \frac1m\sum_iw_j^{(i)},\qquad \boldsymbol\mu_j = \frac{\sum_iw_j^{(i)}\mathbf{x}^{(i)}}{\sum_iw_j^{(i)}},\qquad \boldsymbol\Sigma_j = \frac{\sum_iw_j^{(i)}(\mathbf{x}^{(i)}-\boldsymbol\mu_j)(\mathbf{x}^{(i)}-\boldsymbol\mu_j)^\top}{\sum_iw_j^{(i)}}.\]</div>
+<figure class="fig" id="fig-f18_em"><img src="figs/f18_em.svg" loading="lazy" decoding="async" alt="EM on 1-D data. Each step softly reassigns points and refits the two Gaussians."><figcaption><b>Figure 18.12</b> EM on 1-D data. Each step softly reassigns points and refits the two Gaussians.</figcaption></figure>
+
+<div class="admonition math">
+<p class="admonition-title">Why EM works (CS229's Jensen argument)</p>
+<p>We want to maximise the log-likelihood <span class="arithmatex">\(\sum_i\log\sum_zp(\mathbf{x}^{(i)},z;\theta)\)</span>, which has a log of a sum, hard to optimise. For any distribution <span class="arithmatex">\(Q_i(z)\)</span> over the latent variable, <strong>Jensen's inequality</strong> (log is concave) gives a lower bound:</p>
+<div class="arithmatex">\[\log\sum_zQ_i(z)\frac{p(\mathbf{x}^{(i)},z;\theta)}{Q_i(z)} \;\ge\; \sum_zQ_i(z)\log\frac{p(\mathbf{x}^{(i)},z;\theta)}{Q_i(z)},\]</div>
+<p>called the <strong>ELBO</strong> (evidence lower bound). The E-step chooses <span class="arithmatex">\(Q_i(z) = p(z\mid\mathbf{x}^{(i)};\theta)\)</span>, which makes the bound <em>tight</em> (equal to the log-likelihood at the current θ). The M-step maximises the bound over θ. So each iteration can only increase the likelihood. The same bound reappears in variational autoencoders (Chapter 31).</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.mixture</span><span class="w"> </span><span class="kn">import</span> <span class="n">GaussianMixture</span>
+<span class="n">gm</span> <span class="o">=</span> <span class="n">GaussianMixture</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">covariance_type</span><span class="o">=</span><span class="s2">"full"</span><span class="p">,</span> <span class="n">n_init</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">gm</span><span class="o">.</span><span class="n">weights_</span><span class="p">,</span> <span class="n">gm</span><span class="o">.</span><span class="n">means_</span><span class="p">,</span> <span class="n">gm</span><span class="o">.</span><span class="n">covariances_</span>
+<span class="n">gm</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>            <span class="c1"># hard clustering</span>
+<span class="n">gm</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>      <span class="c1"># soft clustering (responsibilities)</span>
+<span class="n">X_new</span><span class="p">,</span> <span class="n">y_new</span> <span class="o">=</span> <span class="n">gm</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>   <span class="c1"># it's generative: sample new instances</span>
+<span class="n">gm</span><span class="o">.</span><span class="n">score_samples</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>      <span class="c1"># log of the probability density at each point</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f18_gmm"><img src="figs/f18_gmm.svg" loading="lazy" decoding="async" alt="A Gaussian mixture&#x27;s density estimate. Each cluster is an ellipse; the model knows how dense every region is."><figcaption><b>Figure 18.13</b> A Gaussian mixture's density estimate. Each cluster is an ellipse; the model knows how dense every region is.</figcaption></figure>
+
+<p><strong>Covariance types</strong> constrain the shapes to reduce parameters: <code>"spherical"</code> (round, own size), <code>"diag"</code> (axis-aligned ellipses), <code>"tied"</code> (all clusters share one shape), <code>"full"</code> (anything; the default). EM, like K-means, can converge to poor local optima, so use <code>n_init &gt; 1</code>.</p>
+<h3>Choosing the number of components</h3>
+<p>Inertia and silhouette don't suit non-spherical clusters. Instead, minimise an <strong>information criterion</strong> that rewards likelihood and penalises the number of parameters <span class="arithmatex">\(p\)</span>:</p>
+<div class="arithmatex">\[\text{BIC} = \log(m)\,p - 2\log\hat{L}, \qquad \text{AIC} = 2p - 2\log\hat{L}.\]</div>
+<p>BIC penalises complexity more and tends to choose simpler models.</p>
+<figure class="fig" id="fig-f18_bic"><img src="figs/f18_bic.svg" loading="lazy" decoding="async" alt="BIC and AIC for different numbers of components; both are lowest around the true number."><figcaption><b>Figure 18.14</b> BIC and AIC for different numbers of components; both are lowest around the true number.</figcaption></figure>
+
+<p>A <strong>Bayesian Gaussian mixture</strong> (<code>BayesianGaussianMixture</code>) puts priors on the weights and can automatically drive unnecessary components' weights to (near) zero: set <code>n_components</code> generously and let it prune.</p>
+<h2 id="c18-s6"><span class="secnum">18.6</span> Anomaly and novelty detection</h2>
+<p><strong>Anomaly detection</strong> (outlier detection) finds instances that deviate strongly from the norm: fraud, defective products, failing machines, intrusions, data-entry errors. It's also a cleaning step before training another model. <strong>Novelty detection</strong> is the variant where the training data is assumed clean, and you flag <em>new</em> instances unlike anything seen.</p>
+<ul>
+<li><strong>Density thresholding with a GMM:</strong> flag instances in low-density regions, e.g. below the 2nd or 4th percentile of <code>score_samples</code>. Tune the threshold to balance false positives and false negatives.</li>
+<li><strong>Isolation Forest:</strong> builds random trees that split on random features at random thresholds. Anomalies are few and different, so they get isolated in <strong>far fewer splits</strong> (short average path length) than normal points. Fast and effective in high dimensions.</li>
+<li><strong>Local Outlier Factor (LOF):</strong> compares an instance's local density with its neighbours'. An anomaly is much less dense than its neighbourhood.</li>
+<li><strong>One-Class SVM:</strong> learns a boundary (in a kernel space) that encloses the training data; anything outside is novel. Good for novelty detection on small datasets.</li>
+<li><strong>Robust covariance (<code>EllipticEnvelope</code>):</strong> fits a Gaussian while ignoring outliers, then uses Mahalanobis distance.</li>
+<li><strong>PCA / autoencoder reconstruction error:</strong> anomalies reconstruct poorly.</li>
+</ul>
+<figure class="fig" id="fig-f18_isoforest"><img src="figs/f18_isoforest.svg" loading="lazy" decoding="async" alt="Isolation Forest&#x27;s intuition: random cuts isolate an outlier quickly, while a typical point takes many cuts."><figcaption><b>Figure 18.15</b> Isolation Forest's intuition: random cuts isolate an outlier quickly, while a typical point takes many cuts.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">IsolationForest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">LocalOutlierFactor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneClassSVM</span>
+<span class="n">iso</span> <span class="o">=</span> <span class="n">IsolationForest</span><span class="p">(</span><span class="n">contamination</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">iso</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>                     <span class="c1"># -1 = anomaly, 1 = normal</span>
+<span class="n">densities</span> <span class="o">=</span> <span class="n">gm</span><span class="o">.</span><span class="n">score_samples</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">anomalies</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">densities</span> <span class="o">&lt;</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">densities</span><span class="p">,</span> <span class="mi">2</span><span class="p">)]</span>
+</code></pre></div>
+
+<h2 id="c18-s7"><span class="secnum">18.7</span> Evaluating clusterings</h2>
+<p>Without labels, use internal measures: <strong>silhouette</strong> (higher is better), <strong>Davies–Bouldin</strong> index (lower is better), <strong>Calinski–Harabasz</strong> (higher is better). If you have ground-truth labels for a benchmark, use <strong>Adjusted Rand Index</strong> or <strong>Normalised Mutual Information</strong>. Above all, check whether the clusters are <em>useful</em>: do they make sense to domain experts, and do they improve the downstream task?</p>
+<div class="admonition fun">
+<p class="admonition-title">K-means, the party planner</p>
+<p>"I've seated everyone at five tables by how close they were standing." Then everyone moves to the middle of their table, and K-means re-seats them. And again. After four rounds nobody moves, and K-means declares victory, unaware that two tables are actually a single family that just happened to stand in a long line.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Clustering</strong> groups unlabelled instances: segmentation, analysis, features, anomaly detection, semi-supervised learning, image segmentation.</li>
+<li><strong>K-means</strong> alternates assignment and centroid updates (coordinate descent on inertia); use <strong>k-means++</strong> and several inits; choose k with <strong>elbow</strong> and <strong>silhouette</strong>; scale features; assumes spherical, similar clusters.</li>
+<li><strong>Agglomerative clustering</strong> merges clusters bottom-up; <strong>dendrograms</strong>; single/complete/average/<strong>Ward</strong> linkage.</li>
+<li><strong>DBSCAN</strong> finds dense regions of any shape and labels noise (ε, min_samples); <strong>HDBSCAN</strong> handles varying density.</li>
+<li><strong>GMMs</strong> model clusters as Gaussians with latent assignments, fitted by <strong>EM</strong> (E-step responsibilities, M-step weighted MLE; ELBO via Jensen); choose k with <strong>BIC/AIC</strong>; they're generative and give densities.</li>
+<li><strong>Anomaly detection:</strong> GMM density, <strong>Isolation Forest</strong>, <strong>LOF</strong>, <strong>One-Class SVM</strong>, reconstruction error.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Why does K-means always converge? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: each step can only decrease the distortion, which is bounded below, and there are finitely many assignments.</span></li>
+<li>What does a silhouette coefficient near −1 mean? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the instance is closer to another cluster than to its own; it's probably misassigned.</span></li>
+<li>Which algorithm would you use for clusters shaped like crescents with some noise points? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: DBSCAN/HDBSCAN (or single-linkage agglomerative).</span></li>
+<li>How is a GMM's E-step different from K-means' assignment step? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it computes soft probabilities of belonging to each cluster instead of a hard nearest-centroid assignment.</span></li>
+<li>Why does Isolation Forest work? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: anomalies are few and different, so random splits isolate them with short paths.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"How do you choose k in K-means?"</em> Elbow, silhouette, domain needs, downstream performance; BIC for GMMs.</li>
+<li><em>"K-means vs GMM?"</em> Hard vs soft assignments; spherical vs ellipsoidal clusters; distortion vs likelihood; GMM is generative.</li>
+<li><em>"How would you detect fraudulent transactions without labels?"</em> Feature engineering + Isolation Forest/LOF/GMM density, threshold tuned with whatever feedback exists.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 9 (K-means, its limits, image segmentation, preprocessing and semi-supervised learning with clustering, DBSCAN, other clustering algorithms, Gaussian mixtures, anomaly detection, selecting the number of clusters, Bayesian GMMs); Stanford CS229 Lectures 14–15 (K-means and its convergence, mixtures of Gaussians, the EM algorithm via Jensen's inequality); and CampusX <em>100 Days of ML</em> (K-means, hierarchical clustering, DBSCAN, GMM videos).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-17.html"><small>← Previous</small><b>Chapter 17: Dimensionality Reduction</b></a><a class="nx" href="ch-19.html"><small>Next →</small><b>Chapter 19: Learning Theory and Practical ML Advice</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 3: Your Toolkit and an End-to-End Project · ML Field Guide</title>
+<meta name="description" content="Chapter 3 of the ML Field Guide: Your Toolkit and an End-to-End Project. From a raw CSV to a model in production, in one sitting">
+<meta property="og:title" content="Chapter 3: Your Toolkit and an End-to-End Project · ML Field Guide"><meta property="og:description" content="Chapter 3 of the ML Field Guide: Your Toolkit and an End-to-End Project. From a raw CSV to a model in production, in one sitting"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-03" data-title="Chapter 3: Your Toolkit and an End-to-End Project">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part I · Foundations</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>3</b></div>
+<div class="opmain"><h1>Your Toolkit and an End-to-End Project</h1><p class="opsub">From a raw CSV to a model in production, in one sitting</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Today we build a real model, start to finish. I've packed snacks, a laptop, and absolutely no idea what the data looks like. Perfect."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Use NumPy, pandas, Matplotlib and scikit-learn for everyday ML work</li><li>Frame a business problem as an ML task and pick a performance measure (RMSE, MAE)</li><li>Create a fair test set with random or stratified sampling</li><li>Explore, clean and transform data with scikit-learn pipelines</li><li>Compare models with cross-validation, tune them with grid/random search, and evaluate once on the test set</li><li>Know what deployment, monitoring and retraining involve</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c3-s1">3.1 The toolkit</a><a href="#c3-s2">3.2 Look at the big picture</a><a href="#c3-s3">3.3 Get the data and take a quick look</a><a href="#c3-s4">3.4 Create a test set, now</a><a href="#c3-s5">3.5 Explore the training data</a><a href="#c3-s6">3.6 Prepare the data for ML algorithms</a><a href="#c3-s7">3.7 Select and train a model</a><a href="#c3-s8">3.8 Fine-tune your model</a><a href="#c3-s9">3.9 Launch, monitor and maintain</a></nav>
+<div class="prose"><h2 id="c3-s1"><span class="secnum">3.1</span> The toolkit</h2>
+<p>Almost all practical ML in Python sits on a small stack of libraries. You don't need to master them before starting; you'll pick them up as you go. Here is what each layer does.</p>
+<figure class="fig" id="fig-f03_stack"><img src="figs/f03_stack.svg" loading="lazy" decoding="async" alt="The Python ML stack. Each layer builds on the ones below it."><figcaption><b>Figure 3.1</b> The Python ML stack. Each layer builds on the ones below it.</figcaption></figure>
+
+<h3>Jupyter notebooks</h3>
+<p>A notebook mixes code cells, their outputs (tables, plots) and text, which makes it ideal for exploration. Google Colab and Kaggle Notebooks give you free notebooks with GPUs in the browser. For production you usually move the final code into ordinary <code>.py</code> files.</p>
+<h3>NumPy: fast arrays</h3>
+<p>NumPy's <code>ndarray</code> is a grid of numbers of one type, stored compactly and processed by optimised C code. Operations apply to whole arrays at once (<em>vectorisation</em>), which is often 50–100× faster than a Python loop.</p>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">]])</span>   <span class="c1"># shape (2, 3)</span>
+<span class="n">a</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">a</span><span class="o">.</span><span class="n">dtype</span>                         <span class="c1"># ((2, 3), dtype('int64'))</span>
+<span class="n">a</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>                           <span class="c1"># column means -&gt; [2.5, 3.5, 4.5]</span>
+<span class="n">a</span> <span class="o">@</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>                           <span class="c1"># matrix-vector product -&gt; [6., 15.]</span>
+<span class="n">a</span><span class="p">[</span><span class="n">a</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">]</span>                                 <span class="c1"># boolean masking -&gt; [3, 4, 5, 6]</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>   <span class="c1"># random data</span>
+</code></pre></div>
+
+<p><strong>Broadcasting</strong> lets NumPy combine arrays of different shapes by virtually stretching the smaller one. It is how you subtract a mean vector from every row of a data matrix in one line, <code>X - X.mean(axis=0)</code>.</p>
+<figure class="fig" id="fig-f03_broadcast"><img src="figs/f03_broadcast.svg" loading="lazy" decoding="async" alt="Broadcasting a (1, 3) row across a (3, 3) matrix. Shapes are compared from the right; a dimension of size 1 is stretched to match."><figcaption><b>Figure 3.2</b> Broadcasting a (1, 3) row across a (3, 3) matrix. Shapes are compared from the right; a dimension of size 1 is stretched to match.</figcaption></figure>
+
+<h3>pandas: tables with labels</h3>
+<p>A pandas <code>DataFrame</code> is a table with named columns, an index, and a type per column, like a spreadsheet you can program. You will load CSVs with it, filter rows, compute group statistics and handle missing values.</p>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"housing.csv"</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>                  <span class="c1"># first 5 rows</span>
+<span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>                  <span class="c1"># columns, types, non-null counts</span>
+<span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>              <span class="c1"># count, mean, std, min, quartiles, max</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"ocean_proximity"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>
+<span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"median_income"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">6</span><span class="p">]</span>                     <span class="c1"># filter rows</span>
+<span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"ocean_proximity"</span><span class="p">)[</span><span class="s2">"median_house_value"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"rooms_per_house"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"total_rooms"</span><span class="p">]</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s2">"households"</span><span class="p">]</span>   <span class="c1"># new column</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f03_df_anatomy"><img src="figs/f03_df_anatomy.svg" loading="lazy" decoding="async" alt="Anatomy of a DataFrame. Real data almost always has missing values and text columns that need work before a model can use them."><figcaption><b>Figure 3.3</b> Anatomy of a DataFrame. Real data almost always has missing values and text columns that need work before a model can use them.</figcaption></figure>
+
+<h3>Matplotlib and Seaborn: pictures</h3>
+<p>Matplotlib draws any plot you like; Seaborn adds beautiful statistical plots (histograms, box plots, pair plots, heatmaps) with one call. Chapter 4 is entirely about using them to understand data.</p>
+<h3>scikit-learn: classic ML with one consistent API</h3>
+<p>scikit-learn (imported as <code>sklearn</code>) implements almost every classical algorithm in this book behind three simple interfaces. Learning these interfaces once lets you use 200 algorithms.</p>
+<figure class="fig" id="fig-f03_sklearn_api"><img src="figs/f03_sklearn_api.svg" loading="lazy" decoding="async" alt="scikit-learn&#x27;s design. Every object is an estimator; some also transform data, some also predict."><figcaption><b>Figure 3.4</b> scikit-learn's design. Every object is an estimator; some also transform data, some also predict.</figcaption></figure>
+
+<ul>
+<li><strong>Estimators</strong> learn from data with <code>fit(X, y)</code> (or <code>fit(X)</code> for unsupervised ones). Hyperparameters are set in the constructor, e.g. <code>RandomForestRegressor(n_estimators=100)</code>.</li>
+<li><strong>Transformers</strong> change data with <code>transform(X)</code>; <code>fit_transform(X)</code> does both steps at once and is often faster.</li>
+<li><strong>Predictors</strong> produce predictions with <code>predict(X)</code> and a default quality score with <code>score(X, y)</code>.</li>
+<li>Anything learned during <code>fit</code> is stored in an attribute ending with an underscore, like <code>coef_</code> or <code>mean_</code>, so you can always inspect what was learned.</li>
+</ul>
+<p>For deep learning we'll use <strong>PyTorch</strong> and <strong>Keras</strong> (Part V), and for language models the <strong>Hugging Face</strong> <code>transformers</code> and <code>sentence-transformers</code> libraries (Part VI).</p>
+<h2 id="c3-s2"><span class="secnum">3.2</span> Look at the big picture</h2>
+<p>Now let's do a real project, following the checklist from Chapter 1. Imagine you have just joined a property-analytics company. Your first task: <strong>build a model that predicts the median house price in any district</strong>, using census data (population, median income, number of rooms and so on, per district). We'll use the well-known California housing dataset from the 1990 census, which scikit-learn can download with <code>fetch_california_housing</code>, and which contains about 20,000 districts.</p>
+<h3>Frame the problem</h3>
+<p>The first question is never "which algorithm?". It is "<strong>what is the business objective, and how will the output be used?</strong>". Suppose your manager explains that the predicted price will be fed, together with other signals, into a downstream system that decides whether to invest in an area. Today, prices are estimated manually by experts who are often off by 30% or more. That tells you:</p>
+<ul>
+<li>Accuracy matters because money depends on it, and the current baseline is weak (good news: it's easy to beat).</li>
+<li>Your output is a <em>number</em> that feeds another system: this is one component of a <strong>pipeline</strong>, a sequence of data-processing steps. Components usually run asynchronously and communicate through data stores, which makes the architecture robust but also means a broken component can go unnoticed for a while, so monitoring matters.</li>
+</ul>
+<p>Now classify the task. It is <strong>supervised</strong> (each district comes with its known median price), it is <strong>regression</strong> (predicting a number), more precisely <strong>multiple regression</strong> (several input features) and <strong>univariate regression</strong> (one output per district). The data is small and static, so plain <strong>batch learning</strong> is fine.</p>
+<figure class="fig" id="fig-f03_checklist"><img src="figs/f03_checklist.svg" loading="lazy" decoding="async" alt="A decision flow for framing an ML problem."><figcaption><b>Figure 3.5</b> A decision flow for framing an ML problem.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Check what the downstream system actually needs</p>
+<p>If the downstream system just converts your prices into categories ("cheap", "medium", "expensive"), then predicting exact prices is wasted effort and you should frame it as a classification task instead. Five minutes of conversation can save weeks of work.</p>
+</div>
+<h3>Select a performance measure</h3>
+<p>The standard measure for regression is the <strong>Root Mean Square Error (RMSE)</strong>:</p>
+<div class="arithmatex">\[\text{RMSE}(\mathbf{X}, h) = \sqrt{\frac{1}{m}\sum_{i=1}^{m}\left(h(\mathbf{x}^{(i)}) - y^{(i)}\right)^2}.\]</div>
+<p>It gives an idea of how large the typical error is, in the same units as the target. Because errors are squared, large errors weigh heavily. If your data has many outliers, the <strong>Mean Absolute Error (MAE)</strong> is more robust:</p>
+<div class="arithmatex">\[\text{MAE}(\mathbf{X}, h) = \frac{1}{m}\sum_{i=1}^{m}\left|h(\mathbf{x}^{(i)}) - y^{(i)}\right|.\]</div>
+<figure class="fig" id="fig-f03_rmse_mae"><img src="figs/f03_rmse_mae.svg" loading="lazy" decoding="async" alt="Absolute versus squared penalties. RMSE corresponds to the L2 norm of the error vector, MAE to the L1 norm."><figcaption><b>Figure 3.6</b> Absolute versus squared penalties. RMSE corresponds to the L2 norm of the error vector, MAE to the L1 norm.</figcaption></figure>
+
+<p>Both are ways of measuring the distance between the vector of predictions and the vector of targets. RMSE corresponds to the L2 norm and MAE to the L1 norm. In general the higher the norm index, the more it focuses on large values and neglects small ones. Chapter 7 lists more regression metrics (R², adjusted R², MAPE).</p>
+<h3>Check the assumptions</h3>
+<p>List and verify your assumptions early. Is the downstream system really using the numeric value? Is the census data representative of today's districts? Are prices capped anywhere (we'll see they are)? Catching a wrong assumption now costs a phone call; catching it after launch costs a lot more.</p>
+<h2 id="c3-s3"><span class="secnum">3.3</span> Get the data and take a quick look</h2>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_california_housing</span>
+<span class="n">housing</span> <span class="o">=</span> <span class="n">fetch_california_housing</span><span class="p">(</span><span class="n">as_frame</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">frame</span>   <span class="c1"># or pd.read_csv(...)</span>
+<span class="n">housing</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+<span class="n">housing</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
+<span class="n">housing</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">bins</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+</code></pre></div>
+
+<p><code>info()</code> reveals the number of rows, each column's type and how many values are missing. In the CSV version used in Géron's book, <code>total_bedrooms</code> has about 200 missing values and <code>ocean_proximity</code> is a text column with five categories, two things we must handle. <code>describe()</code> summarises each numeric column, and histograms show shapes at a glance.</p>
+<figure class="fig" id="fig-f03_hist"><img src="figs/f03_hist.svg" loading="lazy" decoding="async" alt="What the histograms reveal: income is right-skewed and was rescaled by whoever prepared the data; the target is capped at a maximum value; heavy-tailed features become bell-shaped after a log transform."><figcaption><b>Figure 3.7</b> What the histograms reveal: income is right-skewed and was rescaled by whoever prepared the data; the target is capped at a maximum value; heavy-tailed features become bell-shaped after a log transform.</figcaption></figure>
+
+<p>The quick look teaches us several things:</p>
+<ol>
+<li><strong>Median income is not in plain currency.</strong> It was scaled and capped by the data team. Preprocessed attributes are common; just make sure you know how they were computed.</li>
+<li><strong>The target (house value) is capped.</strong> The data has a hard ceiling at 500,000. Your model might learn that prices never go beyond it. If the downstream team needs precise predictions above the cap, you must either collect proper labels for those districts or remove them from training and testing.</li>
+<li><strong>Features have very different scales</strong>, which many algorithms dislike (we'll scale them).</li>
+<li><strong>Many histograms are skewed (tail-heavy).</strong> Some algorithms find patterns harder to detect then, so we'll transform them towards bell shapes.</li>
+</ol>
+<h2 id="c3-s4"><span class="secnum">3.4</span> Create a test set, now</h2>
+<p>It may seem odd to set data aside before you've even explored it, but your brain is an amazing pattern detector, and therefore very prone to overfitting. If you look at the test set, you may notice some pattern that leads you to a particular model. Your test estimate will then be too optimistic. This is <strong>data snooping bias</strong>. So: split first, explore only the training set.</p>
+<p>The simplest approach is a random split:</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+<span class="n">train_set</span><span class="p">,</span> <span class="n">test_set</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">housing</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Setting <code>random_state</code> makes the split reproducible. (If your dataset gets updated over time, a more robust approach hashes a stable ID per row and assigns rows to the test set based on the hash, so rows never jump between sets.)</p>
+<h3>Stratified sampling</h3>
+<p>Random sampling is fine for large datasets, but with a few thousand rows it can produce a skewed test set by bad luck. Survey companies avoid this with <strong>stratified sampling</strong>: divide the population into homogeneous subgroups (<em>strata</em>) and sample the right number from each. Suppose experts tell you median income is the most important predictor. Then the test set should have the same proportion of low, medium and high-income districts as the full data.</p>
+<div class="hl"><pre><span></span><code><span class="n">housing</span><span class="p">[</span><span class="s2">"income_cat"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">housing</span><span class="p">[</span><span class="s2">"MedInc"</span><span class="p">],</span>
+                               <span class="n">bins</span><span class="o">=</span><span class="p">[</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">,</span> <span class="mf">6.</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">],</span>
+                               <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">strat_train</span><span class="p">,</span> <span class="n">strat_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">housing</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">housing</span><span class="p">[</span><span class="s2">"income_cat"</span><span class="p">],</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="p">(</span><span class="n">strat_train</span><span class="p">,</span> <span class="n">strat_test</span><span class="p">):</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"income_cat"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">inplace</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>   <span class="c1"># was only needed for the split</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f03_split_strat"><img src="figs/f03_split_strat.svg" loading="lazy" decoding="async" alt="Left: income categories in the full data. Right: how far the test set&#x27;s income mix can drift from the truth with random splits, versus stratified splitting, which matches the proportions almost exactly."><figcaption><b>Figure 3.8</b> Left: income categories in the full data. Right: how far the test set's income mix can drift from the truth with random splits, versus stratified splitting, which matches the proportions almost exactly.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">Stratify classification splits too</p>
+<p>For classification with imbalanced classes (say 2% fraud), always pass <code>stratify=y</code> to <code>train_test_split</code>, otherwise your test set might contain hardly any positive examples.</p>
+</div>
+<h2 id="c3-s5"><span class="secnum">3.5</span> Explore the training data</h2>
+<p>Work on a copy of the training set and start asking questions. Chapter 4 covers exploratory data analysis in depth; here are the highlights.</p>
+<h3>Visualise geography</h3>
+<p>Because the data has latitude and longitude, a scatter plot coloured by price, with circle size showing population, is very revealing.</p>
+<figure class="fig" id="fig-f03_geo"><img src="figs/f03_geo.svg" loading="lazy" decoding="async" alt="A map-style scatter plot (synthetic data in the same spirit). Prices are highest near the dense coastal cities, which suggests a &quot;distance to city centre&quot; feature could help."><figcaption><b>Figure 3.9</b> A map-style scatter plot (synthetic data in the same spirit). Prices are highest near the dense coastal cities, which suggests a "distance to city centre" feature could help.</figcaption></figure>
+
+<h3>Look for correlations</h3>
+<p>The <strong>correlation matrix</strong> (<code>df.corr()</code>) gives the Pearson coefficient between every pair of numeric columns. Look at the column for the target: median income has by far the strongest positive correlation with house value. Remember that correlation only captures <em>linear</em> relationships and can miss everything else, so plot the most promising pairs too (<code>pandas.plotting.scatter_matrix</code> or <code>seaborn.pairplot</code>).</p>
+<figure class="fig" id="fig-f03_corr"><img src="figs/f03_corr.svg" loading="lazy" decoding="async" alt="Left: a correlation heatmap. Right: income vs value. Notice the horizontal line at the cap; you may want to remove those districts so your model does not learn the artificial ceiling."><figcaption><b>Figure 3.10</b> Left: a correlation heatmap. Right: income vs value. Notice the horizontal line at the cap; you may want to remove those districts so your model does not learn the artificial ceiling.</figcaption></figure>
+
+<h3>Try attribute combinations</h3>
+<p>Raw counts per district aren't very meaningful: the total number of rooms in a district says little if you don't know how many households live there. Ratios often work better:</p>
+<div class="hl"><pre><span></span><code><span class="n">housing</span><span class="p">[</span><span class="s2">"rooms_per_house"</span><span class="p">]</span> <span class="o">=</span> <span class="n">housing</span><span class="p">[</span><span class="s2">"total_rooms"</span><span class="p">]</span> <span class="o">/</span> <span class="n">housing</span><span class="p">[</span><span class="s2">"households"</span><span class="p">]</span>
+<span class="n">housing</span><span class="p">[</span><span class="s2">"bedrooms_ratio"</span><span class="p">]</span> <span class="o">=</span> <span class="n">housing</span><span class="p">[</span><span class="s2">"total_bedrooms"</span><span class="p">]</span> <span class="o">/</span> <span class="n">housing</span><span class="p">[</span><span class="s2">"total_rooms"</span><span class="p">]</span>
+<span class="n">housing</span><span class="p">[</span><span class="s2">"people_per_house"</span><span class="p">]</span> <span class="o">=</span> <span class="n">housing</span><span class="p">[</span><span class="s2">"population"</span><span class="p">]</span> <span class="o">/</span> <span class="n">housing</span><span class="p">[</span><span class="s2">"households"</span><span class="p">]</span>
+</code></pre></div>
+
+<p>In the original data, <code>bedrooms_ratio</code> correlates more strongly (negatively) with value than either total rooms or bedrooms: houses with fewer bedrooms per room tend to be pricier. This kind of <strong>feature engineering</strong> is often worth more than switching algorithms. Chapter 6 is dedicated to it.</p>
+<h2 id="c3-s6"><span class="secnum">3.6</span> Prepare the data for ML algorithms</h2>
+<p>Write functions (better: scikit-learn transformers) for every preparation step instead of doing it by hand. That way you can reproduce the transformations on new data, reuse them in future projects, apply them in the live system, and try different options easily.</p>
+<p>First separate predictors from labels:</p>
+<div class="hl"><pre><span></span><code><span class="n">X</span> <span class="o">=</span> <span class="n">strat_train</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"median_house_value"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">strat_train</span><span class="p">[</span><span class="s2">"median_house_value"</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</code></pre></div>
+
+<h3>Clean missing values</h3>
+<p>Three options for the missing <code>total_bedrooms</code> values: drop the rows, drop the column, or <strong>impute</strong> (fill in) a value such as the median. Imputing is usually least destructive.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="n">imputer</span> <span class="o">=</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">)</span>
+<span class="n">X_num</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">])</span>
+<span class="n">imputer</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_num</span><span class="p">)</span>               <span class="c1"># learns each column's median from TRAINING data</span>
+<span class="n">imputer</span><span class="o">.</span><span class="n">statistics_</span>              <span class="c1"># the learned medians</span>
+<span class="n">X_num_tr</span> <span class="o">=</span> <span class="n">imputer</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_num</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Fit on training data only</p>
+<p>The imputer must learn the medians from the training set and then apply those same numbers to the validation set, the test set and production data. Computing statistics on the full dataset leaks information from the test set into training (<strong>data leakage</strong>) and makes your evaluation dishonest.</p>
+</div>
+<h3>Handle text and categorical attributes</h3>
+<p><code>ocean_proximity</code> is a categorical attribute. Most ML algorithms need numbers. <code>OrdinalEncoder</code> would map the categories to 0, 1, 2…, but that suggests "INLAND" is closer to "&lt;1H OCEAN" than to "NEAR BAY" just because of the order. For unordered categories use <strong>one-hot encoding</strong>: one binary column per category, with a single 1 in each row.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneHotEncoder</span>
+<span class="n">cat_encoder</span> <span class="o">=</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span>
+<span class="n">X_cat_1hot</span> <span class="o">=</span> <span class="n">cat_encoder</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">[[</span><span class="s2">"ocean_proximity"</span><span class="p">]])</span>   <span class="c1"># sparse matrix</span>
+<span class="n">cat_encoder</span><span class="o">.</span><span class="n">categories_</span>
+</code></pre></div>
+
+<p>If a categorical feature has thousands of possible values (country, product ID, profession), one-hot encoding creates thousands of columns. Then consider replacing the category by a meaningful number (e.g. country → population), target encoding, or a learned low-dimensional <strong>embedding</strong> (Chapters 6 and 26).</p>
+<h3>Feature scaling</h3>
+<p>Machine-learning algorithms often perform badly when numeric features have very different scales: in this data, rooms range from about 6 to 39,320 while incomes range from 0 to 15. Two standard fixes:</p>
+<ul>
+<li><strong>Min-max scaling (normalisation):</strong> <span class="arithmatex">\(x' = \frac{x - \min}{\max - \min}\)</span>, squeezes values into [0, 1] (<code>MinMaxScaler</code>).</li>
+<li><strong>Standardisation:</strong> <span class="arithmatex">\(x' = \frac{x - \mu}{\sigma}\)</span>, gives mean 0 and standard deviation 1 (<code>StandardScaler</code>). It is much less affected by outliers and is the default choice for most models, especially neural networks, SVMs, k-NN and regularised linear models.</li>
+</ul>
+<p>Tree-based models (decision trees, random forests, gradient boosting) don't care about feature scales. Chapter 5 covers more transformations (log, Box–Cox, Yeo–Johnson, robust scaling, quantile transforms).</p>
+<h3>Custom transformers</h3>
+<p>Sometimes you need your own transformation, such as computing ratio features or taking logs. <code>FunctionTransformer</code> wraps any function; for transformations that need to learn something (like cluster centres), write a small class with <code>fit</code> and <code>transform</code> methods.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FunctionTransformer</span>
+<span class="n">log_tf</span> <span class="o">=</span> <span class="n">FunctionTransformer</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">,</span> <span class="n">inverse_func</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">)</span>
+<span class="n">ratio_tf</span> <span class="o">=</span> <span class="n">FunctionTransformer</span><span class="p">(</span><span class="k">lambda</span> <span class="n">X</span><span class="p">:</span> <span class="n">X</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">/</span> <span class="n">X</span><span class="p">[:,</span> <span class="p">[</span><span class="mi">1</span><span class="p">]])</span>
+</code></pre></div>
+
+<h3>Transformation pipelines</h3>
+<p>Chaining all these steps by hand is error-prone. A <code>Pipeline</code> runs a sequence of transformers (and optionally a final model) in order; a <code>ColumnTransformer</code> applies different pipelines to different columns and concatenates the results.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span><span class="p">,</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span><span class="p">,</span> <span class="n">make_column_selector</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span><span class="p">,</span> <span class="n">OneHotEncoder</span>
+
+<span class="n">num_pipeline</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span> <span class="n">StandardScaler</span><span class="p">())</span>
+<span class="n">cat_pipeline</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"most_frequent"</span><span class="p">),</span>
+                             <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">))</span>
+
+<span class="n">preprocessing</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">"num"</span><span class="p">,</span> <span class="n">num_pipeline</span><span class="p">,</span> <span class="n">make_column_selector</span><span class="p">(</span><span class="n">dtype_include</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">number</span><span class="p">)),</span>
+    <span class="p">(</span><span class="s2">"cat"</span><span class="p">,</span> <span class="n">cat_pipeline</span><span class="p">,</span> <span class="n">make_column_selector</span><span class="p">(</span><span class="n">dtype_include</span><span class="o">=</span><span class="nb">object</span><span class="p">)),</span>
+<span class="p">])</span>
+<span class="n">X_prepared</span> <span class="o">=</span> <span class="n">preprocessing</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f03_pipeline"><img src="figs/f03_pipeline.svg" loading="lazy" decoding="async" alt="The preprocessing pipeline. Numeric and categorical columns get different treatment, then everything is concatenated and fed to the model."><figcaption><b>Figure 3.11</b> The preprocessing pipeline. Numeric and categorical columns get different treatment, then everything is concatenated and fed to the model.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">Why pipelines prevent leakage</p>
+<p>When you cross-validate a pipeline, scikit-learn refits the imputer and scaler <em>inside</em> each fold using only that fold's training part. Doing the preprocessing once on the whole training set before cross-validation would let each validation fold peek at statistics computed partly from itself.</p>
+</div>
+<h2 id="c3-s7"><span class="secnum">3.7</span> Select and train a model</h2>
+<p>With the data prepared, training is almost an anticlimax.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">root_mean_squared_error</span>
+
+<span class="n">lin_reg</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">preprocessing</span><span class="p">,</span> <span class="n">LinearRegression</span><span class="p">())</span>
+<span class="n">lin_reg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">preds</span> <span class="o">=</span> <span class="n">lin_reg</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="n">root_mean_squared_error</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">preds</span><span class="p">)</span>     <span class="c1"># about 68,600 on the training set</span>
+</code></pre></div>
+
+<p>An RMSE of about 68,600 when most districts are worth 120,000–265,000 is not great: the model <strong>underfits</strong>. The features may not carry enough information, or the model is too simple. Let's try a more powerful one, a decision tree, which can capture non-linear relationships (Chapter 15).</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeRegressor</span>
+<span class="n">tree_reg</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">preprocessing</span><span class="p">,</span> <span class="n">DecisionTreeRegressor</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">))</span>
+<span class="n">tree_reg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">root_mean_squared_error</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">tree_reg</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">))</span>   <span class="c1"># 0.0 (!)</span>
+</code></pre></div>
+
+<p>Zero error? Far more likely than a perfect model, the tree has badly <strong>overfit</strong>. We need a trustworthy evaluation that doesn't touch the test set.</p>
+<h3>Better evaluation with cross-validation</h3>
+<p><strong>k-fold cross-validation</strong> splits the training set into k folds (often 5 or 10), trains k times, each time holding out a different fold for evaluation, and returns k scores.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_score</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="o">-</span><span class="n">cross_val_score</span><span class="p">(</span><span class="n">tree_reg</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                          <span class="n">scoring</span><span class="o">=</span><span class="s2">"neg_root_mean_squared_error"</span><span class="p">)</span>
+<span class="n">scores</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">scores</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>           <span class="c1"># about 71,400 ± 2,400</span>
+</code></pre></div>
+
+<p>(scikit-learn's scoring convention is "greater is better", so error metrics are returned negated.) The tree is actually <em>worse</em> than linear regression. Now try a <strong>random forest</strong>, which averages many trees trained on random subsets of the data (Chapter 16):</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestRegressor</span>
+<span class="n">forest_reg</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">preprocessing</span><span class="p">,</span> <span class="n">RandomForestRegressor</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">))</span>
+<span class="n">forest_rmses</span> <span class="o">=</span> <span class="o">-</span><span class="n">cross_val_score</span><span class="p">(</span><span class="n">forest_reg</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+                                <span class="n">scoring</span><span class="o">=</span><span class="s2">"neg_root_mean_squared_error"</span><span class="p">)</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f03_model_compare"><img src="figs/f03_model_compare.svg" loading="lazy" decoding="async" alt="Training error versus cross-validated error for each model. A big gap between the two means overfitting."><figcaption><b>Figure 3.12</b> Training error versus cross-validated error for each model. A big gap between the two means overfitting.</figcaption></figure>
+
+<p>The forest's CV error (around 50,000) is much better. Its training error (around 18,000) is far lower than its CV error, so it still overfits somewhat. Options: simplify or regularise it, or get more data. Before diving deep, the standard advice is to <strong>try many models from different families quickly</strong> (SVMs, gradient boosting, neural networks…) and shortlist two to five promising ones.</p>
+<h2 id="c3-s8"><span class="secnum">3.8</span> Fine-tune your model</h2>
+<h3>Grid search</h3>
+<p>Rather than fiddling with hyperparameters by hand, let <code>GridSearchCV</code> try every combination you list and cross-validate each one.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridSearchCV</span>
+<span class="n">full_pipeline</span> <span class="o">=</span> <span class="n">Pipeline</span><span class="p">([(</span><span class="s2">"preprocessing"</span><span class="p">,</span> <span class="n">preprocessing</span><span class="p">),</span>
+                          <span class="p">(</span><span class="s2">"forest"</span><span class="p">,</span> <span class="n">RandomForestRegressor</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">))])</span>
+<span class="n">param_grid</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"forest__n_estimators"</span><span class="p">:</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">300</span><span class="p">],</span>
+               <span class="s2">"forest__max_features"</span><span class="p">:</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">]}]</span>
+<span class="n">grid</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">full_pipeline</span><span class="p">,</span> <span class="n">param_grid</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+                    <span class="n">scoring</span><span class="o">=</span><span class="s2">"neg_root_mean_squared_error"</span><span class="p">)</span>
+<span class="n">grid</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">grid</span><span class="o">.</span><span class="n">best_params_</span><span class="p">,</span> <span class="o">-</span><span class="n">grid</span><span class="o">.</span><span class="n">best_score_</span>
+</code></pre></div>
+
+<p>The double underscore syntax <code>step__param</code> reaches inside the pipeline. You can even tune preprocessing choices (e.g. which imputation strategy) as hyperparameters.</p>
+<figure class="fig" id="fig-f03_gridsearch"><img src="figs/f03_gridsearch.svg" loading="lazy" decoding="async" alt="Grid search results. Each cell is the cross-validated RMSE of one hyperparameter combination; the best is outlined."><figcaption><b>Figure 3.13</b> Grid search results. Each cell is the cross-validated RMSE of one hyperparameter combination; the best is outlined.</figcaption></figure>
+
+<h3>Randomized search</h3>
+<p>When the search space is large, <code>RandomizedSearchCV</code> samples a fixed number of random combinations. It explores many more values per hyperparameter for the same budget, and you control the cost directly with <code>n_iter</code>. Newer methods such as successive halving (<code>HalvingRandomSearchCV</code>) and Bayesian optimisation (e.g. Optuna) spend more of the budget on promising regions.</p>
+<h3>Ensembles and error analysis</h3>
+<p>Combining your best models into an <strong>ensemble</strong> often beats any single one, especially when they make different kinds of errors (Chapter 16). Inspect your best model too: a random forest reports <code>feature_importances_</code>, which might show that some features are useless (drop them) or that the model leans heavily on something suspicious (a possible leak). Look at the districts where the model is worst and ask why.</p>
+<h3>Evaluate on the test set, once</h3>
+<p>When you are happy, run the final model on the test set:</p>
+<div class="hl"><pre><span></span><code><span class="n">final_model</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">best_estimator_</span>
+<span class="n">X_test</span> <span class="o">=</span> <span class="n">strat_test</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"median_house_value"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">y_test</span> <span class="o">=</span> <span class="n">strat_test</span><span class="p">[</span><span class="s2">"median_house_value"</span><span class="p">]</span>
+<span class="n">root_mean_squared_error</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">final_model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">))</span>   <span class="c1"># ~ 41,000-48,000</span>
+</code></pre></div>
+
+<p>You can also compute a 95% confidence interval for the generalisation error (for example with <code>scipy.stats.t.interval</code> on the squared errors) to see how precise the estimate is. If the test score is a little worse than the CV score, that's normal: you tuned on validation folds. <strong>Resist the urge to tweak hyperparameters to improve the test score</strong>; the improvements would not carry over to new data.</p>
+<h2 id="c3-s9"><span class="secnum">3.9</span> Launch, monitor and maintain</h2>
+<p>Before launch you present your solution: what you learned, what worked and didn't, assumptions made, the system's limitations, with clear visualisations and memorable statements ("median income is the number-one predictor of house prices").</p>
+<p>Then you deploy. The simplest approach saves the trained pipeline (with <code>joblib.dump</code>) and loads it in a web service that receives features and returns predictions. Alternatives include cloud services such as Vertex AI or SageMaker, batch jobs that score a whole table every night, or exporting the model to run on phones or in browsers.</p>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">joblib</span>
+<span class="n">joblib</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">final_model</span><span class="p">,</span> <span class="s2">"housing_model.pkl"</span><span class="p">)</span>
+<span class="c1"># --- later, in the web service ---</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">joblib</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"housing_model.pkl"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">new_districts_df</span><span class="p">)</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f03_deploy"><img src="figs/f03_deploy.svg" loading="lazy" decoding="async" alt="A typical deployment. The pipeline is saved as one object so the exact same preprocessing runs in production."><figcaption><b>Figure 3.14</b> A typical deployment. The pipeline is saved as one object so the exact same preprocessing runs in production.</figcaption></figure>
+
+<p>Deployment is not the finish line. Models <strong>rot</strong> because the world changes: a model trained on last year's data slowly loses accuracy. You need monitoring that checks live performance (from downstream metrics, or from human-labelled samples of predictions) and that checks the input data for <strong>drift</strong>, missing features, or values outside the training range. You will also want to automate collecting fresh data, retraining, comparing the new model against the old one on a test set, and rolling back if a new version is worse. Keep backups of every model and every dataset version. This discipline is called <strong>MLOps</strong>.</p>
+<figure class="fig" id="fig-f03_drift"><img src="figs/f03_drift.svg" loading="lazy" decoding="async" alt="Live accuracy drifting down over time. A sudden drop after a market change triggers an alert and retraining."><figcaption><b>Figure 3.15</b> Live accuracy drifting down over time. A sudden drop after a market change triggers an alert and retraining.</figcaption></figure>
+
+<div class="admonition fun">
+<p class="admonition-title">The three stages of every ML project</p>
+<p>Week 1: "The model is 99% accurate!" Week 2: "Ah. The label was accidentally included as a feature." Week 6: "The model is 81% accurate, and that's genuinely great."</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>Core tools: <strong>NumPy</strong> for arrays, <strong>pandas</strong> for tables, <strong>Matplotlib/Seaborn</strong> for plots, <strong>scikit-learn</strong> for classic ML (estimators <code>fit</code>, transformers <code>transform</code>, predictors <code>predict</code>).</li>
+<li><strong>Frame</strong> the problem from the business goal; pick a <strong>metric</strong> (RMSE punishes big errors, MAE is robust to outliers).</li>
+<li><strong>Split off a test set immediately</strong>; use <strong>stratified</strong> sampling to keep key proportions.</li>
+<li><strong>Explore</strong> only the training data: histograms, maps, correlation matrices, attribute combinations.</li>
+<li><strong>Prepare</strong> with transformers inside a <strong>Pipeline / ColumnTransformer</strong>: impute, encode categories (one-hot), scale numbers. Fit them on training data only.</li>
+<li><strong>Train</strong> several model families, compare with <strong>cross-validation</strong>, tune with <strong>grid/random search</strong>, then test <strong>once</strong>.</li>
+<li><strong>Deploy</strong> the whole pipeline, <strong>monitor</strong> for drift, <strong>retrain</strong> regularly.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Why should you create the test set before exploring the data? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: to avoid data snooping bias, where patterns you notice in the test set influence your modelling choices and inflate the test score.</span></li>
+<li>A decision tree gets 0 training error and a high CV error. Diagnosis? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: severe overfitting.</span></li>
+<li>Why is one-hot encoding preferred to integer codes for "city"? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: integer codes impose a fake order and fake distances between cities.</span></li>
+<li>What does <code>forest__max_features</code> mean in a param grid? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the <code>max_features</code> hyperparameter of the pipeline step named "forest".</span></li>
+<li>Name two things to monitor after deployment. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: live model performance and input-data drift (distributions, missing values, out-of-range inputs).</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Walk me through an end-to-end ML project you'd do."</em> Follow this chapter's structure: framing → metric → data → split → EDA → preparation → models → CV → tuning → test → deploy → monitor.</li>
+<li><em>"What is data leakage? Give two examples."</em> Fitting a scaler on the whole dataset before splitting; including a feature that is only known after the outcome (e.g. "account closed date" when predicting churn).</li>
+<li><em>"When would you prefer MAE over RMSE?"</em> When the data has outliers you don't want to dominate the metric, or when the cost of errors is linear.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron, <em>Hands-On ML</em>, Chapter 2 (End-to-End Machine Learning Project) and the published edition's Appendix B (ML project checklist); CampusX <em>100 Days of ML</em>, Days 7–18 (tools, framing a problem, getting data from CSV/JSON/SQL/APIs, pandas profiling, train/test split, column transformer and pipelines); and the deployment videos of the same series.</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-02.html"><small>← Previous</small><b>Chapter 2: The Maths You Actually Need</b></a><a class="nx" href="ch-04.html"><small>Next →</small><b>Chapter 4: Exploratory Data Analysis</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5: Data Preprocessing and Cleaning · ML Field Guide</title>
+<meta name="description" content="Chapter 5 of the ML Field Guide: Data Preprocessing and Cleaning. Missing values, outliers, scaling, encoding and imbalance">
+<meta property="og:title" content="Chapter 5: Data Preprocessing and Cleaning · ML Field Guide"><meta property="og:description" content="Chapter 5 of the ML Field Guide: Data Preprocessing and Cleaning. Missing values, outliers, scaling, encoding and imbalance"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-05" data-title="Chapter 5: Data Preprocessing and Cleaning">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part II · Data: The Unglamorous 80%</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>5</b></div>
+<div class="opmain"><h1>Data Preprocessing and Cleaning</h1><p class="opsub">Missing values, outliers, scaling, encoding and imbalance</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FFB703" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="49" r="8" fill="#fff"/><circle cx="75" cy="49" r="8" fill="#fff"/><circle cx="44" cy="51" r="4" fill="#1D3557"/><circle cx="74" cy="51" r="4" fill="#1D3557"/><path d="M35 36 L52 40 M85 36 L68 40" stroke="#1D3557" stroke-width="3" stroke-linecap="round"/><path d="M96 30 q4 8 0 12 q-4 -4 0 -12" fill="#9ad0ff"/>
+  <g transform="translate(0,-4)"><path d="M44 74 Q60 62 76 74" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FFB703" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Real-world data arrives like a teenager's bedroom: things missing, things in the wrong place, and one sock that's somehow 40 metres long. Let's tidy up."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Classify missing data (MCAR, MAR, MNAR) and choose deletion or imputation (mean, median, mode, KNN, iterative)</li><li>Detect outliers with z-scores, IQR and percentiles, and trim or cap them</li><li>Scale features with standardisation, min-max, robust and unit-norm scaling, and know which models need it</li><li>Encode categories with ordinal, one-hot, frequency, target and hashing encoders</li><li>Reduce skew with log, Box–Cox, Yeo–Johnson and quantile transforms; discretise with binning</li><li>Handle imbalanced classes and avoid data leakage</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c5-s1">5.1 The golden rule of preprocessing</a><a href="#c5-s2">5.2 Missing values</a><a href="#c5-s3">5.3 Outliers</a><a href="#c5-s4">5.4 Feature scaling</a><a href="#c5-s5">5.5 Encoding categorical variables</a><a href="#c5-s6">5.6 Mathematical transformations</a><a href="#c5-s7">5.7 Discretisation (binning) and binarisation</a><a href="#c5-s8">5.8 Imbalanced classes</a><a href="#c5-s9">5.9 Other housekeeping</a><a href="#c5-s10">5.10 Putting it all together</a></nav>
+<div class="prose"><h2 id="c5-s1"><span class="secnum">5.1</span> The golden rule of preprocessing</h2>
+<p>Every technique in this chapter learns something from the data: a median to fill gaps, a mean and standard deviation to scale, a list of categories to encode. Each must be learned <strong>from the training set only</strong> and then applied unchanged to the validation set, test set and production data. In scikit-learn terms: call <code>fit</code> (or <code>fit_transform</code>) on training data, and only <code>transform</code> on everything else. Wrapping your steps in a <code>Pipeline</code> (Chapter 3) does this automatically, even inside cross-validation.</p>
+<figure class="fig" id="fig-f05_leakage"><img src="figs/f05_leakage.svg" loading="lazy" decoding="async" alt="Fitting preprocessing on all the data before splitting leaks test information into training. Split first, then fit transformers on the training part only."><figcaption><b>Figure 5.1</b> Fitting preprocessing on all the data before splitting leaks test information into training. Split first, then fit transformers on the training part only.</figcaption></figure>
+
+<h2 id="c5-s2"><span class="secnum">5.2</span> Missing values</h2>
+<p>Missing values appear as <code>NaN</code>, <code>None</code>, empty strings, or sneaky placeholder codes like −1, 0, 999 or "unknown". Find them all (<code>df.isnull().sum()</code>, plus a look at suspicious values), then think about <em>why</em> they are missing, because that determines the safe fix.</p>
+<h3>Why is it missing?</h3>
+<figure class="fig" id="fig-f05_missing_types"><img src="figs/f05_missing_types.svg" loading="lazy" decoding="async" alt="The three mechanisms of missingness. The further right, the more biased naive fixes become."><figcaption><b>Figure 5.2</b> The three mechanisms of missingness. The further right, the more biased naive fixes become.</figcaption></figure>
+
+<ul>
+<li><strong>MCAR (Missing Completely At Random):</strong> missingness has nothing to do with any value. Dropping rows loses data but doesn't bias results.</li>
+<li><strong>MAR (Missing At Random):</strong> missingness depends on <em>other observed</em> variables (older respondents skip a question more often). Imputation using those other variables works well.</li>
+<li><strong>MNAR (Missing Not At Random):</strong> missingness depends on the missing value itself (people with very high incomes decline to report income). Every simple method is biased here; often the best you can do is add a "was missing" indicator so the model can learn from the pattern itself.</li>
+</ul>
+<h3>Option 1: delete</h3>
+<p><strong>Complete-case analysis (CCA)</strong>, also called <em>listwise deletion</em>, drops every row with a missing value. It is simple and keeps the original distributions intact <em>if</em> the data is MCAR and only a small fraction (a common rule of thumb is under 5%) of rows is affected. Its drawbacks: you lose data, the model can't handle missing values in production, and if data isn't MCAR the remaining rows are biased. <strong>Dropping a column</strong> makes sense when most of it is missing (Titanic's <code>Cabin</code> is 77% empty), although even then the fact "cabin known or not" may be predictive.</p>
+<div class="hl"><pre><span></span><code><span class="n">df</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"Embarked"</span><span class="p">])</span>          <span class="c1"># drop the 2 rows missing Embarked</span>
+<span class="n">df</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cabin"</span><span class="p">])</span>               <span class="c1"># or keep df["has_cabin"] = df.Cabin.notna()</span>
+</code></pre></div>
+
+<h3>Option 2: simple (univariate) imputation</h3>
+<p>Fill each column using only that column's own values:</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>For</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mean</strong></td>
+<td>numerical, roughly symmetric</td>
+<td>sensitive to outliers</td>
+</tr>
+<tr>
+<td><strong>Median</strong></td>
+<td>numerical, skewed</td>
+<td>the robust default</td>
+</tr>
+<tr>
+<td><strong>Mode (most frequent)</strong></td>
+<td>categorical</td>
+<td>can over-represent the top category</td>
+</tr>
+<tr>
+<td><strong>Constant / arbitrary value</strong> (e.g. −1, "Missing")</td>
+<td>numerical or categorical</td>
+<td>lets the model treat "missing" as its own value; good with trees</td>
+</tr>
+<tr>
+<td><strong>End of distribution</strong> (e.g. mean + 3σ)</td>
+<td>numerical</td>
+<td>flags missing values as extreme; tree-friendly</td>
+</tr>
+<tr>
+<td><strong>Random sample</strong></td>
+<td>numerical or categorical</td>
+<td>draw random observed values; preserves the distribution's shape</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig" id="fig-f05_mean_impute"><img src="figs/f05_mean_impute.svg" loading="lazy" decoding="async" alt="Median imputation creates a tall artificial spike and shrinks the variance; it also weakens correlations with other columns. Random-sample imputation keeps the shape but adds randomness."><figcaption><b>Figure 5.3</b> Median imputation creates a tall artificial spike and shrinks the variance; it also weakens correlations with other columns. Random-sample imputation keeps the shape but adds randomness.</figcaption></figure>
+
+<p>Mean/median imputation is fine when few values are missing. When many are, it distorts the distribution and the column's relationships with other variables. Combine it with a <strong>missing indicator</strong>, a new binary column that is 1 where the value was missing, so the model can still tell imputed from real values:</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span><span class="p">,</span> <span class="n">MissingIndicator</span>
+<span class="n">imp</span> <span class="o">=</span> <span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">,</span> <span class="n">add_indicator</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">X_train_imp</span> <span class="o">=</span> <span class="n">imp</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>   <span class="c1"># learns medians on train</span>
+<span class="n">X_test_imp</span> <span class="o">=</span> <span class="n">imp</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>         <span class="c1"># reuses them</span>
+</code></pre></div>
+
+<h3>Option 3: multivariate imputation</h3>
+<p>Better estimates come from using the <em>other</em> columns.</p>
+<p><strong>KNN imputation</strong> finds the k most similar rows (using the columns that are present) and fills the gap with their average. It respects relationships between features but is slow on large datasets and needs scaled features, because it relies on distances.</p>
+<figure class="fig" id="fig-f05_knn_impute"><img src="figs/f05_knn_impute.svg" loading="lazy" decoding="async" alt="KNN imputation. The star&#x27;s missing x₂ is estimated from its three nearest neighbours along x₁."><figcaption><b>Figure 5.4</b> KNN imputation. The star's missing x₂ is estimated from its three nearest neighbours along x₁.</figcaption></figure>
+
+<p><strong>Iterative imputation</strong> (also called <strong>MICE</strong>, Multivariate Imputation by Chained Equations) models each column with missing values as a function of all the others. It starts with simple fills, then repeatedly trains a regression model for one column on the rest, predicts its missing entries, moves to the next column, and cycles until the values stabilise.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNNImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.experimental</span><span class="w"> </span><span class="kn">import</span> <span class="n">enable_iterative_imputer</span>   <span class="c1"># noqa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">IterativeImputer</span>
+<span class="n">KNNImputer</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train_scaled</span><span class="p">)</span>
+<span class="n">IterativeImputer</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">Some models don't need imputation at all</p>
+<p>Gradient-boosting libraries (XGBoost, LightGBM, CatBoost) and scikit-learn's <code>HistGradientBoosting</code> handle <code>NaN</code> natively: at each split they learn which side missing values should go to. For them, leaving values missing is often the best option.</p>
+</div>
+<h2 id="c5-s3"><span class="secnum">5.3</span> Outliers</h2>
+<p>An <strong>outlier</strong> is a value far from the rest. Some are errors (a typo, a broken sensor), some are rare but genuine (a billionaire), and some are exactly what you're looking for (fraud). Outliers hurt models that minimise squared error (linear regression, and anything using mean/standard deviation such as standard scaling), as well as distance-based models such as k-NN and k-means. Tree-based models are far less sensitive.</p>
+<h3>Detecting outliers</h3>
+<ul>
+<li><strong>z-score:</strong> for roughly normal data, flag values with <span class="arithmatex">\(|z| = |x-\mu|/\sigma &gt; 3\)</span>.</li>
+<li><strong>IQR rule:</strong> flag values below <span class="arithmatex">\(Q_1 - 1.5\,\text{IQR}\)</span> or above <span class="arithmatex">\(Q_3 + 1.5\,\text{IQR}\)</span>. Works for skewed data and is what box plots use.</li>
+<li><strong>Percentiles:</strong> flag values below the 1st or above the 99th percentile (thresholds chosen by domain knowledge).</li>
+<li><strong>Model-based:</strong> Isolation Forest, Local Outlier Factor, DBSCAN or Gaussian mixtures for multivariate outliers that look normal on each axis separately (Chapter 18).</li>
+</ul>
+<figure class="fig" id="fig-f05_outlier_methods"><img src="figs/f05_outlier_methods.svg" loading="lazy" decoding="async" alt="The z-score rule (left) assumes a bell shape; the IQR rule (right) uses quartiles and works for any shape."><figcaption><b>Figure 5.5</b> The z-score rule (left) assumes a bell shape; the IQR rule (right) uses quartiles and works for any shape.</figcaption></figure>
+
+<h3>Treating outliers</h3>
+<ul>
+<li><strong>Trimming:</strong> remove the rows. Simple, but loses data, and it is wrong if the outliers are genuine and will appear in production.</li>
+<li><strong>Capping (winsorising):</strong> replace values beyond a threshold with the threshold itself (e.g. clip at the 1st and 99th percentiles, or at the IQR fences). Keeps the rows but limits their influence.</li>
+<li><strong>Transforming:</strong> a log or other power transform pulls in long tails (see below).</li>
+<li><strong>Treating as missing</strong> and imputing, when the value is clearly an error.</li>
+<li><strong>Using robust methods:</strong> median instead of mean, <code>RobustScaler</code>, Huber loss, tree-based models.</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="n">q1</span><span class="p">,</span> <span class="n">q3</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"fare"</span><span class="p">]</span><span class="o">.</span><span class="n">quantile</span><span class="p">([</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">]);</span> <span class="n">iqr</span> <span class="o">=</span> <span class="n">q3</span> <span class="o">-</span> <span class="n">q1</span>
+<span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">q1</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span><span class="p">,</span> <span class="n">q3</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">iqr</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"fare_capped"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"fare"</span><span class="p">]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span>            <span class="c1"># capping</span>
+<span class="n">df_trimmed</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="n">df</span><span class="p">[</span><span class="s2">"fare"</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)]</span>            <span class="c1"># trimming</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f05_capping"><img src="figs/f05_capping.svg" loading="lazy" decoding="async" alt="Two extreme points pull a regression line away from the true relationship. Capping them limits the damage."><figcaption><b>Figure 5.6</b> Two extreme points pull a regression line away from the true relationship. Capping them limits the damage.</figcaption></figure>
+
+<h2 id="c5-s4"><span class="secnum">5.4</span> Feature scaling</h2>
+<p>Many algorithms compare or combine features numerically, so a feature measured in lakhs will drown one measured in single digits. Scaling puts features on comparable ranges.</p>
+<table>
+<thead>
+<tr>
+<th>Scaler</th>
+<th>Formula</th>
+<th>Output</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>StandardScaler</strong> (z-score)</td>
+<td><span class="arithmatex">\(\frac{x-\mu}{\sigma}\)</span></td>
+<td>mean 0, std 1</td>
+<td>default for most models</td>
+</tr>
+<tr>
+<td><strong>MinMaxScaler</strong></td>
+<td><span class="arithmatex">\(\frac{x-x_{\min}}{x_{\max}-x_{\min}}\)</span></td>
+<td>[0, 1]</td>
+<td>bounded inputs (images: pixels/255), some neural nets</td>
+</tr>
+<tr>
+<td><strong>RobustScaler</strong></td>
+<td><span class="arithmatex">\(\frac{x-\text{median}}{\text{IQR}}\)</span></td>
+<td>centred, IQR 1</td>
+<td>data with outliers</td>
+</tr>
+<tr>
+<td><strong>MaxAbsScaler</strong></td>
+<td><span class="arithmatex">\(\frac{x}{\max\lvert x\rvert}\)</span></td>
+<td>[−1, 1]</td>
+<td>sparse data (keeps zeros zero)</td>
+</tr>
+<tr>
+<td><strong>Normalizer</strong></td>
+<td><span class="arithmatex">\(\frac{\mathbf{x}}{\lVert\mathbf{x}\rVert}\)</span> (per <em>row</em>)</td>
+<td>unit-length rows</td>
+<td>text vectors, cosine similarity</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig" id="fig-f05_scalers"><img src="figs/f05_scalers.svg" loading="lazy" decoding="async" alt="The same two features under three scalers. Red points are outliers: they squash MinMax-scaled data into a corner, while RobustScaler ignores them when choosing the scale."><figcaption><b>Figure 5.7</b> The same two features under three scalers. Red points are outliers: they squash MinMax-scaled data into a corner, while RobustScaler ignores them when choosing the scale.</figcaption></figure>
+
+<h3>Who needs scaling?</h3>
+<ul>
+<li><strong>Needs it:</strong> k-NN, k-means and anything distance-based; SVMs; PCA; linear and logistic regression trained with gradient descent or with regularisation (the penalty should treat all weights fairly); neural networks.</li>
+<li><strong>Doesn't care:</strong> decision trees, random forests, gradient boosting. Splits like "income &gt; 5.3" don't change when you rescale income.</li>
+</ul>
+<figure class="fig" id="fig-f05_scaling_gd"><img src="figs/f05_scaling_gd.svg" loading="lazy" decoding="async" alt="Why gradient descent loves scaled features. With very different scales the cost surface is a long narrow valley and gradient descent zig-zags; scaled, it&#x27;s a round bowl and the path heads straight to the minimum."><figcaption><b>Figure 5.8</b> Why gradient descent loves scaled features. With very different scales the cost surface is a long narrow valley and gradient descent zig-zags; scaled, it's a round bowl and the path heads straight to the minimum.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Scaling the target and the test set</p>
+<p>Scale the test set with the training set's statistics (<code>scaler.transform(X_test)</code>), never refit. If you scale the <em>target</em> for training (useful for neural networks), remember to invert the scaling on predictions (<code>TransformedTargetRegressor</code> does this for you).</p>
+</div>
+<h2 id="c5-s5"><span class="secnum">5.5</span> Encoding categorical variables</h2>
+<h3>Ordinal encoding</h3>
+<p>For ordered categories (education: school &lt; bachelor's &lt; master's &lt; PhD), map them to integers that respect the order. Pass the order explicitly; alphabetical order is almost never right.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrdinalEncoder</span>
+<span class="n">enc</span> <span class="o">=</span> <span class="n">OrdinalEncoder</span><span class="p">(</span><span class="n">categories</span><span class="o">=</span><span class="p">[[</span><span class="s2">"school"</span><span class="p">,</span> <span class="s2">"bachelor"</span><span class="p">,</span> <span class="s2">"master"</span><span class="p">,</span> <span class="s2">"phd"</span><span class="p">]])</span>
+</code></pre></div>
+
+<p>scikit-learn's <code>LabelEncoder</code> does the same for the <strong>target</strong> variable in classification; it is not meant for features.</p>
+<h3>One-hot encoding</h3>
+<p>For nominal categories, create one binary column per category. Each row has exactly one 1.</p>
+<figure class="fig" id="fig-f05_onehot"><img src="figs/f05_onehot.svg" loading="lazy" decoding="async" alt="One-hot encoding turns a categorical column into several binary indicator columns."><figcaption><b>Figure 5.9</b> One-hot encoding turns a categorical column into several binary indicator columns.</figcaption></figure>
+
+<p>With <span class="arithmatex">\(k\)</span> categories, the <span class="arithmatex">\(k\)</span> columns always sum to 1, so any one of them is predictable from the others. For unregularised linear regression this perfect multicollinearity (the <strong>dummy variable trap</strong>) makes the solution non-unique, so drop one column (<code>drop="first"</code>). Regularised models and trees don't need this.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">OneHotEncoder</span>
+<span class="n">ohe</span> <span class="o">=</span> <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="s2">"first"</span><span class="p">,</span> <span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span>   <span class="c1"># unseen city -&gt; all zeros</span>
+                    <span class="n">min_frequency</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">sparse_output</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># rare cities -&gt; "infrequent"</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">get_dummies</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"city"</span><span class="p">],</span> <span class="n">drop_first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>       <span class="c1"># quick pandas version</span>
+</code></pre></div>
+
+<p><code>handle_unknown="ignore"</code> matters in production: a category never seen in training must not crash the pipeline. Grouping rare categories (here, those seen fewer than 20 times) keeps the number of columns manageable.</p>
+<h3>Encoders for high-cardinality features</h3>
+<p>One-hot encoding a column with 10,000 product IDs would create 10,000 sparse columns. Alternatives:</p>
+<figure class="fig" id="fig-f05_encoders"><img src="figs/f05_encoders.svg" loading="lazy" decoding="async" alt="A menu of categorical encoders and when to reach for each."><figcaption><b>Figure 5.10</b> A menu of categorical encoders and when to reach for each.</figcaption></figure>
+
+<ul>
+<li><strong>Count / frequency encoding:</strong> replace each category with how often it appears. Cheap and works well with trees, but different categories with the same count become indistinguishable.</li>
+<li><strong>Target (mean) encoding:</strong> replace each category with the average target value for that category. Very powerful, but it uses the target, so it can leak and overfit badly. Rare categories give noisy averages, so <strong>smooth</strong> them towards the global mean, <span class="arithmatex">\(\text{enc}(c) = \frac{n_c\,\bar{y}_c + m\,\bar{y}}{n_c + m}\)</span>, and compute encodings <strong>out-of-fold</strong> (each row's encoding uses only other folds). scikit-learn's <code>TargetEncoder</code> does both.</li>
+<li><strong>Hashing:</strong> map categories through a hash function into a fixed number of columns. Handles unlimited, ever-growing vocabularies; collisions add a little noise.</li>
+<li><strong>Embeddings:</strong> let a neural network learn a small dense vector for each category (Chapter 26). Similar categories end up with similar vectors.</li>
+</ul>
+<figure class="fig" id="fig-f05_target_enc"><img src="figs/f05_target_enc.svg" loading="lazy" decoding="async" alt="Target encoding. Category C appears once, so its raw mean of 1.00 is unreliable; smoothing shrinks it towards the overall mean."><figcaption><b>Figure 5.11</b> Target encoding. Category C appears once, so its raw mean of 1.00 is unreliable; smoothing shrinks it towards the overall mean.</figcaption></figure>
+
+<h2 id="c5-s6"><span class="secnum">5.6</span> Mathematical transformations</h2>
+<p>Linear models, and anything that assumes normally distributed inputs or errors, often work better when skewed features are made more symmetric. Transformations also turn multiplicative relationships into additive ones (log of price vs log of area).</p>
+<ul>
+<li><strong>Log</strong> <span class="arithmatex">\(\log(x)\)</span> or <span class="arithmatex">\(\log(1+x)\)</span> for data with zeros: the workhorse for right-skewed positive data (prices, incomes, counts, durations).</li>
+<li><strong>Square root</strong> and <strong>reciprocal</strong> <span class="arithmatex">\(1/x\)</span>: milder or stronger alternatives.</li>
+<li><strong>Square/power</strong> <span class="arithmatex">\(x^2\)</span>: for left-skewed data.</li>
+<li><strong>Box–Cox</strong> transform, for strictly positive data, with a parameter <span class="arithmatex">\(\lambda\)</span> chosen automatically to make the result as normal as possible:</li>
+</ul>
+<div class="arithmatex">\[x^{(\lambda)} = \begin{cases}\dfrac{x^\lambda-1}{\lambda} &amp; \lambda\neq0\\[4pt] \ln x &amp; \lambda = 0\end{cases}\]</div>
+<ul>
+<li><strong>Yeo–Johnson</strong> generalises Box–Cox to zero and negative values.</li>
+<li><strong>Quantile transformer</strong> maps values through their ranks onto a uniform or normal distribution. It is very robust to outliers but distorts distances and linear relationships.</li>
+</ul>
+<p>How do you check normality? A <strong>Q–Q plot</strong> compares the quantiles of your data with those of a normal distribution. If the points lie on a straight line, the data is close to normal; curves at the ends reveal skew or heavy tails.</p>
+<figure class="fig" id="fig-f05_log_qq"><img src="figs/f05_log_qq.svg" loading="lazy" decoding="async" alt="Top: a right-skewed variable before and after a log transform. Bottom: Q–Q plots; after the log the points follow the straight line."><figcaption><b>Figure 5.12</b> Top: a right-skewed variable before and after a log transform. Bottom: Q–Q plots; after the log the points follow the straight line.</figcaption></figure>
+
+<figure class="fig" id="fig-f05_power"><img src="figs/f05_power.svg" loading="lazy" decoding="async" alt="Power transforms in scikit-learn. Each turns the same skewed variable into something close to a bell curve."><figcaption><b>Figure 5.13</b> Power transforms in scikit-learn. Each turns the same skewed variable into something close to a bell curve.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">FunctionTransformer</span><span class="p">,</span> <span class="n">PowerTransformer</span><span class="p">,</span> <span class="n">QuantileTransformer</span>
+<span class="n">FunctionTransformer</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">)</span>
+<span class="n">PowerTransformer</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"yeo-johnson"</span><span class="p">)</span>     <span class="c1"># also standardises by default</span>
+<span class="n">QuantileTransformer</span><span class="p">(</span><span class="n">output_distribution</span><span class="o">=</span><span class="s2">"normal"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c5-s7"><span class="secnum">5.7</span> Discretisation (binning) and binarisation</h2>
+<p><strong>Binning</strong> converts a continuous variable into intervals. It can make relationships easier for linear models to capture (age → age group with a different effect per group), reduce the impact of outliers, and match how a business thinks (income brackets).</p>
+<ul>
+<li><strong>Equal-width (uniform)</strong> bins: same range each. Sensitive to outliers; some bins may be empty.</li>
+<li><strong>Equal-frequency (quantile)</strong> bins: same number of points each. Spreads data evenly.</li>
+<li><strong>K-means</strong> bins: cluster the values in one dimension; bin edges sit between cluster centres.</li>
+<li><strong>Custom / domain</strong> bins: "child, teen, adult, senior".</li>
+</ul>
+<figure class="fig" id="fig-f05_binning"><img src="figs/f05_binning.svg" loading="lazy" decoding="async" alt="Three ways to cut the same variable into five bins."><figcaption><b>Figure 5.14</b> Three ways to cut the same variable into five bins.</figcaption></figure>
+
+<p><strong>Binarisation</strong> applies a threshold to create a 0/1 feature ("has more than zero purchases", "pixel value above 128").</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">KBinsDiscretizer</span><span class="p">,</span> <span class="n">Binarizer</span>
+<span class="n">KBinsDiscretizer</span><span class="p">(</span><span class="n">n_bins</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">encode</span><span class="o">=</span><span class="s2">"ordinal"</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="s2">"quantile"</span><span class="p">)</span>
+<span class="n">Binarizer</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"age"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">19</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">120</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"child"</span><span class="p">,</span> <span class="s2">"teen"</span><span class="p">,</span> <span class="s2">"adult"</span><span class="p">,</span> <span class="s2">"senior"</span><span class="p">])</span>
+</code></pre></div>
+
+<h2 id="c5-s8"><span class="secnum">5.8</span> Imbalanced classes</h2>
+<p>In fraud detection, rare-disease screening or churn prediction, the positive class may be 1% of the data or less. A model that always predicts "not fraud" scores 99% accuracy and is useless. Ways to cope:</p>
+<ol>
+<li><strong>Choose the right metrics:</strong> precision, recall, F1, PR-AUC instead of accuracy (Chapter 11).</li>
+<li><strong>Class weights:</strong> tell the model that mistakes on the minority class cost more (<code>class_weight="balanced"</code> in many scikit-learn models, <code>scale_pos_weight</code> in XGBoost).</li>
+<li><strong>Undersample</strong> the majority class (fast, but throws data away).</li>
+<li><strong>Oversample</strong> the minority class: duplicate examples, or generate synthetic ones with <strong>SMOTE</strong> (Synthetic Minority Over-sampling Technique), which creates new points on the line segments between a minority example and its minority-class neighbours. Variants include Borderline-SMOTE and ADASYN.</li>
+<li><strong>Adjust the decision threshold</strong> after training instead of using 0.5 (Chapter 11).</li>
+<li><strong>Anomaly-detection</strong> methods when positives are extremely rare.</li>
+</ol>
+<figure class="fig" id="fig-f05_smote"><img src="figs/f05_smote.svg" loading="lazy" decoding="async" alt="SMOTE interpolates between neighbouring minority points to create synthetic examples."><figcaption><b>Figure 5.15</b> SMOTE interpolates between neighbouring minority points to create synthetic examples.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">imblearn.over_sampling</span><span class="w"> </span><span class="kn">import</span> <span class="n">SMOTE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">imblearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pipeline</span> <span class="k">as</span> <span class="n">ImbPipeline</span>   <span class="c1"># resamples only during fit</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">ImbPipeline</span><span class="p">([(</span><span class="s2">"prep"</span><span class="p">,</span> <span class="n">preprocessing</span><span class="p">),</span>
+                     <span class="p">(</span><span class="s2">"smote"</span><span class="p">,</span> <span class="n">SMOTE</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)),</span>
+                     <span class="p">(</span><span class="s2">"clf"</span><span class="p">,</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">))])</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Never resample before splitting</p>
+<p>If you apply SMOTE to the whole dataset and then split, synthetic test points are interpolations of training points: your test score becomes fantasy. Resample only the training folds (imbalanced-learn's pipeline does this). Never resample the test set.</p>
+</div>
+<h2 id="c5-s9"><span class="secnum">5.9</span> Other housekeeping</h2>
+<ul>
+<li><strong>Duplicates:</strong> <code>df.drop_duplicates()</code>; but check first whether duplicates are legitimate (two identical purchases).</li>
+<li><strong>Data types:</strong> parse dates (<code>pd.to_datetime</code>), convert numeric strings ("1,200", "₹5k"), use <code>category</code> dtype for low-cardinality strings to save memory.</li>
+<li><strong>Inconsistent labels:</strong> normalise case and whitespace, map synonyms ("M", "Male", "male" → "male").</li>
+<li><strong>Constant and quasi-constant columns:</strong> drop them; they carry no information.</li>
+<li><strong>Units and scales:</strong> make sure a column doesn't mix metres and feet, or rupees and thousands of rupees.</li>
+</ul>
+<h2 id="c5-s10"><span class="secnum">5.10</span> Putting it all together</h2>
+<p>A realistic preprocessing pipeline for a mixed dataset:</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">,</span> <span class="n">OrdinalEncoder</span><span class="p">,</span> <span class="n">PowerTransformer</span>
+
+<span class="n">skewed</span>  <span class="o">=</span> <span class="p">[</span><span class="s2">"fare"</span><span class="p">,</span> <span class="s2">"income"</span><span class="p">]</span>
+<span class="n">numeric</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"age"</span><span class="p">,</span> <span class="s2">"n_children"</span><span class="p">]</span>
+<span class="n">nominal</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"embarked"</span><span class="p">]</span>
+<span class="n">ordinal</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"education"</span><span class="p">]</span>
+
+<span class="n">prep</span> <span class="o">=</span> <span class="n">ColumnTransformer</span><span class="p">([</span>
+    <span class="p">(</span><span class="s2">"skew"</span><span class="p">,</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">),</span>
+                           <span class="n">PowerTransformer</span><span class="p">()),</span> <span class="n">skewed</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"num"</span><span class="p">,</span>  <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"median"</span><span class="p">,</span> <span class="n">add_indicator</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+                           <span class="n">StandardScaler</span><span class="p">()),</span> <span class="n">numeric</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"nom"</span><span class="p">,</span>  <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"most_frequent"</span><span class="p">),</span>
+                           <span class="n">OneHotEncoder</span><span class="p">(</span><span class="n">handle_unknown</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">min_frequency</span><span class="o">=</span><span class="mi">20</span><span class="p">)),</span> <span class="n">nominal</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"ord"</span><span class="p">,</span>  <span class="n">make_pipeline</span><span class="p">(</span><span class="n">SimpleImputer</span><span class="p">(</span><span class="n">strategy</span><span class="o">=</span><span class="s2">"most_frequent"</span><span class="p">),</span>
+                           <span class="n">OrdinalEncoder</span><span class="p">(</span><span class="n">categories</span><span class="o">=</span><span class="p">[[</span><span class="s2">"school"</span><span class="p">,</span> <span class="s2">"bachelor"</span><span class="p">,</span> <span class="s2">"master"</span><span class="p">,</span> <span class="s2">"phd"</span><span class="p">]])),</span> <span class="n">ordinal</span><span class="p">),</span>
+<span class="p">],</span> <span class="n">remainder</span><span class="o">=</span><span class="s2">"drop"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition fun">
+<p class="admonition-title">Data cleaning, explained by a data scientist</p>
+<p>"I spent 80% of my time cleaning data and 20% complaining about cleaning data." Which, you'll notice, adds up to 100% and leaves no time for modelling. That's not a joke; that's a calendar.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Fit preprocessing on training data only</strong>; apply it unchanged elsewhere. Pipelines make this automatic.</li>
+<li><strong>Missing data:</strong> understand MCAR/MAR/MNAR; delete only when little is missing and MCAR; impute with median/mode/constant, random sample, KNN or iterative imputation; add missing indicators.</li>
+<li><strong>Outliers:</strong> detect with z-scores, IQR, percentiles or models; trim, cap, transform, or use robust methods. Decide whether they're errors or signal.</li>
+<li><strong>Scaling:</strong> standardise by default; min-max for bounded inputs; robust scaling with outliers. Needed by distance-based, gradient-based and regularised models, not by trees.</li>
+<li><strong>Encoding:</strong> ordinal for ordered categories, one-hot for nominal ones (drop one for unregularised linear models), frequency/target/hashing/embeddings for high cardinality.</li>
+<li><strong>Transformations:</strong> log, Box–Cox, Yeo–Johnson, quantile; check with Q–Q plots. <strong>Binning</strong> and <strong>binarisation</strong> when useful.</li>
+<li><strong>Imbalance:</strong> better metrics, class weights, under/oversampling (SMOTE), threshold tuning; resample inside training folds only.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Why might median imputation hurt a model when 40% of a column is missing? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it creates a large artificial spike, shrinks variance and weakens correlations; add an indicator or use multivariate imputation.</span></li>
+<li>Does a random forest need feature scaling? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: no, tree splits are invariant to monotonic rescaling of a feature.</span></li>
+<li>What is the dummy variable trap? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: with all k one-hot columns plus an intercept, the columns are perfectly collinear; drop one column for unregularised linear models.</span></li>
+<li>Which scaler would you pick for income data with a few extreme earners? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: RobustScaler (or a log transform followed by StandardScaler).</span></li>
+<li>Why is target encoding risky? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it uses the label, so without smoothing and out-of-fold computation it leaks target information and overfits, especially for rare categories.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"How do you handle missing values?"</em> Ask why they're missing, quantify them, then choose deletion, simple imputation with indicators, KNN/iterative imputation, or models that handle NaNs natively; validate the choice with cross-validation.</li>
+<li><em>"Standardisation vs normalisation?"</em> Standardisation gives mean 0 and std 1 and is less sensitive to outliers; min-max normalisation squeezes to [0, 1] and is sensitive to extremes.</li>
+<li><em>"How do you deal with class imbalance?"</em> Metrics first, then class weights, resampling within folds, threshold tuning.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on CampusX <em>100 Days of ML</em>, Days 24–40 (standardisation, normalisation, ordinal and one-hot encoding, column transformer, function and power transformers, binning and binarisation, handling mixed and date variables, complete-case analysis, univariate imputation, missing indicator, KNN imputer, MICE, outlier handling with z-score, IQR and percentiles); Géron Chapter 2 (data cleaning, categorical attributes, feature scaling, custom transformers and pipelines); and the scikit-learn and imbalanced-learn documentation.</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-04.html"><small>← Previous</small><b>Chapter 4: Exploratory Data Analysis</b></a><a class="nx" href="ch-06.html"><small>Next →</small><b>Chapter 6: Feature Engineering and Feature Selection</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 17: Dimensionality Reduction · ML Field Guide</title>
+<meta name="description" content="Chapter 17 of the ML Field Guide: Dimensionality Reduction. Squashing many features into a few, without losing the plot">
+<meta property="og:title" content="Chapter 17: Dimensionality Reduction · ML Field Guide"><meta property="og:description" content="Chapter 17 of the ML Field Guide: Dimensionality Reduction. Squashing many features into a few, without losing the plot"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-17" data-title="Chapter 17: Dimensionality Reduction">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part IV · Unsupervised Learning &amp; Practical ML</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>17</b></div>
+<div class="opmain"><h1>Dimensionality Reduction</h1><p class="opsub">Squashing many features into a few, without losing the plot</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Imagine describing your best friend using 784 numbers. Now do it with 3. That's dimensionality reduction, and somehow it mostly works."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain the curse of dimensionality and why we reduce dimensions</li><li>Distinguish projection from manifold learning</li><li>Derive PCA as variance maximisation and compute it with the SVD</li><li>Choose the number of components, compress and reconstruct data, and use randomised and incremental PCA</li><li>Apply kernel PCA, LLE, Isomap, t-SNE and UMAP, and know when each is appropriate</li><li>Use LDA for supervised projection and ICA to separate mixed signals</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c17-s1">17.1 Why reduce dimensions?</a><a href="#c17-s2">17.2 Two approaches: projection and manifold learning</a><a href="#c17-s3">17.3 Principal Component Analysis (PCA)</a><a href="#c17-s4">17.4 Kernel PCA</a><a href="#c17-s5">17.5 Manifold learning algorithms</a><a href="#c17-s6">17.6 Other techniques worth knowing</a></nav>
+<div class="prose"><h2 id="c17-s1"><span class="secnum">17.1</span> Why reduce dimensions?</h2>
+<p>Many real problems have thousands or millions of features: pixels in an image, words in a vocabulary, genes in a sample, sensors on a machine. That causes three problems:</p>
+<ol>
+<li><strong>Training becomes slow</strong> and memory-hungry.</li>
+<li>Models <strong>overfit</strong> more easily because high-dimensional space is mostly empty.</li>
+<li>You <strong>can't look at</strong> the data: humans see two or three dimensions at most.</li>
+</ol>
+<p>Dimensionality reduction compresses data to fewer features while keeping as much useful information as possible. It speeds up training, sometimes improves accuracy (by filtering noise), and is the main way to <strong>visualise</strong> high-dimensional data. The cost: some information is always lost, and the new features are harder to interpret. Try training on the original data first; reduce if it's too slow or overfits.</p>
+<h3>The curse of dimensionality</h3>
+<p>High-dimensional spaces behave strangely. Pick a random point in a unit square: there's a 0.4% chance it lies within 0.001 of a border. In a 10,000-dimensional unit hypercube, that probability exceeds 99.999999%: almost every point is near some border. The average distance between two random points in a unit square is about 0.52; in a 1,000,000-dimensional hypercube it's about 408. High-dimensional datasets are therefore extremely <strong>sparse</strong>: training instances are far from each other, and a new instance will likely be far from all of them, so predictions rely on long extrapolations. In theory you could counter this with more data, but the amount needed grows exponentially with the number of dimensions.</p>
+<figure class="fig" id="fig-f17_border"><img src="figs/f17_border.svg" loading="lazy" decoding="async" alt="Two symptoms of the curse: nearly every point lies near the boundary of the hypercube, and typical distances grow like the square root of the dimension."><figcaption><b>Figure 17.1</b> Two symptoms of the curse: nearly every point lies near the boundary of the hypercube, and typical distances grow like the square root of the dimension.</figcaption></figure>
+
+<h2 id="c17-s2"><span class="secnum">17.2</span> Two approaches: projection and manifold learning</h2>
+<h3>Projection</h3>
+<p>In most real data, instances are not spread uniformly across all dimensions. Many features are nearly constant, and many are strongly correlated. So the data often lies in, or near, a much lower-dimensional <strong>subspace</strong>. Projecting onto that subspace loses little.</p>
+<figure class="fig" id="fig-f17_projection"><img src="figs/f17_projection.svg" loading="lazy" decoding="async" alt="Points in 3-D that lie close to a plane can be projected onto it with little information loss."><figcaption><b>Figure 17.2</b> Points in 3-D that lie close to a plane can be projected onto it with little information loss.</figcaption></figure>
+
+<h3>Manifold learning</h3>
+<p>But the subspace may twist and turn. The classic toy example is the <strong>swiss roll</strong>: a 2-D sheet rolled up in 3-D. Projecting it onto a plane squashes different layers on top of each other; what we really want is to <strong>unroll</strong> it.</p>
+<figure class="fig" id="fig-f17_swiss"><img src="figs/f17_swiss.svg" loading="lazy" decoding="async" alt="A swiss roll. Projection destroys its structure; unrolling preserves it."><figcaption><b>Figure 17.3</b> A swiss roll. Projection destroys its structure; unrolling preserves it.</figcaption></figure>
+
+<p>A <strong>manifold</strong> is a shape that looks locally like a lower-dimensional flat space (a sheet of paper, curved or not, is locally 2-D). The <strong>manifold hypothesis</strong> says that most real high-dimensional datasets lie close to a much lower-dimensional manifold. All 28×28 images of handwritten digits occupy a tiny, structured region of the 784-dimensional pixel space: random pixel noise almost never looks like a digit. Manifold learning algorithms try to model that structure. (A further, softer assumption is that the task becomes simpler in the manifold's coordinates; that's often but not always true.)</p>
+<h2 id="c17-s3"><span class="secnum">17.3</span> Principal Component Analysis (PCA)</h2>
+<p><strong>PCA</strong> is by far the most popular dimensionality-reduction algorithm. It identifies the hyperplane closest to the data and projects the data onto it.</p>
+<h3>Preserving the variance</h3>
+<p>Which hyperplane? The one that <strong>preserves the most variance</strong>, since that loses the least information. Equivalently (and this is a nice theorem), it's the one that minimises the mean squared distance between the original points and their projections.</p>
+<figure class="fig" id="fig-f17_pca_axes"><img src="figs/f17_pca_axes.svg" loading="lazy" decoding="async" alt="Projecting onto c₁ keeps most of the spread; projecting onto c₂ keeps the least. PCA chooses c₁ first."><figcaption><b>Figure 17.4</b> Projecting onto c₁ keeps most of the spread; projecting onto c₂ keeps the least. PCA chooses c₁ first.</figcaption></figure>
+
+<p>PCA finds the axis that accounts for the most variance, the <strong>first principal component (PC1)</strong>. Then it finds the axis orthogonal to the first that accounts for the most remaining variance (<strong>PC2</strong>), and so on: as many axes as there are dimensions. Each PC is a unit vector; its sign is arbitrary (flipping it changes nothing).</p>
+<div class="admonition math">
+<p class="admonition-title">PCA as an eigenvector problem (the CS229 derivation)</p>
+<p>Centre the data so each feature has mean zero. The variance of the data projected onto a unit vector <span class="arithmatex">\(\mathbf{u}\)</span> is</p>
+<div class="arithmatex">\[\frac1m\sum_i(\mathbf{x}^{(i)\top}\mathbf{u})^2 = \mathbf{u}^\top\left(\frac1m\sum_i\mathbf{x}^{(i)}\mathbf{x}^{(i)\top}\right)\mathbf{u} = \mathbf{u}^\top\boldsymbol\Sigma\mathbf{u},\]</div>
+<p>where <span class="arithmatex">\(\boldsymbol\Sigma\)</span> is the covariance matrix. Maximise <span class="arithmatex">\(\mathbf{u}^\top\boldsymbol\Sigma\mathbf{u}\)</span> subject to <span class="arithmatex">\(\mathbf{u}^\top\mathbf{u} = 1\)</span>. With a Lagrange multiplier <span class="arithmatex">\(\lambda\)</span>, setting the gradient of <span class="arithmatex">\(\mathbf{u}^\top\boldsymbol\Sigma\mathbf{u} - \lambda(\mathbf{u}^\top\mathbf{u}-1)\)</span> to zero gives</p>
+<div class="arithmatex">\[\boldsymbol\Sigma\mathbf{u} = \lambda\mathbf{u}.\]</div>
+<p>So <span class="arithmatex">\(\mathbf{u}\)</span> must be an <strong>eigenvector</strong> of the covariance matrix, and the variance it captures is <span class="arithmatex">\(\mathbf{u}^\top\boldsymbol\Sigma\mathbf{u} = \lambda\)</span>, its <strong>eigenvalue</strong>. The best direction is the eigenvector with the largest eigenvalue; the top <span class="arithmatex">\(d\)</span> eigenvectors span the best <span class="arithmatex">\(d\)</span>-dimensional subspace.</p>
+</div>
+<h3>Computing it with the SVD</h3>
+<p>In practice, PCA uses the <strong>singular value decomposition</strong> of the centred data matrix, <span class="arithmatex">\(\mathbf{X} = \mathbf{U}\boldsymbol\Sigma\mathbf{V}^\top\)</span> (here <span class="arithmatex">\(\boldsymbol\Sigma\)</span> is the diagonal matrix of singular values, not the covariance). The columns of <span class="arithmatex">\(\mathbf{V}\)</span> are the principal components, and the squared singular values divided by <span class="arithmatex">\(m\)</span> are the variances along them. To project onto the first <span class="arithmatex">\(d\)</span> components, multiply by the matrix <span class="arithmatex">\(\mathbf{W}_d\)</span> of the first <span class="arithmatex">\(d\)</span> columns of <span class="arithmatex">\(\mathbf{V}\)</span>:</p>
+<div class="arithmatex">\[\mathbf{X}_{d\text{-proj}} = \mathbf{X}\mathbf{W}_d .\]</div>
+<div class="hl"><pre><span></span><code><span class="n">X_centered</span> <span class="o">=</span> <span class="n">X</span> <span class="o">-</span> <span class="n">X</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">U</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">Vt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">X_centered</span><span class="p">)</span>
+<span class="n">c1</span><span class="p">,</span> <span class="n">c2</span> <span class="o">=</span> <span class="n">Vt</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Vt</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>                   <span class="c1"># first two principal components</span>
+<span class="n">X2D</span> <span class="o">=</span> <span class="n">X_centered</span> <span class="o">@</span> <span class="n">Vt</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">T</span>             <span class="c1"># project onto them</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">PCA</span>
+<span class="n">pca</span> <span class="o">=</span> <span class="n">PCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">X2D</span> <span class="o">=</span> <span class="n">pca</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>              <span class="c1"># centres automatically</span>
+<span class="n">pca</span><span class="o">.</span><span class="n">components_</span>                         <span class="c1"># rows = principal components</span>
+<span class="n">pca</span><span class="o">.</span><span class="n">explained_variance_ratio_</span>           <span class="c1"># e.g. [0.76, 0.15]</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Centre (and usually scale) first</p>
+<p>PCA assumes centred data (scikit-learn handles it). If features have different units, standardise them too, otherwise the feature with the largest numeric range dominates the first component purely because of its units.</p>
+</div>
+<h3>How many dimensions?</h3>
+<p>The <strong>explained variance ratio</strong> of each component is the fraction of total variance along it. Plot the cumulative sum and keep enough components to reach, say, 95% of the variance, or look for an <strong>elbow</strong> where adding components stops helping. For visualisation, use 2 or 3. If PCA is a preprocessing step, treat the number of components as a hyperparameter and tune it with the downstream model.</p>
+<figure class="fig" id="fig-f17_explained"><img src="figs/f17_explained.svg" loading="lazy" decoding="async" alt="Left: variance per component. Right: cumulative variance; about 28 of the 64 dimensions keep 95% of the digits&#x27; variance."><figcaption><b>Figure 17.5</b> Left: variance per component. Right: cumulative variance; about 28 of the 64 dimensions keep 95% of the digits' variance.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">pca</span> <span class="o">=</span> <span class="n">PCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mf">0.95</span><span class="p">)</span>            <span class="c1"># keep 95% of the variance</span>
+<span class="n">X_reduced</span> <span class="o">=</span> <span class="n">pca</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+<span class="n">pca</span><span class="o">.</span><span class="n">n_components_</span>                       <span class="c1"># number chosen</span>
+</code></pre></div>
+
+<h3>PCA for compression</h3>
+<p>After reduction, you can map back with the <strong>inverse transform</strong>, <span class="arithmatex">\(\mathbf{X}_{\text{recovered}} = \mathbf{X}_{d\text{-proj}}\mathbf{W}_d^\top\)</span> (plus the mean). The result isn't identical, since information was lost, but often close. The mean squared difference is the <strong>reconstruction error</strong>. On MNIST, keeping 95% of the variance shrinks 784 features to about 150 (under 20% of the size) with barely visible degradation, which can dramatically speed up a downstream classifier.</p>
+<figure class="fig" id="fig-f17_reconstruct"><img src="figs/f17_reconstruct.svg" loading="lazy" decoding="async" alt="Digits reconstructed from fewer and fewer principal components. Even 10 of 64 keep them recognisable."><figcaption><b>Figure 17.6</b> Digits reconstructed from fewer and fewer principal components. Even 10 of 64 keep them recognisable.</figcaption></figure>
+
+<h3>Randomised and incremental PCA</h3>
+<ul>
+<li><strong>Randomised PCA</strong> (<code>svd_solver="randomized"</code>) uses a stochastic algorithm to approximate the first <span class="arithmatex">\(d\)</span> components in about <span class="arithmatex">\(O(m\,d^2)+O(d^3)\)</span> instead of <span class="arithmatex">\(O(m\,n^2)+O(n^3)\)</span>: much faster when <span class="arithmatex">\(d \ll n\)</span>. scikit-learn picks it automatically for large data.</li>
+<li><strong>Incremental PCA</strong> processes the data in mini-batches (<code>partial_fit</code>), so it works for datasets that don't fit in memory, and online.</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">IncrementalPCA</span>
+<span class="n">inc_pca</span> <span class="o">=</span> <span class="n">IncrementalPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">154</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">X_batch</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">array_split</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>
+    <span class="n">inc_pca</span><span class="o">.</span><span class="n">partial_fit</span><span class="p">(</span><span class="n">X_batch</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c17-s4"><span class="secnum">17.4</span> Kernel PCA</h2>
+<p>The kernel trick from Chapter 14 also works for PCA. <strong>Kernel PCA (kPCA)</strong> performs PCA in an implicit high-dimensional feature space, which corresponds to a <strong>non-linear</strong> projection in the original space. It's good at preserving clusters after projection and sometimes at unrolling manifolds.</p>
+<figure class="fig" id="fig-f17_kpca"><img src="figs/f17_kpca.svg" loading="lazy" decoding="async" alt="The swiss roll reduced to 2-D by kernel PCA with three kernels."><figcaption><b>Figure 17.7</b> The swiss roll reduced to 2-D by kernel PCA with three kernels.</figcaption></figure>
+
+<p>kPCA is unsupervised, so there's no obvious score to tune the kernel and its hyperparameters. Two options: tune them as part of a supervised pipeline (grid search over the full pipeline, judging by the final classifier's accuracy), or choose the kernel that minimises the <strong>pre-image</strong> reconstruction error.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">KernelPCA</span>
+<span class="n">rbf_pca</span> <span class="o">=</span> <span class="n">KernelPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"rbf"</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">fit_inverse_transform</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c17-s5"><span class="secnum">17.5</span> Manifold learning algorithms</h2>
+<h3>LLE</h3>
+<p><strong>Locally Linear Embedding</strong> (Roweis and Saul, 2000) doesn't rely on projections. For each instance it finds its <span class="arithmatex">\(k\)</span> nearest neighbours and computes the weights <span class="arithmatex">\(w_{ij}\)</span> that best reconstruct the instance as a linear combination of them. Then it searches for low-dimensional points that <strong>preserve those local relationships</strong> as well as possible. LLE is great at unrolling twisted manifolds when noise is low, but scales poorly to very large datasets (roughly <span class="arithmatex">\(O(m^2)\)</span> in its last step).</p>
+<h3>Isomap and MDS</h3>
+<p><strong>Multidimensional scaling (MDS)</strong> keeps pairwise distances between instances. <strong>Isomap</strong> builds a nearest-neighbour graph and preserves <strong>geodesic</strong> distances (the shortest path <em>along the graph</em>, i.e. along the manifold) instead of straight-line ones.</p>
+<figure class="fig" id="fig-f17_lle_isomap"><img src="figs/f17_lle_isomap.svg" loading="lazy" decoding="async" alt="LLE and Isomap both unroll the swiss roll."><figcaption><b>Figure 17.8</b> LLE and Isomap both unroll the swiss roll.</figcaption></figure>
+
+<h3>t-SNE</h3>
+<p><strong>t-distributed Stochastic Neighbour Embedding</strong> (van der Maaten and Hinton, 2008) is the go-to method for <strong>visualising clusters</strong> in high-dimensional data. The idea:</p>
+<ol>
+<li>In the original space, turn distances into probabilities <span class="arithmatex">\(p_{ij}\)</span> that points <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span> are neighbours, using Gaussians whose widths adapt to local density. The <strong>perplexity</strong> hyperparameter (typically 5–50) roughly sets how many neighbours each point considers.</li>
+<li>In the 2-D map, define similar probabilities <span class="arithmatex">\(q_{ij}\)</span>, but with a heavy-tailed Student-t distribution, which lets dissimilar points sit far apart and avoids crowding everything into the centre.</li>
+<li>Move the map points by gradient descent to minimise the KL divergence <span class="arithmatex">\(D_{\mathrm{KL}}(P\,\|\,Q)\)</span>, which heavily penalises putting real neighbours far apart.</li>
+</ol>
+<figure class="fig" id="fig-f17_tsne_idea"><img src="figs/f17_tsne_idea.svg" loading="lazy" decoding="async" alt="The t-SNE recipe."><figcaption><b>Figure 17.9</b> The t-SNE recipe.</figcaption></figure>
+
+<figure class="fig" id="fig-f17_pca_tsne"><img src="figs/f17_pca_tsne.svg" loading="lazy" decoding="async" alt="The digits dataset in 2-D. PCA (linear) shows overlapping blobs; t-SNE separates the ten digits into distinct islands."><figcaption><b>Figure 17.10</b> The digits dataset in 2-D. PCA (linear) shows overlapping blobs; t-SNE separates the ten digits into distinct islands.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">How not to read a t-SNE plot</p>
+<p>t-SNE preserves <strong>local neighbourhoods</strong>, not global geometry. Cluster sizes, distances between clusters and empty space between them are largely meaningless; results change with perplexity and random seed; and t-SNE has no <code>transform</code> for new points. Use it to explore and to show that groups exist, not to measure anything.</p>
+</div>
+<h3>UMAP</h3>
+<p><strong>UMAP</strong> (Uniform Manifold Approximation and Projection, McInnes et al. 2018) builds a fuzzy nearest-neighbour graph in high dimensions and optimises a low-dimensional layout with a similar graph. Compared with t-SNE it is much faster, scales to millions of points, tends to preserve more global structure, and <em>can</em> transform new data, so it's also used as a preprocessing step (for instance, before clustering document embeddings in BERTopic, Chapter 28).</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.manifold</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSNE</span>
+<span class="n">X_2d</span> <span class="o">=</span> <span class="n">TSNE</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">perplexity</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="s2">"pca"</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">umap</span>
+<span class="n">X_5d</span> <span class="o">=</span> <span class="n">umap</span><span class="o">.</span><span class="n">UMAP</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_neighbors</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">min_dist</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c17-s6"><span class="secnum">17.6</span> Other techniques worth knowing</h2>
+<h3>Linear Discriminant Analysis (supervised)</h3>
+<p>LDA (Chapter 12) is a classifier, but during training it learns the projection axes that <strong>best separate the classes</strong>: maximise between-class variance relative to within-class variance. Projecting onto them (at most <span class="arithmatex">\(K-1\)</span> axes) is a supervised alternative to PCA, useful before another classifier or for visualisation. PCA ignores labels, so it may keep the directions of greatest spread even when they're useless for classification.</p>
+<figure class="fig" id="fig-f17_lda_vs_pca"><img src="figs/f17_lda_vs_pca.svg" loading="lazy" decoding="async" alt="PCA picks the long horizontal axis, where the classes overlap completely. LDA picks the vertical axis, where they separate."><figcaption><b>Figure 17.11</b> PCA picks the long horizontal axis, where the classes overlap completely. LDA picks the vertical axis, where they separate.</figcaption></figure>
+
+<h3>Independent Component Analysis</h3>
+<p>CS229 introduces the <strong>cocktail-party problem</strong>: <span class="arithmatex">\(n\)</span> microphones each record a different mixture of <span class="arithmatex">\(n\)</span> people speaking at once. Can you recover each voice? <strong>ICA</strong> assumes the observed signals are linear mixtures <span class="arithmatex">\(\mathbf{x} = \mathbf{A}\mathbf{s}\)</span> of <strong>independent, non-Gaussian</strong> sources, and finds an unmixing matrix <span class="arithmatex">\(\mathbf{W} = \mathbf{A}^{-1}\)</span> that makes the recovered components as statistically independent as possible. (Gaussian sources can't be unmixed: any rotation of them looks the same.) Whereas PCA finds uncorrelated directions of maximal variance, ICA finds independent sources. Uses include separating EEG signals, removing artefacts, and finance.</p>
+<figure class="fig" id="fig-f17_ica"><img src="figs/f17_ica.svg" loading="lazy" decoding="async" alt="Two source signals, mixed into two &quot;microphone&quot; recordings, then recovered by ICA (up to sign and scale)."><figcaption><b>Figure 17.12</b> Two source signals, mixed into two "microphone" recordings, then recovered by ICA (up to sign and scale).</figcaption></figure>
+
+<h3>Random projections</h3>
+<p>The <strong>Johnson–Lindenstrauss lemma</strong> says that projecting high-dimensional data onto a <em>random</em> lower-dimensional subspace preserves pairwise distances quite well, and gives the number of dimensions needed for a chosen tolerance (it depends on the number of instances, not on the original dimension). Random projection is extremely fast and needs no training: <code>GaussianRandomProjection</code> or <code>SparseRandomProjection</code>.</p>
+<h3>Factor analysis and others</h3>
+<p><strong>Factor analysis</strong> (also in CS229) models data as generated from a few latent Gaussian factors plus feature-specific noise, fitted with EM; useful when you have few examples and many dimensions. <strong>Non-negative matrix factorisation (NMF)</strong> finds parts-based, non-negative components (topics in text, parts of faces). <strong>Autoencoders</strong> (Chapter 31) learn non-linear reductions with neural networks.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Linear?</th>
+<th>Supervised?</th>
+<th>Transforms new data?</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCA</td>
+<td>yes</td>
+<td>no</td>
+<td>yes</td>
+<td>general compression, preprocessing, denoising</td>
+</tr>
+<tr>
+<td>Kernel PCA</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+<td>non-linear structure, moderate data size</td>
+</tr>
+<tr>
+<td>LDA</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+<td>class separation before classification</td>
+</tr>
+<tr>
+<td>ICA</td>
+<td>yes</td>
+<td>no</td>
+<td>yes</td>
+<td>separating mixed independent signals</td>
+</tr>
+<tr>
+<td>Random projection</td>
+<td>yes</td>
+<td>no</td>
+<td>yes</td>
+<td>very high dimensions, speed</td>
+</tr>
+<tr>
+<td>LLE / Isomap</td>
+<td>no</td>
+<td>no</td>
+<td>approx.</td>
+<td>unrolling smooth manifolds</td>
+</tr>
+<tr>
+<td>t-SNE</td>
+<td>no</td>
+<td>no</td>
+<td>no</td>
+<td>visualising clusters</td>
+</tr>
+<tr>
+<td>UMAP</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+<td>visualisation and preprocessing at scale</td>
+</tr>
+<tr>
+<td>Autoencoder</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+<td>complex data (images, text)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition fun">
+<p class="admonition-title">The PCA dinner party</p>
+<p>PCA arrives at a party of 784 guests and asks: "Who here has the most to say?" It seats that person first. Then: "Who has the most to say that the first person <em>didn't</em> already say?" By guest number 150 everything important has been said, and the remaining 634 are politely shown to the garden.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>High dimensions are sparse and slow (<strong>curse of dimensionality</strong>); reduce to speed up, denoise or visualise.</li>
+<li><strong>Projection</strong> works when data lies near a subspace; <strong>manifold learning</strong> when it lies on a curved lower-dimensional surface.</li>
+<li><strong>PCA</strong> finds orthogonal directions of maximum variance: eigenvectors of the covariance matrix, computed via <strong>SVD</strong>. Choose <span class="arithmatex">\(d\)</span> by explained variance (e.g. 95%). Inverse transform gives compression and reconstruction. <strong>Randomised</strong> and <strong>incremental</strong> PCA scale it up.</li>
+<li><strong>Kernel PCA</strong> is non-linear PCA via the kernel trick.</li>
+<li><strong>LLE, Isomap</strong> unroll manifolds; <strong>t-SNE</strong> and <strong>UMAP</strong> are for visualisation (read t-SNE plots carefully).</li>
+<li><strong>LDA</strong> is a supervised projection; <strong>ICA</strong> separates independent sources; <strong>random projections</strong> are fast and come with distance guarantees.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Does PCA need feature scaling? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: centring always; standardisation when features have different units.</span></li>
+<li>What is the variance captured by a principal component in terms of the covariance matrix? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its eigenvalue.</span></li>
+<li>You need to visualise 50,000 document embeddings. t-SNE or UMAP? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: UMAP; it's faster and keeps more global structure (t-SNE is fine too but slower).</span></li>
+<li>Can you use t-SNE to reduce features before training a classifier on new data? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: not easily; t-SNE has no transform for unseen points. Use PCA, UMAP or an autoencoder.</span></li>
+<li>When would ICA succeed where PCA fails? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: separating independent, non-Gaussian source signals that have been linearly mixed.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain PCA to a non-technical person, then mathematically."</em> Find the views with most spread; eigenvectors of the covariance matrix / SVD.</li>
+<li><em>"How do you choose the number of principal components?"</em> Cumulative explained variance (e.g. 95%), elbow, or downstream CV.</li>
+<li><em>"PCA vs t-SNE?"</em> Linear, global, deterministic, invertible vs non-linear, local, stochastic, visualisation only.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 8 (the curse of dimensionality, projection, manifold learning, PCA, explained variance, compression, randomised and incremental PCA, kernel PCA, LLE, other techniques); Stanford CS229 Lectures 15–16 (factor analysis, PCA derivation, ICA and the cocktail-party problem); CampusX <em>100 Days of ML</em> (curse of dimensionality, PCA geometric intuition, mathematical formulation and code); and Alammar &amp; Grootendorst Chapter 5 (UMAP for reducing embeddings).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-16.html"><small>← Previous</small><b>Chapter 16: Ensemble Learning, Random Forests and Boosting</b></a><a class="nx" href="ch-18.html"><small>Next →</small><b>Chapter 18: Clustering, Gaussian Mixtures and Anomaly Detection</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

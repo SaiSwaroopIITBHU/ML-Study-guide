@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 25: Attention and Transformers · ML Field Guide</title>
+<meta name="description" content="Chapter 25 of the ML Field Guide: Attention and Transformers. Attention is (almost) all you need">
+<meta property="og:title" content="Chapter 25: Attention and Transformers · ML Field Guide"><meta property="og:description" content="Chapter 25 of the ML Field Guide: Attention and Transformers. Attention is (almost) all you need"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-25" data-title="Chapter 25: Attention and Transformers">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>25</b></div>
+<div class="opmain"><h1>Attention and Transformers</h1><p class="opsub">Attention is (almost) all you need</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"In 2017 someone looked at RNNs and said: what if every word could just look at every other word, all at once? I've been paying attention ever since."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain attention in encoder–decoder models (Bahdanau and Luong) and read alignment maps</li><li>Derive scaled dot-product self-attention with queries, keys and values, and compute it by hand</li><li>Explain causal masking, multi-head attention and positional encodings</li><li>Draw the full Transformer: encoder blocks, decoder blocks, residual connections, layer norm and feed-forward layers</li><li>Follow 3Blue1Brown's picture of embeddings moving through attention and MLP layers</li><li>Implement attention and a transformer block in PyTorch, and know the encoder-only, decoder-only and encoder–decoder families</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c25-s1">25.1 Attention in encoder–decoder models</a><a href="#c25-s2">25.2 Self-attention</a><a href="#c25-s3">25.3 Positional encodings</a><a href="#c25-s4">25.4 The Transformer architecture</a><a href="#c25-s5">25.5 How a GPT-style transformer thinks (3Blue1Brown&#x27;s picture)</a><a href="#c25-s6">25.6 Implementing a transformer block</a><a href="#c25-s7">25.7 Why transformers won, and their cost</a><a href="#c25-s8">25.8 Three families</a></nav>
+<div class="prose"><h2 id="c25-s1"><span class="secnum">25.1</span> Attention in encoder–decoder models</h2>
+<p>Recall the bottleneck from Chapter 24: an RNN encoder squashes a whole sentence into one vector, and translation quality collapses for long sentences. In 2014, Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio proposed letting the decoder, <strong>at every output step, look at all the encoder's hidden states</strong> and decide which ones matter right now.</p>
+<p>At decoder step <span class="arithmatex">\(t\)</span>, for each encoder state <span class="arithmatex">\(\mathbf{h}_i\)</span>:</p>
+<ol>
+<li>Compute an <strong>alignment score</strong> <span class="arithmatex">\(e_{t,i}\)</span> measuring how relevant source word <span class="arithmatex">\(i\)</span> is for producing output word <span class="arithmatex">\(t\)</span>, using the decoder's previous state <span class="arithmatex">\(\mathbf{s}_{t-1}\)</span>.</li>
+<li>Normalise the scores with a softmax into <strong>attention weights</strong> <span class="arithmatex">\(\alpha_{t,i}\)</span> (positive, summing to 1).</li>
+<li>Build a <strong>context vector</strong> as the weighted sum <span class="arithmatex">\(\mathbf{c}_t = \sum_i\alpha_{t,i}\mathbf{h}_i\)</span> and feed it to the decoder.</li>
+</ol>
+<figure class="fig" id="fig-f25_bahdanau"><img src="figs/f25_bahdanau.svg" loading="lazy" decoding="async" alt="Attention in a translator. When producing &quot;bois&quot;, the decoder puts most of its weight on the encoder state for &quot;drink&quot;."><figcaption><b>Figure 25.1</b> Attention in a translator. When producing "bois", the decoder puts most of its weight on the encoder state for "drink".</figcaption></figure>
+
+<p>Bahdanau's <strong>additive (concat) attention</strong> scores with a small network, <span class="arithmatex">\(e_{t,i} = \mathbf{v}^\top\tanh(\mathbf{W}[\mathbf{s}_{t-1};\mathbf{h}_i])\)</span>. Luong et al. (2015) proposed simpler <strong>multiplicative (dot-product) attention</strong>, <span class="arithmatex">\(e_{t,i} = \mathbf{s}_t^\top\mathbf{h}_i\)</span> (or <span class="arithmatex">\(\mathbf{s}_t^\top\mathbf{W}\mathbf{h}_i\)</span>), which is faster and works as well. The whole thing is differentiable, so the alignment is learned end to end from translation pairs alone.</p>
+<p>A bonus: attention weights are interpretable. Plotting them as a matrix shows which source words each output word relied on.</p>
+<figure class="fig" id="fig-f25_alignment"><img src="figs/f25_alignment.svg" loading="lazy" decoding="async" alt="Learned alignments for English → French. The model even learned to reverse adjective order (&quot;European Economic Area&quot; → &quot;zone économique européenne&quot;)."><figcaption><b>Figure 25.2</b> Learned alignments for English → French. The model even learned to reverse adjective order ("European Economic Area" → "zone économique européenne").</figcaption></figure>
+
+<h2 id="c25-s2"><span class="secnum">25.2</span> Self-attention</h2>
+<p>Attention let the decoder look at the encoder. <strong>Self-attention</strong> lets every word in a sequence look at every other word <em>in the same sequence</em> to build a better representation of itself. Consider:</p>
+<blockquote>
+<p>The animal didn't cross the street because <strong>it</strong> was tired.</p>
+</blockquote>
+<p>What does "it" refer to? To represent "it" well, the model should pull in information from "animal". Change "tired" to "wide" and "it" should attend to "street" instead. Self-attention computes, for every word, a <strong>context-dependent</strong> representation by mixing in information from the words most relevant to it.</p>
+<figure class="fig" id="fig-f25_self_attn_it"><img src="figs/f25_self_attn_it.svg" loading="lazy" decoding="async" alt="Self-attention weights for the word &quot;it&quot;: most attention goes to &quot;animal&quot;."><figcaption><b>Figure 25.3</b> Self-attention weights for the word "it": most attention goes to "animal".</figcaption></figure>
+
+<h3>Queries, keys and values</h3>
+<p>Each token's input vector <span class="arithmatex">\(\mathbf{x}_i\)</span> (its embedding plus position information) is projected into three vectors by three learned matrices:</p>
+<ul>
+<li>a <strong>query</strong> <span class="arithmatex">\(\mathbf{q}_i = \mathbf{x}_i\mathbf{W}_Q\)</span>: <em>what am I looking for?</em></li>
+<li>a <strong>key</strong> <span class="arithmatex">\(\mathbf{k}_i = \mathbf{x}_i\mathbf{W}_K\)</span>: <em>what do I offer / what kind of thing am I?</em></li>
+<li>a <strong>value</strong> <span class="arithmatex">\(\mathbf{v}_i = \mathbf{x}_i\mathbf{W}_V\)</span>: <em>what information do I pass along if selected?</em></li>
+</ul>
+<p>The relevance of token <span class="arithmatex">\(j\)</span> to token <span class="arithmatex">\(i\)</span> is the dot product <span class="arithmatex">\(\mathbf{q}_i\cdot\mathbf{k}_j\)</span>. A softmax over <span class="arithmatex">\(j\)</span> turns these scores into weights, and token <span class="arithmatex">\(i\)</span>'s output is the weighted average of all value vectors. It's a <strong>soft dictionary lookup</strong>: the query is compared with every key, and instead of returning the single matching value, it returns a blend weighted by match quality.</p>
+<figure class="fig" id="fig-f25_qkv"><img src="figs/f25_qkv.svg" loading="lazy" decoding="async" alt="Each token is projected into a query, a key and a value."><figcaption><b>Figure 25.4</b> Each token is projected into a query, a key and a value.</figcaption></figure>
+
+<h3>Scaled dot-product attention</h3>
+<p>With all tokens stacked as rows of matrices <span class="arithmatex">\(\mathbf{Q}\)</span>, <span class="arithmatex">\(\mathbf{K}\)</span>, <span class="arithmatex">\(\mathbf{V}\)</span> (sequence length <span class="arithmatex">\(n\)</span>, key dimension <span class="arithmatex">\(d_k\)</span>), the whole operation is one formula from Vaswani et al.'s 2017 paper <em>Attention Is All You Need</em>:</p>
+<div class="arithmatex">\[\boxed{\;\text{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V}) = \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}\;}\]</div>
+<ul>
+<li><span class="arithmatex">\(\mathbf{Q}\mathbf{K}^\top\)</span> is an <span class="arithmatex">\(n\times n\)</span> matrix of scores: row <span class="arithmatex">\(i\)</span> holds token <span class="arithmatex">\(i\)</span>'s scores against every token.</li>
+<li>The softmax is applied <strong>row by row</strong>, so each row of weights sums to 1.</li>
+<li>Multiplying by <span class="arithmatex">\(\mathbf{V}\)</span> gives each token a weighted mix of value vectors.</li>
+</ul>
+<p>Why divide by <span class="arithmatex">\(\sqrt{d_k}\)</span>? If the components of <span class="arithmatex">\(\mathbf{q}\)</span> and <span class="arithmatex">\(\mathbf{k}\)</span> are roughly independent with unit variance, their dot product has variance <span class="arithmatex">\(d_k\)</span>. With <span class="arithmatex">\(d_k = 64\)</span> or more, scores become large, the softmax saturates into a near one-hot distribution, and its gradients vanish. Scaling keeps the variance around 1.</p>
+<figure class="fig" id="fig-f25_scaling"><img src="figs/f25_scaling.svg" loading="lazy" decoding="async" alt="Without scaling, dot products of 512-dimensional vectors make the softmax almost one-hot. Dividing by √d keeps the weights soft and trainable."><figcaption><b>Figure 25.5</b> Without scaling, dot products of 512-dimensional vectors make the softmax almost one-hot. Dividing by √d keeps the weights soft and trainable.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">Attention by hand</p>
+<p>Three tokens, <span class="arithmatex">\(d_k = 4\)</span>, with queries and keys already computed. Token "love" has <span class="arithmatex">\(\mathbf{q} = [0,2,0,1]\)</span>; the keys are <span class="arithmatex">\(\mathbf{k}_{\text{I}} = [1,0,1,0]\)</span>, <span class="arithmatex">\(\mathbf{k}_{\text{love}} = [0,1,0,1]\)</span>, <span class="arithmatex">\(\mathbf{k}_{\text{ML}} = [1,1,1,0]\)</span>. Dot products: 0, 3, 2. Divide by <span class="arithmatex">\(\sqrt4 = 2\)</span>: 0, 1.5, 1.0. Softmax: <span class="arithmatex">\(e^0, e^{1.5}, e^{1} = 1, 4.48, 2.72\)</span>, which normalise to 0.12, 0.55, 0.33. So "love"'s new representation is <span class="arithmatex">\(0.12\,\mathbf{v}_{\text{I}} + 0.55\,\mathbf{v}_{\text{love}} + 0.33\,\mathbf{v}_{\text{ML}}\)</span>.</p>
+</div>
+<figure class="fig" id="fig-f25_attn_numeric"><img src="figs/f25_attn_numeric.svg" loading="lazy" decoding="async" alt="The full score matrix and the attention weights for the three-token example."><figcaption><b>Figure 25.6</b> The full score matrix and the attention weights for the three-token example.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">attention</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">Q</span> <span class="o">@</span> <span class="n">K</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>   <span class="c1"># (..., n, n)</span>
+    <span class="k">if</span> <span class="n">mask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">scores</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">mask</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">))</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">weights</span> <span class="o">@</span> <span class="n">V</span><span class="p">,</span> <span class="n">weights</span>
+</code></pre></div>
+
+<h3>Causal masking</h3>
+<p>When a model generates text left to right, token <span class="arithmatex">\(i\)</span> must not see tokens after it (that would be cheating: the answer is in the future). A <strong>causal (look-ahead) mask</strong> sets the scores for <span class="arithmatex">\(j&gt;i\)</span> to <span class="arithmatex">\(-\infty\)</span> before the softmax, so their weights become exactly 0. Decoders and GPT-style models use causal self-attention; encoders and BERT-style models let every token see everything (<strong>bidirectional</strong>). Padding masks similarly hide padding tokens.</p>
+<figure class="fig" id="fig-f25_mask"><img src="figs/f25_mask.svg" loading="lazy" decoding="async" alt="The causal mask: each row (query) may only attend to columns (keys) at or before its own position."><figcaption><b>Figure 25.7</b> The causal mask: each row (query) may only attend to columns (keys) at or before its own position.</figcaption></figure>
+
+<h3>Multi-head attention</h3>
+<p>One attention operation computes one kind of relevance. But a word relates to others in many ways at once: its syntactic head, the entity it refers to, nearby modifiers, the topic. <strong>Multi-head attention</strong> runs <span class="arithmatex">\(h\)</span> attention operations in parallel, each with its own <span class="arithmatex">\(\mathbf{W}_Q^{(j)}\)</span>, <span class="arithmatex">\(\mathbf{W}_K^{(j)}\)</span>, <span class="arithmatex">\(\mathbf{W}_V^{(j)}\)</span> projecting to a smaller dimension <span class="arithmatex">\(d_{\text{model}}/h\)</span>, then concatenates the heads' outputs and mixes them with an output matrix <span class="arithmatex">\(\mathbf{W}_O\)</span>:</p>
+<div class="arithmatex">\[\text{MultiHead}(\mathbf{X}) = \text{Concat}(\text{head}_1,\ldots,\text{head}_h)\,\mathbf{W}_O, \qquad \text{head}_j = \text{Attention}(\mathbf{X}\mathbf{W}_Q^{(j)},\mathbf{X}\mathbf{W}_K^{(j)},\mathbf{X}\mathbf{W}_V^{(j)}).\]</div>
+<p>The original Transformer used <span class="arithmatex">\(d_{\text{model}} = 512\)</span> and <span class="arithmatex">\(h = 8\)</span> heads of 64 dimensions each, so the cost is similar to a single full-size head. Analyses of trained models find heads specialising: some track the previous token, some link pronouns to their referents, some follow syntactic relations.</p>
+<figure class="fig" id="fig-f25_multihead"><img src="figs/f25_multihead.svg" loading="lazy" decoding="async" alt="Multi-head attention: several attention heads in parallel, concatenated and projected."><figcaption><b>Figure 25.8</b> Multi-head attention: several attention heads in parallel, concatenated and projected.</figcaption></figure>
+
+<h2 id="c25-s3"><span class="secnum">25.3</span> Positional encodings</h2>
+<p>Self-attention treats its input as a <strong>set</strong>: shuffle the tokens and each output is the same (just shuffled). Word order obviously matters, so position information must be injected. The original Transformer adds a <strong>positional encoding</strong> to each embedding, built from sines and cosines of different frequencies:</p>
+<div class="arithmatex">\[PE_{(p,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right),\qquad PE_{(p,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right).\]</div>
+<p>Each dimension oscillates at a different wavelength, giving every position a unique pattern, much like the hands of a clock at different speeds. A fixed offset corresponds to a linear transformation of these features, which makes relative positions easy to learn, and the formula extends to any length. Alternatives: <strong>learned</strong> positional embeddings (BERT, GPT-2), relative position biases (T5), and <strong>rotary position embeddings (RoPE)</strong>, which rotate queries and keys by position-dependent angles and are used in most modern LLMs (Chapter 27).</p>
+<figure class="fig" id="fig-f25_posenc"><img src="figs/f25_posenc.svg" loading="lazy" decoding="async" alt="Sinusoidal positional encodings. Low dimensions change quickly with position; high dimensions change slowly."><figcaption><b>Figure 25.9</b> Sinusoidal positional encodings. Low dimensions change quickly with position; high dimensions change slowly.</figcaption></figure>
+
+<h2 id="c25-s4"><span class="secnum">25.4</span> The Transformer architecture</h2>
+<p>The original Transformer is an encoder–decoder model for translation built <strong>without any recurrence or convolution</strong>.</p>
+<figure class="fig" id="fig-f25_transformer"><img src="figs/f25_transformer.svg" loading="lazy" decoding="async" alt="The Transformer. N = 6 encoder and 6 decoder layers in the original paper."><figcaption><b>Figure 25.10</b> The Transformer. N = 6 encoder and 6 decoder layers in the original paper.</figcaption></figure>
+
+<p><strong>Encoder layer</strong> (repeated N times):</p>
+<ol>
+<li>Multi-head <strong>self-attention</strong> over the input sentence.</li>
+<li><strong>Add &amp; norm:</strong> a residual connection (add the layer's input to its output) followed by layer normalisation.</li>
+<li>A position-wise <strong>feed-forward network</strong>: the same two-layer MLP applied to every token independently, typically expanding to <span class="arithmatex">\(4\times d_{\text{model}}\)</span> with a ReLU/GELU in between, then back.</li>
+<li>Add &amp; norm again.</li>
+</ol>
+<p><strong>Decoder layer</strong> (repeated N times):</p>
+<ol>
+<li><strong>Masked</strong> multi-head self-attention over the output generated so far (causal mask).</li>
+<li>Add &amp; norm.</li>
+<li>Multi-head <strong>cross-attention</strong>: queries come from the decoder; keys and values come from the encoder's final outputs. This is exactly Bahdanau's encoder–decoder attention, in matrix form.</li>
+<li>Add &amp; norm, feed-forward, add &amp; norm.</li>
+</ol>
+<p>A final linear layer and softmax turn each decoder output into next-token probabilities. Training uses teacher forcing (the target sentence shifted right) and cross-entropy; because of the causal mask, <strong>all positions are trained in parallel</strong> in one pass. At inference the decoder generates one token at a time.</p>
+<h3>Why the building blocks matter</h3>
+<ul>
+<li><strong>Residual connections</strong> around every sub-layer let gradients flow through dozens of layers (as in ResNets) and let each layer make small <em>additive</em> refinements. Modern descriptions call the vector flowing through these shortcuts the <strong>residual stream</strong>.</li>
+<li><strong>Layer normalisation</strong> stabilises training. The original paper applied it after the residual addition (<em>post-LN</em>); most modern models apply it before each sub-layer (<em>pre-LN</em>), which trains more stably without careful warm-up, often using RMSNorm.</li>
+<li>The <strong>feed-forward layers</strong> hold most of the parameters and act per token; attention is the only place tokens exchange information.</li>
+</ul>
+<figure class="fig" id="fig-f25_block"><img src="figs/f25_block.svg" loading="lazy" decoding="async" alt="A modern (pre-LN) transformer block: attention lets tokens share information; the MLP processes each token; both add their results to the residual stream."><figcaption><b>Figure 25.11</b> A modern (pre-LN) transformer block: attention lets tokens share information; the MLP processes each token; both add their results to the residual stream.</figcaption></figure>
+
+<h2 id="c25-s5"><span class="secnum">25.5</span> How a GPT-style transformer thinks (3Blue1Brown's picture)</h2>
+<p>3Blue1Brown's visual series on GPT gives a memorable mental model of a decoder-only transformer, the architecture behind ChatGPT:</p>
+<ol>
+<li><strong>Tokens become vectors.</strong> Text is split into tokens, and each token is looked up in an <strong>embedding matrix</strong> (GPT-3: vocabulary of about 50,000 tokens, 12,288 dimensions). Directions in this high-dimensional space carry meaning: famously, the difference between "woman" and "man" is similar to the difference between "queen" and "king".</li>
+<li><strong>Attention lets vectors talk.</strong> Initially the vector for "mole" is the same whether the text is about a burrowing animal, chemistry or skin. Attention blocks let the surrounding tokens move it in the right direction: "one mole of carbon dioxide" pushes it towards the chemistry meaning. Queries ask questions ("are there adjectives before me?"), keys answer them, and values are the <em>changes</em> to add to the embeddings that ask.</li>
+<li><strong>MLPs store facts.</strong> Between attention blocks, each vector passes independently through an MLP. 3Blue1Brown's toy example shows how one row of the first MLP matrix could detect "Michael Jordan" (a combination of "first name Michael" and "last name Jordan" directions) and a column of the second matrix could add a "basketball" direction to the vector. Roughly two-thirds of a GPT's parameters live in these MLPs.</li>
+<li><strong>Repeat</strong> for many layers (GPT-3 has 96), refining every vector with ever richer context.</li>
+<li><strong>Predict.</strong> The last vector of the sequence is multiplied by an <strong>unembedding matrix</strong> to produce one score (logit) per vocabulary token, and a softmax (with a temperature) turns the scores into a probability distribution over the next token.</li>
+</ol>
+<figure class="fig" id="fig-f25_mole"><img src="figs/f25_mole.svg" loading="lazy" decoding="async" alt="In 3Blue1Brown&#x27;s framing, attention nudges a word&#x27;s embedding towards its meaning in context."><figcaption><b>Figure 25.12</b> In 3Blue1Brown's framing, attention nudges a word's embedding towards its meaning in context.</figcaption></figure>
+
+<p>Generation is just this, in a loop: sample a token, append it, run again. Chapter 27 opens up that loop.</p>
+<h2 id="c25-s6"><span class="secnum">25.6</span> Implementing a transformer block</h2>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TransformerBlock</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d_model</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">n_heads</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">d_ff</span><span class="o">=</span><span class="mi">2048</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d_model</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">MultiheadAttention</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="n">dropout</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ln2</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d_model</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">d_ff</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">GELU</span><span class="p">(),</span>
+                                 <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_ff</span><span class="p">,</span> <span class="n">d_model</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">dropout</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">causal</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">triu</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">device</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">causal</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">attn_mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span> <span class="n">need_weights</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>   <span class="c1"># self-attention</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">a</span>                                                        <span class="c1"># residual</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln2</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>                                    <span class="c1"># residual</span>
+        <span class="k">return</span> <span class="n">x</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TinyGPT</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vocab</span><span class="o">=</span><span class="mi">50257</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="mi">1024</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">tok</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">d</span><span class="p">);</span> <span class="bp">self</span><span class="o">.</span><span class="n">pos</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">ModuleList</span><span class="p">(</span><span class="n">TransformerBlock</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">layers</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ln</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">);</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">vocab</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>                                  <span class="c1"># ids: (batch, n)</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tok</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">pos</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">ids</span><span class="o">.</span><span class="n">device</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span> <span class="n">x</span> <span class="o">=</span> <span class="n">b</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>                         <span class="c1"># logits for every position</span>
+</code></pre></div>
+
+<p>Trained with cross-entropy on next-token prediction (targets = input shifted left by one), this is a complete, if tiny, GPT. PyTorch also offers <code>nn.TransformerEncoderLayer</code> and <code>nn.Transformer</code>, and Keras offers <code>layers.MultiHeadAttention</code>.</p>
+<h2 id="c25-s7"><span class="secnum">25.7</span> Why transformers won, and their cost</h2>
+<ul>
+<li><strong>Parallelism:</strong> an RNN must process tokens one after another; a transformer processes all positions of a training sequence at once, so it uses GPUs efficiently and scales to enormous datasets.</li>
+<li><strong>Short paths:</strong> any two tokens interact directly in one attention step, instead of through dozens of recurrent steps, so long-range dependencies are easy to learn.</li>
+<li><strong>Generality:</strong> the same architecture works for text, images (Vision Transformers), audio, proteins, code and their combinations.</li>
+</ul>
+<p>The main cost: attention compares every token with every other, so compute and memory grow as <span class="arithmatex">\(O(n^2)\)</span> with sequence length. Much research targets this (sparse and local attention, FlashAttention's memory-efficient exact computation, sliding windows, grouped-query attention; Chapter 27).</p>
+<figure class="fig" id="fig-f25_complexity"><img src="figs/f25_complexity.svg" loading="lazy" decoding="async" alt="Self-attention&#x27;s quadratic cost in sequence length."><figcaption><b>Figure 25.13</b> Self-attention's quadratic cost in sequence length.</figcaption></figure>
+
+<h2 id="c25-s8"><span class="secnum">25.8</span> Three families</h2>
+<p>The encoder and decoder halves turned out to be useful separately, giving three families that Part VI explores:</p>
+<figure class="fig" id="fig-f25_families"><img src="figs/f25_families.svg" loading="lazy" decoding="async" alt="Encoder-only, decoder-only and encoder–decoder transformers."><figcaption><b>Figure 25.14</b> Encoder-only, decoder-only and encoder–decoder transformers.</figcaption></figure>
+
+<ul>
+<li><strong>Encoder-only (BERT and friends):</strong> bidirectional attention, pretrained by predicting masked words. Produce rich contextual embeddings; excellent for classification, named-entity recognition, search and embeddings (Chapters 26, 28–30).</li>
+<li><strong>Decoder-only (GPT and friends):</strong> causal attention, pretrained to predict the next token. Generate text; with enough scale and instruction tuning they become general-purpose assistants (Chapters 27–30).</li>
+<li><strong>Encoder–decoder (T5, BART, the original Transformer):</strong> for tasks mapping one text to another, such as translation and summarisation.</li>
+</ul>
+<div class="admonition fun">
+<p class="admonition-title">A transformer at a party</p>
+<p>An RNN at a party listens to each guest in order and tries to remember them all; by guest 40 it has forgotten guest 3. A transformer gives every guest a name tag (query), a sign saying what they're about (key) and a bag of gossip (value), then everyone simultaneously grabs gossip from the people whose signs best match their tags. Then they do it again, 96 times. The party is extremely loud and costs n² in snacks.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Attention</strong> lets a decoder weight all encoder states at each step (Bahdanau additive; Luong dot-product), removing the fixed-vector bottleneck and giving interpretable alignments.</li>
+<li><strong>Self-attention:</strong> each token forms a <strong>query, key and value</strong>; <span class="arithmatex">\(\text{softmax}(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k})\mathbf{V}\)</span>; scaling prevents softmax saturation.</li>
+<li><strong>Causal masks</strong> block future tokens; <strong>multi-head</strong> attention captures several relations at once; <strong>positional encodings</strong> (sinusoidal, learned, RoPE) inject order.</li>
+<li><strong>Transformer layers:</strong> (masked) self-attention, cross-attention (decoder), position-wise MLP, <strong>residual connections</strong> and <strong>layer norm</strong>; trained in parallel with teacher forcing.</li>
+<li>3Blue1Brown's view: embeddings flow along a <strong>residual stream</strong>; attention moves them using context; MLPs add stored knowledge; unembedding + softmax predicts the next token.</li>
+<li>Transformers win on parallelism and long-range modelling; cost is <strong>O(n²)</strong> in sequence length. Families: <strong>encoder-only (BERT)</strong>, <strong>decoder-only (GPT)</strong>, <strong>encoder–decoder (T5)</strong>.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>What is the shape of the attention weight matrix for a sequence of 10 tokens? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 10 × 10 (per head).</span></li>
+<li>Why divide by √d_k? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: dot products grow with dimension; scaling keeps the softmax from saturating and gradients from vanishing.</span></li>
+<li>What would happen without positional encodings? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the model would be permutation-invariant: it couldn't tell "dog bites man" from "man bites dog".</span></li>
+<li>In cross-attention, where do the queries and keys/values come from? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: queries from the decoder, keys and values from the encoder's outputs.</span></li>
+<li>Why can a transformer decoder be trained in parallel but must generate sequentially? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: with teacher forcing and a causal mask all positions are computed at once in training; at inference each new token depends on the previously generated ones.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain self-attention / the attention formula."</em> Q, K, V projections; scores; scaling; softmax; weighted sum of values.</li>
+<li><em>"Why multi-head attention?"</em> Different heads capture different relations in different subspaces at similar cost.</li>
+<li><em>"Why did transformers replace RNNs?"</em> Parallel training, direct long-range connections, better scaling.</li>
+<li><em>"What's the complexity of self-attention and how is it reduced?"</em> O(n²·d); sparse/local attention, FlashAttention, linear-attention variants, sliding windows.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron's published 2nd edition, Chapter 16 (attention mechanisms, Bahdanau and Luong attention, visual attention, <em>Attention Is All You Need</em>: positional encodings, multi-head attention, the Transformer architecture); 3Blue1Brown <em>Deep Learning</em> chapters 5–7 (transformers explained visually; attention in transformers; how might LLMs store facts); CampusX <em>100 Days of Deep Learning</em> (attention mechanism, Bahdanau vs Luong attention, self-attention, scaled dot-product, multi-head attention, positional encoding, layer normalisation, transformer encoder and decoder architecture, masked self-attention, cross-attention); and Alammar &amp; Grootendorst Chapters 1 and 3 (attention, the transformer block, the forward pass).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-24.html"><small>← Previous</small><b>Chapter 24: Recurrent Networks, LSTMs and Sequence Models</b></a><a class="nx" href="ch-26.html"><small>Next →</small><b>Chapter 26: Tokens and Embeddings</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

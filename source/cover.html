@@ -1,0 +1,106 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+{{FONTS}}
+@page { size: 170mm 240mm; margin: 0; }
+html,body { margin:0; padding:0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+svg.cover { width:170mm; height:240mm; display:block; }
+</style></head><body>
+<svg class="cover" viewBox="0 0 680 960" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4D8"/><stop offset="1" stop-color="#FFD6C2"/></linearGradient>
+  <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EC4B6"/><stop offset="1" stop-color="#1D7F86"/></linearGradient>
+  <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#F4A261" opacity=".25"/></pattern>
+  <filter id="sh"><feDropShadow dx="5" dy="5" stdDeviation="0" flood-color="#1D3557"/></filter>
+</defs>
+<rect width="680" height="960" fill="url(#sky)"/>
+<rect width="680" height="960" fill="url(#dots)"/>
+<circle cx="590" cy="250" r="70" fill="#FFB703" opacity=".55"/>
+<circle cx="590" cy="250" r="48" fill="#FFB703" opacity=".7"/>
+
+<!-- top ribbon -->
+<g transform="translate(340,62) rotate(-2)">
+  <path d="M-290 -24 H290 L272 0 L290 24 H-290 L-272 0 Z" fill="#1D3557"/>
+  <text x="0" y="8" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="22" fill="#FFF8E7" letter-spacing="3">THE ZERO-TO-TRANSFORMERS FIELD GUIDE</text>
+</g>
+
+<!-- title -->
+<g font-family="Bangers" text-anchor="middle" letter-spacing="4">
+  <text x="346" y="196" font-size="128" fill="#1D3557">MACHINE</text>
+  <text x="340" y="190" font-size="128" fill="#FF6B6B" stroke="#1D3557" stroke-width="3.5">MACHINE</text>
+  <text x="346" y="316" font-size="128" fill="#1D3557">LEARNING</text>
+  <text x="340" y="310" font-size="128" fill="#7B61FF" stroke="#1D3557" stroke-width="3.5">LEARNING</text>
+</g>
+
+<!-- tape subtitle -->
+<g transform="translate(340,370) rotate(-3)">
+  <rect x="-250" y="-28" width="500" height="54" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5" rx="4"/>
+  <rect x="-268" y="-20" width="34" height="40" fill="#FFB703" opacity=".75" transform="rotate(-12 -251 0)"/>
+  <rect x="236" y="-20" width="34" height="40" fill="#FFB703" opacity=".75" transform="rotate(10 253 0)"/>
+  <text x="0" y="10" text-anchor="middle" font-family="Patrick Hand" font-size="29" fill="#1D3557">a Gradient Descent into Madness <tspan fill="#FF6B6B">(with snacks)</tspan></text>
+</g>
+
+<!-- floating doodles -->
+<g font-family="Patrick Hand" fill="#1D3557" opacity=".75">
+  <text x="40" y="452" font-size="26" transform="rotate(-8 40 452)">∇θ J(θ) = 0 ?</text>
+  <text x="430" y="428" font-size="24" transform="rotate(4 430 428)">softmax(QKᵀ/√d)V</text>
+  <text x="250" y="470" font-size="22" transform="rotate(-3 250 470)">σ(z) = 1/(1+e⁻ᶻ)</text>
+</g>
+<g fill="#FF6B6B"><path d="M200 420 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M430 520 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#7B61FF"/><path d="M630 420 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/></g>
+
+<!-- loss landscape -->
+<path d="M0 600 C 90 590, 140 640, 230 730 C 280 780, 320 790, 360 760 C 400 728, 420 720, 450 760 C 500 830, 560 880, 610 860 C 650 845, 670 800, 680 780 L680 960 L0 960 Z" fill="url(#hill)" stroke="#1D3557" stroke-width="4"/>
+<path d="M0 640 C 90 630, 140 680, 225 765 M 470 820 C 520 880, 570 905, 640 885" stroke="#9ef0e4" stroke-width="3" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
+<path d="M0 690 C 90 680, 140 720, 215 800 M 300 830 C 330 820, 360 810, 380 815" stroke="#9ef0e4" stroke-width="3" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
+
+<!-- local-min signpost -->
+<g transform="translate(322,690)">
+  <rect x="-4" y="0" width="8" height="92" fill="#8B5E34" stroke="#1D3557" stroke-width="2"/>
+  <g transform="rotate(-4)"><rect x="-82" y="-62" width="164" height="62" rx="8" fill="#FFF8E7" stroke="#1D3557" stroke-width="3"/>
+  <text x="0" y="-38" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#FF6B6B">LOCAL MINIMUM</text>
+  <text x="0" y="-15" text-anchor="middle" font-family="Patrick Hand" font-size="17" fill="#1D3557">you are here (for 3 epochs)</text></g>
+</g>
+
+<!-- global-min flag -->
+<g transform="translate(575,868)">
+  <line x1="0" y1="0" x2="0" y2="-120" stroke="#1D3557" stroke-width="5"/>
+  <path d="M0 -120 L 86 -100 L0 -78 Z" fill="#FFB703" stroke="#1D3557" stroke-width="3"/>
+  <text x="-6" y="-136" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="15" fill="#1D3557">GLOBAL MINIMUM</text>
+  <text x="-6" y="-152" text-anchor="middle" font-family="Patrick Hand" font-size="16" fill="#1D3557">(allegedly)</text>
+</g>
+
+<!-- robot on sled -->
+<g transform="translate(96,548) rotate(28)">
+  <path d="M-30 34 L-6 34" stroke="#1D3557" stroke-width="3" opacity=".5"/>
+  <g transform="translate(-10,-130)">
+  <svg x="0" y="0" width="120" height="150" viewBox="0 0 120 150">{{MASCOT_INNER}}</svg></g>
+  <path d="M-10 26 Q 60 40 130 26 Q 150 22 148 6" stroke="#FF6B6B" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M5 26 v-10 M115 26 v-10" stroke="#1D3557" stroke-width="5"/>
+</g>
+<g stroke="#1D3557" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M20 520 h40"/><path d="M10 545 h52"/><path d="M28 570 h30"/></g>
+<g transform="translate(205,500)">
+  <path d="M0 0 h150 a12 12 0 0 1 12 12 v34 a12 12 0 0 1 -12 12 h-110 l-22 18 4 -18 h-22 a12 12 0 0 1 -12 -12 v-34 a12 12 0 0 1 12 -12z" fill="white" stroke="#1D3557" stroke-width="3" transform="translate(-10,0)"/>
+  <text x="66" y="26" text-anchor="middle" font-family="Patrick Hand" font-size="19" fill="#1D3557">learning rate</text>
+  <text x="66" y="48" text-anchor="middle" font-family="Patrick Hand" font-size="19" fill="#FF6B6B">TOO HIGH!!!</text>
+</g>
+
+<!-- badge -->
+<g transform="translate(578,528) rotate(12)">
+  <circle r="74" fill="#F72585" stroke="#1D3557" stroke-width="4"/>
+  <circle r="64" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 6"/>
+  <text y="-26" text-anchor="middle" font-family="Bangers" font-size="20" fill="#fff" letter-spacing="1">{{PAGES}}+ PAGES</text>
+  <text y="4" text-anchor="middle" font-family="Bangers" font-size="19" fill="#FFF1CC" letter-spacing="1">{{FIGS}}+ DIAGRAMS</text>
+  <text y="32" text-anchor="middle" font-family="Bangers" font-size="14.5" fill="#fff" letter-spacing="1">0 PREREQUISITES*</text>
+</g>
+
+<!-- coffee -->
+<g transform="translate(38,860)">
+  <path d="M0 0 h56 l-6 54 h-44z" fill="#FFF8E7" stroke="#1D3557" stroke-width="3"/>
+  <path d="M56 12 q20 2 14 20 q-4 10 -18 8" fill="none" stroke="#1D3557" stroke-width="3"/>
+  <text x="28" y="34" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="12" fill="#FF6B6B">CHAI</text>
+  <path d="M16 -8 q-6 -10 2 -18 M30 -8 q-6 -10 2 -18 M44 -8 q-6 -10 2 -18" stroke="#1D3557" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+</g>
+
+<!-- bottom strip -->
+<rect x="0" y="910" width="680" height="50" fill="#1D3557"/>
+<text x="340" y="933" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="16" fill="#FFF8E7">Data Preprocessing → Classic ML → Deep Learning → Transformers → LLMs &amp; Beyond</text>
+<text x="340" y="952" text-anchor="middle" font-family="Patrick Hand" font-size="14" fill="#9ef0e4">*except curiosity and an unreasonable amount of chai</text>
+</svg></body></html>

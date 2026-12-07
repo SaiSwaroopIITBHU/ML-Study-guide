@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 26: Tokens and Embeddings · ML Field Guide</title>
+<meta name="description" content="Chapter 26 of the ML Field Guide: Tokens and Embeddings. How text becomes numbers that mean something">
+<meta property="og:title" content="Chapter 26: Tokens and Embeddings · ML Field Guide"><meta property="og:description" content="Chapter 26 of the ML Field Guide: Tokens and Embeddings. How text becomes numbers that mean something"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-26" data-title="Chapter 26: Tokens and Embeddings">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>26</b></div>
+<div class="opmain"><h1>Tokens and Embeddings</h1><p class="opsub">How text becomes numbers that mean something</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FFB703" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FFB703" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Before a language model can read 'unbelievable', it chops it into 'un', 'believ' and 'able'. It's not being rude; it's being efficient."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why models need tokenisation and compare word, subword, character and byte tokens</li><li>Describe BPE, WordPiece and SentencePiece and how tokenizers differ in practice</li><li>Explain token embeddings and the embedding matrix of an LLM</li><li>Train and use word2vec (skip-gram, CBOW, negative sampling) and understand analogies</li><li>Contrast static and contextual embeddings and build sentence embeddings</li><li>Use embeddings for similarity search and recommendation</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c26-s1">26.1 From text to numbers</a><a href="#c26-s2">26.2 Tokenisation</a><a href="#c26-s3">26.3 Token embeddings</a><a href="#c26-s4">26.4 Word embeddings before LLMs: word2vec</a><a href="#c26-s5">26.5 Text embeddings for whole sentences and documents</a><a href="#c26-s6">26.6 Embeddings for recommendation</a></nav>
+<div class="prose"><h2 id="c26-s1"><span class="secnum">26.1</span> From text to numbers</h2>
+<p>Every model in this book eats numbers. Text has to be converted, and <em>how</em> we do it shapes everything a language model can learn. This chapter covers the two steps that every language model starts with: <strong>tokenisation</strong> (splitting text into units and giving each an ID) and <strong>embedding</strong> (mapping each ID to a vector that captures meaning).</p>
+<h3>The bag-of-words baseline</h3>
+<p>The simplest representation (Chapter 6) counts words: each document becomes a vector with one entry per vocabulary word. It's fast and surprisingly strong for spam filtering and topic classification, but it ignores word order ("dog bites man" = "man bites dog"), treats every word as unrelated to every other ("cat" is as far from "kitten" as from "carburettor"), and produces huge sparse vectors. Language AI progressed by fixing these flaws: dense <strong>embeddings</strong> capture similarity, and <strong>attention</strong> captures context and order.</p>
+<h2 id="c26-s2"><span class="secnum">26.2</span> Tokenisation</h2>
+<p>A <strong>tokenizer</strong> splits text into <strong>tokens</strong> and maps each to an integer ID from a fixed <strong>vocabulary</strong>. A language model reads and writes token IDs, never raw characters.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"gpt2"</span><span class="p">)</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">"Have the bards who preceded me left any theme unsung?"</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span>
+<span class="p">[</span><span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">]</span>   <span class="c1"># ['Have', ' the', ' b', 'ards', ' who', ' preced', 'ed', ' me', ...]</span>
+</code></pre></div>
+
+<h3>Choosing the unit</h3>
+<figure class="fig" id="fig-f26_tokenizers"><img src="figs/f26_tokenizers.svg" loading="lazy" decoding="async" alt="One sentence, four tokenisation schemes."><figcaption><b>Figure 26.1</b> One sentence, four tokenisation schemes.</figcaption></figure>
+
+<ul>
+<li><strong>Word tokens:</strong> natural, but the vocabulary must be enormous, and any word not in it (a new name, a typo, "chatbots") becomes an unknown <code>[UNK]</code> token. "apology", "apologise" and "apologetic" share nothing.</li>
+<li><strong>Character tokens:</strong> tiny vocabulary, never unknown, but sequences become very long, and the model must learn spelling before meaning.</li>
+<li><strong>Subword tokens:</strong> the standard compromise. Common words are single tokens; rare words are split into meaningful pieces ("un" + "believ" + "able"). Any word can be represented, and pieces are shared across related words.</li>
+<li><strong>Byte tokens:</strong> break text into the raw UTF-8 bytes (256 possible values), so <em>anything</em>, including emoji and every script, is representable. Modern tokenizers such as GPT-2's are <em>byte-level BPE</em>: subwords built on top of bytes, so there's never an unknown token.</li>
+</ul>
+<h3>How subword vocabularies are learned</h3>
+<p><strong>Byte-Pair Encoding (BPE)</strong>, used by GPT models, starts from characters (or bytes) and repeatedly <strong>merges the most frequent adjacent pair</strong> in the training corpus into a new token, until the vocabulary reaches its target size. Frequent words end up as single tokens; rare words stay split.</p>
+<figure class="fig" id="fig-f26_bpe"><img src="figs/f26_bpe.svg" loading="lazy" decoding="async" alt="BPE learns merges from frequency: l+o → lo, lo+w → low, e+r → er, …"><figcaption><b>Figure 26.2</b> BPE learns merges from frequency: l+o → lo, lo+w → low, e+r → er, …</figcaption></figure>
+
+<ul>
+<li><strong>WordPiece</strong> (BERT) is similar but chooses merges that most increase the likelihood of the training data; word-internal pieces are marked with <code>##</code>.</li>
+<li><strong>SentencePiece</strong> (T5, Llama 1–2, many multilingual models) treats the input as a raw stream, including spaces (shown as <code>▁</code>), so it works for languages without spaces between words; it supports BPE and the <strong>Unigram</strong> method, which starts from a large vocabulary and prunes the tokens whose removal hurts likelihood least.</li>
+</ul>
+<h3>What makes tokenizers differ</h3>
+<p>Alammar and Grootendorst compare tokenizers from BERT (2018) to GPT-4 and StarCoder on a test string containing capitalisation, emoji, Chinese, Python code with tabs, and arithmetic. Their observations:</p>
+<ul>
+<li><strong>Case:</strong> BERT-uncased lowercases everything; newer tokenizers keep case (and may need separate tokens for "CAPITAL", "CAP" + "ITAL"…).</li>
+<li><strong>Unknown characters:</strong> older word-piece tokenizers produce <code>[UNK]</code> for emoji and some scripts; byte-level tokenizers never do.</li>
+<li><strong>Whitespace and code:</strong> code models need tokens for runs of spaces and tabs (indentation is meaningful in Python) and common keywords. GPT-2 used one token per space; GPT-4's tokenizer has tokens for long whitespace runs, which makes code far cheaper to process.</li>
+<li><strong>Numbers:</strong> some tokenizers split digits individually (helping arithmetic); others merge them arbitrarily ("600" might be one token, "601" two), which partly explains why LLMs historically struggled with arithmetic.</li>
+<li><strong>Special tokens:</strong> <code>[CLS]</code>, <code>[SEP]</code>, <code>[MASK]</code>, <code>[PAD]</code> in BERT; <code>&lt;|endoftext|&gt;</code> in GPT; chat models add tokens for roles (<code>&lt;|user|&gt;</code>, <code>&lt;|assistant|&gt;</code>), tool calls and fill-in-the-middle.</li>
+<li><strong>Vocabulary size:</strong> about 30,000 for BERT, 50,257 for GPT-2, about 100,000 for GPT-4, 128,000+ for Llama 3, 250,000 for some multilingual models.</li>
+</ul>
+<figure class="fig" id="fig-f26_vocab_tradeoff"><img src="figs/f26_vocab_tradeoff.svg" loading="lazy" decoding="async" alt="Bigger vocabularies make sequences shorter (cheaper attention, longer effective context) but the embedding matrix larger."><figcaption><b>Figure 26.3</b> Bigger vocabularies make sequences shorter (cheaper attention, longer effective context) but the embedding matrix larger.</figcaption></figure>
+
+<p>Three factors determine a tokenizer's behaviour: the <strong>method</strong> (BPE, WordPiece, Unigram), its <strong>parameters</strong> (vocabulary size, special tokens, normalisation, how digits and whitespace are handled), and the <strong>training data</strong> it was fitted on. A tokenizer trained mostly on English text splits other languages into many more tokens, so the same content costs more, fills the context window sooner, and may be modelled worse.</p>
+<figure class="fig" id="fig-f26_lang_tokens"><img src="figs/f26_lang_tokens.svg" loading="lazy" decoding="async" alt="Token &quot;fertility&quot; (tokens per word) differs by language and tokenizer (illustrative values)."><figcaption><b>Figure 26.4</b> Token "fertility" (tokens per word) differs by language and tokenizer (illustrative values).</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Token counts are not word counts</p>
+<p>API prices, context-window limits and generation speeds are all in tokens. A rule of thumb for English is about 4 characters or 0.75 words per token, but Indian languages, code and numbers can be very different. Always count with the model's own tokenizer.</p>
+</div>
+<h2 id="c26-s3"><span class="secnum">26.3</span> Token embeddings</h2>
+<p>After tokenisation, each token ID is mapped to a dense vector by an <strong>embedding layer</strong>: a matrix with one row per vocabulary entry and <span class="arithmatex">\(d\)</span> columns (768 for BERT-base, 4,096 for Llama-2-7B, 12,288 for GPT-3). Looking up row <span class="arithmatex">\(i\)</span> is mathematically the same as multiplying a one-hot vector by the matrix. The rows start random and are learned during training, so tokens used in similar ways get similar vectors.</p>
+<figure class="fig" id="fig-f26_embedding_matrix"><img src="figs/f26_embedding_matrix.svg" loading="lazy" decoding="async" alt="An embedding layer is a learned lookup table."><figcaption><b>Figure 26.5</b> An embedding layer is a learned lookup table.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="n">emb</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">num_embeddings</span><span class="o">=</span><span class="mi">50257</span><span class="p">,</span> <span class="n">embedding_dim</span><span class="o">=</span><span class="mi">768</span><span class="p">)</span>
+<span class="n">vectors</span> <span class="o">=</span> <span class="n">emb</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mi">464</span><span class="p">,</span> <span class="mi">3797</span><span class="p">,</span> <span class="mi">3332</span><span class="p">]]))</span>   <span class="c1"># (1, 3, 768)</span>
+</code></pre></div>
+
+<p>These are the <em>input</em> embeddings: static per token. As the vectors pass through a transformer's layers, attention mixes in context, producing <strong>contextualised embeddings</strong>: the output vector for "bank" differs in "river bank" and "bank loan".</p>
+<h2 id="c26-s4"><span class="secnum">26.4</span> Word embeddings before LLMs: word2vec</h2>
+<p>Before transformers, the breakthrough in dense representations was <strong>word2vec</strong> (Mikolov et al., 2013), which learns embeddings with a simple self-supervised task based on the <strong>distributional hypothesis</strong>: <em>words that appear in similar contexts have similar meanings</em> ("You shall know a word by the company it keeps", J.R. Firth).</p>
+<h3>Skip-gram and CBOW</h3>
+<p>Slide a window over a large corpus. For each centre word:</p>
+<ul>
+<li><strong>Skip-gram:</strong> predict the surrounding context words from the centre word.</li>
+<li><strong>CBOW</strong> (continuous bag of words): predict the centre word from its context.</li>
+</ul>
+<h3>Negative sampling and contrastive training</h3>
+<p>Predicting the exact neighbour among 100,000+ words requires a huge softmax. <strong>Negative sampling</strong> turns the task into binary classification: given a pair (centre word, other word), is it a real neighbour pair from the text (label 1) or a randomly sampled pair (label 0)? The model scores pairs with the dot product of the two words' vectors passed through a sigmoid. Training pulls real pairs' vectors together and pushes random pairs apart. This idea of learning by contrasting <strong>positive</strong> and <strong>negative</strong> examples, <strong>contrastive learning</strong>, reappears in sentence embeddings, CLIP and retrieval (Chapters 29–31).</p>
+<figure class="fig" id="fig-f26_skipgram"><img src="figs/f26_skipgram.svg" loading="lazy" decoding="async" alt="Skip-gram with negative sampling: real neighbours are positive examples; random words are negatives."><figcaption><b>Figure 26.6</b> Skip-gram with negative sampling: real neighbours are positive examples; random words are negatives.</figcaption></figure>
+
+<h3>What the vectors capture</h3>
+<p>Trained word2vec (and the similar <strong>GloVe</strong>, built from global co-occurrence counts, and <strong>fastText</strong>, which adds character n-grams so it can embed unseen words) produce vectors where:</p>
+<ul>
+<li>similar words are close (cosine similarity): "king" near "queen", "monarch", "prince";</li>
+<li><strong>directions encode relationships</strong>: the vector from "man" to "woman" is roughly parallel to "king" → "queen"; "Paris − France + Italy" lands near "Rome".</li>
+</ul>
+<figure class="fig" id="fig-f26_analogy"><img src="figs/f26_analogy.svg" loading="lazy" decoding="async" alt="Consistent directions for gender and capital-of relationships."><figcaption><b>Figure 26.7</b> Consistent directions for gender and capital-of relationships.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">gensim.downloader</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">api</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"glove-wiki-gigaword-50"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">most_similar</span><span class="p">(</span><span class="s2">"king"</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">most_similar</span><span class="p">(</span><span class="n">positive</span><span class="o">=</span><span class="p">[</span><span class="s2">"woman"</span><span class="p">,</span> <span class="s2">"king"</span><span class="p">],</span> <span class="n">negative</span><span class="o">=</span><span class="p">[</span><span class="s2">"man"</span><span class="p">],</span> <span class="n">topn</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># [('queen', 0.85)]</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Embeddings learn our biases too</p>
+<p>Embeddings trained on web text absorb its stereotypes: early studies found "man is to computer programmer as woman is to homemaker". Such associations propagate into downstream systems (search, hiring tools). Measure and mitigate bias, and be careful with sensitive applications.</p>
+</div>
+<h3>Static vs contextual</h3>
+<p>word2vec gives each word <strong>one</strong> vector regardless of context. "Bank" gets a blend of its river and money meanings. Transformer models produce <strong>contextual</strong> embeddings: a different vector for each occurrence, shaped by the surrounding words.</p>
+<figure class="fig" id="fig-f26_static_vs_context"><img src="figs/f26_static_vs_context.svg" loading="lazy" decoding="async" alt="Static embeddings give &quot;bank&quot; one vector; contextual embeddings separate its meanings."><figcaption><b>Figure 26.8</b> Static embeddings give "bank" one vector; contextual embeddings separate its meanings.</figcaption></figure>
+
+<h2 id="c26-s5"><span class="secnum">26.5</span> Text embeddings for whole sentences and documents</h2>
+<p>Many applications need one vector per <strong>sentence or document</strong>: semantic search, clustering, classification, deduplication, recommendations. Options:</p>
+<ul>
+<li>Average the token embeddings from a model's last layer (<strong>mean pooling</strong>), or take the special <code>[CLS]</code> token's vector.</li>
+<li>Better: use a model <strong>trained specifically</strong> to produce sentence embeddings, such as <strong>Sentence-BERT</strong> (SBERT) and its successors (all-MiniLM, all-mpnet, BGE, E5, GTE…), trained contrastively so that paraphrases are close and unrelated sentences far apart (Chapter 30 shows how).</li>
+</ul>
+<figure class="fig" id="fig-f26_pooling"><img src="figs/f26_pooling.svg" loading="lazy" decoding="async" alt="Pooling per-token vectors into a single sentence embedding."><figcaption><b>Figure 26.9</b> Pooling per-token vectors into a single sentence embedding.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span><span class="p">,</span> <span class="n">util</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"sentence-transformers/all-mpnet-base-v2"</span><span class="p">)</span>
+<span class="n">emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="s2">"The cat sits on the mat"</span><span class="p">,</span> <span class="s2">"A kitten rests on a rug"</span><span class="p">,</span> <span class="s2">"Markets dropped today"</span><span class="p">])</span>
+<span class="n">util</span><span class="o">.</span><span class="n">cos_sim</span><span class="p">(</span><span class="n">emb</span><span class="p">,</span> <span class="n">emb</span><span class="p">)</span>          <span class="c1"># high for the first two, low for the third</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f26_cosine_heatmap"><img src="figs/f26_cosine_heatmap.svg" loading="lazy" decoding="async" alt="Sentence embeddings place paraphrases close together, whatever words they use."><figcaption><b>Figure 26.10</b> Sentence embeddings place paraphrases close together, whatever words they use.</figcaption></figure>
+
+<p>Compare embeddings with <strong>cosine similarity</strong> (or the dot product of normalised vectors). Sentence-embedding leaderboards such as MTEB compare models across retrieval, clustering, classification and similarity tasks; pick a model matched to your language, domain, speed and dimension budget.</p>
+<h2 id="c26-s6"><span class="secnum">26.6</span> Embeddings for recommendation</h2>
+<p>The word2vec trick works for anything that comes in sequences. Alammar and Grootendorst train a song recommender by treating <strong>playlists as sentences and songs as words</strong>. Songs that tend to appear in the same playlists get nearby vectors, so "recommend similar songs" becomes "find the nearest neighbours of this song's vector". The same idea powers product-to-product recommendations (sessions as sentences), Airbnb listing embeddings and many more.</p>
+<figure class="fig" id="fig-f26_songs"><img src="figs/f26_songs.svg" loading="lazy" decoding="async" alt="Word2vec on playlists produces song embeddings for recommendation."><figcaption><b>Figure 26.11</b> Word2vec on playlists produces song embeddings for recommendation.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">gensim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Word2Vec</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">Word2Vec</span><span class="p">(</span><span class="n">playlists</span><span class="p">,</span> <span class="n">vector_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">negative</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">min_count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">wv</span><span class="o">.</span><span class="n">most_similar</span><span class="p">(</span><span class="n">positive</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">song_id</span><span class="p">))</span>
+</code></pre></div>
+
+<p>More generally, collaborative-filtering models learn a vector per user and per item such that their dot product predicts the rating (<strong>matrix factorisation</strong>), and two-tower neural recommenders do the same with deep encoders.</p>
+<div class="admonition fun">
+<p class="admonition-title">A token walks into a bar</p>
+<p>The bartender says, "We don't serve your kind here." The token replies, "That's fine, I'll come back as three tokens: 'un', 'serv', 'ed'." The bartender serves all three, and charges per token.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Tokenisation</strong> splits text into tokens with IDs. Word-level (unknown words), character-level (long sequences), <strong>subword</strong> (standard), byte-level (never unknown).</li>
+<li><strong>BPE</strong> merges frequent pairs; <strong>WordPiece</strong> maximises likelihood (<code>##</code> pieces); <strong>SentencePiece/Unigram</strong> works on raw streams. Tokenizers differ in case handling, whitespace/code, digits, special tokens, vocabulary size and training data; languages are tokenised unequally.</li>
+<li>An <strong>embedding layer</strong> maps token IDs to learned dense vectors; transformer layers turn them into <strong>contextual</strong> embeddings.</li>
+<li><strong>word2vec</strong> (skip-gram/CBOW with <strong>negative sampling</strong>, a contrastive objective) learns static word vectors whose directions encode relationships; GloVe and fastText are relatives. Embeddings can encode social biases.</li>
+<li><strong>Sentence embeddings</strong> (pooling, SBERT-style models) enable semantic similarity, search and clustering via <strong>cosine similarity</strong>.</li>
+<li>The same embedding ideas power <strong>recommendation</strong> (songs, products, users).</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Why do most LLMs use subword tokenisation? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it balances vocabulary size and sequence length and can represent any word, including rare and new ones.</span></li>
+<li>What does BPE merge at each step? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the most frequent adjacent pair of tokens in the training corpus.</span></li>
+<li>What is negative sampling? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: training to distinguish real (word, context) pairs from randomly sampled pairs, avoiding a full softmax over the vocabulary.</span></li>
+<li>Why is "bank" a problem for word2vec but not for BERT? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: word2vec has one static vector per word; BERT produces context-dependent vectors.</span></li>
+<li>Why might the same document cost more tokens in Telugu than in English? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the tokenizer's vocabulary was mostly trained on English, so other scripts are split into more, smaller pieces.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain BPE tokenisation."</em> Start from characters/bytes; iteratively merge frequent pairs; vocabulary size trade-off.</li>
+<li><em>"How does word2vec work?"</em> Skip-gram/CBOW, sliding windows, negative sampling, dot-product similarity, distributional hypothesis.</li>
+<li><em>"How would you build semantic search?"</em> Embed documents with a sentence-embedding model, store vectors in an ANN index, embed queries, retrieve nearest neighbours (Chapter 29).</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Alammar &amp; Grootendorst Chapter 1 (bag-of-words, dense embeddings, types of embeddings) and Chapter 2 (LLM tokenisation, word vs subword vs character vs byte tokens, comparing trained tokenizers from BERT to GPT-4 and StarCoder, tokenizer properties, token embeddings, contextualised embeddings, text embeddings, word2vec and contrastive training, recommending songs by embeddings); Géron's published 2nd edition, Chapter 16 (tokenisation, embeddings, pretrained embeddings); and CampusX <em>100 Days of Deep Learning</em> (word embeddings and word2vec).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-25.html"><small>← Previous</small><b>Chapter 25: Attention and Transformers</b></a><a class="nx" href="ch-27.html"><small>Next →</small><b>Chapter 27: Inside Large Language Models</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

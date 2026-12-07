@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appendix B: Cheat Sheets · ML Field Guide</title>
+<meta name="description" content="Appendix B of the ML Field Guide: Cheat Sheets. The whole book on a few pages">
+<meta property="og:title" content="Appendix B: Cheat Sheets · ML Field Guide"><meta property="og:description" content="Appendix B of the ML Field Guide: Cheat Sheets. The whole book on a few pages"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FF6B6B" data-id="app-b" data-title="Appendix B: Cheat Sheets">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Appendices</p>
+<header class="ophead"><div class="blob"><span>Appendix</span><b>B</b></div>
+<div class="opmain"><h1>Cheat Sheets</h1><p class="opsub">The whole book on a few pages</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Exam tomorrow? Interview in an hour? Deep breath. Everything important is on these pages. Probably. Mostly. Read Chapter 1 later, I won't tell."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this appendix you will be able to…</h2><ul><li>Choose an algorithm for a new problem</li><li>Choose an evaluation metric</li><li>Recall the key formulas of every part of the book</li><li>Remember sensible default hyperparameters</li><li>Find the right scikit-learn, PyTorch, Keras or Hugging Face call quickly</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this appendix"><p>On this page</p><a href="#cB-s1">B.1 Choosing an algorithm</a><a href="#cB-s2">B.2 Choosing a metric</a><a href="#cB-s3">B.3 Key formulas</a><a href="#cB-s4">B.4 Default hyperparameters to start from</a><a href="#cB-s5">B.5 Library quick reference</a><a href="#cB-s6">B.6 Debugging checklist</a></nav>
+<div class="prose"><h2 id="cB-s1"><span class="secnum">B.1</span> Choosing an algorithm</h2>
+<figure class="fig" id="fig-fa_choose_algo"><img src="figs/fa_choose_algo.svg" loading="lazy" decoding="async" alt="A starting point for picking a model family. Always begin with a simple baseline."><figcaption><b>Figure B.1</b> A starting point for picking a model family. Always begin with a simple baseline.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Type</th>
+<th>Needs scaling?</th>
+<th>Handles non-linearity?</th>
+<th>Interpretable?</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear / logistic regression</td>
+<td>supervised</td>
+<td>yes (with regularisation/GD)</td>
+<td>only via features</td>
+<td>high</td>
+<td>baselines, risk scores, inference</td>
+</tr>
+<tr>
+<td>k-NN</td>
+<td>supervised</td>
+<td>yes</td>
+<td>yes</td>
+<td>medium</td>
+<td>small data, similarity, recommendations</td>
+</tr>
+<tr>
+<td>Naive Bayes</td>
+<td>supervised</td>
+<td>no</td>
+<td>limited</td>
+<td>high</td>
+<td>text baselines, spam</td>
+</tr>
+<tr>
+<td>SVM (RBF)</td>
+<td>supervised</td>
+<td>yes</td>
+<td>yes</td>
+<td>low</td>
+<td>small/medium data, many features</td>
+</tr>
+<tr>
+<td>Decision tree</td>
+<td>supervised</td>
+<td>no</td>
+<td>yes</td>
+<td>high</td>
+<td>explainable rules</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td>supervised</td>
+<td>no</td>
+<td>yes</td>
+<td>medium</td>
+<td>robust tabular default</td>
+</tr>
+<tr>
+<td>Gradient boosting</td>
+<td>supervised</td>
+<td>no</td>
+<td>yes</td>
+<td>medium (SHAP)</td>
+<td>best tabular accuracy</td>
+</tr>
+<tr>
+<td>MLP</td>
+<td>supervised</td>
+<td>yes</td>
+<td>yes</td>
+<td>low</td>
+<td>large data, mixed inputs</td>
+</tr>
+<tr>
+<td>CNN / ViT</td>
+<td>supervised / self-sup.</td>
+<td>normalise pixels</td>
+<td>yes</td>
+<td>low (Grad-CAM)</td>
+<td>images, video</td>
+</tr>
+<tr>
+<td>RNN / LSTM</td>
+<td>supervised</td>
+<td>yes</td>
+<td>yes</td>
+<td>low</td>
+<td>streams, small sequence models</td>
+</tr>
+<tr>
+<td>Transformer / LLM</td>
+<td>self-supervised + fine-tuning</td>
+<td>n/a</td>
+<td>yes</td>
+<td>low</td>
+<td>text, code, multimodal</td>
+</tr>
+<tr>
+<td>K-means / GMM / DBSCAN</td>
+<td>unsupervised</td>
+<td>yes</td>
+<td>GMM/DBSCAN: yes</td>
+<td>medium</td>
+<td>segmentation, anomalies</td>
+</tr>
+<tr>
+<td>PCA / UMAP / t-SNE</td>
+<td>unsupervised</td>
+<td>yes</td>
+<td>UMAP/t-SNE: yes</td>
+<td>PCA: medium</td>
+<td>compression, visualisation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cB-s2"><span class="secnum">B.2</span> Choosing a metric</h2>
+<figure class="fig" id="fig-fa_choose_metric"><img src="figs/fa_choose_metric.svg" loading="lazy" decoding="async" alt="Common metrics by task."><figcaption><b>Figure B.2</b> Common metrics by task.</figcaption></figure>
+
+<h2 id="cB-s3"><span class="secnum">B.3</span> Key formulas</h2>
+<h3>Part I: foundations</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dot product / cosine</td>
+<td><span class="arithmatex">\(\mathbf{a}\cdot\mathbf{b} = \sum a_ib_i = \lVert\mathbf{a}\rVert\lVert\mathbf{b}\rVert\cos\theta\)</span></td>
+</tr>
+<tr>
+<td>Gradient descent</td>
+<td><span class="arithmatex">\(\boldsymbol\theta\leftarrow\boldsymbol\theta-\eta\nabla_{\boldsymbol\theta}J\)</span></td>
+</tr>
+<tr>
+<td>Bayes' theorem</td>
+<td><span class="arithmatex">\(P(A\mid B) = P(B\mid A)P(A)/P(B)\)</span></td>
+</tr>
+<tr>
+<td>Normal density</td>
+<td><span class="arithmatex">\(\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}\)</span></td>
+</tr>
+<tr>
+<td>Entropy</td>
+<td><span class="arithmatex">\(H = -\sum p_k\log p_k\)</span></td>
+</tr>
+<tr>
+<td>Cross-entropy</td>
+<td><span class="arithmatex">\(H(P,Q) = -\sum p_k\log q_k\)</span></td>
+</tr>
+<tr>
+<td>KL divergence</td>
+<td><span class="arithmatex">\(D_{\mathrm{KL}}(P\lVert Q) = \sum p_k\log\frac{p_k}{q_k}\)</span></td>
+</tr>
+<tr>
+<td>z-score / standardisation</td>
+<td><span class="arithmatex">\(z = (x-\mu)/\sigma\)</span></td>
+</tr>
+<tr>
+<td>Min-max scaling</td>
+<td><span class="arithmatex">\((x-x_{\min})/(x_{\max}-x_{\min})\)</span></td>
+</tr>
+<tr>
+<td>IQR outlier fences</td>
+<td><span class="arithmatex">\(Q_1-1.5\,\text{IQR},\;Q_3+1.5\,\text{IQR}\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3>Part III: supervised learning</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear regression</td>
+<td><span class="arithmatex">\(\hat{y} = \boldsymbol\theta^\top\mathbf{x}\)</span></td>
+</tr>
+<tr>
+<td>Normal equation</td>
+<td><span class="arithmatex">\(\hat{\boldsymbol\theta} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}\)</span></td>
+</tr>
+<tr>
+<td>Simple LR slope</td>
+<td><span class="arithmatex">\(\theta_1 = \text{Cov}(x,y)/\text{Var}(x)\)</span></td>
+</tr>
+<tr>
+<td>MSE gradient</td>
+<td><span class="arithmatex">\(\frac2m\mathbf{X}^\top(\mathbf{X}\boldsymbol\theta-\mathbf{y})\)</span></td>
+</tr>
+<tr>
+<td>R² / adjusted R²</td>
+<td><span class="arithmatex">\(1-\frac{SS_{res}}{SS_{tot}}\)</span>; <span class="arithmatex">\(1-(1-R^2)\frac{m-1}{m-n-1}\)</span></td>
+</tr>
+<tr>
+<td>Ridge / Lasso</td>
+<td><span class="arithmatex">\(\text{MSE}+\alpha\sum\theta_i^2\)</span>; <span class="arithmatex">\(\text{MSE}+2\alpha\sum\lvert\theta_i\rvert\)</span></td>
+</tr>
+<tr>
+<td>Ridge closed form</td>
+<td><span class="arithmatex">\((\mathbf{X}^\top\mathbf{X}+\alpha\mathbf{A})^{-1}\mathbf{X}^\top\mathbf{y}\)</span></td>
+</tr>
+<tr>
+<td>Bias–variance</td>
+<td><span class="arithmatex">\(\mathbb{E}[(y-\hat f)^2] = \text{bias}^2+\text{variance}+\sigma^2\)</span></td>
+</tr>
+<tr>
+<td>Sigmoid</td>
+<td><span class="arithmatex">\(\sigma(z) = 1/(1+e^{-z})\)</span>, <span class="arithmatex">\(\sigma' = \sigma(1-\sigma)\)</span></td>
+</tr>
+<tr>
+<td>Log loss</td>
+<td><span class="arithmatex">\(-\frac1m\sum[y\log\hat p+(1-y)\log(1-\hat p)]\)</span></td>
+</tr>
+<tr>
+<td>Softmax</td>
+<td><span class="arithmatex">\(e^{s_k}/\sum_je^{s_j}\)</span></td>
+</tr>
+<tr>
+<td>Precision / recall / F1</td>
+<td><span class="arithmatex">\(\frac{TP}{TP+FP}\)</span>; <span class="arithmatex">\(\frac{TP}{TP+FN}\)</span>; <span class="arithmatex">\(\frac{2PR}{P+R}\)</span></td>
+</tr>
+<tr>
+<td>Gini / entropy (trees)</td>
+<td><span class="arithmatex">\(1-\sum p_k^2\)</span>; <span class="arithmatex">\(-\sum p_k\log_2p_k\)</span></td>
+</tr>
+<tr>
+<td>CART split cost</td>
+<td><span class="arithmatex">\(\frac{m_L}{m}G_L+\frac{m_R}{m}G_R\)</span></td>
+</tr>
+<tr>
+<td>AdaBoost predictor weight</td>
+<td><span class="arithmatex">\(\alpha_j = \eta\log\frac{1-r_j}{r_j}\)</span></td>
+</tr>
+<tr>
+<td>Gradient boosting</td>
+<td><span class="arithmatex">\(F_j = F_{j-1}+\eta\,h_j\)</span>, <span class="arithmatex">\(h_j\)</span> fits <span class="arithmatex">\(-\partial L/\partial F\)</span></td>
+</tr>
+<tr>
+<td>SVM (soft margin)</td>
+<td><span class="arithmatex">\(\min\frac12\lVert\mathbf{w}\rVert^2+C\sum\max(0,1-t\,(\mathbf{w}^\top\mathbf{x}+b))\)</span></td>
+</tr>
+<tr>
+<td>RBF kernel</td>
+<td><span class="arithmatex">\(K(\mathbf{a},\mathbf{b}) = e^{-\gamma\lVert\mathbf{a}-\mathbf{b}\rVert^2}\)</span></td>
+</tr>
+<tr>
+<td>Naive Bayes</td>
+<td><span class="arithmatex">\(\hat y = \arg\max_y\log p(y)+\sum_j\log p(x_j\mid y)\)</span></td>
+</tr>
+<tr>
+<td>Laplace smoothing</td>
+<td><span class="arithmatex">\(\frac{1+\text{count}}{k+\text{total}}\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3>Part IV: unsupervised learning and practice</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K-means inertia</td>
+<td><span class="arithmatex">\(\sum_i\lVert\mathbf{x}^{(i)}-\boldsymbol\mu_{c^{(i)}}\rVert^2\)</span></td>
+</tr>
+<tr>
+<td>Silhouette</td>
+<td><span class="arithmatex">\(s = (b-a)/\max(a,b)\)</span></td>
+</tr>
+<tr>
+<td>PCA</td>
+<td>top eigenvectors of <span class="arithmatex">\(\boldsymbol\Sigma\)</span>, i.e. rows of <span class="arithmatex">\(\mathbf{V}^\top\)</span> from SVD</td>
+</tr>
+<tr>
+<td>EM E-step</td>
+<td><span class="arithmatex">\(w_j^{(i)} = \frac{\phi_j\mathcal{N}(\mathbf{x}^{(i)};\boldsymbol\mu_j,\boldsymbol\Sigma_j)}{\sum_l\phi_l\mathcal{N}(\mathbf{x}^{(i)};\boldsymbol\mu_l,\boldsymbol\Sigma_l)}\)</span></td>
+</tr>
+<tr>
+<td>BIC</td>
+<td><span class="arithmatex">\(\log(m)\,p-2\log\hat L\)</span></td>
+</tr>
+<tr>
+<td>Hoeffding</td>
+<td><span class="arithmatex">\(P(\lvert\phi-\hat\phi\rvert&gt;\gamma)\le2e^{-2\gamma^2m}\)</span></td>
+</tr>
+<tr>
+<td>PSI (drift)</td>
+<td><span class="arithmatex">\(\sum(a-e)\ln(a/e)\)</span></td>
+</tr>
+</tbody>
+</table>
+<h3>Parts V–VI: deep learning and LLMs</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neuron / layer</td>
+<td><span class="arithmatex">\(\mathbf{a}^{(l)} = \varphi(\mathbf{W}^{(l)}\mathbf{a}^{(l-1)}+\mathbf{b}^{(l)})\)</span></td>
+</tr>
+<tr>
+<td>Backprop</td>
+<td><span class="arithmatex">\(\boldsymbol\delta^{(l)} = (\mathbf{W}^{(l+1)\top}\boldsymbol\delta^{(l+1)})\odot\varphi'(\mathbf{z}^{(l)})\)</span>, <span class="arithmatex">\(\partial L/\partial\mathbf{W}^{(l)} = \boldsymbol\delta^{(l)}\mathbf{a}^{(l-1)\top}\)</span></td>
+</tr>
+<tr>
+<td>Softmax + CE gradient</td>
+<td><span class="arithmatex">\(\hat{\mathbf{y}}-\mathbf{y}\)</span></td>
+</tr>
+<tr>
+<td>He / Glorot init</td>
+<td><span class="arithmatex">\(\sigma^2 = 2/\text{fan}_{in}\)</span>; <span class="arithmatex">\(1/\text{fan}_{avg}\)</span></td>
+</tr>
+<tr>
+<td>Batch norm</td>
+<td><span class="arithmatex">\(\gamma\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}+\beta\)</span></td>
+</tr>
+<tr>
+<td>Momentum</td>
+<td><span class="arithmatex">\(\mathbf{m}\leftarrow\beta\mathbf{m}-\eta\nabla J\)</span>, <span class="arithmatex">\(\boldsymbol\theta\leftarrow\boldsymbol\theta+\mathbf{m}\)</span></td>
+</tr>
+<tr>
+<td>Adam</td>
+<td><span class="arithmatex">\(\mathbf{m},\mathbf{s}\)</span> moving averages; <span class="arithmatex">\(\boldsymbol\theta\leftarrow\boldsymbol\theta-\eta\hat{\mathbf{m}}/\sqrt{\hat{\mathbf{s}}+\epsilon}\)</span></td>
+</tr>
+<tr>
+<td>Conv output size</td>
+<td><span class="arithmatex">\(\lfloor(n+2p-k)/s\rfloor+1\)</span></td>
+</tr>
+<tr>
+<td>Conv parameters</td>
+<td><span class="arithmatex">\((k^2C_{in}+1)C_{out}\)</span></td>
+</tr>
+<tr>
+<td>LSTM cell</td>
+<td><span class="arithmatex">\(\mathbf{c}_t = \mathbf{f}\odot\mathbf{c}_{t-1}+\mathbf{i}\odot\mathbf{g}\)</span>, <span class="arithmatex">\(\mathbf{h}_t = \mathbf{o}\odot\tanh\mathbf{c}_t\)</span></td>
+</tr>
+<tr>
+<td>Attention</td>
+<td><span class="arithmatex">\(\text{softmax}(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k})\mathbf{V}\)</span></td>
+</tr>
+<tr>
+<td>Sinusoidal positions</td>
+<td><span class="arithmatex">\(\sin(p/10000^{2i/d})\)</span>, <span class="arithmatex">\(\cos(p/10000^{2i/d})\)</span></td>
+</tr>
+<tr>
+<td>Perplexity</td>
+<td><span class="arithmatex">\(\exp(\text{mean cross-entropy})\)</span></td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td><span class="arithmatex">\(p_i\propto e^{z_i/T}\)</span></td>
+</tr>
+<tr>
+<td>Chinchilla</td>
+<td>≈ 20 training tokens per parameter; <span class="arithmatex">\(C\approx6ND\)</span></td>
+</tr>
+<tr>
+<td>LoRA</td>
+<td><span class="arithmatex">\(\mathbf{W}\mathbf{x}+\frac{\alpha}{r}\mathbf{B}\mathbf{A}\mathbf{x}\)</span></td>
+</tr>
+<tr>
+<td>DPO</td>
+<td><span class="arithmatex">\(-\log\sigma(\beta[\log\frac{\pi(y_c)}{\pi_{ref}(y_c)}-\log\frac{\pi(y_r)}{\pi_{ref}(y_r)}])\)</span></td>
+</tr>
+<tr>
+<td>VAE loss</td>
+<td>reconstruction <span class="arithmatex">\(+\frac12\sum(\sigma^2+\mu^2-1-\log\sigma^2)\)</span></td>
+</tr>
+<tr>
+<td>Bellman optimality</td>
+<td><span class="arithmatex">\(V^*(s) = R(s)+\gamma\max_a\sum_{s'}P_{sa}(s')V^*(s')\)</span></td>
+</tr>
+<tr>
+<td>Q-learning</td>
+<td><span class="arithmatex">\(Q\leftarrow Q+\alpha[r+\gamma\max_{a'}Q(s',a')-Q]\)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="cB-s4"><span class="secnum">B.4</span> Default hyperparameters to start from</h2>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logistic regression</td>
+<td><code>C=1.0</code>, L2, scaled features; tune C on a log scale</td>
+</tr>
+<tr>
+<td>Random forest</td>
+<td><code>n_estimators=300–500</code>, <code>max_features="sqrt"</code>, <code>min_samples_leaf=1–5</code></td>
+</tr>
+<tr>
+<td>Gradient boosting</td>
+<td><code>learning_rate=0.05</code>, many trees + early stopping, <code>max_depth=4–8</code> or <code>num_leaves=31</code>, <code>subsample=0.8</code>, <code>colsample_bytree=0.8</code></td>
+</tr>
+<tr>
+<td>SVM (RBF)</td>
+<td>scaled features; <code>C</code> and <code>gamma</code> on log grids (1e-2…1e3, 1e-4…1e1)</td>
+</tr>
+<tr>
+<td>k-NN</td>
+<td>scaled features; <code>k≈√m</code>, odd; try <code>weights="distance"</code></td>
+</tr>
+<tr>
+<td>K-means</td>
+<td>k-means++, <code>n_init=10</code>; pick k by silhouette/elbow</td>
+</tr>
+<tr>
+<td>DBSCAN</td>
+<td><code>min_samples≈2×dims</code>; ε from the k-distance elbow</td>
+</tr>
+<tr>
+<td>MLP</td>
+<td>He init + ReLU, AdamW lr 1e-3, batch 32–256, early stopping, dropout 0.1–0.5 if overfitting</td>
+</tr>
+<tr>
+<td>CNN fine-tuning</td>
+<td>freeze backbone, train head (lr 1e-3), then unfreeze top with lr 1e-4–1e-5</td>
+</tr>
+<tr>
+<td>BERT fine-tuning</td>
+<td>lr 2e-5–5e-5, 2–4 epochs, batch 16–32, warm-up 6–10%</td>
+</tr>
+<tr>
+<td>LoRA / QLoRA</td>
+<td>r 8–64, alpha 16–64, all linear projections, lr 1e-4–2e-4, cosine schedule</td>
+</tr>
+<tr>
+<td>LLM sampling</td>
+<td>T 0–0.3 for facts/code; T 0.7–1.0 + top-p 0.9 for creative text</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cB-s5"><span class="secnum">B.5</span> Library quick reference</h2>
+<div class="hl"><pre><span></span><code><span class="c1"># scikit-learn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span><span class="p">,</span> <span class="n">cross_val_score</span><span class="p">,</span> <span class="n">GridSearchCV</span><span class="p">,</span> <span class="n">RandomizedSearchCV</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span><span class="p">;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.compose</span><span class="w"> </span><span class="kn">import</span> <span class="n">ColumnTransformer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span><span class="p">,</span> <span class="n">OneHotEncoder</span><span class="p">;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.impute</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimpleImputer</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">preprocessing</span><span class="p">,</span> <span class="n">RandomForestClassifier</span><span class="p">())</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="n">cross_val_score</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">scoring</span><span class="o">=</span><span class="s2">"f1"</span><span class="p">);</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+
+<span class="c1"># PyTorch training step</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">xb</span><span class="p">);</span> <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">yb</span><span class="p">)</span>
+<span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">();</span> <span class="n">sched</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<span class="n">model</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>                      <span class="c1"># BN/dropout in inference mode</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span> <span class="n">preds</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x_test</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># Keras</span>
+<span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">optimizer</span><span class="o">=</span><span class="s2">"adam"</span><span class="p">,</span> <span class="n">loss</span><span class="o">=</span><span class="s2">"sparse_categorical_crossentropy"</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">])</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">validation_split</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+          <span class="n">callbacks</span><span class="o">=</span><span class="p">[</span><span class="n">keras</span><span class="o">.</span><span class="n">callbacks</span><span class="o">.</span><span class="n">EarlyStopping</span><span class="p">(</span><span class="n">patience</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">restore_best_weights</span><span class="o">=</span><span class="kc">True</span><span class="p">)])</span>
+
+<span class="c1"># Hugging Face</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">pipeline</span><span class="p">,</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModelForCausalLM</span>
+<span class="n">pipeline</span><span class="p">(</span><span class="s2">"sentiment-analysis"</span><span class="p">)(</span><span class="s2">"I love this book!"</span><span class="p">)</span>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">);</span> <span class="n">llm</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">device_map</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span>
+<span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"all-mpnet-base-v2"</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="s2">"text one"</span><span class="p">,</span> <span class="s2">"text two"</span><span class="p">])</span>
+</code></pre></div>
+
+<h2 id="cB-s6"><span class="secnum">B.6</span> Debugging checklist</h2>
+<ol>
+<li>Is the data what you think? Look at raw rows, label distribution, duplicates, leakage.</li>
+<li>Is there a simple baseline (mean, majority class, seasonal naive, logistic regression)?</li>
+<li>Train vs validation error: bias or variance? (Chapter 19)</li>
+<li>Neural nets: initial loss ≈ ln K? Can you overfit 10 examples? Learning rate sane? <code>model.eval()</code> at test time?</li>
+<li>Look at 100 errors and categorise them.</li>
+<li>Check preprocessing is identical in training and serving.</li>
+<li>Compare with cross-validation and confidence intervals, not single runs.</li>
+</ol>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<p>Keep this appendix open while you work. When in doubt: start simple, split carefully, measure honestly, look at your errors, and only then reach for something bigger.</p>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Condensed from every chapter of this guide.</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="appendix-a.html"><small>← Previous</small><b>Appendix A: Python for Machine Learning, a Crash Course</b></a><a class="nx" href="appendix-c.html"><small>Next →</small><b>Appendix C: Interview Drill</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>
