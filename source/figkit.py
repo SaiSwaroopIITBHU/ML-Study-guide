@@ -27,6 +27,9 @@ plt.rcParams.update({
     "xtick.color": "#4A4E69", "ytick.color": "#4A4E69", "legend.frameon": False,
     "svg.fonttype": "path", "mathtext.fontset": "dejavusans", "figure.dpi": 100,
     "axes.titlepad": 10, "legend.fontsize": 10,
+    # legends get a soft white card so curves running under them stay readable
+    "legend.frameon": True, "legend.framealpha": 0.92, "legend.facecolor": "white",
+    "legend.edgecolor": "#E3E8EF", "legend.fancybox": True, "legend.borderpad": 0.45,
 })
 
 OUT = os.path.join(os.path.dirname(__file__), "figs")
@@ -46,6 +49,7 @@ def fig(name):
             else:
                 f = res if res is not None else plt.gcf()
                 boost_text(f)
+                polish(f)
                 f.savefig(path, bbox_inches="tight", pad_inches=0.08, transparent=True)
                 plt.close("all")
             return path
@@ -62,6 +66,162 @@ def boost_text(f, target=6.0):
         return
     for t in f.findobj(matplotlib.text.Text):
         t.set_fontsize(t.get_fontsize() * k)
+
+
+import textwrap
+import matplotlib.patheffects as pe
+from matplotlib.text import Text as _Text
+from matplotlib.legend import Legend as _Legend
+
+
+def _hidden_ticklabels(f):
+    hidden, ticklabels = set(), set()
+    for ax in f.axes:
+        for axis in [getattr(ax, n) for n in ("xaxis", "yaxis", "zaxis") if hasattr(ax, n)]:
+            try:
+                drawn = {id(t) for t in axis._update_ticks()}
+            except Exception:
+                drawn = set()
+            for tk in axis.get_major_ticks() + axis.get_minor_ticks():
+                ticklabels.add(id(tk.label1)); ticklabels.add(id(tk.label2))
+                if id(tk) not in drawn:
+                    hidden.add(id(tk.label1)); hidden.add(id(tk.label2))
+    return hidden, ticklabels
+
+
+def _containers(f, r):
+    leg = {id(L.legendPatch) for L in f.findobj(_Legend)}
+    skip = {id(a.patch) for a in f.axes} | {id(f.patch)} | leg
+    out = []
+    for p in f.findobj(lambda o: isinstance(o, (FancyBboxPatch, Rectangle, Circle, Ellipse))):
+        if id(p) in skip or not p.get_visible():
+            continue
+        try:
+            e = p.get_window_extent(r)
+        except Exception:
+            continue
+        if e.width >= 6 and e.height >= 6:
+            out.append((p, e))
+    return out
+
+
+def _owner(e, boxes):
+    cx, cy = (e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2
+    cand = [(be.width * be.height, p, be) for p, be in boxes if be.x0 <= cx <= be.x1 and be.y0 <= cy <= be.y1]
+    if not cand:
+        return None
+    a, p, be = min(cand, key=lambda z: z[0])
+    if a < e.width * e.height * 0.6:
+        return None
+    return p, be
+
+
+def fit_texts(f, pad=4.0, min_scale=0.72):
+    """Make every label that sits in a box fit inside it: re-wrap first, then shrink a little."""
+    f.canvas.draw(); r = f.canvas.get_renderer()
+    hidden, tl = _hidden_ticklabels(f)
+    boxes = _containers(f, r)
+    owned = []
+    for t in f.findobj(_Text):
+        s = t.get_text()
+        if (not s.strip() or not t.get_visible() or id(t) in tl or "$" in s or t.get_rotation() not in (0, 0.0)
+                or isinstance(t.axes, type(None)) and t.figure is None):
+            continue
+        try:
+            e = t.get_window_extent(r)
+        except Exception:
+            continue
+        own = _owner(e, boxes)
+        if own is None:
+            continue
+        p, be = own
+        # text extents include line leading, so let the block use the full box height
+        aw, ah = be.width - 2 * pad, be.height + 2
+        owned.append((t, t.get_fontsize(), (round(be.width / 6), round(be.height / 6))))
+        if aw <= 0 or ah <= 0 or (e.width <= aw and e.height <= ah):
+            continue
+        orig, fs0 = s, t.get_fontsize()
+
+        def fits():
+            ee = t.get_window_extent(r)
+            return ee.width <= aw and ee.height <= ah, ee
+        done = False
+        words = orig.replace("\n", " ").split()
+        if e.width > aw and len(words) > 1:
+            n = max(len(l) for l in orig.split("\n"))
+            for width in range(n - 1, 5, -1):
+                cand = "\n".join(textwrap.fill(l, width, break_long_words=False) if l.strip() else l for l in orig.split("\n"))
+                if cand.count("\n") > 5:
+                    break
+                t.set_text(cand)
+                ok, ee = fits()
+                if ok:
+                    done = True; break
+                if ee.width <= aw:  # width fine, height too big: stop wrapping further
+                    break
+            if not done:
+                t.set_text(orig)
+        k = 1.0
+        while not done and k > min_scale:
+            k -= 0.04
+            t.set_fontsize(fs0 * k)
+            ok, _ = fits()
+            if ok:
+                done = True
+        if not done:  # last try: wrap at the smaller size
+            for width in range(max(len(l) for l in orig.split("\n")) - 1, 5, -1):
+                if len(words) < 2:
+                    break
+                t.set_text("\n".join(textwrap.fill(l, width, break_long_words=False) if l.strip() else l for l in orig.split("\n")))
+                ok, ee = fits()
+                if ok:
+                    done = True; break
+            if not done:
+                t.set_text(orig)
+    # keep sibling boxes consistent: same original size -> same final size
+    groups = {}
+    for t, fs0, size in owned:  # siblings = same font size AND same-sized box
+        groups.setdefault((round(fs0, 2), size), []).append((t, fs0))
+    for fs0, items in groups.items():
+        k = min(t.get_fontsize() / f0 for t, f0 in items)
+        if 0.84 <= k < 0.999:  # only harmonise small differences; never drag every sibling down a lot
+            for t, f0 in items:
+                t.set_fontsize(f0 * k)
+
+
+def halo(f):
+    """White outline on free-floating labels inside plots so lines and points don't cut through them."""
+    f.canvas.draw(); r = f.canvas.get_renderer()
+    hidden, tl = _hidden_ticklabels(f)
+    boxes = _containers(f, r)
+    legend_texts = {id(x) for L in f.findobj(_Legend) for x in L.get_texts()} | {id(L.get_title()) for L in f.findobj(_Legend)}
+    for ax in f.axes:
+        if ax.images or any(type(c).__name__ == "QuadMesh" for c in ax.collections):
+            continue  # heatmaps: labels sit on cells on purpose
+        special = {id(ax.title), id(ax._left_title), id(ax._right_title), id(ax.xaxis.label), id(ax.yaxis.label)}
+        for t in ax.texts:
+            if id(t) in tl or id(t) in special or id(t) in legend_texts or t.get_bbox_patch() is not None:
+                continue
+            if not t.get_text().strip() or t.get_path_effects():
+                continue
+            rgb = matplotlib.colors.to_rgb(t.get_color())
+            if min(rgb) > 0.85:  # white text sits on a coloured fill already
+                continue
+            e = t.get_window_extent(r)
+            if _owner(e, boxes) is not None:
+                continue
+            t.set_path_effects([pe.withStroke(linewidth=3.2, foreground="white", alpha=0.9)])
+
+
+def polish(f):
+    try:
+        fit_texts(f)
+    except Exception as ex:
+        print("  fit_texts failed:", repr(ex)[:80])
+    try:
+        halo(f)
+    except Exception as ex:
+        print("  halo failed:", repr(ex)[:80])
 
 
 def build_all(only=None):

@@ -41,7 +41,8 @@ def _():
     w = clf.coef_[0]; b = clf.intercept_[0]; sv = clf.support_vectors_[0]
     p = sv - (w @ sv + b) / (w @ w) * w
     ax.annotate("", sv, p, arrowprops=dict(arrowstyle="<->", color=PURPLE, lw=1.6)); ax.text(*(sv + p) / 2 + np.array([0.12, 0]), "1/‖w‖", color=PURPLE, fontsize=11)
-    ax.text(-1.6, 3.4, "solid: wᵀx + b = 0\ndashed: wᵀx + b = ±1\ncircled: support vectors", fontsize=9.5, color=NAVY)
+    ax.text(0.02, 0.98, "solid: wᵀx + b = 0\ndashed: wᵀx + b = ±1\ncircled: support vectors", fontsize=9.5, color=NAVY, transform=ax.transAxes, va="top",
+            bbox=dict(fc="white", ec="#E3E8EF", alpha=0.92, boxstyle="round,pad=0.35"))
     axes_clean(ax, "x₁", "x₂", "Large-margin classification", ticks=False)
     return f
 
@@ -63,8 +64,8 @@ def _():
     ax.plot(z, (z < 0).astype(float), color=GREY, lw=2, label="0–1 loss (what we really want)")
     ax.plot(z, np.maximum(0, 1 - z), color=PURPLE, lw=2.6, label="hinge: max(0, 1 − t·s)  (SVM)")
     ax.plot(z, np.log2(1 + np.exp(-z)), color=CORAL, lw=2, label="log loss  (logistic regression)")
-    ax.axvline(1, color=PURPLE, ls=":"); ax.text(1.05, 2.5, "margin\nreached:\nzero loss", fontsize=9, color=PURPLE)
-    ax.set_ylim(0, 3.5); ax.legend(fontsize=8.5); axes_clean(ax, "t · s  (label × score; >0 means correct)", "loss", "Hinge loss vs log loss")
+    ax.axvline(1, color=PURPLE, ls=":"); ax.text(0.92, 3.3, "margin\nreached:\nzero loss", fontsize=9, color=PURPLE, ha="right", va="top")
+    ax.set_ylim(0, 3.5); ax.legend(fontsize=8.5, loc="upper right"); axes_clean(ax, "t · s  (label × score; >0 means correct)", "loss", "Hinge loss vs log loss")
     return f
 
 
@@ -143,8 +144,9 @@ def _():
         m = SVR(kernel="linear", epsilon=eps, C=10).fit(x[:, None], y); t = np.linspace(0, 2, 50)[:, None]; p = m.predict(t)
         ax.fill_between(t[:, 0], p - eps, p + eps, color=SOFT[TEAL]); ax.plot(t, p, color=TEAL, lw=2.2); ax.plot(t, p - eps, color=TEAL, ls="--", lw=1); ax.plot(t, p + eps, color=TEAL, ls="--", lw=1)
         ax.scatter(x, y, s=16, color=GREY, ec=NAVY, lw=0.3); ax.scatter(x[m.support_], y[m.support_], s=90, facecolors="none", edgecolors=PURPLE, lw=1.6)
-        axes_clean(ax, "x", "y", f"SVR, ε = {eps}: points inside the tube are free")
-    f.tight_layout(); return f
+        axes_clean(ax, "x", "y", f"ε = {eps}")
+    f.suptitle("SVR: points inside the ε-tube cost nothing", fontsize=12, color=NAVY, weight="bold")
+    f.tight_layout(rect=(0, 0, 1, 0.92)); return f
 
 
 @fig("f14_dual_alphas")

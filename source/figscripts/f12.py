@@ -84,7 +84,7 @@ def _():
     ps = np.array([0.32, 0.18, 0.02, 0.04, 0.28, 0.01]); ph = np.array([0.03, 0.004, 0.22, 0.09, 0.05, 0.12])
     f, ax = plt.subplots(figsize=(6.6, 3.0)); x = np.arange(6)
     ax.bar(x - 0.2, ps, 0.4, color=CORAL, ec=NAVY, label="P(word appears | spam)"); ax.bar(x + 0.2, ph, 0.4, color=TEAL, ec=NAVY, label="P(word appears | ham)")
-    ax.set_xticks(x); ax.set_xticklabels(words); ax.legend()
+    ax.set_xticks(x); ax.set_xticklabels(words); ax.set_ylim(0, 0.44); ax.legend(ncol=2, loc="upper center")
     axes_clean(ax, title="Naive Bayes learns one probability per word per class")
     return f
 
@@ -126,13 +126,14 @@ def _():
 @fig("f12_gaussian_nb")
 def _():
     rng = np.random.default_rng(2)
-    f, axs = plt.subplots(1, 2, figsize=(8, 2.8))
+    f, axs = plt.subplots(1, 2, figsize=(8, 3.0))
+    f.suptitle("Gaussian Naive Bayes: one Gaussian per feature per class", fontsize=11.5, color=NAVY, weight="bold")
     for ax, (m0, s0, m1, s1, n) in zip(axs, [(1.4, 0.2, 4.9, 0.5, "petal length"), (0.25, 0.1, 1.7, 0.3, "petal width")]):
         x = np.linspace(min(m0, m1) - 3 * max(s0, s1), max(m0, m1) + 3 * max(s0, s1), 300)
         ax.hist(rng.normal(m0, s0, 60), bins=12, density=True, color=SOFT[SKY]); ax.hist(rng.normal(m1, s1, 60), bins=12, density=True, color=SOFT[CORAL])
         ax.plot(x, stats.norm.pdf(x, m0, s0), color=SKY); ax.plot(x, stats.norm.pdf(x, m1, s1), color=CORAL)
-        axes_clean(ax, n, title=f"P({n} | class): one Gaussian each")
-    f.tight_layout(); return f
+        axes_clean(ax, n, title=f"P({n} | class)")
+    f.tight_layout(rect=(0, 0, 1, 0.92)); return f
 
 
 @fig("f12_naive_assumption")

@@ -40,7 +40,7 @@ def _():
     ax2 = f.add_subplot(1, 2, 2)
     ax2.contour(t0, t1, J, levels=np.geomspace(J.min() + 0.2, J.max(), 18), cmap="viridis")
     b1, b0 = np.polyfit(x, y, 1); ax2.scatter([b0], [b1], marker="*", s=220, color=CORAL, ec=NAVY, zorder=3)
-    ax2.text(b0 + 0.4, b1 + 0.1, "minimum =\nOLS solution", fontsize=9.5); axes_clean(ax2, "θ₀ (intercept)", "θ₁ (slope)", "Seen from above: contours")
+    ax2.text(b0 + 0.4, b1 + 0.1, "minimum =\nOLS solution", fontsize=9.5, bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5)); axes_clean(ax2, "θ₀ (intercept)", "θ₁ (slope)", "Seen from above: contours")
     f.tight_layout(); return f
 
 
@@ -52,7 +52,7 @@ def _():
     ax.quiver(0, 0, 0, *y, color=NAVY, lw=2, arrow_length_ratio=0.08); ax.quiver(0, 0, 0, *yh, color=CORAL, lw=2, arrow_length_ratio=0.08)
     ax.plot([2, 2], [1.5, 1.5], [0, 2.2], color=PURPLE, ls="--", lw=2)
     ax.text(*y, "  y (targets)", fontsize=10, color=NAVY); ax.text(*yh, "  ŷ = Xθ", fontsize=10, color=CORAL)
-    ax.text(2.1, 1.6, 1.1, "residual ⟂ plane", fontsize=9.5, color=PURPLE); ax.text(-1, 2.8, 0, "column space of X", fontsize=9.5, color=SKY)
+    ax.text(2.1, 1.6, 1.1, "residual ⊥ plane", fontsize=9.5, color=PURPLE); ax.text(-1, 2.8, 0, "column space of X", fontsize=9.5, color=SKY)
     ax.set_xticks([]); ax.set_yticks([]); ax.set_zticks([]); ax.view_init(22, -60)
     ax.set_title("Least squares = orthogonal projection")
     return f
@@ -120,7 +120,7 @@ def _():
         r = 1 - ((y - A @ th) ** 2).sum() / ((y - y.mean()) ** 2).sum(); r2.append(r); ar2.append(1 - (1 - r) * (n - 1) / (n - k - 1))
     f, ax = plt.subplots(figsize=(6, 3)); k = np.arange(1, 26)
     ax.plot(k, r2, "-o", ms=3, color=CORAL, label="R² (never decreases)"); ax.plot(k, ar2, "-o", ms=3, color=TEAL, label="adjusted R²")
-    ax.axvline(2, color=GREY, ls=":"); ax.text(2.4, 0.4, "only 2 useful\nfeatures", fontsize=9.5)
+    ax.axvline(2, color=GREY, ls=":"); ax.text(2.5, 0.69, "only 2 useful\nfeatures", fontsize=9.5)
     ax.legend(); axes_clean(ax, "number of features (the rest are pure noise)", "score", "Adding noise features inflates R²")
     return f
 

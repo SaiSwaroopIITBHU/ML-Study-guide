@@ -97,11 +97,11 @@ def _():
     a1 = LogisticRegression(max_iter=5000).fit(Xtr[rand_idx], ytr[rand_idx]).score(Xte, yte)
     a2 = LogisticRegression(max_iter=5000).fit(Xtr[rep], ytr[rep]).score(Xte, yte)
     yprop = ytr[rep][km.labels_]; a3 = LogisticRegression(max_iter=5000).fit(Xtr, yprop).score(Xte, yte)
-    f, axs = plt.subplots(1, 2, figsize=(8.6, 3.0), gridspec_kw=dict(width_ratios=[1.2, 1]))
+    f, axs = plt.subplots(1, 2, figsize=(9.2, 3.2), gridspec_kw=dict(width_ratios=[1.1, 1.1]))
     for j in range(10):
         ax_ = axs[0].inset_axes([j * 0.1, 0.35, 0.09, 0.5]); ax_.imshow(Xtr[rep[j]].reshape(8, 8), cmap="Greys"); ax_.axis("off")
     axs[0].axis("off"); axs[0].set_title("10 of the 50 'representative' digits\n(closest to each cluster centre): label only these")
-    axs[1].bar(["50 random\nlabels", "50 representative\nlabels", "labels propagated\nto clusters"], [a1, a2, a3], color=[GREY, SKY, TEAL], ec=NAVY)
+    axs[1].bar(["random\n(50 labels)", "representative\n(50 labels)", "propagated\nto clusters"], [a1, a2, a3], color=[GREY, SKY, TEAL], ec=NAVY)
     for i, v in enumerate([a1, a2, a3]): axs[1].text(i, v + 0.01, f"{v:.0%}", ha="center", fontsize=10)
     axs[1].set_ylim(0.6, 1.0); axes_clean(axs[1], ylabel="test accuracy", title="Clustering stretches 50 labels")
     f.tight_layout(); return f
@@ -116,7 +116,7 @@ def _():
     axs[0].scatter(*X.T, s=30, color=PURPLE, ec=NAVY)
     for i, p in enumerate(X): axs[0].text(p[0] + 0.15, p[1] + 0.15, str(i), fontsize=7.5)
     axes_clean(axs[0], title="18 points", ticks=False)
-    dendrogram(Z, ax=axs[1], color_threshold=8, above_threshold_color=GREY)
+    dendrogram(Z, ax=axs[1], color_threshold=8, above_threshold_color=GREY, leaf_rotation=0, leaf_font_size=8)
     axs[1].axhline(8, color=CORAL, ls="--"); axs[1].text(1, 8.4, "cut here → 3 clusters", color=CORAL, fontsize=10)
     axes_clean(axs[1], "points", "merge distance", "Dendrogram (Ward linkage)")
     f.tight_layout(); return f
@@ -141,7 +141,7 @@ def _():
     ax.scatter(*X[border].T, s=40, facecolors="white", edgecolors=[[SKY, CORAL][l] for l in db.labels_[border]], lw=1.5, label="border")
     ax.scatter(*X[noise].T, s=60, marker="x", color=NAVY, label="noise (anomalies)")
     p = X[core][0]; ax.add_patch(Circle(p, 0.2, fill=False, ec=PURPLE, ls="--")); ax.text(p[0] + 0.22, p[1], "ε", color=PURPLE, fontsize=12)
-    ax.legend(fontsize=8.5, loc="lower left"); ax.set_aspect("equal"); axes_clean(ax, title="DBSCAN: core, border and noise points", ticks=False)
+    ax.legend(fontsize=8.5, loc="upper left"); ax.set_aspect("equal"); axes_clean(ax, title="DBSCAN: core, border and noise points", ticks=False)
     return f
 
 

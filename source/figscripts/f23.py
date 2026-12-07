@@ -18,7 +18,7 @@ def _():
 
 @fig("f23_conv_numeric")
 def _():
-    f, ax = canvas(8.4, 3.4, (0, 17), (0, 7))
+    f, ax = canvas(8.4, 3.6, (0, 17), (0, 7.4))
     I = np.array([[3, 0, 1, 2, 7, 4], [1, 5, 8, 9, 3, 1], [2, 7, 2, 5, 1, 3], [0, 1, 3, 1, 7, 8], [4, 2, 1, 6, 2, 8], [2, 4, 5, 2, 3, 9]])
     K = np.array([[1, 0, -1], [1, 0, -1], [1, 0, -1]])
     O = np.array([[sum(I[i:i + 3, j:j + 3].ravel() * K.ravel()) for j in range(4)] for i in range(4)])
@@ -27,7 +27,7 @@ def _():
     grid(ax, K, 6.3, 2.4, cell=0.8, fs=10, color=PURPLE); label(ax, 7.5, 1.8, "filter 3×3\n(vertical edges)", fs=10)
     label(ax, 9.6, 3.6, "=", fs=22)
     grid(ax, O, 10.4, 2.0, cell=0.8, fs=10, color=TEAL, hi={(0, 0)}, hicolor=SUN); label(ax, 12.0, 1.4, "feature map 4×4", fs=10.5, weight="bold")
-    hand(ax, 14.9, 5.5, "3·1+1·1+2·1\n+0+0+0\n−1−8−2 = −5", fs=12.5, color=CORAL)
+    hand(ax, 15.3, 6.4, "3·1+1·1+2·1\n+0+0+0\n−1−8−2 = −5", fs=12.5, color=CORAL)
     return f
 
 
@@ -71,7 +71,7 @@ def _():
     label(ax, 6.2, 0.9, "64 filters,\neach 3×3×3", fs=10)
     cube(10.0, 1.5, 3.2, 3.2, 3.0, PURPLE, "output 32×32×64")
     arrow(ax, (4.6, 3.1), (5.3, 3.1)); arrow(ax, (7.2, 3.1), (9.9, 3.1))
-    hand(ax, 14.6, 6.2, "each filter spans ALL input\nchannels and makes ONE\noutput channel", fs=12, color=NAVY)
+    hand(ax, 4.6, 6.25, "each filter spans ALL input\nchannels and makes ONE\noutput channel", fs=12, color=NAVY)
     return f
 
 
@@ -93,14 +93,15 @@ def _():
 
 @fig("f23_arch")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.12; ranksep=0.22;
-    node [fontsize=12 margin="0.12,0.06"];
+    return '''digraph G { rankdir=TB; nodesep=0.3; ranksep=0.4;
+    node [fontsize=14 margin="0.14,0.07"];
+    { rank=same; i; c1; p1; c2; p2; } { rank=same; s; d; p3; c3; }
     i [label="image\\n224×224×3" fillcolor="#FFF8E7"];
     c1 [label="conv + ReLU\\n×2" fillcolor="#DCEEFB"]; p1 [label="pool" fillcolor="#E8E3FF"];
     c2 [label="conv + ReLU\\n×2" fillcolor="#DCEEFB"]; p2 [label="pool" fillcolor="#E8E3FF"];
     c3 [label="conv + ReLU\\n×3" fillcolor="#DCEEFB"]; p3 [label="global\\navg pool" fillcolor="#E8E3FF"];
     d [label="dense\\n+ dropout" fillcolor="#D7F5F2"]; s [label="softmax\\n1000 classes" fillcolor="#FFE3E3"];
-    i->c1->p1->c2->p2->c3->p3->d->s; }'''
+    i->c1->p1->c2->p2; p2->c3; p3->c3 [dir=back]; d->p3 [dir=back]; s->d [dir=back]; }'''
 
 
 @fig("f23_receptive")
@@ -140,10 +141,10 @@ def _():
 
 @fig("f23_timeline")
 def _():
-    f, ax = plt.subplots(figsize=(7.4, 3.0))
-    names = ["AlexNet\n2012", "ZFNet\n2013", "VGG\n2014", "GoogLeNet\n2014", "ResNet\n2015", "SENet\n2017", "EfficientNet\n2019", "ViT / ConvNeXt\n2020–22"]
+    f, ax = plt.subplots(figsize=(8.0, 3.2))
+    names = ["AlexNet\n2012", "ZFNet\n2013", "VGG\n2014", "GoogLeNet\n2014", "ResNet\n2015", "SENet\n2017", "EfficientNet\n2019", "ViT,\nConvNeXt\n2020–22"]
     err = [16.4, 11.7, 7.3, 6.7, 3.6, 2.3, 2.0, 1.4]
-    ax.bar(range(8), err, color=CYCLE, ec=NAVY); ax.set_xticks(range(8)); ax.set_xticklabels(names, fontsize=8.2)
+    ax.bar(range(8), err, color=CYCLE, ec=NAVY); ax.set_xticks(range(8)); ax.set_xticklabels(names, fontsize=8.6)
     ax.axhline(5.1, color=CORAL, ls="--"); ax.text(6.6, 5.6, "≈ human", color=CORAL, fontsize=9.5)
     axes_clean(ax, ylabel="ImageNet top-5 error %", title="A decade of ImageNet progress (approximate)")
     return f
@@ -187,11 +188,11 @@ def _():
 def _():
     f, axs = plt.subplots(1, 2, figsize=(8.2, 3.0))
     ax = axs[0]; ax.add_patch(Rectangle((1, 1), 4, 3, fc=SOFT[TEAL], ec=TEAL, lw=2, label="ground truth")); ax.add_patch(Rectangle((2.5, 2), 4, 3, fc=SOFT[CORAL], ec=CORAL, lw=2, alpha=0.7, label="prediction"))
-    ax.add_patch(Rectangle((2.5, 2), 2.5, 2, fc=PURPLE, alpha=0.5, label="intersection")); ax.set_xlim(0, 7.5); ax.set_ylim(0, 6); ax.set_aspect("equal"); ax.legend(fontsize=8, loc="upper left")
+    ax.add_patch(Rectangle((2.5, 2), 2.5, 2, fc=PURPLE, alpha=0.5, label="intersection")); ax.set_xlim(0, 7.5); ax.set_ylim(0, 7.6); ax.set_aspect("equal"); ax.legend(fontsize=8, loc="upper left", ncol=3, columnspacing=0.8, handlelength=1.2)
     i = 2.5 * 2; u = 12 + 12 - i; axes_clean(ax, title=f"IoU = intersection / union = {i}/{u} = {i/u:.2f}", ticks=False)
     ax = axs[1]; rng = np.random.default_rng(0)
     for k, s in enumerate([0.92, 0.81, 0.66]):
-        o = rng.uniform(-0.4, 0.4, 2); ax.add_patch(Rectangle((1.5 + o[0], 1 + o[1]), 3.5, 3.5, fill=False, ec=[TEAL, CORAL, CORAL][k], lw=2.2, ls="-" if k == 0 else "--")); ax.text(1.6 + o[0], 4.6 + o[1] + 0.1 * k, f"{s}", fontsize=9, color=[TEAL, CORAL, CORAL][k])
+        o = rng.uniform(-0.4, 0.4, 2); ax.add_patch(Rectangle((1.5 + o[0], 1 + o[1]), 3.5, 3.5, fill=False, ec=[TEAL, CORAL, CORAL][k], lw=2.2, ls="-" if k == 0 else "--")); ax.text(1.5 + 1.2 * k, 5.15, f"{s}", fontsize=9.5, color=[TEAL, CORAL, CORAL][k], weight="bold")
     ax.set_xlim(0, 6.5); ax.set_ylim(0, 6); ax.set_aspect("equal"); axes_clean(ax, title="Non-max suppression: keep the most\nconfident box, drop overlapping ones", ticks=False)
     f.tight_layout(); return f
 
@@ -210,7 +211,7 @@ def _():
 
 @fig("f23_unet")
 def _():
-    f, ax = canvas(8, 3.4, (0, 16), (0, 6.8))
+    f, ax = canvas(8, 3.7, (0, 16), (0, 7.4))
     lv = [(0.4, 5.0, 1.2, SKY), (1.9, 3.8, 1.0, SKY), (3.3, 2.6, 0.8, SKY), (5.4, 1.2, 0.6, PURPLE)]
     for x, y, w, c in lv: box(ax, x, y, w, 6.6 - y - 0.2 if y > 2 else 1.2, "", c, r=0.05)
     rv = [(7.4, 2.6, 0.8), (9.3, 3.8, 1.0), (11.2, 5.0, 1.2)]
@@ -218,7 +219,7 @@ def _():
     for (x1, y1, w1, _), (x2, y2, w2) in zip(lv[:3][::-1], rv): arrow(ax, (x1 + w1, y1 + 0.5), (x2, y2 + 0.5), color=GREEN, ls="--", lw=1.4)
     box(ax, 13.6, 5.0, 2.0, 1.4, "pixel-wise\nmask", TEAL, fs=10)
     hand(ax, 2.5, 0.6, "encoder:\ndownsample", fs=12, color=SKY); hand(ax, 10.0, 0.9, "decoder: upsample\n(transposed conv)", fs=12, color=CORAL)
-    hand(ax, 8.2, 6.4, "skip connections copy fine detail across", fs=12, color=GREEN)
+    hand(ax, 8.2, 7.0, "skip connections copy fine detail across", fs=12, color=GREEN)
     return f
 
 

@@ -4,11 +4,12 @@ from figkit import *
 @fig("f20_neuron")
 def _():
     f, ax = canvas(8, 3.4, (0, 16), (0, 6.8))
-    for i, (y, t) in enumerate([(5.6, "x₁"), (4.1, "x₂"), (2.6, "x₃"), (1.1, "1 (bias)")]):
+    for i, (y, t) in enumerate([(5.6, "x₁"), (4.1, "x₂"), (2.6, "x₃"), (1.1, "1")]):
         ax.add_patch(Circle((1.0, y), 0.45, fc=SOFT[SKY] if i < 3 else SOFT[GREY], ec=SKY if i < 3 else GREY, lw=1.8))
         label(ax, 1.0, y, t, fs=10.5); arrow(ax, (1.45, y), (6.3, 3.5), color=GREY, lw=1.3, text=["w₁", "w₂", "w₃", "b"][i], fs=10, toff=(-1.2, 0.35 * (2 - i)))
-    ax.add_patch(Circle((7.4, 3.5), 1.15, fc=SOFT[PURPLE], ec=PURPLE, lw=2.2)); label(ax, 7.4, 3.5, "Σ\nz = wᵀx + b", fs=11)
-    arrow(ax, (8.55, 3.5), (10.2, 3.5)); box(ax, 10.2, 2.6, 2.6, 1.8, "activation\nφ(z)", CORAL, fs=11)
+    label(ax, 1.0, 0.35, "bias input", fs=9.5, color=GREY)
+    ax.add_patch(Ellipse((7.4, 3.5), 2.9, 2.5, fc=SOFT[PURPLE], ec=PURPLE, lw=2.2)); label(ax, 7.4, 3.5, "Σ\nz = wᵀx + b", fs=11)
+    arrow(ax, (8.85, 3.5), (10.2, 3.5)); box(ax, 10.2, 2.6, 2.6, 1.8, "activation\nφ(z)", CORAL, fs=11)
     arrow(ax, (12.8, 3.5), (14.6, 3.5)); label(ax, 15.2, 3.5, "a", fs=14, weight="bold")
     hand(ax, 7.4, 0.6, "weighted sum, then a non-linear squash", fs=13, color=NAVY)
     return f
@@ -48,11 +49,11 @@ def _():
     ax = axs[0]; ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(0, 6)
     P = {"x1": (1, 4.5), "x2": (1, 1.5), "h1": (5, 4.5), "h2": (5, 1.5), "o": (9, 3)}
     for a, b, w in [("x1", "h1", "+1"), ("x2", "h1", "+1"), ("x1", "h2", "+1"), ("x2", "h2", "+1"), ("h1", "o", "+1"), ("h2", "o", "−2")]:
-        ax.annotate("", P[b], P[a], arrowprops=dict(arrowstyle="-|>", color=GREY, shrinkA=16, shrinkB=16, lw=1.4))
+        ax.annotate("", P[b], P[a], arrowprops=dict(arrowstyle="-|>", color=GREY, shrinkA=24, shrinkB=24, lw=1.4))
         mx, my = (P[a][0] * 0.6 + P[b][0] * 0.4), (P[a][1] * 0.6 + P[b][1] * 0.4); ax.text(mx, my + 0.15, w, fontsize=10, color=CORAL)
     for k, (x, y) in P.items():
-        ax.add_patch(Circle((x, y), 0.55, fc=SOFT[SKY if k[0] == "x" else PURPLE if k[0] == "h" else CORAL], ec=NAVY, lw=1.5))
-        ax.text(x, y, {"x1": "x₁", "x2": "x₂", "h1": "OR\nb=−0.5", "h2": "AND\nb=−1.5", "o": "out\nb=−0.5"}[k], ha="center", va="center", fontsize=8.5)
+        ax.add_patch(Ellipse((x, y), 1.9, 1.5, fc=SOFT[SKY if k[0] == "x" else PURPLE if k[0] == "h" else CORAL], ec=NAVY, lw=1.5))
+        ax.text(x, y, {"x1": "x₁", "x2": "x₂", "h1": "OR\nb = −0.5", "h2": "AND\nb = −1.5", "o": "out\nb = −0.5"}[k], ha="center", va="center", fontsize=9.5)
     ax.set_title("2-layer network with step activations", fontsize=11.5)
     xx, yy = np.meshgrid(np.linspace(-0.5, 1.5, 200), np.linspace(-0.5, 1.5, 200))
     h1 = (xx + yy - 0.5 > 0); h2 = (xx + yy - 1.5 > 0); o = (h1.astype(int) - 2 * h2.astype(int) - 0.5 > 0)
@@ -79,11 +80,10 @@ def _():
 
 @fig("f20_mnist_net")
 def _():
-    f, ax = canvas(8.4, 4.4, (0, 10), (0, 5.6))
+    f, ax = canvas(8.4, 4.8, (0, 10), (0, 6.2))
     nn(ax, [8, 6, 6, 5], x0=1.2, x1=8.8, y0=0.9, y1=5.2, r=0.2, colors=[SKY, PURPLE, PURPLE, CORAL],
        layer_names=["784 pixels\n(input)", "16 neurons\n(hidden 1)", "16 neurons\n(hidden 2)", "10 digits\n(output)"])
-    label(ax, 1.2, 0.45 + 0.1, "⋮", fs=14); label(ax, 3.7, 0.45 + 0.1, "⋮", fs=14); label(ax, 6.3, 0.45 + 0.1, "⋮", fs=14)
-    hand(ax, 5.0, 5.45, "13,002 weights and biases to learn", fs=13, color=CORAL)
+    hand(ax, 5.0, 5.9, "13,002 weights and biases to learn", fs=13, color=CORAL)
     return f
 
 
@@ -96,7 +96,7 @@ def _():
 
 @fig("f20_forward_matrix")
 def _():
-    f, ax = canvas(8, 2.9, (0, 16), (0, 5.8))
+    f, ax = canvas(8.6, 2.9, (0, 17.2), (0, 5.8))
     rng = np.random.default_rng(0)
     W = np.round(rng.normal(0, 1, (3, 4)), 1); x = np.array([[0.5], [1.0], [0.0], [0.8]]); b = np.array([[0.1], [-0.2], [0.3]])
     grid(ax, W, 0.3, 1.6, cell=0.75, fs=9, color=PURPLE); label(ax, 1.8, 0.95, "W⁽¹⁾  (3×4)", fs=10.5, weight="bold")
@@ -105,8 +105,8 @@ def _():
     label(ax, 7.0, 2.7, "→", fs=18); box(ax, 7.6, 2.2, 1.6, 1.0, "ReLU", CORAL, fs=11)
     z = W @ x + b; a = np.maximum(0, z)
     label(ax, 9.7, 2.7, "→", fs=18); grid(ax, np.round(a, 2), 10.3, 1.6, cell=0.75, fs=9, color=TEAL); label(ax, 10.7, 0.95, "a⁽¹⁾", fs=10.5, weight="bold")
-    hand(ax, 13.6, 3.6, "a⁽ˡ⁾ = φ(W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾)", fs=14, color=NAVY)
-    hand(ax, 13.6, 2.0, "repeat layer by layer", fs=13, color=CORAL)
+    hand(ax, 11.8, 3.6, "a⁽ˡ⁾ = φ(W⁽ˡ⁾ a⁽ˡ⁻¹⁾ + b⁽ˡ⁾)", fs=14, color=NAVY, ha="left")
+    hand(ax, 11.8, 2.0, "repeat layer by layer", fs=13, color=CORAL, ha="left")
     return f
 
 
@@ -132,12 +132,13 @@ def _():
     X, y = make_moons(300, noise=0.25, random_state=0)
     xx, yy = np.meshgrid(np.linspace(-1.7, 2.7, 220), np.linspace(-1.3, 1.8, 220)); G = np.c_[xx.ravel(), yy.ravel()]
     f, axs = plt.subplots(1, 4, figsize=(9.4, 2.5))
-    for ax, h in zip(axs, [(1,), (3,), (20,), (100, 100)]):
+    for ax, h, ttl in zip(axs, [(1,), (3,), (20,), (100, 100)], ["1 neuron", "3 neurons", "20 neurons", "2 layers × 100"]):
         m = MLPClassifier(h, activation="relu", max_iter=3000, random_state=1).fit(X, y)
         ax.contourf(xx, yy, m.predict_proba(G)[:, 1].reshape(xx.shape), levels=np.linspace(0, 1, 11), cmap="RdBu_r", alpha=0.4)
         ax.scatter(*X[y == 0].T, s=5, color=SKY, ec=NAVY, lw=0.2); ax.scatter(*X[y == 1].T, s=5, color=CORAL, ec=NAVY, lw=0.2)
-        axes_clean(ax, title=f"hidden layers {h}", ticks=False)
-    f.tight_layout(); return f
+        axes_clean(ax, title=ttl, ticks=False)
+    f.suptitle("Wider and deeper hidden layers bend the boundary more", fontsize=11.5, color=NAVY, weight="bold")
+    f.tight_layout(rect=(0, 0, 1, 0.9)); return f
 
 
 @fig("f20_losses")
@@ -153,7 +154,7 @@ def _():
 @fig("f20_output_design")
 def _():
     f, ax = canvas(8, 3.4, (0, 16), (0, 6.8))
-    rows = [("Regression", "1 unit per target,\nno activation (or ReLU/softplus\nfor positive values)", "MSE, MAE, Huber", SKY),
+    rows = [("Regression", "1 unit per target, no activation\n(ReLU / softplus if y ≥ 0)", "MSE, MAE, Huber", SKY),
             ("Binary classification", "1 unit, sigmoid", "binary cross-entropy", CORAL),
             ("Multi-label", "1 unit per label, sigmoid each", "binary cross-entropy", PURPLE),
             ("Multiclass", "K units, softmax", "(categorical) cross-entropy", TEAL)]

@@ -71,5 +71,5 @@ def _():
     ax.annotate("line  (ax.plot)", (2.5, np.sin(2.5)), (3.3, 0.95), fontsize=9.5, arrowprops=dict(arrowstyle="->"))
     ax.annotate("legend", (8.6, 0.95), (6.4, 0.55), fontsize=9.5, arrowprops=dict(arrowstyle="->"))
     ax.annotate("tick labels", (0, -1.0), (0.6, -0.6), fontsize=9.5, arrowprops=dict(arrowstyle="->"))
-    ax.text(9.8, -1.25, "the whole box = Axes; the canvas = Figure", fontsize=9, ha="right", color=GREY)
+    f.text(0.98, -0.1, "the whole box = Axes; the canvas = Figure", fontsize=9, ha="right", color=GREY)
     return f

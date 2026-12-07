@@ -70,8 +70,9 @@ def _():
         sq = np.array([[0, 0], [1, 0], [1, 1], [0, 1]]) @ M.T
         ax.add_patch(Polygon(sq, fc=SOFT[SUN], ec=SUN, alpha=0.8, zorder=0))
         ax.set_xlim(-2.6, 3.2); ax.set_ylim(-2.4, 2.8); ax.set_aspect("equal"); axes_clean(ax, title=t, ticks=False); ax.grid(False)
-    axs[1].text(1.9, 0.0, "first column\nof A", color=CORAL, fontsize=9.5); axs[1].text(-0.9, 1.7, "second column", color=SKY, fontsize=9.5)
-    axs[1].text(0.35, 0.35, "area ×det(A)", fontsize=8.5, color=NAVY)
+    axs[1].text(1.7, -0.25, "first column\nof A", color=CORAL, fontsize=9.5, va="top"); axs[1].text(-1.9, 1.55, "second column", color=SKY, fontsize=9.5)
+    axs[1].annotate("area × det(A)", xy=(1.0, 0.75), xytext=(-0.3, -1.7), fontsize=9, color=NAVY,
+                    arrowprops=dict(arrowstyle="->", color=NAVY, lw=1))
     f.tight_layout(); return f
 
 
@@ -188,9 +189,12 @@ def _():
     for l, c in [(0.5, SKY), (1, TEAL), (2, CORAL)]:
         axs[1, 2].plot(x, stats.expon.pdf(x, scale=1 / l), color=c, label=f"λ={l}")
     axs[1, 2].legend(fontsize=8); axes_clean(axs[1, 2], title="Exponential(λ)")
-    f.text(0.5, 1.0, "discrete (PMF: bars)", ha="center", fontsize=11, color=NAVY, weight="bold")
-    f.text(0.5, 0.49, "continuous (PDF: curves; area = probability)", ha="center", fontsize=11, color=NAVY, weight="bold")
-    f.tight_layout(h_pad=2.2); return f
+    f.tight_layout(h_pad=4.2)
+    f.subplots_adjust(top=0.86)
+    for row, t in [(0, "discrete (PMF: bars)"), (1, "continuous (PDF: curves; area = probability)")]:
+        y = axs[row, 1].get_position().y1 + 0.085
+        f.text(0.5, y, t, ha="center", fontsize=11, color=NAVY, weight="bold")
+    return f
 
 
 @fig("f02_normal_rule")

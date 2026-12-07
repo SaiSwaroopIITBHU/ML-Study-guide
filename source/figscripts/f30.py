@@ -5,8 +5,8 @@ from figkit import *
 def _():
     f, ax = plt.subplots(figsize=(6.0, 3.8))
     a = np.array([0, 0]); p = np.array([1.0, 0.6]); n1 = np.array([-1.8, 1.2]); n2 = np.array([0.6, -2.0])
-    ax.scatter(*a, s=160, color=PURPLE, ec=NAVY, zorder=3); ax.text(-0.9, -0.5, "anchor:\n'A man plays guitar'", fontsize=9)
-    ax.scatter(*p, s=120, color=TEAL, ec=NAVY, zorder=3); ax.text(1.1, 0.7, "positive:\n'Someone is playing\nan instrument'", fontsize=9)
+    ax.scatter(*a, s=160, color=PURPLE, ec=NAVY, zorder=3); ax.text(0.25, -0.35, "anchor:\n'A man plays guitar'", fontsize=9, va="top")
+    ax.scatter(*p, s=120, color=TEAL, ec=NAVY, zorder=3); ax.text(1.3, 0.6, "positive:\n'Someone is playing\nan instrument'", fontsize=9, va="center")
     for n, t in [(n1, "negative:\n'A chef cooks pasta'"), (n2, "negative:\n'The stock fell 3%'")]:
         ax.scatter(*n, s=120, color=CORAL, ec=NAVY, zorder=3); ax.text(n[0] + 0.1, n[1] + 0.25, t, fontsize=9)
         ax.annotate("", n * 1.35, n * 1.02, arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=2))
@@ -27,14 +27,14 @@ def _():
 
 @fig("f30_mnr")
 def _():
-    f, axs = plt.subplots(1, 2, figsize=(8.4, 3.2), gridspec_kw=dict(width_ratios=[1, 1.1]))
+    f, axs = plt.subplots(1, 2, figsize=(8.8, 3.4), gridspec_kw=dict(width_ratios=[1, 1.3]))
     S = np.array([[0.82, 0.10, 0.05, 0.12], [0.08, 0.77, 0.15, 0.02], [0.11, 0.06, 0.71, 0.18], [0.04, 0.20, 0.09, 0.85]])
     axs[0].imshow(S, cmap="Purples"); axs[0].grid(False)
     for i in range(4):
         for j in range(4): axs[0].text(j, i, f"{S[i,j]:.2f}", ha="center", va="center", fontsize=10, color="white" if i == j else INK)
     axs[0].set_xticks(range(4)); axs[0].set_xticklabels([f"pos {j+1}" for j in range(4)]); axs[0].set_yticks(range(4)); axs[0].set_yticklabels([f"anchor {i+1}" for i in range(4)])
     axs[0].set_title("In-batch negatives: the diagonal\nshould win each row (softmax)", fontsize=10.5)
-    axs[1].bar(["softmax\nloss", "cosine\nsimilarity loss", "multiple-negatives\nranking loss", "fine-tuned\npretrained SBERT"], [0.60, 0.72, 0.81, 0.85], color=[GREY, SKY, PURPLE, TEAL], ec=NAVY)
+    axs[1].bar(["softmax\nloss", "cosine\nsimilarity\nloss", "multiple-\nnegatives\nranking loss", "fine-tuned\npretrained\nSBERT"], [0.60, 0.72, 0.81, 0.85], color=[GREY, SKY, PURPLE, TEAL], ec=NAVY)
     for i, v in enumerate([0.60, 0.72, 0.81, 0.85]): axs[1].text(i, v + 0.01, f"{v:.2f}", ha="center", fontsize=10)
     axs[1].set_ylim(0.4, 0.92); axes_clean(axs[1], ylabel="STS-B Pearson (cosine)", title="Loss matters (results reported in the book)")
     axs[1].tick_params(axis="x", labelsize=8.5)
@@ -58,12 +58,13 @@ def _():
 
 @fig("f30_setfit")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.2;
+    return '''digraph G { rankdir=TB; nodesep=0.4; ranksep=0.45; node [fontsize=14];
+    { rank=same; a; b; } { rank=same; d; c; }
     a [label="few labelled examples\\n(e.g. 16 per class)" fillcolor="#FFF8E7"];
     b [label="1. generate pairs:\\nsame class = positive,\\ndifferent class = negative" fillcolor="#DCEEFB"];
     c [label="2. contrastively fine-tune\\na sentence-transformer\\non the pairs" fillcolor="#E8E3FF"];
     d [label="3. train a classifier\\n(e.g. logistic regression)\\non the new embeddings" fillcolor="#D7F5F2"];
-    a->b->c->d; }'''
+    a->b; b->c; d->c [dir=back]; }'''
 
 
 @fig("f30_mlm")
@@ -102,8 +103,8 @@ def _():
     f, ax = canvas(8.4, 3.6, (0, 16.8), (0, 7.2))
     box(ax, 0.5, 1.0, 4.4, 4.4, "W\n(d × d)\nfrozen", GREY, fs=12)
     label(ax, 5.6, 3.2, "+", fs=22)
-    box(ax, 6.4, 1.0, 1.0, 4.4, "B\nd×r", CORAL, fs=10); label(ax, 7.9, 3.2, "×", fs=18); box(ax, 8.4, 2.7, 4.4, 1.0, "A   (r × d)", CORAL, fs=10)
-    hand(ax, 9.0, 1.4, "r = 8:  2·d·r = 65,536 trainable\nvs d² = 16.8 M for d = 4096", fs=12, color=TEAL)
+    box(ax, 6.3, 1.0, 1.4, 4.4, "B\nd×r", CORAL, fs=10); label(ax, 8.2, 3.2, "×", fs=18); box(ax, 8.7, 2.7, 4.2, 1.0, "A   (r × d)", CORAL, fs=10)
+    hand(ax, 11.4, 1.4, "r = 8:  2·d·r = 65,536 trainable\nvs d² = 16.8 M for d = 4096", fs=12, color=TEAL)
     hand(ax, 14.7, 5.4, "h = W x + (α/r)·B A x", fs=13.5, color=NAVY)
     hand(ax, 14.7, 4.3, "after training, merge:\nW′ = W + (α/r)·B A", fs=12, color=PURPLE)
     return f
@@ -124,23 +125,26 @@ def _():
 
 @fig("f30_template")
 def _():
-    f, ax = canvas(8.8, 2.6, (0, 17.6), (0, 5.2))
-    parts = [("<|user|>", PURPLE), ("Explain LoRA in one sentence.", SKY), ("<|end|>", PURPLE), ("<|assistant|>", PURPLE), ("LoRA fine-tunes a model by learning small low-rank updates…", TEAL), ("<|end|>", PURPLE)]
-    x = 0.3
-    for t, c in parts:
-        w = 0.15 * len(t) + 0.5; box(ax, x, 2.2, w, 0.9, t, c, fs=9.2); x += w + 0.12
-    hand(ax, 8.8, 4.2, "instruction data formatted with the model's chat template", fs=12.5, color=NAVY)
-    hand(ax, 13.0, 1.2, "loss usually computed only on the assistant's tokens", fs=11.5, color=TEAL)
+    f, ax = canvas(8.8, 3.4, (0, 17.6), (0, 6.8))
+    rows = [[("<|user|>", PURPLE), ("Explain LoRA in one sentence.", SKY), ("<|end|>", PURPLE)],
+            [("<|assistant|>", PURPLE), ("LoRA fine-tunes a model by learning small low-rank updates.", TEAL), ("<|end|>", PURPLE)]]
+    for r, parts in enumerate(rows):
+        x = 0.3; y = 4.0 - r * 1.5
+        for t, c in parts:
+            w = 0.19 * len(t) + 0.5; box(ax, x, y, w, 1.0, t, c, fs=10); x += w + 0.12
+    hand(ax, 8.8, 6.0, "instruction data formatted with the model's chat template", fs=12.5, color=NAVY)
+    hand(ax, 8.8, 0.9, "loss usually computed only on the assistant's tokens (second row)", fs=12, color=TEAL)
     return f
 
 
 @fig("f30_rlhf")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.25; ranksep=0.35;
+    return '''digraph G { rankdir=TB; nodesep=0.4; ranksep=0.45;
+    { rank=same; p; m; h; } { rank=same; ppo; r; }
     p [label="prompt" fillcolor="#FFF8E7"]; m [label="SFT model\\ngenerates 2+ answers" fillcolor="#E8E3FF"];
     h [label="humans (or an AI)\\nrank: A > B" fillcolor="#FFF1CC"]; r [label="reward model\\nlearns to score answers" fillcolor="#DCEEFB"];
     ppo [label="PPO: tune the LLM to maximise reward\\n− β·KL(policy ‖ SFT model)" fillcolor="#FFE3E3" style="rounded,filled,bold"];
-    p->m->h->r->ppo; ppo->m [label=" updated policy" style=dashed constraint=false]; }'''
+    p->m->h; h->r; ppo->r [dir=back]; ppo->m [label=" updated policy" style=dashed]; }'''
 
 
 @fig("f30_dpo")
@@ -156,10 +160,14 @@ def _():
 
 @fig("f30_eval")
 def _():
-    f, ax = canvas(8.8, 3.2, (0, 17.6), (0, 6.4))
-    items = [("word-level metrics", "perplexity, BLEU,\nROUGE, BERTScore", SKY), ("benchmarks", "MMLU, GSM8k, HumanEval,\nHellaSwag, TruthfulQA", PURPLE), ("leaderboards", "many benchmarks combined\n(watch for contamination)", TEAL),
-             ("automated judges", "LLM-as-a-judge with\nrubrics or pairwise", SUN), ("human evaluation", "Chatbot Arena: pairwise\nvotes → Elo ratings", CORAL)]
+    f, ax = canvas(8.8, 4.4, (0, 17.6), (0, 8.8))
+    items = [("word-level metrics", "perplexity, BLEU, ROUGE, BERTScore", SKY), ("benchmarks", "MMLU, GSM8k, HumanEval, HellaSwag, TruthfulQA", PURPLE),
+             ("leaderboards", "many benchmarks combined (watch for contamination)", TEAL),
+             ("automated judges", "LLM-as-a-judge with rubrics or pairwise comparison", SUN), ("human evaluation", "Chatbot Arena: pairwise votes → Elo ratings", CORAL)]
     for i, (t, d, c) in enumerate(items):
-        x = 0.2 + i * 3.5; box(ax, x, 3.9, 3.3, 1.2, t, c, fs=10, weight="bold"); box(ax, x, 1.4, 3.3, 2.2, d, c, fc="white", fs=9)
-    hand(ax, 8.8, 0.6, "cheap & automatic  ←————————————→  expensive & closest to what users want", fs=12, color=NAVY)
+        y = 7.0 - i * 1.4
+        box(ax, 1.3, y, 4.4, 1.05, t, c, fs=10.5, weight="bold"); box(ax, 5.9, y, 11.4, 1.05, d, c, fc="white", fs=10)
+    arrow(ax, (0.6, 7.9), (0.6, 1.5), color=NAVY, lw=2)
+    hand(ax, 1.3, 8.45, "cheap & automatic", fs=12, color=NAVY, ha="left")
+    hand(ax, 1.3, 0.75, "expensive & closest to what users want", fs=12, color=NAVY, ha="left")
     return f

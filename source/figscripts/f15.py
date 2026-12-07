@@ -74,7 +74,7 @@ def _():
     f, axs = plt.subplots(1, 3, figsize=(9, 2.8), sharey=True)
     for ax, kw, ttl in [(axs[0], dict(max_depth=2), "max_depth = 2"), (axs[1], dict(max_depth=3), "max_depth = 3"), (axs[2], dict(), "no limits (overfits)")]:
         m = DecisionTreeRegressor(random_state=0, **kw).fit(x[:, None], y)
-        ax.scatter(x, y, s=5, color=GREY); ax.plot(t, m.predict(t), color=CORAL, lw=2); axes_clean(ax, "x", "y" if ax is axs[0] else None, ttl)
+        ax.scatter(x, y, s=5, color=GREY); ax.plot(t, m.predict(t), color=CORAL, lw=2); ax.set_xticks([0, 0.5, 1]); axes_clean(ax, "x", "y" if ax is axs[0] else None, ttl)
     f.tight_layout(); return f
 
 

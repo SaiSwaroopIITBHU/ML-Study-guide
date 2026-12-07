@@ -27,10 +27,10 @@ def _():
 def _():
     f, ax = plt.subplots(figsize=(5.6, 3.8))
     lp = np.array([2.0, 1.6]); ln = np.array([-1.8, 1.4])
-    ax.annotate("", lp, (0, 0), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=2.5)); ax.text(*(lp * 1.05), "'A positive movie review'", color=TEAL, fontsize=9.5, ha="center")
-    ax.annotate("", ln, (0, 0), arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=2.5)); ax.text(*(ln * 1.1), "'A negative movie review'", color=CORAL, fontsize=9.5, ha="center")
-    d = np.array([1.4, 1.9]); ax.annotate("", d, (0, 0), arrowprops=dict(arrowstyle="-|>", color=PURPLE, lw=2, ls="--")); ax.text(d[0] + 0.1, d[1] + 0.15, "review: 'a joyous,\nwarm-hearted film'", color=PURPLE, fontsize=9)
-    ax.set_xlim(-2.8, 3.0); ax.set_ylim(-0.3, 2.8); ax.set_aspect("equal"); axes_clean(ax, title="Zero-shot classification: pick the label whose\ndescription embedding is most similar", ticks=False)
+    ax.annotate("", lp, (0, 0), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=2.5)); ax.text(lp[0] + 0.15, lp[1] - 0.1, "'A positive\nmovie review'", color=TEAL, fontsize=9.5, ha="left", va="center")
+    ax.annotate("", ln, (0, 0), arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=2.5)); ax.text(ln[0] - 0.15, ln[1] + 0.2, "'A negative\nmovie review'", color=CORAL, fontsize=9.5, ha="right", va="bottom")
+    d = np.array([1.4, 1.9]); ax.annotate("", d, (0, 0), arrowprops=dict(arrowstyle="-|>", color=PURPLE, lw=2, ls="--")); ax.text(d[0] - 0.1, d[1] + 0.15, "review: 'a joyous,\nwarm-hearted film'", color=PURPLE, fontsize=9)
+    ax.set_xlim(-3.6, 3.6); ax.set_ylim(-0.3, 2.9); ax.set_aspect("equal"); axes_clean(ax, title="Zero-shot classification: pick the label whose\ndescription embedding is most similar", ticks=False)
     return f
 
 
@@ -49,9 +49,9 @@ def _():
     names = ["speech & audio", "machine translation", "sentiment & emotion", "question answering", "LLM evaluation", "biomedical NLP"]
     f, ax = plt.subplots(figsize=(6.4, 4.2))
     for (cx, cy), n, c in zip(cents, names, CYCLE):
-        P = rng.normal([cx, cy], [0.9, 0.7], (120, 2)); ax.scatter(*P.T, s=5, color=c, alpha=0.7); ax.text(cx, cy + 1.45, n, ha="center", fontsize=9.5, weight="bold", color=NAVY, bbox=dict(fc="white", ec="none", alpha=0.8, pad=0.5))
+        P = rng.normal([cx, cy], [0.9, 0.7], (120, 2)); ax.scatter(*P.T, s=5, color=c, alpha=0.7); below = n == "LLM evaluation"; ax.text(cx, cy - 1.45 if below else cy + 1.45, n, ha="center", va="top" if below else "baseline", fontsize=9.5, weight="bold", color=NAVY, bbox=dict(fc="white", ec="none", alpha=0.8, pad=0.5))
     ax.scatter(*rng.uniform([-7, -6], [8, 7], (150, 2)).T, s=3, color="#C9D1DC", label="outliers (HDBSCAN noise)")
-    ax.legend(fontsize=8.5, loc="lower left"); axes_clean(ax, title="Document clusters in 2-D (illustrative)", ticks=False)
+    ax.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.01)); axes_clean(ax, title="Document clusters in 2-D (illustrative)", ticks=False)
     return f
 
 
@@ -100,11 +100,12 @@ def _():
 
 @fig("f28_chain")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.2;
+    return '''digraph G { rankdir=TB; nodesep=0.35; ranksep=0.45;
+    { rank=same; p1; o1; p2; } { rank=same; o3; p3; o2; }
     p1 [label="Prompt 1:\\ncreate a product name\\n+ slogan for <features>" fillcolor="#DCEEFB"]; o1 [label="name, slogan" shape=note fillcolor="white"];
     p2 [label="Prompt 2:\\nwrite a sales pitch using\\nname + slogan" fillcolor="#E8E3FF"]; o2 [label="pitch" shape=note fillcolor="white"];
     p3 [label="Prompt 3:\\ncheck the pitch for\\nclaims we can't support" fillcolor="#FFE3E3"]; o3 [label="final copy" shape=note fillcolor="#DDF2EA"];
-    p1->o1->p2->o2->p3->o3; }'''
+    p1->o1->p2; p2->o2; p3->o2 [dir=back]; o3->p3 [dir=back]; }'''
 
 
 @fig("f28_cot")
@@ -114,7 +115,7 @@ def _():
     box(ax, 0.3, 5.7, 17.0, 1.0, q, NAVY, fc=SOFT[NAVY], fs=10)
     box(ax, 0.3, 2.6, 7.8, 2.6, "Direct answer:\n\nA: 27  ✗", CORAL, fs=11)
     box(ax, 9.0, 1.2, 8.3, 4.0, "Chain-of-thought ('Let's think step by step'):\n\n23 − 20 = 3 apples left.\n3 + 6 = 9.\nA: 9  ✓", TEAL, fs=11)
-    hand(ax, 4.2, 1.6, "no room to 'think':\nthe answer is the first\ntoken it writes", fs=12, color=CORAL)
+    hand(ax, 4.2, 1.25, "no room to 'think':\nthe answer is the first\ntoken it writes", fs=12, color=CORAL)
     return f
 
 
@@ -140,7 +141,7 @@ def _():
 
 @fig("f28_react")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.3;
+    return '''digraph G { rankdir=TB; nodesep=0.5; ranksep=0.4;
     q [label="user question:\\n'What's the price of a MacBook Pro\\nin INR at today's rate?'" fillcolor="#FFF8E7"];
     t [label="Thought: I need the USD\\nprice, then the exchange rate" fillcolor="#E8E3FF"];
     a [label="Action: web_search(...)\\n/ calculator(...)" fillcolor="#FFE3E3"];

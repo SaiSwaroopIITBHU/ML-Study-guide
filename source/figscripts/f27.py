@@ -3,12 +3,13 @@ from figkit import *
 
 @fig("f27_pipeline")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.2; ranksep=0.3;
-    node [fontsize=12];
+    return '''digraph G { rankdir=TB; nodesep=0.35; ranksep=0.45;
+    node [fontsize=14];
+    { rank=same; p; t; e; s; } { rank=same; d; o; h; }
     p [label="prompt text\\n'The capital of\\nFrance is'" fillcolor="#FFF8E7"]; t [label="tokenizer\\n→ token IDs" fillcolor="#DCEEFB"];
     e [label="token embeddings\\n(+ positions)" fillcolor="#DCEEFB"]; s [label="stack of N\\ntransformer blocks" fillcolor="#E8E3FF" style="rounded,filled,bold"];
     h [label="LM head\\n(unembedding)" fillcolor="#FFE3E3"]; o [label="probabilities over\\nthe whole vocabulary" fillcolor="#FFF1CC"]; d [label="decoding\\nstrategy picks\\n' Paris'" fillcolor="#D7F5F2"];
-    p->t->e->s->h->o->d; d->p [label=" append & repeat" style=dashed constraint=false]; }'''
+    p->t->e->s; s->h; o->h [dir=back]; d->o [dir=back]; d->p [label=" append & repeat" style=dashed]; }'''
 
 
 @fig("f27_probs")
@@ -26,11 +27,11 @@ def _():
     toks = ["blue", "clear", "dark", "grey", "falling", "purple", "loud", "salty"]
     p = np.array([0.38, 0.22, 0.14, 0.11, 0.06, 0.04, 0.03, 0.02])
     f, axs = plt.subplots(1, 3, figsize=(9.2, 2.8), sharey=True)
-    for ax, (t, keep) in zip(axs, [("greedy: always the top token", [0]), ("top-k (k = 3): sample among 3", [0, 1, 2]), ("top-p (p = 0.85): smallest set\nwith ≥ 85% probability", [0, 1, 2, 3])]):
+    for ax, (t, keep) in zip(axs, [("greedy:\nalways the top token", [0]), ("top-k (k = 3):\nsample among the top 3", [0, 1, 2]), ("top-p (p = 0.85):\nsmallest set with ≥ 85%", [0, 1, 2, 3])]):
         ax.bar(range(8), p, color=[CORAL if i in keep else "#D5DAE3" for i in range(8)], ec=NAVY)
         ax.set_xticks(range(8)); ax.set_xticklabels(toks, rotation=45, fontsize=8.5); axes_clean(ax, title=t)
-    axs[0].set_ylabel("probability"); f.suptitle("'The sky is …'", fontsize=11, color=NAVY)
-    f.tight_layout(); return f
+    axs[0].set_ylabel("probability"); f.suptitle("Next word after 'The sky is …'", fontsize=11.5, color=NAVY, weight="bold")
+    f.tight_layout(rect=(0, 0, 1, 0.92)); return f
 
 
 @fig("f27_parallel")
@@ -53,7 +54,7 @@ def _():
         c = SOFT[TEAL] if i < 5 else SOFT[CORAL]
         ax.add_patch(Rectangle((0.5 + i * 1.3, 3.2), 1.1, 0.9, fc=c, ec=NAVY)); ax.text(1.05 + i * 1.3, 3.65, f"K{i+1}", ha="center", fontsize=9.5)
         ax.add_patch(Rectangle((0.5 + i * 1.3, 1.9), 1.1, 0.9, fc=c, ec=NAVY)); ax.text(1.05 + i * 1.3, 2.35, f"V{i+1}", ha="center", fontsize=9.5)
-    ax.text(3.6, 4.6, "cached from earlier steps", fontsize=10, color=TEAL, ha="center"); ax.text(7.55, 4.6, "new token:\ncompute only this", fontsize=9.5, color=CORAL, ha="center")
+    ax.text(3.2, 4.35, "cached from earlier steps", fontsize=10, color=TEAL, ha="center", va="bottom"); ax.text(7.6, 4.35, "new token:\ncompute only this", fontsize=9.5, color=CORAL, ha="center", va="bottom")
     ax.text(5, 0.9, "the new token's query attends to all cached keys/values", fontsize=9.5, ha="center", color=NAVY); ax.set_title("KV cache", fontsize=11)
     n = np.arange(1, 101); axs[1].plot(n, n * (n + 1) / 2, color=CORAL, label="no cache: recompute all"); axs[1].plot(n, n, color=TEAL, label="with KV cache")
     axs[1].legend(fontsize=8.5); axes_clean(axs[1], "tokens generated", "token computations", "Total work")
@@ -114,7 +115,7 @@ def _():
     for s, c in [(1e8, SKY), (1e9, PURPLE), (1e10, CORAL), (1e11, TEAL)]:
         L = 1.7 + 400 / (s ** 0.34) + 1e3 / (C / (6 * s)) ** 0.28; axs[0].loglog(C, L, color=c, label=f"{s:.0e} params")
     env = np.min(np.array([1.7 + 400 / (s ** 0.34) + 1e3 / (C / (6 * s)) ** 0.28 for s in np.logspace(7, 12, 60)]), 0)
-    axs[0].loglog(C, env, color=NAVY, ls="--", lw=2, label="compute-optimal frontier"); axs[0].set_ylim(1.6, 12); axs[0].legend(fontsize=7.5)
+    axs[0].loglog(C, env, color=NAVY, ls="--", lw=2, label="compute-optimal frontier"); axs[0].set_ylim(1.6, 12); axs[0].legend(fontsize=7.5, loc="upper right")
     axes_clean(axs[0], "training compute (FLOPs)", "loss", "Loss falls as a power law (schematic)")
     N = np.logspace(9, 12, 20); axs[1].loglog(N, 20 * N, color=CORAL, label="Chinchilla rule: ≈ 20 tokens / parameter")
     for n_, t_, lab in [(1.75e11, 3e11, "GPT-3"), (7e10, 1.4e12, "Chinchilla"), (7e9, 2e12, "Llama 2 7B"), (8e9, 1.5e13, "Llama 3 8B")]:

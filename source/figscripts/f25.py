@@ -13,7 +13,7 @@ def _():
         x = 1.5 + i * 2.6; box(ax, x - 0.75, 1.6, 1.5, 0.9, f"h{i+1}", SKY, fs=10.5); label(ax, x, 0.9, s, fs=11)
         if i < 2: arrow(ax, (x + 0.75, 2.05), (x + 1.85, 2.05), color=SKY)
         ax.plot([x, 9.6], [2.5, 4.7], color=CORAL, lw=0.8 + 6 * a, alpha=0.75)
-        label(ax, (x + 9.6) / 2 - 0.3, (2.5 + 4.7) / 2 + 0.15, f"α={a}", fs=9.5, color=CORAL)
+        label(ax, x + (9.6 - x) * 0.3 - 0.35, 2.5 + 2.2 * 0.3 + 0.1, f"α={a}", fs=9.5, color=CORAL, ha="right")
     ax.add_patch(Circle((9.6, 4.9), 0.42, fc=SOFT[SUN], ec=SUN, lw=2)); label(ax, 9.6, 4.9, "Σ", fs=13)
     label(ax, 9.6, 5.75, "context for this step", fs=9.5, color=NAVY)
     box(ax, 11.4, 4.4, 1.6, 1.0, "dec", CORAL, fs=10.5); arrow(ax, (10.02, 4.9), (11.4, 4.9))
@@ -120,7 +120,7 @@ def _():
     f, axs = plt.subplots(1, 2, figsize=(8.6, 3.0), gridspec_kw=dict(width_ratios=[1.3, 1]))
     axs[0].imshow(P, cmap="RdBu", aspect="auto"); axs[0].grid(False); axes_clean(axs[0], "embedding dimension", "position", "Sinusoidal positional encodings")
     for k, c in zip([0, 10, 40], [CORAL, PURPLE, TEAL]): axs[1].plot(P[:, 2 * k], color=c, label=f"dim {2*k}")
-    axs[1].legend(fontsize=8.5); axes_clean(axs[1], "position", "value", "Each dimension: a different frequency")
+    axs[1].set_ylim(-1.2, 2.1); axs[1].legend(fontsize=8.5, loc="upper center", ncol=3); axes_clean(axs[1], "position", "value", "Each dimension: a different frequency")
     f.tight_layout(); return f
 
 

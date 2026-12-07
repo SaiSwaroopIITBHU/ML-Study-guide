@@ -96,7 +96,7 @@ def _():
     s [label="state s\\nV(s) = ?" shape=circle fillcolor="#E8E3FF" style="filled,bold"];
     a1 [label="action a₁" shape=point width=0.15]; a2 [label="action a₂" shape=point width=0.15];
     s1 [label="s′₁\\nV(s′₁)" shape=circle fillcolor="#D7F5F2"]; s2 [label="s′₂\\nV(s′₂)" shape=circle fillcolor="#D7F5F2"]; s3 [label="s′₃\\nV(s′₃)" shape=circle fillcolor="#D7F5F2"]; s4 [label="s′₄" shape=circle fillcolor="#D7F5F2"];
-    s->a1 [label=" max over actions"]; s->a2; a1->s1 [label="P=0.8"]; a1->s2 [label="P=0.2"]; a2->s3 [label="0.5"]; a2->s4 [label="0.5"];
+    s->a1 [label=" max over actions"]; s->a2; a1->s1 [label="0.8 "]; a1->s2 [label=" 0.2"]; a2->s3 [label="0.5"]; a2->s4 [label="0.5"];
     n [label="V*(s) = R(s) + γ · max_a Σ P(s′|s,a) V*(s′)" shape=note fillcolor="#FFF1CC" fontsize=15]; s4->n [style=invis]; }'''
 
 
@@ -147,7 +147,8 @@ def _():
 
 @fig("f32_dqn")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.25; ranksep=0.35;
+    return '''digraph G { rankdir=TB; nodesep=0.5; ranksep=0.5; node [fontsize=14];
+    { rank=same; s; n; tn; } { rank=same; rb; a; q; }
     s [label="state\\n(e.g. last 4\\ngame frames)" fillcolor="#FFF8E7"]; n [label="Q-network\\n(CNN)" fillcolor="#DCEEFB" style="rounded,filled,bold"];
     q [label="Q(s, left)\\nQ(s, right)\\nQ(s, fire)" fillcolor="#E8E3FF"]; a [label="ε-greedy\\naction" fillcolor="#FFF1CC"];
     rb [label="replay buffer\\n(s, a, r, s′)" shape=cylinder fillcolor="#D7F5F2"]; tn [label="target network\\n(old copy, for\\nstable targets)" fillcolor="#FFE3E3"];

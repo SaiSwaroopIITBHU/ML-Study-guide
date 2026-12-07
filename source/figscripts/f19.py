@@ -46,9 +46,9 @@ def _():
     f, axs = plt.subplots(1, 2, figsize=(8, 3.0), sharey=True)
     for ax, vals, t in [(axs[0], [1, 8, 10], "Focus on BIAS"), (axs[1], [7.5, 8, 10], "Focus on VARIANCE")]:
         ax.bar(["human-level\n(≈ Bayes)", "training\nerror", "dev\nerror"], vals, color=[GREEN, SKY, CORAL], ec=NAVY)
-        ax.annotate("", (1, vals[1]), (1, vals[0]), arrowprops=dict(arrowstyle="<->", color=NAVY)); ax.text(1.12, (vals[0] + vals[1]) / 2, f"avoidable\nbias {vals[1]-vals[0]:g}%", fontsize=9)
-        ax.annotate("", (2, vals[2]), (2, vals[1]), arrowprops=dict(arrowstyle="<->", color=NAVY)); ax.text(2.1, (vals[1] + vals[2]) / 2 + 0.6, f"variance\n{vals[2]-vals[1]:g}%", fontsize=9)
-        axes_clean(ax, ylabel="error %" if ax is axs[0] else None, title=t)
+        ax.annotate("", (1, vals[1]), (1, vals[0]), arrowprops=dict(arrowstyle="<->", color=NAVY)); ax.text(1.08, (vals[0] + vals[1]) / 2, f"avoidable\nbias {vals[1]-vals[0]:g}%", fontsize=9, va="center", bbox=dict(fc="white", ec="none", alpha=0.85, pad=1.5))
+        ax.annotate("", (2, vals[2]), (2, vals[1]), arrowprops=dict(arrowstyle="<->", color=NAVY)); ax.text(2.08, vals[2] + 0.35, f"variance {vals[2]-vals[1]:g}%", fontsize=9, ha="center", va="bottom")
+        ax.set_ylim(0, 12.5); axes_clean(ax, ylabel="error %" if ax is axs[0] else None, title=t)
     f.tight_layout(); return f
 
 
@@ -124,7 +124,7 @@ def _():
     f, axs = plt.subplots(1, 2, figsize=(8.2, 2.9))
     d = np.arange(1, 29); a = 0.050 + rng.normal(0, 0.003, 28); b = 0.054 + rng.normal(0, 0.003, 28)
     axs[0].plot(d, np.cumsum(a) / d, color=SKY, label="A: current model"); axs[0].plot(d, np.cumsum(b) / d, color=CORAL, label="B: new model")
-    axs[0].legend(fontsize=9); axes_clean(axs[0], "day", "conversion rate", "Online A/B test")
+    axs[0].legend(fontsize=9, loc="lower right"); axes_clean(axs[0], "day", "conversion rate", "Online A/B test")
     x = np.linspace(-0.01, 0.015, 300); se = 0.0015
     axs[1].plot(x, stats.norm.pdf(x, 0, se), color=GREY, label="if no real difference"); axs[1].axvline(0.004, color=CORAL, lw=2, label="observed lift")
     axs[1].fill_between(x[x > 0.004], stats.norm.pdf(x[x > 0.004], 0, se), color=SOFT[CORAL]); axs[1].legend(fontsize=8.5)
@@ -134,12 +134,13 @@ def _():
 
 @fig("f19_mlops")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.25; ranksep=0.35;
+    return '''digraph G { rankdir=TB; nodesep=0.3; ranksep=0.45;
+    { rank=same; d; fs; t; r; } { rank=same; m; s; e; }
     d [label="data ingestion\\n& validation" fillcolor="#DCEEFB"]; fs [label="feature\\nstore" fillcolor="#DCEEFB" shape=cylinder];
     t [label="training pipeline\\n(versioned code,\\ndata, params)" fillcolor="#E8E3FF"]; r [label="model\\nregistry" fillcolor="#E8E3FF" shape=cylinder];
     e [label="evaluation gate\\n(offline metrics,\\nfairness, tests)" fillcolor="#FFF1CC"]; s [label="serving\\n(batch / API /\\nedge)" fillcolor="#D7F5F2"];
     m [label="monitoring\\n(drift, latency,\\nbusiness KPIs)" fillcolor="#FFE3E3"];
-    d->fs->t->r->e->s->m; m->d [label=" trigger retraining" style=dashed constraint=false]; }'''
+    d->fs->t->r; r->e; s->e [dir=back]; m->s [dir=back]; m->d [label=" trigger retraining" style=dashed]; }'''
 
 
 @fig("f19_fairness")

@@ -4,7 +4,7 @@ from scipy import stats
 
 @fig("f05_missing_types")
 def _():
-    f, ax = canvas(7.6, 3.0, (0, 15), (0, 6))
+    f, ax = canvas(7.6, 3.2, (0, 15), (0, 6.6))
     items = [("MCAR", "Missing Completely\nAt Random", "a lab tube was dropped;\nmissingness unrelated\nto anything", TEAL),
              ("MAR", "Missing At Random\n(given other columns)", "older people skip the\n'income' question; depends\non an observed column", SUN),
              ("MNAR", "Missing Not\nAt Random", "rich people hide their\nincome; depends on the\nmissing value itself", CORAL)]
@@ -12,7 +12,7 @@ def _():
         x = 0.3 + i * 5
         box(ax, x, 3.4, 4.4, 2.2, f"{a}\n{b}", col, fs=10.5, weight="bold")
         box(ax, x, 0.3, 4.4, 2.7, c, col, fc="white", fs=9.5, ls="--")
-    hand(ax, 7.5, 5.85, "easy  →  tricky  →  dangerous", fs=13, color=NAVY)
+    hand(ax, 7.5, 6.15, "easy  →  tricky  →  dangerous", fs=13, color=NAVY)
     return f
 
 

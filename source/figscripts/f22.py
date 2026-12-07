@@ -26,14 +26,15 @@ def _():
 
 @fig("f22_act_hist")
 def _():
-    f, axs = plt.subplots(2, 5, figsize=(9.4, 3.6), sharey="row")
-    for r, (act, init, t) in enumerate([("tanh", "normal1", "tanh, weights ~ N(0, 1): saturated"), ("relu", "he", "ReLU, He init: healthy")]):
+    f, axs = plt.subplots(2, 5, figsize=(9.4, 3.9), sharey="row")
+    for r, (act, init, t) in enumerate([("tanh", "normal1", "tanh\nN(0, 1) init"), ("relu", "he", "ReLU\nHe init")]):
         acts = deep_stats(act, init)
         for j, l in enumerate([0, 2, 4, 7, 9]):
-            axs[r, j].hist(acts[l].ravel(), bins=40, color=CORAL if r == 0 else TEAL, range=(-1, 1) if act == "tanh" else (0, 3)); axs[r, j].set_yticks([]); axs[r, j].tick_params(labelsize=7.5)
+            axs[r, j].hist(acts[l].ravel(), bins=40, color=CORAL if r == 0 else TEAL, range=(-1, 1) if act == "tanh" else (0, 3)); axs[r, j].set_yticks([]); axs[r, j].tick_params(labelsize=7.5); axs[r, j].set_xticks([-1, 0, 1] if act == "tanh" else [0, 1, 2, 3])
             if r == 0: axs[r, j].set_title(f"layer {l+1}", fontsize=10)
-        axs[r, 0].set_ylabel(t, fontsize=8.5, rotation=0, ha="left", va="bottom", labelpad=0); axs[r, 0].yaxis.set_label_coords(0, 1.02)
-    f.tight_layout(); return f
+        axs[r, 0].set_ylabel(t, fontsize=10, color=CORAL if r == 0 else TEAL, weight="bold")
+    f.suptitle("Activations per layer: tanh with N(0, 1) weights saturates at ±1; ReLU with He init stays healthy", fontsize=11, color=NAVY)
+    f.tight_layout(rect=(0, 0, 1, 0.92)); return f
 
 
 @fig("f22_batchnorm")
@@ -115,7 +116,7 @@ def _():
     one = np.where(t < 450, 0.1 + 0.9 * t / 450, np.where(t < 900, 1 - 0.9 * (t - 450) / 450, 0.1 - 0.09 * (t - 900) / 100))
     f, ax = plt.subplots(figsize=(6.2, 2.8))
     ax.plot(t, lr, color=PURPLE, label="linear warm-up + cosine decay (transformers)"); ax.plot(t, one, color=SUN, label="1cycle")
-    ax.legend(fontsize=8.5); axes_clean(ax, "training step", "learning rate (× max)", "Modern schedules")
+    ax.legend(fontsize=8.5, loc="upper right"); axes_clean(ax, "training step", "learning rate (× max)", "Modern schedules")
     return f
 
 
@@ -181,9 +182,9 @@ def _():
 def _():
     f, ax = plt.subplots(figsize=(5.4, 3.4))
     g = np.array([3.2, 1.8]); n = np.linalg.norm(g); gc = g / n * 1.0
-    ax.add_patch(Circle((0, 0), 1.0, fill=False, ec=GREY, ls="--")); ax.text(-0.95, 0.95, "‖g‖ ≤ 1", color=GREY, fontsize=10)
+    ax.add_patch(Circle((0, 0), 1.0, fill=False, ec=GREY, ls="--")); ax.text(-1.15, 1.1, "‖g‖ ≤ 1", color=GREY, fontsize=10)
     ax.annotate("", g, (0, 0), arrowprops=dict(arrowstyle="-|>", color=CORAL, lw=2.4)); ax.text(*(g + [0.05, 0.05]), "exploding gradient", color=CORAL, fontsize=10)
-    ax.annotate("", gc, (0, 0), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=2.4)); ax.text(gc[0] + 0.05, gc[1] - 0.3, "clipped by norm:\nsame direction", color=TEAL, fontsize=10)
+    ax.annotate("", gc, (0, 0), arrowprops=dict(arrowstyle="-|>", color=TEAL, lw=2.4)); ax.text(1.05, -0.1, "clipped by norm:\nsame direction", color=TEAL, fontsize=10, va="top")
     ax.annotate("", (1, 1), (0, 0), arrowprops=dict(arrowstyle="-|>", color=PURPLE, lw=1.6, ls="--")); ax.text(0.4, 1.15, "clipped by value:\ndirection changes!", color=PURPLE, fontsize=9.5)
     ax.set_xlim(-1.2, 4.2); ax.set_ylim(-1.2, 2.6); ax.set_aspect("equal"); axes_clean(ax, "g₁", "g₂", "Gradient clipping")
     return f

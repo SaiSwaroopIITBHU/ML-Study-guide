@@ -20,7 +20,7 @@ def _():
     for t, p in docs.items():
         near = np.linalg.norm(np.array(p) - q) < 1.0
         ax.scatter(*p, s=60, color=TEAL if near else GREY, ec=NAVY, zorder=3); ax.text(p[0] + 0.12, p[1] - 0.32, t, fontsize=8.2)
-    ax.scatter(*q, marker="*", s=300, color=CORAL, ec=NAVY, zorder=4); ax.text(q[0] - 3.6, q[1] + 0.5, "query: 'When did Interstellar come out?'", fontsize=9, color=CORAL)
+    ax.scatter(*q, marker="*", s=300, color=CORAL, ec=NAVY, zorder=4); ax.text(q[0] - 0.3, q[1] + 1.25, "query: 'When did Interstellar come out?'", fontsize=9, color=CORAL, ha="right")
     ax.add_patch(Circle(q, 1.0, fill=False, ec=CORAL, ls="--")); ax.set_xlim(-3.2, 5.2); ax.set_ylim(-3.2, 3.8); ax.set_aspect("equal")
     axes_clean(ax, title="Dense retrieval: nearest documents in embedding space", ticks=False)
     return f
@@ -71,7 +71,7 @@ def _():
     f, axs = plt.subplots(1, 2, figsize=(8.2, 2.9))
     for k1, c in [(0.5, SKY), (1.2, PURPLE), (2.0, CORAL)]:
         axs[0].plot(tf, tf * (k1 + 1) / (tf + k1), color=c, label=f"k₁ = {k1}")
-    axs[0].plot(tf, tf, color=GREY, ls=":", label="raw count"); axs[0].set_ylim(0, 6); axs[0].legend(fontsize=8.5)
+    axs[0].plot(tf, tf, color=GREY, ls=":", label="raw count"); axs[0].set_ylim(0, 6); axs[0].legend(fontsize=8.5, loc="lower right")
     axes_clean(axs[0], "term frequency in document", "BM25 term score", "Repeating a word has diminishing returns")
     n = np.logspace(0, 6, 100); N = 1e6; axs[1].semilogx(n, np.log((N - n + 0.5) / (n + 0.5) + 1), color=TEAL)
     axes_clean(axs[1], "documents containing the term", "IDF", "Rare terms count more")
@@ -110,23 +110,24 @@ def _():
 
 @fig("f29_rag")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.25; ranksep=0.35;
+    return '''digraph G { rankdir=TB; nodesep=0.4; ranksep=0.4; node [fontsize=14];
+    { rank=same; q; kb; } { rank=same; p; l; a; }
     q [label="user question" fillcolor="#FFF8E7"];
     r [label="retriever\\n(dense / hybrid\\n+ reranker)" fillcolor="#DCEEFB"]; kb [label="knowledge base\\n(chunked, embedded,\\nvector index)" shape=cylinder fillcolor="#D7F5F2"];
     p [label="prompt = instructions\\n+ retrieved chunks\\n+ question" fillcolor="#FFF1CC"]; l [label="LLM" fillcolor="#E8E3FF" style="rounded,filled,bold"];
     a [label="grounded answer\\nwith citations" fillcolor="#DDF2EA"];
-    q->r; kb->r [dir=back]; r->p; q->p; p->l->a; }'''
+    q->r; kb->r; r->p; p->l->a; }'''
 
 
 @fig("f29_advanced")
 def _():
-    f, ax = canvas(8.8, 3.6, (0, 17.6), (0, 7.2))
+    f, ax = canvas(8.8, 3.9, (0, 17.6), (0, 7.8))
     items = [("query rewriting", "'how bout that 2014 space film?'\n→ 'Interstellar release date'", SKY), ("multi-query", "split 'Compare Nvidia's 2020\nand 2023 results' into 2 searches", PURPLE),
              ("multi-hop", "search → read → search again\nwith what you learned", TEAL), ("query routing", "send HR questions to the HR index,\nfinance ones to the finance DB", SUN),
              ("agentic RAG", "an agent decides when and\nwhere to search", CORAL), ("HyDE", "generate a hypothetical answer,\nembed it, search with that", GREEN)]
     for i, (t, d, c) in enumerate(items):
-        x = 0.3 + (i % 3) * 5.8; y = 4.0 - (i // 3) * 3.3
-        box(ax, x, y + 1.6, 5.2, 0.9, t, c, fs=11, weight="bold"); box(ax, x, y, 5.2, 1.5, d, c, fc="white", fs=9.5)
+        x = 0.3 + (i % 3) * 5.8; y = 4.6 - (i // 3) * 3.9
+        box(ax, x, y + 2.1, 5.2, 0.9, t, c, fs=11, weight="bold"); box(ax, x, y, 5.2, 2.0, d, c, fc="white", fs=9.5)
     return f
 
 

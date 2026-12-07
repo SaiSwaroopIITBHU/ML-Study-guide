@@ -18,7 +18,7 @@ def _():
             ("subword (WordPiece, BERT)", ["[CLS]", "the", "un", "##bel", "##ie", "##vable", "chat", "##bots", "answered", "[UNK]", "[SEP]"]),
             ("character-level", list("The unbeliev") + ["…"])]
     for i, (n, t) in enumerate(rows):
-        chips(ax, 7.0 - i * 2.0, t, title=n, fs=9.5, cw=0.15)
+        chips(ax, 7.0 - i * 2.0, t, title=n, fs=9.5, cw=0.22)
     hand(ax, 9.2, 0.25, "input: \"The unbelievable chatbots answered :)\"", fs=12, color=GREY)
     return f
 
@@ -31,7 +31,7 @@ def _():
              ("merge (lo, w) → low", ["low", "e", "r", "␣", "low", "e", "s", "t"]),
              ("merge (e, r) → er …", ["low", "er", "␣", "low", "e", "s", "t"])]
     for i, (n, t) in enumerate(steps):
-        chips(ax, 6.0 - i * 1.85, t, title=n, fs=10, cw=0.14)
+        chips(ax, 6.0 - i * 1.85, t, title=n, fs=10, cw=0.21)
     hand(ax, 14.5, 3.0, "repeat until the\nvocabulary reaches\nits target size\n(e.g. 50,000)", fs=12.5, color=NAVY)
     return f
 
@@ -104,7 +104,7 @@ def _():
 def _():
     f, axs = plt.subplots(1, 2, figsize=(8.4, 3.3))
     rng = np.random.default_rng(2)
-    axs[0].scatter([0], [0], s=150, color=GREY, ec=NAVY); axs[0].text(0.1, 0.1, "'bank'\n(one vector for all meanings)", fontsize=10)
+    axs[0].scatter([0], [0], s=150, color=GREY, ec=NAVY); axs[0].text(0, -0.2, "'bank'\n(one vector for all meanings)", fontsize=10, ha="center", va="top")
     for w, p in [("river", (-1.5, 1.2)), ("money", (1.5, 1.1)), ("loan", (1.8, 0.4)), ("shore", (-1.7, 0.5))]:
         axs[0].scatter(*p, s=50, color=SKY); axs[0].text(p[0] + 0.1, p[1] + 0.1, w, fontsize=9.5)
     axs[0].set_xlim(-2.5, 2.8); axs[0].set_ylim(-1, 2); axes_clean(axs[0], title="Static (word2vec, GloVe)", ticks=False)
@@ -121,7 +121,7 @@ def _():
     for i, t in enumerate(toks):
         x = 0.5 + i * 2.0; box(ax, x, 0.4, 1.7, 0.8, t, SKY, fs=10); box(ax, x, 2.2, 1.7, 0.9, "vector", PURPLE, fs=9.5); arrow(ax, (x + 0.85, 1.2), (x + 0.85, 2.2))
         arrow(ax, (x + 0.85, 3.1), (13.6, 4.4), color=GREY, lw=0.8)
-    box(ax, 13.6, 3.8, 3.3, 1.3, "mean pooling →\none sentence vector", CORAL, fs=10.5, weight="bold")
+    box(ax, 13.6, 3.6, 3.4, 1.7, "mean pooling\n→ one sentence\nvector", CORAL, fs=10.5)
     hand(ax, 6.0, 5.4, "transformer produces one contextual vector per token", fs=12, color=NAVY)
     return f
 
@@ -144,8 +144,8 @@ def _():
     f, ax = canvas(8.6, 3.0, (0, 17.2), (0, 6))
     pls = [["Song A", "Song B", "Song C", "Song D"], ["Song B", "Song E", "Song C"], ["Song F", "Song G", "Song H"]]
     for i, p in enumerate(pls):
-        label(ax, 0.3, 5.0 - i * 1.25, f"playlist {i+1}:", fs=10, ha="left", weight="bold"); chips(ax, 4.6 - i * 1.25, p, x0=2.6, fs=9.5, h=0.7)
-    arrow(ax, (10.0, 3.4), (11.6, 3.4), lw=2, text="word2vec", fs=10, toff=(0, 0.5))
-    box(ax, 11.8, 2.2, 5.0, 2.4, "songs that appear in the\nsame playlists get similar\nvectors → recommend\nnearest neighbours", TEAL, fs=10)
+        label(ax, 0.3, 5.0 - i * 1.25, f"playlist {i+1}:", fs=10, ha="left", weight="bold"); chips(ax, 4.6 - i * 1.25, p, x0=2.6, fs=9.5, h=0.7, cw=0.22)
+    arrow(ax, (9.5, 3.4), (11.6, 3.4), lw=2, text="word2vec", fs=10, toff=(-0.15, 0.5))
+    box(ax, 11.7, 1.9, 5.4, 3.0, "songs that appear in the\nsame playlists get similar\nvectors → recommend\nnearest neighbours", TEAL, fs=10)
     hand(ax, 6.0, 0.4, "treat each playlist as a 'sentence' and each song as a 'word'", fs=12, color=NAVY)
     return f

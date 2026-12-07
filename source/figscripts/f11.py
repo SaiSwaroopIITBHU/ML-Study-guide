@@ -31,10 +31,10 @@ def _():
     for yy, pp, m in [(0, 0, "o"), (0, 1, "o"), (1, 0, "s"), (1, 1, "s")]:
         k = (y == yy) & (pred == pp)
         ax.scatter(*pos[k].T, s=70, marker=m, color=[SKY, CORAL][yy], ec=NAVY if pp else "none", lw=2.2 if pp else 0)
-    ax.add_patch(Ellipse((8.6, 3.2), 3.6, 7.0, fill=False, ec=PURPLE, lw=2, ls="--"))
+    ax.add_patch(Ellipse((8.6, 3.0), 3.6, 6.6, fill=False, ec=PURPLE, lw=2, ls="--"))
     tp = ((y == 1) & (pred == 1)).sum(); fp = ((y == 0) & (pred == 1)).sum(); fn = ((y == 1) & (pred == 0)).sum()
-    ax.text(0.2, 5.6, f"squares = actually positive, outlined = predicted positive\nprecision = TP/(TP+FP) = {tp}/{tp+fp}   recall = TP/(TP+FN) = {tp}/{tp+fn}", fontsize=9.5, color=NAVY)
-    ax.set_ylim(-0.5, 6.6); axes_clean(ax, title="Precision vs recall", ticks=False); ax.grid(False)
+    ax.text(0.2, 6.55, f"squares = actually positive, outlined = predicted positive\nprecision = TP/(TP+FP) = {tp}/{tp+fp}   recall = TP/(TP+FN) = {tp}/{tp+fn}", fontsize=9.5, color=NAVY)
+    ax.set_ylim(-0.5, 7.8); axes_clean(ax, title="Precision vs recall", ticks=False); ax.grid(False)
     return f
 
 
@@ -46,7 +46,7 @@ def _():
     for v in neg: ax.scatter(v, 2.6, s=70, color=SKY, ec=NAVY, zorder=3)
     for v in pos: ax.scatter(v, 3.4, s=70, color=CORAL, ec=NAVY, marker="s", zorder=3)
     ax.annotate("", (4.3, 1.8), (-3.9, 1.8), arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=1.5)); ax.text(4.3, 1.35, "decision score", ha="right", fontsize=10)
-    for t, c, n in [(-0.6, GREEN, "low threshold:\nhigh recall,\nlow precision"), (0.4, SUN, "default"), (1.6, PURPLE, "high threshold:\nhigh precision,\nlow recall")]:
+    for t, c, n in [(-0.95, GREEN, "low threshold:\nhigh recall,\nlow precision"), (0.4, SUN, "default"), (1.6, PURPLE, "high threshold:\nhigh precision,\nlow recall")]:
         ax.plot([t, t], [1.9, 4.2], color=c, lw=2.4); ax.text(t, 4.35, n, ha="center", va="bottom", fontsize=9, color=c)
     ax.text(-3.9, 0.6, "everything right of a threshold is predicted positive", fontsize=10, color=GREY)
     return f
@@ -112,7 +112,7 @@ def _():
 
 @fig("f11_kfold")
 def _():
-    f, ax = canvas(7.6, 3.2, (0, 15.2), (0, 6.4))
+    f, ax = canvas(7.6, 3.4, (0, 15.2), (0, 6.9))
     for k in range(5):
         y = 5.0 - k * 1.05
         label(ax, 0.9, y + 0.4, f"split {k+1}", fs=10)
@@ -120,7 +120,7 @@ def _():
             c = CORAL if j == k else SKY
             box(ax, 2.0 + j * 2.1, y, 2.0, 0.8, "valid" if j == k else "train", c, fs=9.5, r=0.06)
         label(ax, 13.6, y + 0.4, f"score {k+1}", fs=10, color=CORAL)
-    hand(ax, 7.4, 5.95, "5-fold cross-validation", fs=14, color=NAVY)
+    hand(ax, 7.4, 6.4, "5-fold cross-validation", fs=14, color=NAVY)
     hand(ax, 13.6, 0.35, "average ± std", fs=13, color=NAVY)
     return f
 
