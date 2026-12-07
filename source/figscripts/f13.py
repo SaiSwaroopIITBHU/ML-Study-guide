@@ -17,7 +17,7 @@ def _():
     ax.scatter(*A.T, s=40, color=SKY, ec=NAVY, label="class A"); ax.scatter(*B.T, s=40, color=CORAL, ec=NAVY, marker="s", label="class B")
     for k, c in [(3, PURPLE), (7, GREEN)]:
         ax.add_patch(Circle(q, d[o[k - 1]] + 0.04, fill=False, ec=c, lw=2, ls="--"))
-        votes = y[o[:k]]; ax.text(q[0] + d[o[k - 1]] * 0.72, q[1] + d[o[k - 1]] * 0.72, f"k={k}: {int((votes==0).sum())}A vs {int(votes.sum())}B", color=c, fontsize=10, weight="bold")
+        votes = y[o[:k]]; ax.text(0.03, 0.97 - (0.08 if k == 7 else 0), f"k={k} circle: {int((votes==0).sum())} A vs {int(votes.sum())} B", color=c, fontsize=10, weight="bold", transform=ax.transAxes, va="top")
     ax.scatter(*q, marker="*", s=320, color=SUN, ec=NAVY, zorder=4)
     ax.set_aspect("equal"); ax.legend(loc="lower right", fontsize=9); axes_clean(ax, "x₁", "x₂", "k-NN: the neighbours vote", ticks=False)
     return f
@@ -35,8 +35,8 @@ def _():
     ax.scatter([0, 4], [0, 3], s=60, color=NAVY, zorder=3); ax.set_aspect("equal"); ax.legend(loc="upper left", fontsize=9); axes_clean(ax, title="Distance from A to B", ticks=False)
     ax = axs[1]
     a, b = np.array([3, 1]), np.array([1.2, 2.6])
-    for v, c, n in [(a, SKY, "doc A"), (b, CORAL, "doc B"), (a * 2.2, PURPLE, "doc A × 2.2")]:
-        ax.annotate("", v, (0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2)); ax.text(*(v * 1.04), n, color=c, fontsize=9.5)
+    for v, c, n, pos, ha in [(a * 2.2, PURPLE, "doc A × 2.2", (6.5, 2.55), "right"), (a, SKY, "doc A", (2.2, 0.25), "left"), (b, CORAL, "doc B", (1.3, 2.7), "left")]:
+        ax.annotate("", v, (0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2)); ax.text(*pos, n, color=c, fontsize=9.5, ha=ha)
     ax.set_xlim(-0.3, 7.5); ax.set_ylim(-0.3, 3.4); ax.set_aspect("equal")
     axes_clean(ax, title="Cosine: angle only (A and 2.2A\nhave similarity 1)", ticks=False)
     f.tight_layout(); return f

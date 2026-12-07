@@ -58,8 +58,8 @@ def _():
     s, c = np.sin(2 * np.pi * h / 24), np.cos(2 * np.pi * h / 24)
     axs[1].scatter(s, c, c=h, cmap="twilight", s=60, ec=NAVY, zorder=3)
     for i in [0, 6, 12, 18, 23]:
-        axs[1].text(s[i] * 1.18, c[i] * 1.18, f"{i}h", ha="center", va="center", fontsize=9.5)
-    axs[1].set_aspect("equal"); axs[1].set_xlim(-1.4, 1.4); axs[1].set_ylim(-1.4, 1.4)
+        axs[1].text(s[i] * 1.36, c[i] * 1.36, f"{i}h", ha="center", va="center", fontsize=9.5)
+    axs[1].set_aspect("equal"); axs[1].set_xlim(-1.6, 1.6); axs[1].set_ylim(-1.6, 1.6)
     axes_clean(axs[1], "sin(2π·hour/24)", "cos(2π·hour/24)", "Cyclical encoding: a clock face")
     f.tight_layout(); return f
 
@@ -102,7 +102,7 @@ def _():
     for i, (t, c, lines) in enumerate(cols):
         x = 0.3 + i * 5.3
         box(ax, x, 5.2, 4.9, 1.1, t, c, fs=13, weight="bold")
-        box(ax, x, 0.4, 4.9, 4.5, "\n".join(lines), c, fc="white", fs=10.5)
+        box(ax, x, 0.4, 4.9, 4.5, "\n".join(lines), c, fc="white", fs=9.5)
     return f
 
 
@@ -125,7 +125,7 @@ def _():
     f, ax = plt.subplots(figsize=(6.0, 3.0))
     k = np.arange(1, 16); score = 0.62 + 0.25 * (1 - np.exp(-k / 2.5)) - 0.004 * np.maximum(k - 6, 0) ** 1.3
     ax.plot(k, score, "-o", color=CORAL, ms=5); b = np.argmax(score)
-    ax.scatter([k[b]], [score[b]], s=200, marker="*", color=SUN, ec=NAVY, zorder=3); ax.text(k[b] + 0.4, score[b] + 0.006, "best subset size", fontsize=10)
+    ax.scatter([k[b]], [score[b]], s=200, marker="*", color=SUN, ec=NAVY, zorder=3); ax.text(k[b] + 0.5, score[b] - 0.012, "best subset size", fontsize=10, va="top")
     axes_clean(ax, "number of features selected", "CV score", "Forward selection: add the best feature each round")
     return f
 

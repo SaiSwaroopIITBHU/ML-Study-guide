@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-04T10:14:10.371603</dc:date>
+    <dc:date>2026-12-07T23:51:52.553097</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -41,7 +41,7 @@ Q 14.13 33.48 14.13 36.8064
 L 14.13 60.6456 
 Q 14.13 63.972 17.478 63.972 
 z
-" clip-path="url(#p205bd47b69)" style="fill: #dceefb; stroke: #4ea8de; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#p34a7e2be7e)" style="fill: #dceefb; stroke: #4ea8de; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 17.478 155.448 
@@ -54,7 +54,7 @@ Q 14.13 72.288 14.13 75.6144
 L 14.13 152.1216 
 Q 14.13 155.448 17.478 155.448 
 z
-" clip-path="url(#p205bd47b69)" style="fill: #ffffff; stroke: #4ea8de; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#p34a7e2be7e)" style="fill: #ffffff; stroke: #4ea8de; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 179.298 63.972 
@@ -67,7 +67,7 @@ Q 175.95 33.48 175.95 36.8064
 L 175.95 60.6456 
 Q 175.95 63.972 179.298 63.972 
 z
-" clip-path="url(#p205bd47b69)" style="fill: #e8e3ff; stroke: #7b61ff; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#p34a7e2be7e)" style="fill: #e8e3ff; stroke: #7b61ff; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 179.298 155.448 
@@ -80,7 +80,7 @@ Q 175.95 72.288 175.95 75.6144
 L 175.95 152.1216 
 Q 175.95 155.448 179.298 155.448 
 z
-" clip-path="url(#p205bd47b69)" style="fill: #ffffff; stroke: #7b61ff; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#p34a7e2be7e)" style="fill: #ffffff; stroke: #7b61ff; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 341.118 63.972 
@@ -93,7 +93,7 @@ Q 337.77 33.48 337.77 36.8064
 L 337.77 60.6456 
 Q 337.77 63.972 341.118 63.972 
 z
-" clip-path="url(#p205bd47b69)" style="fill: #d7f5f2; stroke: #2ec4b6; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#p34a7e2be7e)" style="fill: #d7f5f2; stroke: #2ec4b6; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 341.118 155.448 
@@ -106,11 +106,11 @@ Q 337.77 72.288 337.77 75.6144
 L 337.77 152.1216 
 Q 337.77 155.448 341.118 155.448 
 z
-" clip-path="url(#p205bd47b69)" style="fill: #ffffff; stroke: #2ec4b6; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#p34a7e2be7e)" style="fill: #ffffff; stroke: #2ec4b6; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Conversation buffer -->
-    <g style="fill: #22223b" transform="translate(21.570349 53.772399) scale(0.141965 -0.141965)">
+    <g style="fill: #22223b" transform="translate(29.382307 53.166831) scale(0.124929 -0.124929)">
      <defs>
       <path id="Nunito-Bold-b" d="M 2592 -64 
 Q 1888 -64 1385 221 
@@ -550,7 +550,7 @@ z
    </g>
    <g id="text_2">
     <!-- paste the full history -->
-    <g style="fill: #22223b" transform="translate(29.510916 96.060699) scale(0.123447 -0.123447)">
+    <g style="fill: #22223b" transform="translate(29.510916 85.5368) scale(0.123447 -0.123447)">
      <defs>
       <path id="Nunito-Regular-68" d="M 742 -1197 
 Q 614 -1197 550 -1129 
@@ -980,7 +980,7 @@ z
      <use xlink:href="#Nunito-Regular-77" transform="translate(874.640625 0)"/>
     </g>
     <!-- into every prompt -->
-    <g style="fill: #22223b" transform="translate(37.538861 117.046773) scale(0.123447 -0.123447)">
+    <g style="fill: #22223b" transform="translate(37.538861 106.522874) scale(0.123447 -0.123447)">
      <defs>
       <path id="Nunito-Regular-5e" d="M 742 -45 
 Q 614 -45 550 25 
@@ -1092,8 +1092,8 @@ z
      <use xlink:href="#Nunito-Regular-68" transform="translate(703.1875 0)"/>
      <use xlink:href="#Nunito-Regular-6e" transform="translate(760.984375 0)"/>
     </g>
-    <!-- (simple; grows without limit) -->
-    <g style="fill: #22223b" transform="translate(6.92774 138.156295) scale(0.123447 -0.123447)">
+    <!-- (simple; grows without -->
+    <g style="fill: #22223b" transform="translate(23.105149 127.632396) scale(0.123447 -0.123447)">
      <defs>
       <path id="Nunito-Regular-c2" d="M 1344 -1082 
 Q 986 -422 819 272 
@@ -1224,28 +1224,6 @@ Q 1843 77 1760 16
 Q 1677 -45 1562 -45 
 z
 " transform="scale(0.015625)"/>
-      <path id="Nunito-Regular-c3" d="M 691 -1082 
-Q 640 -1165 563 -1184 
-Q 486 -1203 409 -1171 
-Q 333 -1139 301 -1062 
-Q 269 -986 314 -864 
-Q 486 -435 598 -16 
-Q 710 403 768 825 
-Q 826 1248 826 1683 
-Q 826 2118 765 2540 
-Q 704 2963 592 3382 
-Q 480 3802 314 4230 
-Q 269 4352 304 4432 
-Q 339 4512 409 4541 
-Q 480 4570 560 4550 
-Q 640 4531 691 4448 
-Q 1043 3795 1209 3097 
-Q 1376 2400 1376 1683 
-Q 1376 1203 1302 732 
-Q 1229 262 1078 -192 
-Q 928 -646 691 -1082 
-z
-" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#Nunito-Regular-c2"/>
      <use xlink:href="#Nunito-Regular-6c" transform="translate(31.703125 0)"/>
@@ -1269,18 +1247,44 @@ z
      <use xlink:href="#Nunito-Regular-60" transform="translate(883.140625 0)"/>
      <use xlink:href="#Nunito-Regular-6f" transform="translate(938.734375 0)"/>
      <use xlink:href="#Nunito-Regular-6e" transform="translate(994.828125 0)"/>
-     <use xlink:href="#Nunito-Regular-a9" transform="translate(1029.828125 0)"/>
-     <use xlink:href="#Nunito-Regular-5c" transform="translate(1055.625 0)"/>
-     <use xlink:href="#Nunito-Regular-52" transform="translate(1085.21875 0)"/>
-     <use xlink:href="#Nunito-Regular-5d" transform="translate(1108.421875 0)"/>
-     <use xlink:href="#Nunito-Regular-52" transform="translate(1194.015625 0)"/>
-     <use xlink:href="#Nunito-Regular-6e" transform="translate(1217.21875 0)"/>
-     <use xlink:href="#Nunito-Regular-c3" transform="translate(1260.21875 0)"/>
+    </g>
+    <!-- limit) -->
+    <g style="fill: #22223b" transform="translate(72.084871 148.686945) scale(0.123447 -0.123447)">
+     <defs>
+      <path id="Nunito-Regular-c3" d="M 691 -1082 
+Q 640 -1165 563 -1184 
+Q 486 -1203 409 -1171 
+Q 333 -1139 301 -1062 
+Q 269 -986 314 -864 
+Q 486 -435 598 -16 
+Q 710 403 768 825 
+Q 826 1248 826 1683 
+Q 826 2118 765 2540 
+Q 704 2963 592 3382 
+Q 480 3802 314 4230 
+Q 269 4352 304 4432 
+Q 339 4512 409 4541 
+Q 480 4570 560 4550 
+Q 640 4531 691 4448 
+Q 1043 3795 1209 3097 
+Q 1376 2400 1376 1683 
+Q 1376 1203 1302 732 
+Q 1229 262 1078 -192 
+Q 928 -646 691 -1082 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#Nunito-Regular-5c"/>
+     <use xlink:href="#Nunito-Regular-52" transform="translate(29.59375 0)"/>
+     <use xlink:href="#Nunito-Regular-5d" transform="translate(52.796875 0)"/>
+     <use xlink:href="#Nunito-Regular-52" transform="translate(138.390625 0)"/>
+     <use xlink:href="#Nunito-Regular-6e" transform="translate(161.59375 0)"/>
+     <use xlink:href="#Nunito-Regular-c3" transform="translate(204.59375 0)"/>
     </g>
    </g>
    <g id="text_3">
     <!-- Windowed buffer -->
-    <g style="fill: #22223b" transform="translate(190.07045 53.772399) scale(0.141965 -0.141965)">
+    <g style="fill: #22223b" transform="translate(197.080796 53.166831) scale(0.124929 -0.124929)">
      <defs>
       <path id="Nunito-Bold-36" d="M 2080 -51 
 Q 1907 -51 1801 32 
@@ -1604,7 +1608,7 @@ z
    </g>
    <g id="text_5">
     <!-- Conversation summary -->
-    <g style="fill: #22223b" transform="translate(334.486475 52.509135) scale(0.141965 -0.141965)">
+    <g style="fill: #22223b" transform="translate(343.585298 52.055159) scale(0.124929 -0.124929)">
      <defs>
       <path id="Nunito-Bold-5d" d="M 826 -51 
 Q 634 -51 531 54 
@@ -1696,7 +1700,7 @@ z
    </g>
    <g id="text_6">
     <!-- an LLM keeps a running -->
-    <g style="fill: #22223b" transform="translate(344.533703 96.048161) scale(0.123447 -0.123447)">
+    <g style="fill: #22223b" transform="translate(344.533703 85.524262) scale(0.123447 -0.123447)">
      <defs>
       <path id="Nunito-Regular-1e" d="M 826 0 
 Q 698 0 627 73 
@@ -1771,7 +1775,7 @@ z
      <use xlink:href="#Nunito-Regular-50" transform="translate(1007.0625 0)"/>
     </g>
     <!-- summary of the chat -->
-    <g style="fill: #22223b" transform="translate(353.459535 117.108497) scale(0.123447 -0.123447)">
+    <g style="fill: #22223b" transform="translate(353.459535 106.584598) scale(0.123447 -0.123447)">
      <use xlink:href="#Nunito-Regular-6c"/>
      <use xlink:href="#Nunito-Regular-6f" transform="translate(48.09375 0)"/>
      <use xlink:href="#Nunito-Regular-5d" transform="translate(104.1875 0)"/>
@@ -1792,8 +1796,8 @@ z
      <use xlink:href="#Nunito-Regular-3d" transform="translate(833.046875 0)"/>
      <use xlink:href="#Nunito-Regular-6e" transform="translate(886.046875 0)"/>
     </g>
-    <!-- (compact; extra LLM calls) -->
-    <g style="fill: #22223b" transform="translate(338.091287 138.163046) scale(0.123447 -0.123447)">
+    <!-- (compact; extra LLM -->
+    <g style="fill: #22223b" transform="translate(354.335241 127.639147) scale(0.123447 -0.123447)">
      <use xlink:href="#Nunito-Regular-c2"/>
      <use xlink:href="#Nunito-Regular-46" transform="translate(30.703125 0)"/>
      <use xlink:href="#Nunito-Regular-60" transform="translate(76 0)"/>
@@ -1813,19 +1817,21 @@ z
      <use xlink:href="#Nunito-Regular-1e" transform="translate(712.765625 0)"/>
      <use xlink:href="#Nunito-Regular-1e" transform="translate(767.0625 0)"/>
      <use xlink:href="#Nunito-Regular-1f" transform="translate(821.359375 0)"/>
-     <use xlink:href="#Nunito-Regular-a9" transform="translate(906.859375 0)"/>
-     <use xlink:href="#Nunito-Regular-46" transform="translate(932.65625 0)"/>
-     <use xlink:href="#Nunito-Regular-3d" transform="translate(978.546875 0)"/>
-     <use xlink:href="#Nunito-Regular-5c" transform="translate(1031.546875 0)"/>
-     <use xlink:href="#Nunito-Regular-5c" transform="translate(1061.140625 0)"/>
-     <use xlink:href="#Nunito-Regular-6c" transform="translate(1090.234375 0)"/>
-     <use xlink:href="#Nunito-Regular-c3" transform="translate(1138.328125 0)"/>
+    </g>
+    <!-- calls) -->
+    <g style="fill: #22223b" transform="translate(395.658325 148.686945) scale(0.123447 -0.123447)">
+     <use xlink:href="#Nunito-Regular-46"/>
+     <use xlink:href="#Nunito-Regular-3d" transform="translate(45.890625 0)"/>
+     <use xlink:href="#Nunito-Regular-5c" transform="translate(98.890625 0)"/>
+     <use xlink:href="#Nunito-Regular-5c" transform="translate(128.484375 0)"/>
+     <use xlink:href="#Nunito-Regular-6c" transform="translate(157.578125 0)"/>
+     <use xlink:href="#Nunito-Regular-c3" transform="translate(205.671875 0)"/>
     </g>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p205bd47b69">
+  <clipPath id="p34a7e2be7e">
    <rect x="5.76" y="5.76" width="491.04" height="166.32"/>
   </clipPath>
  </defs>

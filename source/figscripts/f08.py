@@ -70,7 +70,7 @@ def _():
     ax.plot(t, 0.1 * 0.5 ** (t // 25), color=CORAL, label="step / piecewise")
     ax.plot(t, 0.1 * 0.97 ** t, color=PURPLE, label="exponential")
     ax.plot(t, 0.05 * (1 + np.cos(np.pi * t / 100)), color=GREEN, label="cosine")
-    ax.legend(fontsize=8.5, ncol=2); axes_clean(ax, "epoch", "learning rate", "Learning-rate schedules")
+    ax.legend(fontsize=8.5, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.2)); axes_clean(ax, "epoch", "learning rate", "Learning-rate schedules")
     return f
 
 

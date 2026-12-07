@@ -32,9 +32,9 @@ def _():
         m = make_pipeline(PolynomialFeatures(d, include_bias=False), StandardScaler(), LinearRegression())
         sz, tr, va = learning_curve(m, X, y, train_sizes=np.linspace(0.02, 1, 30), cv=5, scoring="neg_root_mean_squared_error")
         ax.plot(sz, -tr.mean(1), color=SKY, label="train"); ax.plot(sz, -va.mean(1), color=CORAL, label="validation")
-        ax.set_ylim(0, 3); ax.legend(); axes_clean(ax, "training set size", "RMSE" if ax is axs[0] else None, t)
-    axs[0].text(80, 2.0, "both high, close together\n→ more data won't help", fontsize=9.5)
-    axs[1].text(40, 2.3, "gap between curves\n→ more data helps", fontsize=9.5)
+        ax.set_ylim(0, 3); ax.legend(loc="lower right"); axes_clean(ax, "training set size", "RMSE" if ax is axs[0] else None, t)
+    axs[0].text(22, 2.3, "both high, close together\n→ more data won't help", fontsize=9.5)
+    axs[1].text(62, 2.3, "gap between curves\n→ more data helps", fontsize=9.5)
     f.tight_layout(); return f
 
 
@@ -49,7 +49,7 @@ def _():
         p = rng.normal([b * 0.7, b * 0.7], v, (12, 2)); ax.scatter(*p.T, s=18, color=PURPLE, ec="white", zorder=3)
         ax.set_xlim(-1.6, 1.6); ax.set_ylim(-1.6, 1.6); ax.set_aspect("equal"); ax.axis("off"); ax.set_title(t, fontsize=10.5)
     f.suptitle("Each dot = a model trained on a different sample. Centre = truth.", fontsize=11, color=NAVY)
-    f.tight_layout(); return f
+    f.tight_layout(rect=(0, 0, 1, 0.88)); return f
 
 
 @fig("f09_tradeoff")

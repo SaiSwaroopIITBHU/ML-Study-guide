@@ -3,16 +3,16 @@ from figkit import *
 
 @fig("fa_choose_algo")
 def _():
-    return '''digraph G { rankdir=TB; nodesep=0.22; ranksep=0.3;
-    node [fontsize=12];
-    s [label="What kind of data / task?" fillcolor="#1D3557" fontcolor="white"];
+    return '''digraph G { rankdir=TB; nodesep=0.3; ranksep=0.45;
+    node [fontsize=14];
+    s [label="What kind of\ndata / task?" fillcolor="#1D3557" fontcolor="white"];
     t [label="tabular" shape=diamond style=filled fillcolor="#FFF1CC"]; u [label="images" fillcolor="#DCEEFB"]; x [label="text" fillcolor="#FFE3E3"]; q [label="sequences /\\ntime series" fillcolor="#D7F5F2"];
     l [label="labels?" shape=diamond style=filled fillcolor="#FFF1CC"];
-    sup [label="baseline: linear / logistic regression\\nthen: random forest → gradient boosting\\n(XGBoost / LightGBM / CatBoost)" fillcolor="#E8E3FF"];
-    uns [label="K-means / GMM / DBSCAN,\\nPCA / UMAP, Isolation Forest" fillcolor="#E8E3FF"];
-    ui [label="pretrained CNN / ViT +\\ntransfer learning" fillcolor="#DCEEFB"];
-    xt [label="embeddings + classifier, SetFit,\\nfine-tuned BERT, or prompted LLM / RAG" fillcolor="#FFE3E3"];
-    qt [label="seasonal-naive / ARIMA baseline,\\ngradient boosting on lag features,\\nLSTM / 1-D CNN / transformer" fillcolor="#D7F5F2"];
+    sup [label="linear / logistic\\nregression first,\\nthen random forest\\n→ gradient boosting" fillcolor="#E8E3FF"];
+    uns [label="K-means, GMM,\\nDBSCAN, PCA,\\nUMAP, Isolation\\nForest" fillcolor="#E8E3FF"];
+    ui [label="pretrained\\nCNN / ViT +\\ntransfer learning" fillcolor="#DCEEFB"];
+    xt [label="embeddings +\\nclassifier, SetFit,\\nfine-tuned BERT,\\nor an LLM / RAG" fillcolor="#FFE3E3"];
+    qt [label="seasonal-naive /\\nARIMA baseline,\\nboosting on lags,\\nLSTM / transformer" fillcolor="#D7F5F2"];
     s->{t u x q}; t->l; l->sup [label="yes"]; l->uns [label="no"]; u->ui; x->xt; q->qt; }'''
 
 

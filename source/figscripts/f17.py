@@ -9,13 +9,13 @@ def _():
     d = np.arange(1, 101)
     f, axs = plt.subplots(1, 2, figsize=(8, 2.9))
     axs[0].plot(d, 1 - 0.998 ** d, color=CORAL); axs[0].plot(d, 1 - 0.98 ** d, color=PURPLE)
-    axs[0].text(55, 0.12, "within 0.001 of a border", color=CORAL, fontsize=9.5); axs[0].text(30, 0.75, "within 0.01", color=PURPLE, fontsize=9.5)
-    axes_clean(axs[0], "dimensions", "fraction of a random point's\nchance to be near a border", "Everything lives near the edge")
+    axs[0].text(35, 0.22, "within 0.001 of a border", color=CORAL, fontsize=9.5); axs[0].text(30, 0.75, "within 0.01", color=PURPLE, fontsize=9.5)
+    axes_clean(axs[0], "dimensions", "P(point is near a border)", "Everything lives near the edge")
     rng = np.random.default_rng(0); ds = [1, 2, 5, 10, 20, 50, 100, 200, 500]
     md = [np.linalg.norm(rng.random((300, k)) - rng.random((300, k)), axis=1).mean() for k in ds]
     axs[1].plot(ds, md, "-o", color=SKY, ms=4); axs[1].plot(ds, np.sqrt(np.array(ds) / 6), ls="--", color=GREY, label="√(d/6)")
-    axs[1].legend(); axes_clean(axs[1], "dimensions", "mean distance between\nrandom points in unit cube", "Points drift apart")
-    f.tight_layout(); return f
+    axs[1].legend(); axes_clean(axs[1], "dimensions", "mean distance between points", "Points drift apart")
+    f.tight_layout(w_pad=2.5); return f
 
 
 @fig("f17_projection")
@@ -55,8 +55,8 @@ def _():
         axs[0].plot([-4 * v[0], 4 * v[0]], [-4 * v[1], 4 * v[1]], color=c, lw=2 if n != "an arbitrary axis" else 1.2, ls="-" if n != "an arbitrary axis" else ":", label=n)
     axs[0].set_aspect("equal"); axs[0].legend(fontsize=8.5, loc="upper left"); axes_clean(axs[0], "x₁", "x₂", "Candidate axes")
     for k, (v, c, n) in enumerate([(c1, CORAL, "c₁"), (np.array([1, 0]), PURPLE, "arbitrary"), (c2, SKY, "c₂")]):
-        p = X @ v; axs[1].scatter(p, np.full_like(p, -k), s=8, color=c); axs[1].text(-5.6, -k + 0.2, f"{n}: var = {p.var():.2f}", fontsize=9.5, color=c)
-    axs[1].set_yticks([]); axs[1].set_ylim(-2.6, 0.7); axes_clean(axs[1], "projected value", title="Variance kept by each projection")
+        p = X @ v; axs[1].scatter(p, np.full_like(p, -k), s=8, color=c); axs[1].text(-5.6, -k + 0.3, f"{n}: var = {p.var():.2f}", fontsize=9.5, color=c)
+    axs[1].set_yticks([]); axs[1].set_ylim(-2.5, 0.85); axes_clean(axs[1], "projected value", title="Variance kept by each projection")
     f.tight_layout(); return f
 
 

@@ -44,8 +44,8 @@ def _():
     box(ax, 0.2, 2.9, 2.6, 1.6, "training\nset", NAVY, fs=11)
     for i, c in enumerate([SKY, CORAL, TEAL, PURPLE]):
         y = 5.6 - i * 1.6
-        box(ax, 4.0, y, 3.0, 1.15, f"bootstrap sample {i+1}", c, fs=9.5); box(ax, 8.2, y, 2.6, 1.15, f"tree {i+1}", c, fs=10)
-        arrow(ax, (2.8, 3.7), (4.0, y + 0.55), lw=1.2); arrow(ax, (7.0, y + 0.55), (8.2, y + 0.55), lw=1.2); arrow(ax, (10.8, y + 0.55), (12.4, 3.7), lw=1.2)
+        box(ax, 3.8, y, 3.9, 1.15, f"bootstrap sample {i+1}", c, fs=9.5); box(ax, 8.6, y, 2.4, 1.15, f"tree {i+1}", c, fs=10)
+        arrow(ax, (2.8, 3.7), (3.8, y + 0.55), lw=1.2); arrow(ax, (7.7, y + 0.55), (8.6, y + 0.55), lw=1.2); arrow(ax, (11.0, y + 0.55), (12.4, 3.7), lw=1.2)
     box(ax, 12.4, 2.9, 3.4, 1.6, "aggregate:\nvote / average", SUN, fs=11, weight="bold")
     hand(ax, 5.5, 0.3, "sampled WITH replacement:\nsome rows twice, ~37% left out", fs=11.5, color=CORAL)
     return f
@@ -122,11 +122,11 @@ def _():
     res = y.copy()
     for k in range(3):
         axs[k, 0].scatter(X, res, s=6, color=GREY); axs[k, 0].plot(t, trees[k].predict(t), color=SKY, lw=2)
-        axs[k, 0].set_ylabel("residuals" if k else "y", fontsize=9.5); axs[k, 0].set_title(f"tree {k+1} fits {'y' if k == 0 else 'residuals'}", fontsize=10.5)
+        axs[k, 0].set_ylabel("residuals" if k else "y", fontsize=11); axs[k, 0].set_title(f"tree {k+1} fits {'y' if k == 0 else 'residuals'}", fontsize=12)
         res = res - trees[k].predict(X)
         axs[k, 1].scatter(X, y, s=6, color=GREY); axs[k, 1].plot(t, sum(tr.predict(t) for tr in trees[:k + 1]), color=CORAL, lw=2)
-        axs[k, 1].set_title(f"ensemble = tree 1{''.join(f' + tree {j+1}' for j in range(1, k+1))}", fontsize=10.5)
-        for a in axs[k]: a.set_ylim(-0.25, 0.85); a.tick_params(labelsize=8)
+        axs[k, 1].set_title(f"ensemble = tree 1{''.join(f' + tree {j+1}' for j in range(1, k+1))}", fontsize=12)
+        for a in axs[k]: a.set_ylim(-0.25, 0.85); a.tick_params(labelsize=9.5)
     f.tight_layout(); return f
 
 
@@ -157,19 +157,19 @@ def _():
 
 @fig("f16_growth")
 def _():
-    f, ax = canvas(8, 3.0, (0, 16), (0, 6))
+    f, ax = canvas(8, 3.4, (0, 16), (-0.9, 6))
     def node(x, y, c=SKY): ax.add_patch(Circle((x, y), 0.28, fc=SOFT[c], ec=c, lw=1.8, zorder=3))
     def edge(a, b): ax.plot([a[0], b[0]], [a[1], b[1]], color=GREY, lw=1.3, zorder=1)
     pts = {(3.8, 5.0): [(2.0, 3.6), (5.6, 3.6)], (2.0, 3.6): [(1.1, 2.2), (2.9, 2.2)], (5.6, 3.6): [(4.7, 2.2), (6.5, 2.2)]}
     for p, ch in pts.items():
         for c in ch: edge(p, c)
     for p in [(3.8, 5.0), (2.0, 3.6), (5.6, 3.6), (1.1, 2.2), (2.9, 2.2), (4.7, 2.2), (6.5, 2.2)]: node(*p)
-    hand(ax, 3.8, 0.9, "level-wise (XGBoost default):\nbalanced, grows layer by layer", fs=12, color=SKY)
+    hand(ax, 3.8, -0.15, "level-wise (XGBoost default):\nbalanced, grows layer by layer", fs=12, color=SKY)
     lp = {(11.8, 5.0): [(10.3, 3.6), (13.3, 3.6)], (13.3, 3.6): [(12.4, 2.2), (14.2, 2.2)], (14.2, 2.2): [(13.5, 0.9 + 0.5), (14.9, 0.9 + 0.5)]}
     for p, ch in lp.items():
         for c in ch: edge(p, c)
     for p in [(11.8, 5.0), (10.3, 3.6), (13.3, 3.6), (12.4, 2.2), (14.2, 2.2), (13.5, 1.4), (14.9, 1.4)]: node(*p, CORAL)
-    hand(ax, 11.0, 0.6, "leaf-wise (LightGBM): split the leaf\nwith the biggest gain, wherever it is", fs=12, color=CORAL)
+    hand(ax, 12.2, -0.15, "leaf-wise (LightGBM): split the leaf\nwith the biggest gain, wherever it is", fs=12, color=CORAL)
     return f
 
 
@@ -185,9 +185,9 @@ def _():
 
 @fig("f16_bias_variance")
 def _():
-    f, ax = canvas(8, 3.0, (0, 16), (0, 6))
-    box(ax, 0.3, 3.2, 7.2, 2.4, "BAGGING / RANDOM FOREST\nparallel, independent models\naverage → cuts VARIANCE\nbase: deep, low-bias trees", SKY, fs=10.5)
-    box(ax, 8.5, 3.2, 7.2, 2.4, "BOOSTING\nsequential, each fixes the last\nadd up → cuts BIAS (and variance)\nbase: shallow, weak learners", CORAL, fs=10.5)
+    f, ax = canvas(8, 3.4, (0, 16), (0, 6.8))
+    box(ax, 0.3, 3.2, 7.2, 3.3, "BAGGING / RANDOM FOREST\nparallel, independent models\naverage → cuts VARIANCE\nbase: deep, low-bias trees", SKY, fs=10.5)
+    box(ax, 8.5, 3.2, 7.2, 3.3, "BOOSTING\nsequential, each fixes the last\nadd up → cuts BIAS (and variance)\nbase: shallow, weak learners", CORAL, fs=10.5)
     hand(ax, 3.9, 2.3, "robust, hard to overfit,\nfew hyperparameters", fs=12, color=SKY)
     hand(ax, 12.1, 2.3, "usually more accurate,\nneeds careful tuning", fs=12, color=CORAL)
     hand(ax, 8.0, 0.6, "Stacking: train a model to combine different models", fs=13, color=PURPLE)

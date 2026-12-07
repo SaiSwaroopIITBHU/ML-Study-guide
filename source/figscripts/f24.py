@@ -75,7 +75,7 @@ def _():
     for w, c, l in [(0.9, CORAL, "|w·φ′| = 0.9: vanishes"), (1.0, GREY, "= 1.0"), (1.1, PURPLE, "= 1.1: explodes")]:
         ax.plot(k, w ** k, color=c, label=l)
     ax.plot(k, np.ones_like(k) * 0.97 ** (k * 0.05), color=TEAL, lw=2.6, label="LSTM cell state (forget gate ≈ 1)")
-    ax.set_yscale("log"); ax.set_ylim(1e-3, 1e3); ax.legend(fontsize=8.5); axes_clean(ax, "time steps back", "gradient factor", "Why plain RNNs forget the distant past")
+    ax.set_yscale("log"); ax.set_ylim(1e-3, 1e3); ax.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2); axes_clean(ax, "time steps back", "gradient factor", "Why plain RNNs forget the distant past")
     return f
 
 
@@ -89,7 +89,7 @@ def _():
     ax.plot([3.0, 12.0], [1.6, 1.6], color=PURPLE, lw=2.2)
     gates = [(4.2, "σ", "forget\ngate f", CORAL), (6.8, "σ", "input\ngate i", TEAL), (9.0, "tanh", "candidate\ng", SKY), (11.6, "σ", "output\ngate o", PURPLE)]
     for x, fn, n, c in gates:
-        box(ax, x - 0.7, 2.6, 1.4, 0.9, fn, c, fs=11, weight="bold"); ax.plot([x, x], [1.6, 2.6], color=GREY, lw=1.5); label(ax, x + 0.85, 2.05, n, fs=8.5, color=c, ha="left")
+        box(ax, x - 0.7, 2.6, 1.4, 0.9, fn, c, fs=11, weight="bold"); ax.plot([x, x], [1.6, 2.6], color=GREY, lw=1.5); label(ax, x + 0.8, 2.2, n, fs=9, color=c, ha="left")
     for x, y, t in [(4.2, 6.3, "×"), (7.9, 4.7, "×"), (7.9, 6.3, "+"), (13.6, 3.3, "×")]:
         ax.add_patch(Circle((x, y), 0.38, fc="white", ec=NAVY, lw=1.5, zorder=3)); label(ax, x, y, t, fs=13, zorder=4)
     ax.plot([4.2, 4.2], [3.5, 5.92], color=CORAL, lw=2); ax.plot([6.8, 6.8, 7.52], [3.5, 4.7, 4.7], color=TEAL, lw=2); ax.plot([9.0, 9.0, 8.28], [3.5, 4.7, 4.7], color=SKY, lw=2)

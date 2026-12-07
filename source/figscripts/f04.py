@@ -46,8 +46,8 @@ def _():
                medianprops=dict(color=CORAL, lw=2.5), whiskerprops=dict(color=NAVY), capprops=dict(color=NAVY),
                flierprops=dict(marker="o", mfc=CORAL, mec=NAVY, ms=7))
     q1, q2, q3 = np.percentile(d, [25, 50, 75]); iqr = q3 - q1
-    for x, t, y in [(q1, "Q1 (25%)", 1.45), (q2, "median", 1.45), (q3, "Q3 (75%)", 1.45)]:
-        ax.text(x, y, t, ha="center", fontsize=9.5)
+    for x, t, ha in [(q1 - 1.0, "Q1 (25%) →", "right"), (q2, "median", "center"), (q3 + 1.0, "← Q3 (75%)", "left")]:
+        ax.text(x, 1.36, t, ha=ha, fontsize=9.5)
     ax.text(q1 - 1.5 * iqr, 0.55, "Q1 − 1.5·IQR", ha="center", fontsize=9); ax.text(q3 + 1.5 * iqr, 0.55, "Q3 + 1.5·IQR", ha="center", fontsize=9)
     ax.text(100, 1.25, "outliers", ha="center", color=CORAL, fontsize=10); ax.text(8, 1.25, "outlier", ha="center", color=CORAL, fontsize=10)
     ax.annotate("", (q3, 0.72), (q1, 0.72), arrowprops=dict(arrowstyle="<->", color=PURPLE)); ax.text(q2, 0.62, "IQR", color=PURPLE, ha="center", fontsize=10)
@@ -115,7 +115,7 @@ def _():
     rates = [[surv[(pclass == k) & (sex == s)].mean() for k in [1, 2, 3]] for s in ["female", "male"]]
     x = np.arange(3)
     axs[1].bar(x - 0.2, rates[0], 0.4, color=PINK, label="female", ec=NAVY); axs[1].bar(x + 0.2, rates[1], 0.4, color=SKY, label="male", ec=NAVY)
-    axs[1].set_xticks(x); axs[1].set_xticklabels(["1st", "2nd", "3rd"]); axs[1].legend(); axes_clean(axs[1], "class", "survival rate", "Survival rate by class and sex")
+    axs[1].set_xticks(x); axs[1].set_xticklabels(["1st", "2nd", "3rd"]); axs[1].set_ylim(0, 1.25); axs[1].legend(ncol=2, loc="upper right"); axes_clean(axs[1], "class", "survival rate", "Survival rate by class and sex")
     f.tight_layout(); return f
 
 

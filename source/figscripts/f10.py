@@ -17,7 +17,7 @@ def _():
     for xx, yy, c, l in [(x, y, PURPLE, "linear fit (no outlier)"), (x2, y2, SUN, "linear fit (with far point)")]:
         b1, b0 = np.polyfit(xx, yy, 1); ax.plot(t, b0 + b1 * t, color=c, label=l); ax.axvline((0.5 - b0) / b1, color=c, ls=":", lw=1.5)
     tt = np.linspace(0, 26, 300); ax.plot(tt, sig(3 * (tt - 4.5)), color=GREEN, label="logistic fit")
-    ax.set_ylim(-0.3, 1.5); ax.legend(fontsize=8.5, loc="upper left"); axes_clean(ax, "tumour size", "malignant? (0/1)", "Why not linear regression for classification")
+    ax.set_ylim(-0.3, 1.5); ax.legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=3); axes_clean(ax, "tumour size", "malignant? (0/1)", "Why not linear regression for classification")
     ax.text(14, 0.25, "threshold (ŷ=0.5) shifts\nbecause of one easy point!", fontsize=9.5, color=SUN)
     return f
 
@@ -57,7 +57,7 @@ def _():
     ax.plot(p, -np.log(p), color=CORAL, label="y = 1: cost = −log p")
     ax.plot(p, -np.log(1 - p), color=SKY, label="y = 0: cost = −log(1 − p)")
     ax.set_ylim(0, 5); ax.legend(loc="upper center")
-    ax.annotate("confidently wrong\n= huge cost", (0.02, 3.9), (0.25, 3.6), fontsize=9.5, arrowprops=dict(arrowstyle="->"))
+    ax.annotate("confidently wrong\n= huge cost", (0.03, 3.4), (0.22, 2.6), fontsize=9.5, arrowprops=dict(arrowstyle="->"))
     axes_clean(ax, "predicted probability p of class 1", "cost for one example", "Log loss (binary cross-entropy)")
     return f
 
@@ -122,18 +122,19 @@ def _():
 
 @fig("f10_glm")
 def _():
-    return '''digraph G { rankdir=LR; nodesep=0.2;
+    return '''digraph G { rankdir=TB; nodesep=0.35; ranksep=0.35;
+    { rank=same; x; eta; link; dist; }
     x [label="features x" fillcolor="#FFF8E7"]; eta [label="η = θᵀx\\n(linear predictor)" fillcolor="#DCEEFB"];
     link [label="response function g(η)\\n= E[y | x]" fillcolor="#E8E3FF"]; dist [label="y ~ exponential family\\nwith mean g(η)" fillcolor="#D7F5F2"];
     x->eta->link->dist;
-    t [shape=plaintext label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#1D3557">
+    t [shape=plaintext style="" label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#1D3557">
     <TR><TD BGCOLOR="#1D3557"><FONT COLOR="white">y is…</FONT></TD><TD BGCOLOR="#1D3557"><FONT COLOR="white">distribution</FONT></TD><TD BGCOLOR="#1D3557"><FONT COLOR="white">g(η)</FONT></TD><TD BGCOLOR="#1D3557"><FONT COLOR="white">model</FONT></TD></TR>
     <TR><TD>real number</TD><TD>Gaussian</TD><TD>η</TD><TD>linear regression</TD></TR>
     <TR><TD>0 / 1</TD><TD>Bernoulli</TD><TD>1/(1+e⁻η)</TD><TD>logistic regression</TD></TR>
     <TR><TD>one of K</TD><TD>categorical</TD><TD>softmax</TD><TD>softmax regression</TD></TR>
     <TR><TD>count</TD><TD>Poisson</TD><TD>e^η</TD><TD>Poisson regression</TD></TR>
     <TR><TD>positive, skewed</TD><TD>Gamma</TD><TD>e^η (log link)</TD><TD>Gamma regression</TD></TR></TABLE>>];
-    dist->t [style=invis]; }'''
+    x->t [style=invis]; dist->t [style=invis]; }'''
 
 
 @fig("f10_poisson")

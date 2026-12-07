@@ -7,7 +7,7 @@ def _():
     parts = [("I  Foundations", 1, 6.6, SKY), ("II  Data", 5.2, 6.6, CORAL), ("III  Supervised", 9.4, 6.6, TEAL),
              ("IV  Unsupervised\n& Practical", 13.6, 6.6, PURPLE), ("V  Deep Learning", 7.3, 2.0, SUN), ("VI  LLMs & Beyond", 12.6, 2.0, GREEN)]
     for t, x, y, c in parts:
-        box(ax, x, y, 3.6, 1.6, t, color=c, fs=11.5, weight="bold")
+        box(ax, x, y, 3.6, 1.6, t, color=c, fs=10, weight="bold")
     arrow(ax, (4.6, 7.4), (5.2, 7.4)); arrow(ax, (8.8, 7.4), (9.4, 7.4)); arrow(ax, (13.0, 7.4), (13.6, 7.4))
     arrow(ax, (11.2, 6.6), (9.6, 3.6), rad=-0.1); arrow(ax, (10.9, 2.8), (12.6, 2.8))
     arrow(ax, (15.4, 6.6), (14.6, 3.6), rad=0.1, ls="--", color=GREY)
@@ -98,7 +98,7 @@ def _():
         axs[1].scatter(*X[lab == k].T, s=26, color=c, ec=NAVY, lw=0.5)
     for (cx, cy), t in zip(((0, 0), (4, 1), (1.5, 4)), ["window\nshoppers", "big\nspenders", "loyal\nregulars"]):
         axs[1].text(cx, cy - 2.0 if cy < 2 else cy + 1.6, t, ha="center", fontsize=10, weight="bold", color=NAVY)
-    axs[1].set_ylim(-3, 6.5); axs[0].set_ylim(-3, 6.5)
+    axs[1].set_ylim(-3.3, 7.3); axs[0].set_ylim(-3.3, 7.3)
     axes_clean(axs[1], "time on site", "money spent", "What clustering finds: groups", ticks=False)
     f.tight_layout(); return f
 
@@ -116,11 +116,11 @@ def _():
 
 @fig("f01_rl")
 def _():
-    f, ax = canvas(8, 3.6, (0, 16), (0, 7.2))
+    f, ax = canvas(8, 3.8, (0, 16), (-0.4, 7.2))
     box(ax, 0.8, 2.4, 4.4, 2.4, "Agent\n(the learner)", PURPLE, fs=13, weight="bold")
     box(ax, 10.8, 2.4, 4.4, 2.4, "Environment\n(game, robot world,\nmarket…)", TEAL, fs=12, weight="bold")
     arrow(ax, (5.2, 4.3), (10.8, 4.3), text="action  aₜ", fs=11, rad=-0.25, toff=(0, 0.95))
-    arrow(ax, (10.8, 3.2), (5.2, 3.2), text="new state sₜ₊₁  +  reward rₜ", fs=11, rad=-0.25, toff=(0, -0.95))
+    arrow(ax, (10.8, 3.2), (5.2, 3.2), text="new state sₜ₊₁ + reward rₜ", fs=11, rad=-0.25, toff=(0, -1.25))
     hand(ax, 8, 6.6, "goal: pick actions that maximise total reward over time", fs=14, color=NAVY)
     return f
 
@@ -152,7 +152,7 @@ def _():
     for ax in axs:
         for k, c, m in [(0, TEAL, "o"), (1, CORAL, "s")]:
             ax.scatter(*X[lab == k].T, s=34, color=c, ec=NAVY, lw=0.6, marker=m, zorder=3)
-        ax.set_xlim(-0.8, 5.2); ax.set_ylim(-0.8, 5.0)
+        ax.set_xlim(-0.8, 5.6); ax.set_ylim(-0.8, 5.6)
     q = np.array([2.35, 2.2])
     d = np.linalg.norm(X - q, axis=1); nn_ = np.argsort(d)[:3]
     for i in nn_:
@@ -162,7 +162,7 @@ def _():
     axes_clean(axs[0], title="Instance-based: compare to stored\nexamples (3 nearest neighbours vote)", ticks=False)
     t = np.linspace(-1, 6, 5); axs[1].plot(t, 4.3 - t, color=PURPLE, lw=2.5)
     axs[1].scatter(*q, s=180, marker="*", color=SUN, ec=NAVY, zorder=4)
-    axs[1].text(3.9, 0.3, "learned rule:\n x₁ + x₂ > 4.3 → square", fontsize=10, color=PURPLE, ha="center")
+    axs[1].text(4.0, 4.45, "learned rule:\nx₁ + x₂ > 4.3 → square", fontsize=10, color=PURPLE, ha="center", va="bottom")
     axes_clean(axs[1], title="Model-based: learn a rule, throw\nthe examples away, apply the rule", ticks=False)
     f.tight_layout(); return f
 
@@ -185,12 +185,12 @@ def _():
 
 @fig("f01_split")
 def _():
-    f, ax = canvas(9, 2.3, (0, 20), (0, 4.6))
+    f, ax = canvas(10, 2.5, (0, 20), (-0.2, 4.6))
     box(ax, 0.2, 1.6, 12.6, 1.6, "Training set (≈70–80%)\nthe model learns from this", SKY, fs=11)
     box(ax, 13.0, 1.6, 3.3, 1.6, "Validation\n(≈10–15%)", SUN, fs=10.5)
     box(ax, 16.5, 1.6, 3.3, 1.6, "Test\n(≈10–15%)", CORAL, fs=10.5)
-    hand(ax, 14.6, 0.75, "pick models &\nhyperparameters", fs=12, color=NAVY)
-    hand(ax, 18.15, 0.75, "touch ONCE,\nat the very end", fs=12, color=CORAL)
+    hand(ax, 14.65, 0.7, "pick models &\nhyperparameters", fs=11, color=NAVY)
+    hand(ax, 18.15, 0.7, "touch ONCE,\nat the very end", fs=11, color=CORAL)
     hand(ax, 6.5, 3.9, "whole labelled dataset, shuffled", fs=13, color=NAVY)
     return f
 
@@ -214,16 +214,23 @@ def _():
 
 @fig("f01_timeline")
 def _():
-    f, ax = canvas(10, 3.4, (1945, 2027), (0, 6))
-    ax.plot([1948, 2026], [3, 3], color=NAVY, lw=3)
-    ev = [(1950, "Turing test", 1), (1957, "Perceptron", -1), (1959, "Samuel coins\n'machine learning'", 1),
-          (1969, "Perceptron winter", -1), (1986, "Backprop\npopularised", 1), (1995, "SVMs,\nboosting", -1),
-          (2001, "Random\nforests", 1), (2006, "Deep learning\nrevival", -1), (2012, "AlexNet\n(ImageNet)", 1),
-          (2014, "GANs, seq2seq", -1), (2017, "Transformer", 1), (2018, "BERT, GPT", -1),
-          (2020, "GPT-3", 1), (2022, "ChatGPT", -1), (2024, "Multimodal\nLLMs, agents", 1)]
-    for i, (yr, t, s) in enumerate(ev):
+    ev = [(1950, "Turing\ntest"), (1957, "Perceptron"), (1959, "'machine\nlearning'\ncoined"),
+          (1969, "Perceptron\nwinter"), (1986, "Backprop"), (1995, "SVMs,\nboosting"),
+          (2001, "Random\nforests"), (2006, "Deep\nlearning\nrevival"), (2012, "AlexNet"),
+          (2014, "GANs,\nseq2seq"), (2017, "Transformer"), (2018, "BERT,\nGPT"),
+          (2020, "GPT-3"), (2022, "ChatGPT"), (2024, "Multimodal\nLLMs,\nagents")]
+    n = len(ev)
+    f, ax = canvas(10, 4.4, (-0.8, n - 0.2), (-0.3, 8.6))
+    ax.plot([-0.5, n - 0.5], [4, 4], color=NAVY, lw=3)
+    tracks = [1.0, -1.0, 2.3, -2.3]
+    for i, (yr, t) in enumerate(ev):
         c = CYCLE[i % len(CYCLE)]
-        ax.plot([yr, yr], [3, 3 + s * 0.7], color=c, lw=1.5)
-        ax.scatter([yr], [3], s=40, color=c, ec=NAVY, zorder=3)
-        ax.text(yr, 3 + s * 0.85, f"{yr}\n{t}" if s > 0 else f"{t}\n{yr}", ha="center", va="bottom" if s > 0 else "top", fontsize=8.2, color=NAVY)
+        h = tracks[i % 4]
+        ax.plot([i, i], [4, 4 + h * 0.82], color=c, lw=1.5)
+        ax.scatter([i], [4], s=46, color=c, ec=NAVY, zorder=3)
+        if h > 0:
+            ax.text(i, 4 + h * 0.85, f"{yr}\n{t}", ha="center", va="bottom", fontsize=7.6, color=NAVY, linespacing=1.12)
+        else:
+            ax.text(i, 4 + h * 0.85, f"{t}\n{yr}", ha="center", va="top", fontsize=7.6, color=NAVY, linespacing=1.12)
+    hand(ax, n - 0.3, 0.0, "(evenly spaced, not to scale)", fs=10, color=GREY, ha="right")
     return f

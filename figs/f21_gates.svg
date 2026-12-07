@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-04T10:00:19.803979</dc:date>
+    <dc:date>2026-12-07T23:51:32.483474</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -41,7 +41,7 @@ Q 11.34 86.148 11.34 89.4744
 L 11.34 146.5776 
 Q 11.34 149.904 14.688 149.904 
 z
-" clip-path="url(#p75d2d22058)" style="fill: #ffffff; stroke: #4ea8de; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#pdfb4e92a4f)" style="fill: #ffffff; stroke: #4ea8de; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 170.928 149.904 
@@ -54,7 +54,7 @@ Q 167.58 86.148 167.58 89.4744
 L 167.58 146.5776 
 Q 167.58 149.904 170.928 149.904 
 z
-" clip-path="url(#p75d2d22058)" style="fill: #ffffff; stroke: #ff6b6b; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#pdfb4e92a4f)" style="fill: #ffffff; stroke: #ff6b6b; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 327.168 149.904 
@@ -67,7 +67,7 @@ Q 323.82 86.148 323.82 89.4744
 L 323.82 146.5776 
 Q 323.82 149.904 327.168 149.904 
 z
-" clip-path="url(#p75d2d22058)" style="fill: #ffffff; stroke: #2ec4b6; stroke-width: 1.6; stroke-linejoin: miter"/>
+" clip-path="url(#pdfb4e92a4f)" style="fill: #ffffff; stroke: #2ec4b6; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 83.88 70.902 
@@ -80,7 +80,7 @@ C 65.15979 39.309934 62.955 44.598428 62.955 50.112
 C 62.955 55.625572 65.15979 60.914066 69.083791 64.81275 
 C 73.007791 68.711434 78.330625 70.902 83.88 70.902 
 z
-" clip-path="url(#p75d2d22058)" style="fill: #dceefb; stroke: #4ea8de; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#pdfb4e92a4f)" style="fill: #dceefb; stroke: #4ea8de; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- add gate: copies the -->
@@ -714,7 +714,7 @@ C 221.39979 39.309934 219.195 44.598428 219.195 50.112
 C 219.195 55.625572 221.39979 60.914066 225.323791 64.81275 
 C 229.247791 68.711434 234.570625 70.902 240.12 70.902 
 z
-" clip-path="url(#p75d2d22058)" style="fill: #ffe3e3; stroke: #ff6b6b; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#pdfb4e92a4f)" style="fill: #ffe3e3; stroke: #ff6b6b; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="text_2">
     <!-- multiply gate: each input -->
@@ -970,7 +970,7 @@ C 377.63979 39.309934 375.435 44.598428 375.435 50.112
 C 375.435 55.625572 377.63979 60.914066 381.563791 64.81275 
 C 385.487791 68.711434 390.810625 70.902 396.36 70.902 
 z
-" clip-path="url(#p75d2d22058)" style="fill: #d7f5f2; stroke: #2ec4b6; stroke-width: 2; stroke-linejoin: miter"/>
+" clip-path="url(#pdfb4e92a4f)" style="fill: #d7f5f2; stroke: #2ec4b6; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="text_3">
     <!-- max gate: routes the -->
@@ -1152,7 +1152,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p75d2d22058">
+  <clipPath id="pdfb4e92a4f">
    <rect x="5.76" y="5.76" width="468.72" height="155.232"/>
   </clipPath>
  </defs>

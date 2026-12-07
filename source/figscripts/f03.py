@@ -46,7 +46,7 @@ def _():
     ax.plot(e, np.abs(e), color=SKY, label="absolute error |e|  (→ MAE)")
     ax.plot(e, e ** 2 / 2, color=CORAL, label="squared error e²/2  (→ MSE / RMSE)")
     ax.legend(loc="upper center"); ax.set_ylim(0, 6)
-    ax.annotate("big errors explode\nwhen squared", (3.4, 5.78), (1.0, 4.2), fontsize=9.5, arrowprops=dict(arrowstyle="->"))
+    ax.annotate("big errors explode\nwhen squared", (3.35, 5.6), (2.2, 0.35), fontsize=9.5, arrowprops=dict(arrowstyle="->"))
     axes_clean(ax, "prediction error e = ŷ − y", "penalty", "Squared errors punish outliers much more")
     return f
 
@@ -68,8 +68,8 @@ def _():
         label(ax, 0.75, 4.1 - i * 0.85, str(i), fs=9.5, color=GREY)
     hand(ax, 0.6, 5.0, "index", fs=12, color=GREY)
     hand(ax, 5.5, 6.25, "columns = features", fs=14, color=NAVY); hand(ax, 12.8, 6.25, "target (label)", fs=14, color=CORAL)
-    hand(ax, 6.3, 0.45, "missing value", fs=13, color=CORAL); arrow(ax, (6.0, 0.75), (6.4, 1.95), color=CORAL)
-    hand(ax, 9.6, 0.45, "text category → must be encoded", fs=13, color=PURPLE)
+    hand(ax, 4.4, 0.45, "missing value", fs=13, color=CORAL); arrow(ax, (5.2, 0.75), (6.3, 1.95), color=CORAL)
+    hand(ax, 11.2, 0.45, "text category → must be encoded", fs=13, color=PURPLE); arrow(ax, (9.2, 0.75), (9.5, 1.12), color=PURPLE)
     return f
 
 
@@ -220,7 +220,7 @@ def _():
     t = np.arange(0, 52); acc = 0.91 - 0.0025 * t + rng.normal(0, 0.006, 52); acc[30:] -= 0.03
     f, ax = plt.subplots(figsize=(6.4, 2.8))
     ax.plot(t, acc, "-o", ms=3, color=PURPLE); ax.axhline(0.85, color=CORAL, ls="--"); ax.text(1, 0.853, "alert threshold", color=CORAL, fontsize=9.5)
-    ax.axvline(30, color=GREY, ls=":"); ax.text(30.5, 0.905, "new competitor\nlaunches", fontsize=9)
+    ax.axvline(30, color=GREY, ls=":"); ax.text(31, 0.893, "new competitor\nlaunches", fontsize=9, va="top")
     i = np.argmax(acc < 0.85); ax.scatter([t[i]], [acc[i]], s=150, marker="*", color=SUN, ec=NAVY, zorder=3); ax.text(t[i] + 1, acc[i] - 0.012, "retrain!", fontsize=10, weight="bold")
     axes_clean(ax, "weeks since deployment", "live accuracy", "Models rot: monitor them")
     return f
