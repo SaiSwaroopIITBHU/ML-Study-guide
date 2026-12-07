@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4: Exploratory Data Analysis · ML Field Guide</title>
+<meta name="description" content="Chapter 4 of the ML Field Guide: Exploratory Data Analysis. Interrogate your data before you trust it">
+<meta property="og:title" content="Chapter 4: Exploratory Data Analysis · ML Field Guide"><meta property="og:description" content="Chapter 4 of the ML Field Guide: Exploratory Data Analysis. Interrogate your data before you trust it"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-04" data-title="Chapter 4: Exploratory Data Analysis">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part II · Data: The Unglamorous 80%</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>4</b></div>
+<div class="opmain"><h1>Exploratory Data Analysis</h1><p class="opsub">Interrogate your data before you trust it</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Rule one of data science: the data is lying to you. Rule two: it's not doing it on purpose. Let's find out how."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Recognise numerical, categorical, ordinal, date and text data</li><li>Ask the right first questions of any new dataset</li><li>Perform univariate, bivariate and multivariate analysis with the right plot for each case</li><li>Read histograms, KDEs, box plots, violin plots, crosstabs, pair plots and heatmaps</li><li>Spot skew, outliers, missing values and suspicious patterns early</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c4-s1">4.1 Why explore before modelling?</a><a href="#c4-s2">4.2 Know your data types</a><a href="#c4-s3">4.3 The first ten minutes with any dataset</a><a href="#c4-s4">4.4 Univariate analysis: one variable at a time</a><a href="#c4-s5">4.5 Bivariate analysis: two variables at a time</a><a href="#c4-s6">4.6 Multivariate analysis</a><a href="#c4-s7">4.7 Time series and dates</a><a href="#c4-s8">4.8 Outliers, anomalies and sanity checks</a><a href="#c4-s9">4.9 An EDA checklist</a></nav>
+<div class="prose"><h2 id="c4-s1"><span class="secnum">4.1</span> Why explore before modelling?</h2>
+<p><strong>Exploratory data analysis (EDA)</strong> is the detective work you do before building any model: summarising, plotting and questioning the data until you understand what is in it, what is wrong with it, and what might predict the target. EDA decides most of what you'll do in preprocessing (Chapter 5) and feature engineering (Chapter 6), and it often reveals that the problem is easier, harder or simply different from what everyone assumed.</p>
+<p>A famous warning comes from the statistician Francis Anscombe, who built four tiny datasets with practically identical means, variances, correlations and regression lines. Plotted, they look nothing alike: one is a clean linear trend, one a smooth curve, one a line with a single outlier, and one is a vertical stack with one far-away point that creates the entire "correlation".</p>
+<figure class="fig" id="fig-f04_anscombe"><img src="figs/f04_anscombe.svg" loading="lazy" decoding="async" alt="Anscombe&#x27;s quartet. Summary statistics alone can be completely misleading; always plot your data."><figcaption><b>Figure 4.1</b> Anscombe's quartet. Summary statistics alone can be completely misleading; always plot your data.</figcaption></figure>
+
+<p>EDA has three goals: <strong>understand</strong> each variable (type, range, distribution), <strong>find problems</strong> (missing values, outliers, duplicates, wrong types, leakage), and <strong>generate hypotheses</strong> about relationships that a model could exploit.</p>
+<h2 id="c4-s2"><span class="secnum">4.2</span> Know your data types</h2>
+<p>The right summary and the right plot depend on the kind of variable.</p>
+<figure class="fig" id="fig-f04_datatypes"><img src="figs/f04_datatypes.svg" loading="lazy" decoding="async" alt="The main types of data you will meet."><figcaption><b>Figure 4.2</b> The main types of data you will meet.</figcaption></figure>
+
+<ul>
+<li><strong>Numerical (quantitative)</strong> variables are numbers where arithmetic makes sense. <em>Continuous</em> ones can take any value in a range (height, price, temperature); <em>discrete</em> ones are counts (number of children, number of purchases).</li>
+<li><strong>Categorical (qualitative)</strong> variables are labels. <em>Nominal</em> categories have no order (city, blood group, colour). <em>Ordinal</em> categories have a natural order but the gaps aren't meaningful numbers (education level, T-shirt size, star rating).</li>
+<li><strong>Date/time</strong> values hide many features (day of week, month, hour, holidays, time since an event).</li>
+<li><strong>Text, images and audio</strong> need specialised processing (Chapters 23–31), though simple features such as text length can still be explored with ordinary tools.</li>
+</ul>
+<div class="admonition pitfall">
+<p class="admonition-title">Numbers that aren't numerical</p>
+<p>PIN codes, phone numbers, product IDs and "customer segment 1/2/3" are stored as numbers but are categorical. Taking their mean is meaningless, and feeding them to a linear model as numbers implies that PIN 400050 is "bigger" than 110001. Check what each column <em>means</em>, not just its dtype.</p>
+</div>
+<h2 id="c4-s3"><span class="secnum">4.3</span> The first ten minutes with any dataset</h2>
+<p>Before plotting anything, ask these questions (each is one line of pandas). We'll use the classic Titanic passenger dataset, a favourite of the CampusX series and Kaggle beginners, where the target is whether a passenger survived.</p>
+<div class="hl"><pre><span></span><code><span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"train.csv"</span><span class="p">)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">shape</span>                       <span class="c1"># 1. How big is it?          -&gt; (891, 12)</span>
+<span class="n">df</span><span class="o">.</span><span class="n">head</span><span class="p">();</span> <span class="n">df</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>        <span class="c1"># 2. What does it look like?</span>
+<span class="n">df</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>                      <span class="c1"># 3. Column types? Non-null counts?</span>
+<span class="n">df</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="s2">"all"</span><span class="p">)</span>     <span class="c1"># 4. Summary statistics</span>
+<span class="n">df</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>              <span class="c1"># 5. Missing values per column</span>
+<span class="n">df</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>          <span class="c1"># 6. Duplicate rows?</span>
+<span class="n">df</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>                   <span class="c1"># 7. Cardinality of each column</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"Survived"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>   <span class="c1"># 8. Class balance of the target</span>
+<span class="n">df</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">numeric_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>     <span class="c1"># 9. Linear relationships</span>
+<span class="n">df</span><span class="o">.</span><span class="n">memory_usage</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>     <span class="c1"># 10. Memory footprint (big data!)</span>
+</code></pre></div>
+
+<p>For Titanic this already teaches a lot: 891 rows; <code>Age</code> is missing for about 20% of passengers, <code>Cabin</code> for about 77%, <code>Embarked</code> for two; about 38% survived, so the classes are somewhat imbalanced; <code>PassengerId</code> and <code>Name</code> are unique per row (useless as raw features, though names contain titles like "Mr", "Mrs" and "Master" that turn out to be very predictive).</p>
+<figure class="fig" id="fig-f04_missing"><img src="figs/f04_missing.svg" loading="lazy" decoding="async" alt="A missing-value map. Cabin is mostly empty, Age has a scattering of gaps, and Embarked has two. Each pattern calls for a different fix (Chapter 5)."><figcaption><b>Figure 4.3</b> A missing-value map. Cabin is mostly empty, Age has a scattering of gaps, and Embarked has two. Each pattern calls for a different fix (Chapter 5).</figcaption></figure>
+
+<div class="admonition code">
+<p class="admonition-title">Automated EDA reports</p>
+<p>The <code>ydata-profiling</code> package (formerly pandas-profiling) generates an HTML report with every column's distribution, missing values, correlations and warnings in one line: <code>ProfileReport(df).to_file("report.html")</code>. Sweetviz and D-Tale are alternatives. They are excellent for a first pass, but don't let them replace thinking.</p>
+</div>
+<h2 id="c4-s4"><span class="secnum">4.4</span> Univariate analysis: one variable at a time</h2>
+<h3>Numerical variables</h3>
+<p>The <strong>histogram</strong> cuts the range into bins and counts how many values fall in each. It shows centre, spread, skew, multiple peaks (<em>modes</em>) and gaps. The number of bins matters: too few hide structure; too many show noise.</p>
+<p>A <strong>kernel density estimate (KDE)</strong> places a small smooth bump (usually a Gaussian) on every data point and adds them up, producing a smooth estimate of the probability density. Its <em>bandwidth</em> plays the same role as bin width.</p>
+<figure class="fig" id="fig-f04_hist_kde"><img src="figs/f04_hist_kde.svg" loading="lazy" decoding="async" alt="The same ages with too few bins, too many bins, and a histogram with a KDE overlay."><figcaption><b>Figure 4.4</b> The same ages with too few bins, too many bins, and a histogram with a KDE overlay.</figcaption></figure>
+
+<p><strong>Skewness</strong> tells you whether a distribution has a long tail. In right-skewed data (incomes, prices, fares, counts of anything) the mean is pulled above the median. Many models, especially linear ones, work better if you reduce strong skew with a log or power transform (Chapter 5). A rough rule: |skew| &lt; 0.5 is fairly symmetric, 0.5–1 moderately skewed, &gt; 1 highly skewed.</p>
+<figure class="fig" id="fig-f04_skew"><img src="figs/f04_skew.svg" loading="lazy" decoding="async" alt="Left skew, symmetry and right skew. The mean (navy) chases the long tail; the median (yellow) stays with the bulk."><figcaption><b>Figure 4.5</b> Left skew, symmetry and right skew. The mean (navy) chases the long tail; the median (yellow) stays with the bulk.</figcaption></figure>
+
+<p>The <strong>box plot</strong> summarises a distribution with five numbers: the median, the quartiles Q1 and Q3 (edges of the box), and "whiskers" that reach the most extreme points within 1.5 × IQR of the box. Points beyond the whiskers are drawn individually as potential <strong>outliers</strong>. Box plots are compact, which makes them great for comparing many groups side by side.</p>
+<figure class="fig" id="fig-f04_boxplot_anatomy"><img src="figs/f04_boxplot_anatomy.svg" loading="lazy" decoding="async" alt="How to read a box plot. The 1.5 × IQR rule is the most common rule of thumb for flagging outliers."><figcaption><b>Figure 4.6</b> How to read a box plot. The 1.5 × IQR rule is the most common rule of thumb for flagging outliers.</figcaption></figure>
+
+<p>But a box plot can hide important structure. A <strong>violin plot</strong> draws a mirrored KDE around the box, revealing multiple peaks that a box plot conceals.</p>
+<figure class="fig" id="fig-f04_box_violin"><img src="figs/f04_box_violin.svg" loading="lazy" decoding="async" alt="Two very different distributions with nearly the same box plot. The violin plot shows that one of them has two separate groups."><figcaption><b>Figure 4.7</b> Two very different distributions with nearly the same box plot. The violin plot shows that one of them has two separate groups.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Age"</span><span class="p">],</span> <span class="n">kde</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">"Fare"</span><span class="p">])</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">violinplot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">df</span><span class="p">[</span><span class="s2">"Age"</span><span class="p">])</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"Fare"</span><span class="p">]</span><span class="o">.</span><span class="n">skew</span><span class="p">(),</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Fare"</span><span class="p">]</span><span class="o">.</span><span class="n">kurt</span><span class="p">()</span>
+</code></pre></div>
+
+<h3>Categorical variables</h3>
+<p>For a categorical variable, count how often each category occurs with a <strong>bar chart</strong> (Seaborn's <code>countplot</code>) or <code>value_counts()</code>. A <strong>pie chart</strong> shows proportions but humans compare angles poorly, so use pies only with two to four categories. Watch for: very rare categories (which you may group into "Other"), unexpected spellings of the same category ("Male", "male", "M"), and a dominant category that makes the variable nearly constant.</p>
+<figure class="fig" id="fig-f04_categorical"><img src="figs/f04_categorical.svg" loading="lazy" decoding="async" alt="A count plot and a pie chart of passenger class. The bar chart is easier to read precisely."><figcaption><b>Figure 4.8</b> A count plot and a pie chart of passenger class. The bar chart is easier to read precisely.</figcaption></figure>
+
+<h2 id="c4-s5"><span class="secnum">4.5</span> Bivariate analysis: two variables at a time</h2>
+<p>Now look at relationships, especially between each feature and the target. The right plot depends on the pair of types.</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Plots</th>
+<th>Numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Numerical vs numerical</td>
+<td>scatter plot, hexbin or 2-D KDE for big data, line plot over time</td>
+<td>Pearson/Spearman correlation</td>
+</tr>
+<tr>
+<td>Numerical vs categorical</td>
+<td>box/violin/strip plot per category, overlaid histograms or KDEs, bar of group means</td>
+<td>group means/medians, t-test or ANOVA</td>
+</tr>
+<tr>
+<td>Categorical vs categorical</td>
+<td>crosstab with heatmap, stacked or grouped bar chart</td>
+<td>proportions, chi-square test</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig" id="fig-f04_scatter_hue"><img src="figs/f04_scatter_hue.svg" loading="lazy" decoding="async" alt="A scatter plot of age against fare, coloured by survival. A third (categorical) variable can be added through colour, marker shape or size."><figcaption><b>Figure 4.9</b> A scatter plot of age against fare, coloured by survival. A third (categorical) variable can be added through colour, marker shape or size.</figcaption></figure>
+
+<figure class="fig" id="fig-f04_box_by_cat"><img src="figs/f04_box_by_cat.svg" loading="lazy" decoding="async" alt="Left: age distribution in each class (first-class passengers were older). Right: survival rate by class and sex, the single most revealing chart in the Titanic data."><figcaption><b>Figure 4.10</b> Left: age distribution in each class (first-class passengers were older). Right: survival rate by class and sex, the single most revealing chart in the Titanic data.</figcaption></figure>
+
+<figure class="fig" id="fig-f04_crosstab"><img src="figs/f04_crosstab.svg" loading="lazy" decoding="async" alt="A crosstab counts each combination of two categorical variables. Normalising by row turns counts into rates."><figcaption><b>Figure 4.11</b> A crosstab counts each combination of two categorical variables. Normalising by row turns counts into rates.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">sns</span><span class="o">.</span><span class="n">scatterplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"Age"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"Fare"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"Survived"</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">boxplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"Pclass"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"Age"</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">barplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">df</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"Pclass"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"Survived"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"Sex"</span><span class="p">)</span>   <span class="c1"># mean = survival rate</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Pclass"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Survived"</span><span class="p">],</span> <span class="n">normalize</span><span class="o">=</span><span class="s2">"index"</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Pclass"</span><span class="p">],</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Survived"</span><span class="p">]),</span> <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">"d"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">What the Titanic plots tell a model builder</p>
+<p>Sex and class are hugely predictive (women and first-class passengers survived far more often), age matters (children were prioritised), and fare is correlated with class. That suggests: encode sex and class carefully, consider an interaction between them, don't throw away age just because 20% is missing, and extract the title from the name since it combines sex, age and status.</p>
+</div>
+<h2 id="c4-s6"><span class="secnum">4.6</span> Multivariate analysis</h2>
+<p>With more variables, two tools give you an overview quickly:</p>
+<ul>
+<li>A <strong>pair plot</strong> (<code>sns.pairplot(df, hue="target")</code>) draws a scatter plot for every pair of numeric features and a histogram on the diagonal, coloured by the target. It shows which pairs separate the classes and which features are redundant.</li>
+<li>A <strong>correlation heatmap</strong> (<code>sns.heatmap(df.corr(), annot=True)</code>) shows all pairwise correlations. Pairs of features with |r| &gt; 0.9 are nearly duplicates (<strong>multicollinearity</strong>), which destabilises linear models' coefficients.</li>
+</ul>
+<figure class="fig" id="fig-f04_pairplot"><img src="figs/f04_pairplot.svg" loading="lazy" decoding="async" alt="A pair plot of four measurements of three iris species. Petal length and petal width separate the species almost perfectly; sepal width does not."><figcaption><b>Figure 4.12</b> A pair plot of four measurements of three iris species. Petal length and petal width separate the species almost perfectly; sepal width does not.</figcaption></figure>
+
+<p>For more than a handful of features, use dimensionality reduction (PCA, t-SNE, UMAP; Chapter 17) to project the data to 2-D and colour it by the target.</p>
+<h2 id="c4-s7"><span class="secnum">4.7</span> Time series and dates</h2>
+<p>When rows are ordered in time, always plot the target against time. Look for:</p>
+<ul>
+<li><strong>Trend:</strong> a long-term rise or fall.</li>
+<li><strong>Seasonality:</strong> patterns that repeat at fixed periods (daily, weekly, yearly).</li>
+<li><strong>Cycles and shocks:</strong> irregular rises and falls, sudden level shifts (a pandemic, a price change).</li>
+<li><strong>Noise.</strong></li>
+</ul>
+<p>A <strong>rolling mean</strong> smooths noise and makes the trend visible. Extract date parts (<code>df["date"].dt.dayofweek</code>, <code>.dt.month</code>, <code>.dt.hour</code>) and plot the target by each to see seasonal effects.</p>
+<figure class="fig" id="fig-f04_timeseries"><img src="figs/f04_timeseries.svg" loading="lazy" decoding="async" alt="A synthetic daily sales series with an upward trend, yearly seasonality and weekend bumps. The rolling mean reveals the trend under the noise."><figcaption><b>Figure 4.13</b> A synthetic daily sales series with an upward trend, yearly seasonality and weekend bumps. The rolling mean reveals the trend under the noise.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Time series need time-based splits</p>
+<p>If rows are ordered in time and you will predict the future, never split randomly: you'd be training on tomorrow to predict yesterday. Train on the past and validate on a later period (<code>TimeSeriesSplit</code> in scikit-learn).</p>
+</div>
+<h2 id="c4-s8"><span class="secnum">4.8</span> Outliers, anomalies and sanity checks</h2>
+<p>EDA is the moment to find values that cannot be right: negative ages, a house with 0 rooms, a temperature of 999 (a common "missing" code), a birth date in the future, or a sudden spike when a sensor was replaced. Decide case by case:</p>
+<ul>
+<li><strong>Errors</strong> (typos, sensor glitches, placeholder codes): fix them or treat them as missing.</li>
+<li><strong>Genuine but extreme values</strong> (a billionaire's income): keep them, but consider robust models, transformations or capping.</li>
+<li><strong>Interesting anomalies</strong> (fraud!): sometimes the outliers <em>are</em> the point of the project.</li>
+</ul>
+<p>Also check for <strong>leakage</strong> during EDA. If one feature predicts the target almost perfectly, be suspicious. A column like "refund_issued" when predicting "complaint filed" might only be known <em>after</em> the outcome, so it won't be available at prediction time.</p>
+<h2 id="c4-s9"><span class="secnum">4.9</span> An EDA checklist</h2>
+<ol>
+<li>Shape, types, memory; read the data dictionary if one exists.</li>
+<li>Missing values (how many, where, and is "missingness" itself informative?).</li>
+<li>Duplicates and constant or near-constant columns.</li>
+<li>Target: distribution, imbalance, skew, caps.</li>
+<li>Each numerical feature: histogram/KDE, box plot, skew, outliers, units.</li>
+<li>Each categorical feature: counts, rare levels, inconsistent spellings, cardinality.</li>
+<li>Each feature against the target (the most important step).</li>
+<li>Feature–feature correlations; redundant groups.</li>
+<li>Time structure, groups (several rows per customer?), and potential leakage.</li>
+<li>Write down hypotheses and preprocessing decisions as you go.</li>
+</ol>
+<div class="admonition fun">
+<p class="admonition-title">Torture the data long enough…</p>
+<p>…and it will confess to anything. Exploring is for generating hypotheses. If you test fifty of them on the same data, a few will look significant by pure chance, so confirm important findings on held-out data.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>EDA = understanding variables, finding problems and generating hypotheses before modelling. Always <strong>plot</strong>; summaries can mislead (Anscombe's quartet).</li>
+<li>Data types: numerical (continuous/discrete), categorical (nominal/ordinal), dates, text. Choose summaries and plots accordingly.</li>
+<li><strong>Univariate:</strong> histograms/KDE, box and violin plots, skewness for numbers; count plots for categories.</li>
+<li><strong>Bivariate:</strong> scatter (num–num), box/violin per group (num–cat), crosstab/heatmap (cat–cat). Compare every feature with the target.</li>
+<li><strong>Multivariate:</strong> pair plots, correlation heatmaps, colour by target, PCA/t-SNE projections.</li>
+<li>Check missing values, duplicates, outliers, time structure and <strong>leakage</strong>.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Which plot would you use to compare salary distributions across five departments? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: side-by-side box plots or violin plots.</span></li>
+<li>Mean income is 9 lakh and median is 5 lakh. What does that say about the distribution? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: strongly right-skewed with a long tail of high earners.</span></li>
+<li>Two features have correlation 0.98. Why might that matter? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: they are nearly redundant (multicollinearity), which makes linear model coefficients unstable; consider dropping one or combining them.</span></li>
+<li>Why can a box plot be misleading? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it hides multimodality; two very different distributions can have the same quartiles.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"You get a new dataset. What are the first things you do?"</em> Walk through the ten-question list above, then target analysis and feature–target plots.</li>
+<li><em>"How do you detect outliers?"</em> IQR rule, z-scores (|z| &gt; 3), visual inspection with box plots, and model-based methods such as Isolation Forest (Chapter 18). Then decide whether they are errors or real.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on CampusX <em>100 Days of ML</em>, Days 19–22 (understanding your data, EDA using univariate, bivariate and multivariate analysis, pandas profiling) using the Titanic and Iris datasets; Géron Chapter 2 (discover and visualise the data); and general statistical-graphics practice (Anscombe 1973).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-03.html"><small>← Previous</small><b>Chapter 3: Your Toolkit and an End-to-End Project</b></a><a class="nx" href="ch-05.html"><small>Next →</small><b>Chapter 5: Data Preprocessing and Cleaning</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

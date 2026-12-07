@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10: Logistic Regression, Softmax and GLMs · ML Field Guide</title>
+<meta name="description" content="Chapter 10 of the ML Field Guide: Logistic Regression, Softmax and GLMs. From predicting numbers to predicting probabilities">
+<meta property="og:title" content="Chapter 10: Logistic Regression, Softmax and GLMs · ML Field Guide"><meta property="og:description" content="Chapter 10 of the ML Field Guide: Logistic Regression, Softmax and GLMs. From predicting numbers to predicting probabilities"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-10" data-title="Chapter 10: Logistic Regression, Softmax and GLMs">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>10</b></div>
+<div class="opmain"><h1>Logistic Regression, Softmax and GLMs</h1><p class="opsub">From predicting numbers to predicting probabilities</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Logistic regression is a classifier wearing a regression costume. It fooled the naming committee. It will not fool you."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why linear regression is a poor classifier</li><li>Model class probabilities with the sigmoid and read decision boundaries</li><li>Derive the log-loss cost from maximum likelihood and its gradient</li><li>Train and regularise logistic regression (C, L1/L2) and handle non-linear boundaries</li><li>Extend to many classes with one-vs-rest and softmax regression with cross-entropy</li><li>See linear, logistic, softmax and Poisson regression as one family, the Generalised Linear Models; know the perceptron</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c10-s1">10.1 From numbers to classes</a><a href="#c10-s2">10.2 The logistic model</a><a href="#c10-s3">10.3 Training: the log-loss cost</a><a href="#c10-s4">10.4 Regularisation and non-linear boundaries</a><a href="#c10-s5">10.5 More than two classes</a><a href="#c10-s6">10.6 The perceptron</a><a href="#c10-s7">10.7 Generalised Linear Models</a></nav>
+<div class="prose"><h2 id="c10-s1"><span class="secnum">10.1</span> From numbers to classes</h2>
+<p>In <strong>binary classification</strong> the label is <span class="arithmatex">\(y\in\{0,1\}\)</span>: spam or not, malignant or benign, default or repay. We want a model that outputs the <strong>probability</strong> that an instance belongs to the positive class, <span class="arithmatex">\(P(y=1\mid\mathbf{x})\)</span>, and then decides with a threshold.</p>
+<p>Why not just use linear regression on 0/1 labels and threshold at 0.5? Two problems. First, its outputs aren't probabilities: they go below 0 and above 1. Second, it's fragile: a single very easy example far to the right pulls the fitted line down and shifts the threshold, so the model starts misclassifying examples it previously got right, even though the new point told us nothing surprising.</p>
+<figure class="fig" id="fig-f10_linreg_fails"><img src="figs/f10_linreg_fails.svg" loading="lazy" decoding="async" alt="Adding one far, obviously positive example tilts the linear fit and moves its 0.5 threshold; the logistic curve is unaffected."><figcaption><b>Figure 10.1</b> Adding one far, obviously positive example tilts the linear fit and moves its 0.5 threshold; the logistic curve is unaffected.</figcaption></figure>
+
+<h2 id="c10-s2"><span class="secnum">10.2</span> The logistic model</h2>
+<p>Logistic regression computes the same weighted sum as linear regression, <span class="arithmatex">\(z = \boldsymbol\theta^\top\mathbf{x}\)</span> (called the <strong>logit</strong>), but passes it through the <strong>sigmoid</strong> (logistic) function:</p>
+<div class="arithmatex">\[\hat{p} = h_{\boldsymbol\theta}(\mathbf{x}) = \sigma(\boldsymbol\theta^\top\mathbf{x}), \qquad \sigma(z) = \frac{1}{1+e^{-z}}.\]</div>
+<figure class="fig" id="fig-f10_sigmoid"><img src="figs/f10_sigmoid.svg" loading="lazy" decoding="async" alt="The sigmoid squashes any real number into (0, 1). Its derivative, σ(z)(1−σ(z)), is largest at z = 0."><figcaption><b>Figure 10.2</b> The sigmoid squashes any real number into (0, 1). Its derivative, σ(z)(1−σ(z)), is largest at z = 0.</figcaption></figure>
+
+<p>The sigmoid is S-shaped: very negative <span class="arithmatex">\(z\)</span> gives a probability near 0, very positive <span class="arithmatex">\(z\)</span> near 1, and <span class="arithmatex">\(z=0\)</span> gives exactly 0.5. The prediction rule with the default threshold is</p>
+<div class="arithmatex">\[\hat{y} = \begin{cases}1 &amp; \text{if } \hat{p}\ge0.5 \iff \boldsymbol\theta^\top\mathbf{x}\ge0\\ 0 &amp; \text{otherwise.}\end{cases}\]</div>
+<h3>Log-odds: interpreting the weights</h3>
+<p>Invert the sigmoid and you get <span class="arithmatex">\(z = \log\frac{p}{1-p}\)</span>, the <strong>log-odds</strong>. So logistic regression assumes the log-odds of the positive class is a linear function of the features. A weight <span class="arithmatex">\(\theta_j\)</span> means: one more unit of <span class="arithmatex">\(x_j\)</span> adds <span class="arithmatex">\(\theta_j\)</span> to the log-odds, i.e. multiplies the odds by <span class="arithmatex">\(e^{\theta_j}\)</span>. If <span class="arithmatex">\(\theta_{\text{smoker}} = 0.7\)</span>, smokers have <span class="arithmatex">\(e^{0.7}\approx2\)</span> times the odds of the outcome, all else equal. This interpretability is why logistic regression is beloved in medicine, finance and credit scoring.</p>
+<h3>Decision boundaries</h3>
+<p>The boundary where <span class="arithmatex">\(\hat{p} = 0.5\)</span> is the set of points with <span class="arithmatex">\(\boldsymbol\theta^\top\mathbf{x} = 0\)</span>: a straight line in 2-D, a plane or hyperplane in higher dimensions. Logistic regression is a <strong>linear classifier</strong>. Probabilities change smoothly as you move away from the boundary.</p>
+<figure class="fig" id="fig-f10_boundary"><img src="figs/f10_boundary.svg" loading="lazy" decoding="async" alt="The 0.5 line (solid) is the decision boundary. The dotted lines show where the model is 10% and 90% sure."><figcaption><b>Figure 10.3</b> The 0.5 line (solid) is the decision boundary. The dotted lines show where the model is 10% and 90% sure.</figcaption></figure>
+
+<h2 id="c10-s3"><span class="secnum">10.3</span> Training: the log-loss cost</h2>
+<p>We want high probabilities for positive examples and low ones for negative examples. The cost for a single example is</p>
+<div class="arithmatex">\[c(\boldsymbol\theta) = \begin{cases}-\log(\hat{p}) &amp; \text{if } y=1\\ -\log(1-\hat{p}) &amp; \text{if } y=0.\end{cases}\]</div>
+<p>If a positive example gets <span class="arithmatex">\(\hat{p}\)</span> close to 1, the cost is near 0; if it gets <span class="arithmatex">\(\hat{p}\)</span> close to 0, the cost shoots towards infinity. Averaging over the training set gives the <strong>log loss</strong>, also called <strong>binary cross-entropy</strong>:</p>
+<div class="arithmatex">\[J(\boldsymbol\theta) = -\frac1m\sum_{i=1}^{m}\left[y^{(i)}\log\hat{p}^{(i)} + (1-y^{(i)})\log(1-\hat{p}^{(i)})\right].\]</div>
+<figure class="fig" id="fig-f10_cost"><img src="figs/f10_cost.svg" loading="lazy" decoding="async" alt="The two halves of the log loss. Confident wrong answers are punished extremely hard."><figcaption><b>Figure 10.4</b> The two halves of the log loss. Confident wrong answers are punished extremely hard.</figcaption></figure>
+
+<div class="admonition math">
+<p class="admonition-title">Log loss is maximum likelihood</p>
+<p>Model each label as a Bernoulli variable: <span class="arithmatex">\(P(y\mid\mathbf{x};\boldsymbol\theta) = \hat{p}^{\,y}(1-\hat{p})^{1-y}\)</span>, which equals <span class="arithmatex">\(\hat{p}\)</span> when <span class="arithmatex">\(y=1\)</span> and <span class="arithmatex">\(1-\hat{p}\)</span> when <span class="arithmatex">\(y=0\)</span>. The log-likelihood of the whole training set is</p>
+<div class="arithmatex">\[\ell(\boldsymbol\theta) = \sum_i\left[y^{(i)}\log\hat{p}^{(i)} + (1-y^{(i)})\log(1-\hat{p}^{(i)})\right],\]</div>
+<p>exactly the negative of the log loss (times m). Minimising log loss = maximising likelihood.</p>
+</div>
+<p>There is no closed-form solution, but the cost is <strong>convex</strong>, so gradient descent (or Newton's method) is guaranteed to find the global minimum. And the gradient is strikingly familiar:</p>
+<div class="arithmatex">\[\frac{\partial J}{\partial\theta_j} = \frac1m\sum_{i=1}^{m}\left(\sigma(\boldsymbol\theta^\top\mathbf{x}^{(i)}) - y^{(i)}\right)x_j^{(i)} .\]</div>
+<div class="admonition math">
+<p class="admonition-title">Deriving the gradient</p>
+<p>Use <span class="arithmatex">\(\sigma'(z) = \sigma(z)(1-\sigma(z))\)</span>. For one example, <span class="arithmatex">\(\frac{\partial}{\partial\theta_j}\left[-y\log\sigma(z)-(1-y)\log(1-\sigma(z))\right] = -y(1-\sigma(z))x_j + (1-y)\sigma(z)x_j = (\sigma(z)-y)\,x_j\)</span>. The messy sigmoid derivatives cancel completely.</p>
+</div>
+<p>This is the <em>same form</em> as the LMS rule for linear regression, (prediction − target) × feature, only with a different prediction function. CS229 points out this is no coincidence: both are Generalised Linear Models, as we'll see at the end of the chapter.</p>
+<p>CS229 fits logistic regression with <strong>Newton's method</strong>, where the Hessian is <span class="arithmatex">\(\mathbf{H} = \frac1m\mathbf{X}^\top\mathbf{S}\mathbf{X}\)</span> with <span class="arithmatex">\(\mathbf{S}\)</span> diagonal, <span class="arithmatex">\(S_{ii} = \hat{p}^{(i)}(1-\hat{p}^{(i)})\)</span>. It converges in a handful of iterations for moderately sized feature sets.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_iris</span>
+<span class="n">iris</span> <span class="o">=</span> <span class="n">load_iris</span><span class="p">(</span><span class="n">as_frame</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">iris</span><span class="o">.</span><span class="n">data</span><span class="p">[[</span><span class="s2">"petal width (cm)"</span><span class="p">]]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">iris</span><span class="o">.</span><span class="n">target</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>                  <span class="c1"># Iris virginica or not</span>
+<span class="n">log_reg</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">log_reg</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">([[</span><span class="mf">1.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.7</span><span class="p">]])</span>          <span class="c1"># [[0.69, 0.31], [0.45, 0.55]]</span>
+<span class="n">log_reg</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mf">1.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">1.7</span><span class="p">]])</span>                <span class="c1"># [False, True]</span>
+</code></pre></div>
+
+<h2 id="c10-s4"><span class="secnum">10.4</span> Regularisation and non-linear boundaries</h2>
+<p>scikit-learn's <code>LogisticRegression</code> applies an L2 penalty by default. Its strength is set by <strong>C, the inverse of α</strong>: <em>smaller C means stronger regularisation</em>. You can choose <code>penalty="l1"</code> (with the <code>liblinear</code> or <code>saga</code> solvers) for sparse models, or <code>"elasticnet"</code>.</p>
+<figure class="fig" id="fig-f10_regC"><img src="figs/f10_regC.svg" loading="lazy" decoding="async" alt="Logistic regression on degree-5 polynomial features with different C. Small C gives a simple, smooth boundary; large C bends around individual points."><figcaption><b>Figure 10.5</b> Logistic regression on degree-5 polynomial features with different C. Small C gives a simple, smooth boundary; large C bends around individual points.</figcaption></figure>
+
+<p>Like linear regression, logistic regression becomes far more flexible when you give it polynomial or other non-linear features. The boundary is still a hyperplane in the expanded feature space, but it curves in the original one.</p>
+<figure class="fig" id="fig-f10_nonlinear"><img src="figs/f10_nonlinear.svg" loading="lazy" decoding="async" alt="Two interleaved half-moons. A plain linear boundary can&#x27;t separate them; with polynomial features the boundary curves to follow the data."><figcaption><b>Figure 10.6</b> Two interleaved half-moons. A plain linear boundary can't separate them; with polynomial features the boundary curves to follow the data.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolynomialFeatures</span><span class="p">,</span> <span class="n">StandardScaler</span>
+<span class="n">clf</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">PolynomialFeatures</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">StandardScaler</span><span class="p">(),</span>
+                    <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">2000</span><span class="p">))</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Perfect separation</p>
+<p>If a feature (or combination) separates the training classes perfectly, unregularised logistic regression's weights grow without bound: the sigmoid keeps getting steeper to push probabilities to exactly 0 and 1. Regularisation (the default) prevents this. If you see enormous coefficients or convergence warnings, check for a leaky feature.</p>
+</div>
+<h2 id="c10-s5"><span class="secnum">10.5</span> More than two classes</h2>
+<h3>One-vs-rest and one-vs-one</h3>
+<p>Any binary classifier can be extended to <span class="arithmatex">\(K\)</span> classes:</p>
+<ul>
+<li><strong>One-vs-rest (OvR)</strong>, or one-vs-all: train <span class="arithmatex">\(K\)</span> binary classifiers, one per class ("class 3 vs everything else"), and pick the class whose classifier is most confident.</li>
+<li><strong>One-vs-one (OvO):</strong> train a classifier for every pair of classes, <span class="arithmatex">\(K(K-1)/2\)</span> in total, and let them vote. Each is trained on less data, which suits algorithms that scale badly with dataset size, such as SVMs.</li>
+</ul>
+<h3>Softmax regression (multinomial logistic regression)</h3>
+<p>Logistic regression generalises directly to multiple classes without combining binary models. For each class <span class="arithmatex">\(k\)</span> the model computes a score (logit) <span class="arithmatex">\(s_k(\mathbf{x}) = \boldsymbol\theta^{(k)\top}\mathbf{x}\)</span>, with a separate weight vector per class (stored as rows of a parameter matrix <span class="arithmatex">\(\boldsymbol\Theta\)</span>). It then turns the scores into probabilities with the <strong>softmax</strong> function:</p>
+<div class="arithmatex">\[\hat{p}_k = \operatorname{softmax}(\mathbf{s})_k = \frac{\exp(s_k)}{\sum_{j=1}^{K}\exp(s_j)} .\]</div>
+<p>Exponentiating makes every score positive and exaggerates differences; dividing by the sum makes them add up to 1. The prediction is the class with the highest probability (equivalently, the highest score).</p>
+<figure class="fig" id="fig-f10_softmax_bars"><img src="figs/f10_softmax_bars.svg" loading="lazy" decoding="async" alt="Softmax in three steps: raw scores, exponentials, normalised probabilities."><figcaption><b>Figure 10.7</b> Softmax in three steps: raw scores, exponentials, normalised probabilities.</figcaption></figure>
+
+<p>The cost function is the <strong>cross-entropy</strong>, which generalises the log loss:</p>
+<div class="arithmatex">\[J(\boldsymbol\Theta) = -\frac1m\sum_{i=1}^{m}\sum_{k=1}^{K}y_k^{(i)}\log\hat{p}_k^{(i)},\]</div>
+<p>where <span class="arithmatex">\(y_k^{(i)}\)</span> is 1 if instance <span class="arithmatex">\(i\)</span> belongs to class <span class="arithmatex">\(k\)</span> and 0 otherwise (one-hot labels). Only the log-probability of the true class counts. Its gradient for class <span class="arithmatex">\(k\)</span> is again (prediction − target) × feature: <span class="arithmatex">\(\nabla_{\boldsymbol\theta^{(k)}}J = \frac1m\sum_i(\hat{p}_k^{(i)}-y_k^{(i)})\mathbf{x}^{(i)}\)</span>.</p>
+<figure class="fig" id="fig-f10_softmax_regions"><img src="figs/f10_softmax_regions.svg" loading="lazy" decoding="async" alt="Softmax regression with three classes. Each pair of classes is separated by a straight line, and probability changes smoothly between regions."><figcaption><b>Figure 10.8</b> Softmax regression with three classes. Each pair of classes is separated by a straight line, and probability changes smoothly between regions.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">softmax_reg</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>       <span class="c1"># multinomial by default for &gt;2 classes</span>
+<span class="n">softmax_reg</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">iris</span><span class="o">.</span><span class="n">data</span><span class="p">[[</span><span class="s2">"petal length (cm)"</span><span class="p">,</span> <span class="s2">"petal width (cm)"</span><span class="p">]],</span> <span class="n">iris</span><span class="o">.</span><span class="n">target</span><span class="p">)</span>
+<span class="n">softmax_reg</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">([[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># [[0.  , 0.04, 0.96]]</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">You'll meet softmax again, everywhere</p>
+<p>The last layer of every neural-network classifier is a softmax regression on learned features. A language model choosing the next word is a softmax over 50,000–250,000 words. Attention weights in transformers are softmaxes over positions. And the training loss of all of them is the cross-entropy you just learned.</p>
+</div>
+<div class="admonition pitfall">
+<p class="admonition-title">Numerical stability</p>
+<p>Computing <span class="arithmatex">\(e^{1000}\)</span> overflows. Implementations subtract the largest score before exponentiating (<span class="arithmatex">\(\operatorname{softmax}(\mathbf{s}) = \operatorname{softmax}(\mathbf{s}-\max\mathbf{s})\)</span>, mathematically identical) and fuse softmax with the log in the loss (<code>log_softmax</code>, <code>CrossEntropyLoss</code> taking raw logits). Never apply softmax yourself and then pass probabilities to a loss that expects logits.</p>
+</div>
+<h2 id="c10-s6"><span class="secnum">10.6</span> The perceptron</h2>
+<p>CS229 introduces a historical cousin. The <strong>perceptron</strong> (Rosenblatt, 1957) uses a hard threshold instead of the sigmoid: <span class="arithmatex">\(h(\mathbf{x}) = 1\)</span> if <span class="arithmatex">\(\boldsymbol\theta^\top\mathbf{x}\ge0\)</span>, else 0 (or ±1). Its learning rule looks just like logistic regression's:</p>
+<div class="arithmatex">\[\boldsymbol\theta \leftarrow \boldsymbol\theta + \eta\left(y^{(i)} - h(\mathbf{x}^{(i)})\right)\mathbf{x}^{(i)},\]</div>
+<p>which only changes anything when an example is misclassified. If the classes are linearly separable, the perceptron is guaranteed to find a separating boundary in a finite number of mistakes. But it outputs no probabilities, it isn't derived from a likelihood, and on non-separable data it never settles. It is, however, the ancestor of the artificial neuron (Chapter 20).</p>
+<figure class="fig" id="fig-f10_perceptron"><img src="figs/f10_perceptron.svg" loading="lazy" decoding="async" alt="The perceptron learning separable data. Each mistake rotates the boundary until every point is on the right side."><figcaption><b>Figure 10.9</b> The perceptron learning separable data. Each mistake rotates the boundary until every point is on the right side.</figcaption></figure>
+
+<h2 id="c10-s7"><span class="secnum">10.7</span> Generalised Linear Models</h2>
+<p>Step back and look at what we have: linear regression (Gaussian noise, output = <span class="arithmatex">\(\boldsymbol\theta^\top\mathbf{x}\)</span>), logistic regression (Bernoulli labels, output = <span class="arithmatex">\(\sigma(\boldsymbol\theta^\top\mathbf{x})\)</span>), softmax regression (categorical labels, output = softmax). CS229 shows these are all members of one family, the <strong>Generalised Linear Models (GLMs)</strong>.</p>
+<h3>The exponential family</h3>
+<p>A distribution belongs to the <strong>exponential family</strong> if it can be written</p>
+<div class="arithmatex">\[p(y;\eta) = b(y)\exp\left(\eta^\top T(y) - a(\eta)\right),\]</div>
+<p>with natural parameter <span class="arithmatex">\(\eta\)</span>, sufficient statistic <span class="arithmatex">\(T(y)\)</span> (often just <span class="arithmatex">\(y\)</span>), and log-partition function <span class="arithmatex">\(a(\eta)\)</span> that makes it sum to 1. The Gaussian, Bernoulli, categorical, Poisson, exponential, gamma, beta and Dirichlet distributions all fit this form. For the Bernoulli, rewriting <span class="arithmatex">\(\phi^y(1-\phi)^{1-y}\)</span> gives <span class="arithmatex">\(\eta = \log\frac{\phi}{1-\phi}\)</span>, so <span class="arithmatex">\(\phi = \frac{1}{1+e^{-\eta}}\)</span>: the sigmoid falls out of the maths, it wasn't an arbitrary choice.</p>
+<h3>Three assumptions make a GLM</h3>
+<ol>
+<li><span class="arithmatex">\(y\mid\mathbf{x};\boldsymbol\theta\)</span> follows an exponential-family distribution with natural parameter <span class="arithmatex">\(\eta\)</span>.</li>
+<li>We want to predict <span class="arithmatex">\(\mathbb{E}[T(y)\mid\mathbf{x}]\)</span> (usually the mean).</li>
+<li>The natural parameter is linear in the inputs: <span class="arithmatex">\(\eta = \boldsymbol\theta^\top\mathbf{x}\)</span>.</li>
+</ol>
+<p>The function mapping <span class="arithmatex">\(\eta\)</span> to the mean, <span class="arithmatex">\(g(\eta) = \mathbb{E}[y;\eta]\)</span>, is the <strong>canonical response function</strong> (its inverse is the <strong>link function</strong>).</p>
+<figure class="fig" id="fig-f10_glm"><img src="figs/f10_glm.svg" loading="lazy" decoding="async" alt="The GLM recipe and its most common members."><figcaption><b>Figure 10.10</b> The GLM recipe and its most common members.</figcaption></figure>
+
+<p>Every GLM has the same beautiful properties: the log-likelihood is concave (so training finds the global optimum), and the gradient update is always <span class="arithmatex">\(\boldsymbol\theta \leftarrow \boldsymbol\theta + \eta\,(y - h_{\boldsymbol\theta}(\mathbf{x}))\,\mathbf{x}\)</span>. Pick the distribution that matches your target and the model designs itself:</p>
+<ul>
+<li>Counts (website visits per hour, insurance claims, accidents): <strong>Poisson regression</strong>, <span class="arithmatex">\(\mathbb{E}[y] = e^{\boldsymbol\theta^\top\mathbf{x}}\)</span>, always positive.</li>
+<li>Positive, right-skewed amounts (claim sizes, durations): <strong>Gamma regression</strong> with a log link.</li>
+<li>Zero-inflated mixtures of the two (total claims): <strong>Tweedie</strong> regression.</li>
+</ul>
+<figure class="fig" id="fig-f10_poisson"><img src="figs/f10_poisson.svg" loading="lazy" decoding="async" alt="Accident counts against traffic. Linear regression predicts negative counts at the left; Poisson regression&#x27;s exponential mean stays positive and curves with the data."><figcaption><b>Figure 10.11</b> Accident counts against traffic. Linear regression predicts negative counts at the left; Poisson regression's exponential mean stays positive and curves with the data.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">PoissonRegressor</span><span class="p">,</span> <span class="n">GammaRegressor</span><span class="p">,</span> <span class="n">TweedieRegressor</span>
+<span class="n">PoissonRegressor</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition fun">
+<p class="admonition-title">The most honest classifier</p>
+<p>Ask logistic regression whether your startup will succeed and it won't say "yes" or "no". It'll say "0.31". Then it'll show you the coefficient for "has a working product" and quietly let you draw your own conclusions.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>Logistic regression models <span class="arithmatex">\(P(y=1\mid\mathbf{x}) = \sigma(\boldsymbol\theta^\top\mathbf{x})\)</span>; the decision boundary <span class="arithmatex">\(\boldsymbol\theta^\top\mathbf{x}=0\)</span> is linear; weights change the <strong>log-odds</strong>.</li>
+<li>Train by minimising <strong>log loss / binary cross-entropy</strong> = maximum Bernoulli likelihood; convex; gradient = (p̂ − y)·x.</li>
+<li>Regularised by default; <strong>C = 1/α</strong>; add polynomial features for curved boundaries.</li>
+<li>Multiclass: <strong>OvR, OvO</strong>, or <strong>softmax regression</strong> with <strong>cross-entropy</strong> loss.</li>
+<li>The <strong>perceptron</strong> uses a hard threshold and only updates on mistakes.</li>
+<li><strong>GLMs</strong> unify linear, logistic, softmax, Poisson and gamma regression via the <strong>exponential family</strong> and a linear natural parameter.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>If <span class="arithmatex">\(\boldsymbol\theta^\top\mathbf{x} = 0\)</span>, what probability does logistic regression output? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 0.5.</span></li>
+<li>A coefficient of 1.1 for a binary feature means what for the odds? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the odds are multiplied by e^1.1 ≈ 3.</span></li>
+<li>You decrease C from 1 to 0.01. What happens to the model? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: stronger regularisation; smaller weights, simpler boundary, possibly underfitting.</span></li>
+<li>Why does softmax use exponentials? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: to make all scores positive and differentiable while preserving their order, so they can be normalised into probabilities.</span></li>
+<li>Which GLM would you use for the number of customer calls per hour? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: Poisson regression.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Why is it called logistic </em>regression<em> if it's a classifier?"</em> It regresses the log-odds (a continuous quantity) on the features.</li>
+<li><em>"Derive the gradient of the log loss."</em> Show the σ' cancellation.</li>
+<li><em>"Why not use MSE for logistic regression?"</em> With the sigmoid, MSE is non-convex (many local minima) and gives tiny gradients for confident mistakes; log loss is convex and matches the Bernoulli likelihood.</li>
+<li><em>"Softmax vs multiple sigmoids?"</em> Softmax for mutually exclusive classes; independent sigmoids for multi-label problems where several can be true.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 4 (logistic regression, estimating probabilities, training and cost function, decision boundaries, softmax regression); Stanford CS229 Lectures 3–4 (logistic regression, Newton's method, the perceptron, exponential family and GLMs, softmax regression); and CampusX <em>100 Days of ML</em>, Days 59–63 (logistic regression: perceptron trick, sigmoid, loss function, gradient descent, softmax regression, polynomial features and hyperparameters).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-09.html"><small>← Previous</small><b>Chapter 9: Polynomial Regression, Bias–Variance and Regularisation</b></a><a class="nx" href="ch-11.html"><small>Next →</small><b>Chapter 11: Evaluating and Tuning Models</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

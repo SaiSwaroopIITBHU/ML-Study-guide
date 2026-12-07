@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 14: Support Vector Machines · ML Field Guide</title>
+<meta name="description" content="Chapter 14 of the ML Field Guide: Support Vector Machines. The widest street, and the kernel trick that bends it">
+<meta property="og:title" content="Chapter 14: Support Vector Machines · ML Field Guide"><meta property="og:description" content="Chapter 14 of the ML Field Guide: Support Vector Machines. The widest street, and the kernel trick that bends it"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#F72585" data-id="ch-14" data-title="Chapter 14: Support Vector Machines">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>14</b></div>
+<div class="opmain"><h1>Support Vector Machines</h1><p class="opsub">The widest street, and the kernel trick that bends it</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#F72585" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#F72585" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Most classifiers are happy with any line that separates the data. SVMs want the line that keeps everyone as far away as possible. Very introverted. Very effective."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain large-margin classification and the role of support vectors</li><li>Control the hard/soft margin trade-off with C and connect it to the hinge loss</li><li>Write the SVM optimisation problem, its Lagrangian dual and the KKT conditions</li><li>Use the kernel trick with polynomial and RBF kernels and tune γ and C</li><li>Fit SVM regression with an ε-insensitive tube</li><li>Know when SVMs are a good choice and how they scale</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c14-s1">14.1 The widest street</a><a href="#c14-s2">14.2 Hard margin and soft margin</a><a href="#c14-s3">14.3 The maths of the margin</a><a href="#c14-s4">14.4 The dual problem</a><a href="#c14-s5">14.5 Non-linear SVMs and the kernel trick</a><a href="#c14-s6">14.6 SVM regression</a><a href="#c14-s7">14.7 Practical considerations</a></nav>
+<div class="prose"><h2 id="c14-s1"><span class="secnum">14.1</span> The widest street</h2>
+<p>Imagine two classes that a straight line can separate. Infinitely many lines do the job. Some pass so close to the training points that a tiny shift in new data would put points on the wrong side. A <strong>Support Vector Machine (SVM)</strong> chooses the line that stays as far as possible from the nearest points of each class: it fits the <strong>widest possible street</strong> between the classes. This is <strong>large-margin classification</strong>.</p>
+<figure class="fig" id="fig-f14_many_lines"><img src="figs/f14_many_lines.svg" loading="lazy" decoding="async" alt="Left: several lines separate the training data, but some hug the points. Right: the SVM&#x27;s boundary (solid) sits in the middle of the widest street (dashed edges)."><figcaption><b>Figure 14.1</b> Left: several lines separate the training data, but some hug the points. Right: the SVM's boundary (solid) sits in the middle of the widest street (dashed edges).</figcaption></figure>
+
+<p>Notice something remarkable: adding more training points <em>off the street</em> doesn't change the boundary at all. The boundary is fully determined by the few instances on the edges of the street. These are the <strong>support vectors</strong>, hence the name.</p>
+<figure class="fig" id="fig-f14_street"><img src="figs/f14_street.svg" loading="lazy" decoding="async" alt="The decision boundary and the margins. Support vectors (circled) touch the edges of the street."><figcaption><b>Figure 14.2</b> The decision boundary and the margins. Support vectors (circled) touch the edges of the street.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">SVMs are very sensitive to feature scales</p>
+<p>The street's width is measured in the units of the features. If one feature spans 0–80 and another 0–5, the widest street is squeezed along the large-scale axis. Always standardise before using an SVM.</p>
+</div>
+<figure class="fig" id="fig-f14_scaling"><img src="figs/f14_scaling.svg" loading="lazy" decoding="async" alt="The same data before and after scaling. Unscaled, the margin is nearly irrelevant along one axis."><figcaption><b>Figure 14.3</b> The same data before and after scaling. Unscaled, the margin is nearly irrelevant along one axis.</figcaption></figure>
+
+<h2 id="c14-s2"><span class="secnum">14.2</span> Hard margin and soft margin</h2>
+<p><strong>Hard-margin</strong> classification insists that every instance is off the street and on the right side. It only works if the data is linearly separable, and it is very sensitive to outliers: one stray point can force a narrow, awkward street or make the problem impossible.</p>
+<p><strong>Soft-margin</strong> classification balances two goals: keep the street as wide as possible, and limit <strong>margin violations</strong> (instances inside the street or on the wrong side). The hyperparameter <strong>C</strong> sets the balance:</p>
+<ul>
+<li><strong>Small C:</strong> wide street, many violations tolerated. Stronger regularisation; less overfitting.</li>
+<li><strong>Large C:</strong> narrow street, few violations. Fits training data closely; may overfit.</li>
+</ul>
+<figure class="fig" id="fig-f14_soft_margin"><img src="figs/f14_soft_margin.svg" loading="lazy" decoding="async" alt="Low C gives a wide margin with violations; high C narrows the margin to avoid them."><figcaption><b>Figure 14.4</b> Low C gives a wide margin with violations; high C narrows the margin to avoid them.</figcaption></figure>
+
+<p>If your SVM overfits, reduce C.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearSVC</span><span class="p">,</span> <span class="n">SVC</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
+
+<span class="n">svm_clf</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">LinearSVC</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">))</span>
+<span class="n">svm_clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">svm_clf</span><span class="o">.</span><span class="n">decision_function</span><span class="p">(</span><span class="n">X_new</span><span class="p">)</span>    <span class="c1"># signed score; &gt; 0 means positive class</span>
+</code></pre></div>
+
+<p>Unlike logistic regression, SVMs output a score, not a probability. <code>SVC(probability=True)</code> fits an extra calibration model with cross-validation (slower) if you need probabilities.</p>
+<h2 id="c14-s3"><span class="secnum">14.3</span> The maths of the margin</h2>
+<p>Use labels <span class="arithmatex">\(t^{(i)}\in\{-1,+1\}\)</span> and a linear decision function <span class="arithmatex">\(s(\mathbf{x}) = \mathbf{w}^\top\mathbf{x}+b\)</span>. Predict <span class="arithmatex">\(+1\)</span> when <span class="arithmatex">\(s(\mathbf{x})\ge0\)</span>.</p>
+<h3>Functional and geometric margins</h3>
+<p>CS229 defines the <strong>functional margin</strong> of example <span class="arithmatex">\(i\)</span> as <span class="arithmatex">\(\hat\gamma^{(i)} = t^{(i)}(\mathbf{w}^\top\mathbf{x}^{(i)}+b)\)</span>: positive if classified correctly, larger if more confidently so. But it can be inflated for free by scaling <span class="arithmatex">\(\mathbf{w}\)</span> and <span class="arithmatex">\(b\)</span> by 1,000, which changes nothing about the boundary. The <strong>geometric margin</strong> fixes this by normalising: <span class="arithmatex">\(\gamma^{(i)} = \hat\gamma^{(i)}/\|\mathbf{w}\|\)</span>, the actual Euclidean distance from the point to the boundary.</p>
+<p>Because rescaling is free, we can choose the scale so that the closest points have functional margin exactly 1. Their distance to the boundary is then <span class="arithmatex">\(1/\|\mathbf{w}\|\)</span>, and the street's full width is <span class="arithmatex">\(2/\|\mathbf{w}\|\)</span>. <strong>Maximising the margin = minimising <span class="arithmatex">\(\|\mathbf{w}\|\)</span>.</strong></p>
+<h3>The optimisation problems</h3>
+<p>Hard margin:</p>
+<div class="arithmatex">\[\min_{\mathbf{w},b}\;\tfrac12\mathbf{w}^\top\mathbf{w}\quad\text{subject to}\quad t^{(i)}(\mathbf{w}^\top\mathbf{x}^{(i)}+b)\ge1\;\;\forall i.\]</div>
+<p>(We minimise <span class="arithmatex">\(\frac12\|\mathbf{w}\|^2\)</span> rather than <span class="arithmatex">\(\|\mathbf{w}\|\)</span> because it has a nice derivative and the same minimiser.) Soft margin adds a <strong>slack variable</strong> <span class="arithmatex">\(\zeta^{(i)}\ge0\)</span> per instance measuring how much it violates the margin:</p>
+<div class="arithmatex">\[\min_{\mathbf{w},b,\boldsymbol\zeta}\;\tfrac12\mathbf{w}^\top\mathbf{w} + C\sum_{i=1}^m\zeta^{(i)}\quad\text{s.t.}\quad t^{(i)}(\mathbf{w}^\top\mathbf{x}^{(i)}+b)\ge1-\zeta^{(i)},\;\;\zeta^{(i)}\ge0.\]</div>
+<p>Both are <strong>quadratic programs</strong> (convex quadratic objective, linear constraints), for which efficient solvers exist.</p>
+<h3>The hinge loss view</h3>
+<p>The soft-margin problem can be rewritten without constraints:</p>
+<div class="arithmatex">\[\min_{\mathbf{w},b}\;\tfrac12\|\mathbf{w}\|^2 + C\sum_i\max\!\left(0,\;1-t^{(i)}(\mathbf{w}^\top\mathbf{x}^{(i)}+b)\right).\]</div>
+<p>The term <span class="arithmatex">\(\max(0, 1-t\,s)\)</span> is the <strong>hinge loss</strong>: zero for instances safely beyond the margin, increasing linearly as they intrude. So a linear SVM is "hinge loss + L2 regularisation", while logistic regression is "log loss + L2 regularisation". The hinge loss is exactly zero for well-classified points, which is why only support vectors matter. It isn't differentiable at <span class="arithmatex">\(t\,s=1\)</span>, but subgradients work, so you can train linear SVMs with SGD (<code>SGDClassifier(loss="hinge")</code>), useful for huge datasets and online learning.</p>
+<figure class="fig" id="fig-f14_losses"><img src="figs/f14_losses.svg" loading="lazy" decoding="async" alt="Hinge loss, log loss, and the 0–1 loss they both approximate. Hinge becomes exactly zero once the margin is reached."><figcaption><b>Figure 14.5</b> Hinge loss, log loss, and the 0–1 loss they both approximate. Hinge becomes exactly zero once the margin is reached.</figcaption></figure>
+
+<h2 id="c14-s4"><span class="secnum">14.4</span> The dual problem</h2>
+<p>Constrained optimisation problems have a twin, the <strong>dual</strong>, obtained with Lagrange multipliers. For the SVM, introduce <span class="arithmatex">\(\alpha^{(i)}\ge0\)</span> for each constraint and form the <strong>Lagrangian</strong>:</p>
+<div class="arithmatex">\[\mathcal{L}(\mathbf{w},b,\boldsymbol\alpha) = \tfrac12\mathbf{w}^\top\mathbf{w} - \sum_i\alpha^{(i)}\left[t^{(i)}(\mathbf{w}^\top\mathbf{x}^{(i)}+b)-1\right].\]</div>
+<p>Setting its derivatives with respect to <span class="arithmatex">\(\mathbf{w}\)</span> and <span class="arithmatex">\(b\)</span> to zero gives <span class="arithmatex">\(\mathbf{w} = \sum_i\alpha^{(i)}t^{(i)}\mathbf{x}^{(i)}\)</span> and <span class="arithmatex">\(\sum_i\alpha^{(i)}t^{(i)} = 0\)</span>. Substituting back yields the <strong>dual problem</strong>:</p>
+<div class="arithmatex">\[\max_{\boldsymbol\alpha}\;\sum_i\alpha^{(i)} - \tfrac12\sum_i\sum_j\alpha^{(i)}\alpha^{(j)}t^{(i)}t^{(j)}\,\mathbf{x}^{(i)\top}\mathbf{x}^{(j)}\quad\text{s.t.}\quad\alpha^{(i)}\ge0\;(\le C\text{ for soft margin}),\;\;\sum_i\alpha^{(i)}t^{(i)}=0.\]</div>
+<p>For SVMs, the conditions for primal and dual to share the same solution (the <strong>KKT conditions</strong>) hold. One of them, <em>complementary slackness</em>, says <span class="arithmatex">\(\alpha^{(i)}\left[t^{(i)}s(\mathbf{x}^{(i)})-1\right] = 0\)</span>: either a point sits exactly on the margin, or its <span class="arithmatex">\(\alpha^{(i)}\)</span> is zero. So <strong>only support vectors have <span class="arithmatex">\(\alpha^{(i)}&gt;0\)</span></strong>, and predictions need only them:</p>
+<div class="arithmatex">\[s(\mathbf{x}) = \sum_{i\in\text{SV}}\alpha^{(i)}t^{(i)}\,\mathbf{x}^{(i)\top}\mathbf{x} + b.\]</div>
+<figure class="fig" id="fig-f14_dual_alphas"><img src="figs/f14_dual_alphas.svg" loading="lazy" decoding="async" alt="In the dual, each support vector carries a weight α; all other training points have α = 0 and could be deleted without changing the model."><figcaption><b>Figure 14.6</b> In the dual, each support vector carries a weight α; all other training points have α = 0 and could be deleted without changing the model.</figcaption></figure>
+
+<p>Two reasons to care about the dual. It can be faster when there are more features than instances. And, crucially, <strong>the data only appears through dot products <span class="arithmatex">\(\mathbf{x}^{(i)\top}\mathbf{x}^{(j)}\)</span></strong>, which opens the door to the kernel trick. The <strong>SMO</strong> (sequential minimal optimisation) algorithm, covered in CS229, solves the dual by repeatedly optimising two <span class="arithmatex">\(\alpha\)</span>'s at a time analytically; it is what <code>libsvm</code> (behind scikit-learn's <code>SVC</code>) is built on.</p>
+<h2 id="c14-s5"><span class="secnum">14.5</span> Non-linear SVMs and the kernel trick</h2>
+<h3>Adding features</h3>
+<p>As with linear and logistic regression, you can make an SVM non-linear by adding features. Circles of one class inside a ring of the other can't be split by a line, but add <span class="arithmatex">\(x_1^2+x_2^2\)</span> as a third feature and a flat plane separates them.</p>
+<figure class="fig" id="fig-f14_lift3d"><img src="figs/f14_lift3d.svg" loading="lazy" decoding="async" alt="Lifting 2-D data into 3-D with a squared-radius feature makes it linearly separable."><figcaption><b>Figure 14.7</b> Lifting 2-D data into 3-D with a squared-radius feature makes it linearly separable.</figcaption></figure>
+
+<p>The problem: polynomial features of high degree explode in number. Degree 10 on 100 features is far too many to compute.</p>
+<h3>The kernel trick</h3>
+<p>Suppose we map each input with some <span class="arithmatex">\(\varphi(\mathbf{x})\)</span> into a high-dimensional space. In the dual, we would need only dot products <span class="arithmatex">\(\varphi(\mathbf{x}^{(i)})^\top\varphi(\mathbf{x}^{(j)})\)</span>. For certain mappings, this dot product can be computed <strong>directly from the original vectors, without ever computing φ</strong>. A function that does this is a <strong>kernel</strong>: <span class="arithmatex">\(K(\mathbf{a},\mathbf{b}) = \varphi(\mathbf{a})^\top\varphi(\mathbf{b})\)</span>.</p>
+<div class="admonition example">
+<p class="admonition-title">A kernel you can verify by hand</p>
+<p>For 2-D vectors, let <span class="arithmatex">\(\varphi(\mathbf{x}) = [x_1^2,\;\sqrt2\,x_1x_2,\;x_2^2]\)</span>. Then</p>
+<div class="arithmatex">\[\varphi(\mathbf{a})^\top\varphi(\mathbf{b}) = a_1^2b_1^2 + 2a_1b_1a_2b_2 + a_2^2b_2^2 = (a_1b_1+a_2b_2)^2 = (\mathbf{a}^\top\mathbf{b})^2.\]</div>
+<p>So the second-degree polynomial kernel <span class="arithmatex">\(K(\mathbf{a},\mathbf{b}) = (\mathbf{a}^\top\mathbf{b})^2\)</span> gives the dot product in the 3-D feature space using only a 2-D dot product and a square. For degree <span class="arithmatex">\(d\)</span> in <span class="arithmatex">\(n\)</span> dimensions the feature space has <span class="arithmatex">\(O(n^d)\)</span> dimensions, but the kernel still costs <span class="arithmatex">\(O(n)\)</span>.</p>
+</div>
+<figure class="fig" id="fig-f14_kernel_trick"><img src="figs/f14_kernel_trick.svg" loading="lazy" decoding="async" alt="The kernel trick: instead of mapping to a huge space and taking dot products there, compute the same number directly."><figcaption><b>Figure 14.8</b> The kernel trick: instead of mapping to a huge space and taking dot products there, compute the same number directly.</figcaption></figure>
+
+<p>Replace every <span class="arithmatex">\(\mathbf{x}^{(i)\top}\mathbf{x}^{(j)}\)</span> in the dual (and in the prediction formula) with <span class="arithmatex">\(K(\mathbf{x}^{(i)},\mathbf{x}^{(j)})\)</span> and you have trained a linear SVM in a space you never visited.</p>
+<table>
+<thead>
+<tr>
+<th>Kernel</th>
+<th><span class="arithmatex">\(K(\mathbf{a},\mathbf{b})\)</span></th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear</td>
+<td><span class="arithmatex">\(\mathbf{a}^\top\mathbf{b}\)</span></td>
+<td>try first, especially with many features (text)</td>
+</tr>
+<tr>
+<td>Polynomial</td>
+<td><span class="arithmatex">\((\gamma\,\mathbf{a}^\top\mathbf{b}+r)^d\)</span></td>
+<td>degree d; coef0 r weighs high vs low-degree terms</td>
+</tr>
+<tr>
+<td>Gaussian RBF</td>
+<td><span class="arithmatex">\(\exp(-\gamma\,\lVert\mathbf{a}-\mathbf{b}\rVert^2)\)</span></td>
+<td>the usual default for non-linear problems</td>
+</tr>
+<tr>
+<td>Sigmoid</td>
+<td><span class="arithmatex">\(\tanh(\gamma\,\mathbf{a}^\top\mathbf{b}+r)\)</span></td>
+<td>rarely used</td>
+</tr>
+<tr>
+<td>String / graph kernels</td>
+<td>similarity of sequences or structures</td>
+<td>DNA, text, molecules</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mercer's theorem</strong> says that any function that is symmetric and produces positive semi-definite matrices on any set of points is a valid kernel: some φ exists, even if we can't write it down. The Gaussian RBF kernel's φ is <strong>infinite-dimensional</strong>.</p>
+<h3>The Gaussian RBF kernel and its hyperparameters</h3>
+<p>The RBF kernel is a similarity function: 1 for identical points, decaying to 0 with distance. You can picture the RBF SVM as placing a bump at every support vector and adding them up with weights <span class="arithmatex">\(\alpha^{(i)}t^{(i)}\)</span>.</p>
+<figure class="fig" id="fig-f14_rbf_feature"><img src="figs/f14_rbf_feature.svg" loading="lazy" decoding="async" alt="The idea behind RBF: measure similarity to landmarks. One-dimensional data that wasn&#x27;t linearly separable becomes separable in the space of similarities."><figcaption><b>Figure 14.9</b> The idea behind RBF: measure similarity to landmarks. One-dimensional data that wasn't linearly separable becomes separable in the space of similarities.</figcaption></figure>
+
+<p>Two hyperparameters control it:</p>
+<ul>
+<li><strong>γ (gamma):</strong> how far each point's influence reaches. Large γ means narrow bumps, an irregular boundary that wiggles around individual points (overfitting risk). Small γ means wide bumps and a smooth boundary.</li>
+<li><strong>C:</strong> as before, the tolerance for margin violations.</li>
+</ul>
+<figure class="fig" id="fig-f14_rbf_grid"><img src="figs/f14_rbf_grid.svg" loading="lazy" decoding="async" alt="RBF SVMs on half-moons for combinations of γ and C. Small values regularise; large values follow the training points closely."><figcaption><b>Figure 14.10</b> RBF SVMs on half-moons for combinations of γ and C. Small values regularise; large values follow the training points closely.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">rbf_svm</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">SVC</span><span class="p">(</span><span class="n">kernel</span><span class="o">=</span><span class="s2">"rbf"</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="mf">0.001</span><span class="p">))</span>
+<span class="n">poly_svm</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">SVC</span><span class="p">(</span><span class="n">kernel</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">,</span> <span class="n">degree</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">coef0</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="mi">5</span><span class="p">))</span>
+<span class="c1"># typical search space</span>
+<span class="n">param_dist</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"svc__C"</span><span class="p">:</span> <span class="n">loguniform</span><span class="p">(</span><span class="mf">1e-2</span><span class="p">,</span> <span class="mf">1e3</span><span class="p">),</span> <span class="s2">"svc__gamma"</span><span class="p">:</span> <span class="n">loguniform</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">,</span> <span class="mf">1e1</span><span class="p">)}</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">Which kernel?</p>
+<p>Always try the linear kernel first (<code>LinearSVC</code> is much faster). If the training set isn't too large, try RBF next, tuning γ and C together on a log scale. Use specialised kernels when your data has structure (strings, graphs).</p>
+</div>
+<h2 id="c14-s6"><span class="secnum">14.6</span> SVM regression</h2>
+<p>SVMs can also do regression by reversing the objective: instead of keeping instances <em>off</em> the street, <strong>fit as many instances as possible <em>on</em> the street</strong> while limiting the ones outside. The street's width is set by <strong>ε</strong>. Errors smaller than ε cost nothing (the <em>ε-insensitive loss</em>); only points outside the tube become support vectors.</p>
+<figure class="fig" id="fig-f14_svr"><img src="figs/f14_svr.svg" loading="lazy" decoding="async" alt="Linear SVR with two values of ε. A wider tube ignores more small errors and uses fewer support vectors."><figcaption><b>Figure 14.11</b> Linear SVR with two values of ε. A wider tube ignores more small errors and uses fewer support vectors.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.svm</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearSVR</span><span class="p">,</span> <span class="n">SVR</span>
+<span class="n">svr</span> <span class="o">=</span> <span class="n">make_pipeline</span><span class="p">(</span><span class="n">StandardScaler</span><span class="p">(),</span> <span class="n">SVR</span><span class="p">(</span><span class="n">kernel</span><span class="o">=</span><span class="s2">"rbf"</span><span class="p">,</span> <span class="n">C</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">epsilon</span><span class="o">=</span><span class="mf">0.1</span><span class="p">))</span>
+</code></pre></div>
+
+<h2 id="c14-s7"><span class="secnum">14.7</span> Practical considerations</h2>
+<ul>
+<li><strong>Complexity.</strong> <code>LinearSVC</code> (liblinear) scales roughly linearly with instances and features, fine for millions of sparse text features. Kernel <code>SVC</code> (libsvm) is between <span class="arithmatex">\(O(m^2)\)</span> and <span class="arithmatex">\(O(m^3)\)</span> in the number of instances: excellent for small to medium datasets (up to tens of thousands of rows), impractical for millions.</li>
+<li><strong>Multiclass:</strong> <code>SVC</code> uses one-vs-one internally; <code>LinearSVC</code> uses one-vs-rest.</li>
+<li><strong>Outputs:</strong> decision scores; add calibration for probabilities.</li>
+<li><strong>Novelty detection:</strong> <code>OneClassSVM</code> learns a boundary around "normal" data (Chapter 18).</li>
+<li><strong>Where SVMs shine:</strong> small-to-medium datasets with many features and clear margins (text classification, bioinformatics), and whenever a strong, well-understood baseline is needed. On large tabular datasets, gradient boosting usually wins; on images, text and audio at scale, neural networks do.</li>
+</ul>
+<div class="admonition fun">
+<p class="admonition-title">SVMs at a school dance</p>
+<p>The two groups stand on opposite sides of the hall. The SVM chaperone draws a line exactly halfway between the shyest kid on each side, and doesn't care at all about the kids pressed against the walls. If one bold kid wanders into the middle, a soft-margin chaperone sighs and allows it; a hard-margin chaperone cancels the dance.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>SVMs find the <strong>maximum-margin</strong> boundary; it depends only on the <strong>support vectors</strong>. Scale your features.</li>
+<li><strong>Soft margin</strong> with <strong>C</strong> trades margin width against violations: small C = more regularisation.</li>
+<li>Linear SVM = <strong>hinge loss</strong> + L2 regularisation; maximising margin = minimising ‖w‖.</li>
+<li>The <strong>dual</strong> expresses everything via dot products; only support vectors have α &gt; 0 (KKT complementary slackness); SMO solves it.</li>
+<li>The <strong>kernel trick</strong> replaces dot products with <span class="arithmatex">\(K(\mathbf{a},\mathbf{b})\)</span>: polynomial, <strong>RBF</strong> (tune γ and C), etc. Valid kernels satisfy Mercer's condition.</li>
+<li><strong>SVR</strong> fits an ε-tube around the data.</li>
+<li>Kernel SVMs scale poorly beyond tens of thousands of instances; <code>LinearSVC</code>/SGD scale well.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>What is a support vector? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a training instance on (or violating) the margin; only these determine the boundary.</span></li>
+<li>Your RBF SVM overfits. Which way should you move γ and C? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: decrease both.</span></li>
+<li>Why does the dual formulation enable the kernel trick? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the data appears only through dot products, which a kernel can replace.</span></li>
+<li>Can an SVM output probabilities? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: not directly; it outputs scores, which can be calibrated (probability=True / CalibratedClassifierCV).</span></li>
+<li>You have 5 million rows and 100 features. Kernel SVM? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: no, training is roughly quadratic or worse in m; use LinearSVC/SGD, gradient boosting or a neural network.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain the kernel trick."</em> Implicit high-dimensional mapping; compute inner products directly; the polynomial example.</li>
+<li><em>"What do C and gamma do in an RBF SVM?"</em> C: penalty for violations; γ: reach of each point; both large → overfit.</li>
+<li><em>"SVM vs logistic regression?"</em> Hinge vs log loss; margin vs probability; SVM ignores well-classified points; logistic gives calibrated probabilities.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 5 (linear and non-linear SVM classification, soft margin, polynomial and RBF kernels, similarity features, SVM regression, the training objective, quadratic programming, the dual problem, kernelised SVMs, online SVMs and hinge loss); Stanford CS229 Lectures 6–7 (functional and geometric margins, optimal margin classifier, Lagrange duality and KKT, kernels, Mercer's theorem, soft margin, SMO); and CampusX's SVM videos (hard/soft margin, kernel trick intuition).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-13.html"><small>← Previous</small><b>Chapter 13: k-Nearest Neighbours</b></a><a class="nx" href="ch-15.html"><small>Next →</small><b>Chapter 15: Decision Trees</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

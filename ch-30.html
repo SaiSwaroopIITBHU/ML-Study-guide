@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 30: Fine-Tuning Language Models · ML Field Guide</title>
+<meta name="description" content="Chapter 30 of the ML Field Guide: Fine-Tuning Language Models. Embeddings, classifiers, instruction tuning, LoRA and preference alignment">
+<meta property="og:title" content="Chapter 30: Fine-Tuning Language Models · ML Field Guide"><meta property="og:description" content="Chapter 30 of the ML Field Guide: Fine-Tuning Language Models. Embeddings, classifiers, instruction tuning, LoRA and preference alignment"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FF6B6B" data-id="ch-30" data-title="Chapter 30: Fine-Tuning Language Models">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>30</b></div>
+<div class="opmain"><h1>Fine-Tuning Language Models</h1><p class="opsub">Embeddings, classifiers, instruction tuning, LoRA and preference alignment</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Pretraining gives a model general knowledge. Fine-tuning teaches it your job. Preference tuning teaches it manners. Some of my colleagues skipped step three."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Train and fine-tune embedding models with contrastive learning, SBERT and the right loss (softmax, cosine, multiple-negatives ranking)</li><li>Use augmented SBERT and TSDAE when labels are scarce</li><li>Fine-tune BERT for classification (full vs frozen layers), few-shot with SetFit, continued pretraining with MLM, and NER</li><li>Fine-tune generative models with SFT, adapters, LoRA and QLoRA (quantisation)</li><li>Evaluate generative models with metrics, benchmarks, leaderboards, LLM judges and human evaluation</li><li>Align models with reward models, RLHF (PPO) and DPO</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c30-s1">30.1 When to fine-tune</a><a href="#c30-s2">30.2 Creating and fine-tuning embedding models</a><a href="#c30-s3">30.3 Fine-tuning representation models for classification</a><a href="#c30-s4">30.4 Fine-tuning generative models</a><a href="#c30-s5">30.5 Evaluating generative models</a><a href="#c30-s6">30.6 Preference tuning and alignment</a></nav>
+<div class="prose"><h2 id="c30-s1"><span class="secnum">30.1</span> When to fine-tune</h2>
+<p>Prompting (Chapter 28) and retrieval (Chapter 29) solve many problems without touching a model's weights. Fine-tuning becomes worthwhile when:</p>
+<ul>
+<li>you need <strong>higher accuracy</strong> on a specific task and have labelled data;</li>
+<li>you need a particular <strong>format, style or behaviour</strong> consistently (and don't want a huge prompt every time);</li>
+<li>you want a <strong>smaller, cheaper, faster</strong> model to match a large one on your task;</li>
+<li>your domain has <strong>specialised language</strong> that general models handle poorly.</li>
+</ul>
+<p>This chapter follows Part III of Alammar and Grootendorst: embedding models, representation models for classification, and generative models.</p>
+<h2 id="c30-s2"><span class="secnum">30.2</span> Creating and fine-tuning embedding models</h2>
+<h3>Contrastive learning</h3>
+<p>How do you train a model to put similar texts close together? Show it pairs: <strong>positive</strong> pairs (similar meaning) should get similar embeddings, <strong>negative</strong> pairs dissimilar ones. This is <strong>contrastive learning</strong>; it's how word2vec worked (Chapter 26) and how CLIP connects images and text (Chapter 31). The model learns <em>what makes things similar</em> by contrasting them with what doesn't.</p>
+<figure class="fig" id="fig-f30_contrastive"><img src="figs/f30_contrastive.svg" loading="lazy" decoding="async" alt="Contrastive learning pulls an anchor towards its positive example and pushes it away from negatives."><figcaption><b>Figure 30.1</b> Contrastive learning pulls an anchor towards its positive example and pushes it away from negatives.</figcaption></figure>
+
+<h3>Sentence-BERT</h3>
+<p>Plain BERT can compare two sentences only by feeding both into the model together (a cross-encoder; Chapter 29), which is accurate but needs a forward pass per pair: finding the most similar pair among 10,000 sentences takes about 50 million inferences. <strong>Sentence-BERT (SBERT)</strong> (Reimers and Gurevych, 2019) uses a <strong>siamese</strong> (bi-encoder) setup: the same BERT encodes each sentence independently, mean pooling gives one vector per sentence, and the network is trained so that those vectors are directly comparable with cosine similarity. Now embeddings can be precomputed and compared in milliseconds.</p>
+<figure class="fig" id="fig-f30_sbert"><img src="figs/f30_sbert.svg" loading="lazy" decoding="async" alt="SBERT: two copies of one encoder (shared weights) produce embeddings u and v, trained with a pairwise loss."><figcaption><b>Figure 30.2</b> SBERT: two copies of one encoder (shared weights) produce embeddings u and v, trained with a pairwise loss.</figcaption></figure>
+
+<h3>Generating contrastive examples</h3>
+<p>Natural Language Inference (NLI) datasets such as MNLI label sentence pairs as <strong>entailment</strong>, <strong>neutral</strong> or <strong>contradiction</strong>. Entailment pairs make good positives; contradictions make hard negatives. Other sources of pairs: question–answer pairs, title–body pairs, duplicate questions, paraphrases, query–clicked-document pairs.</p>
+<h3>Loss functions</h3>
+<p>The book trains the same model on the same data with different losses and evaluates on the STS-B semantic-similarity benchmark (Pearson correlation between cosine similarities and human scores):</p>
+<ul>
+<li><strong>Softmax loss</strong> (the original SBERT): classify the NLI label from <span class="arithmatex">\([\mathbf{u};\mathbf{v};|\mathbf{u}-\mathbf{v}|]\)</span>. Indirect, and the weakest.</li>
+<li><strong>Cosine similarity loss:</strong> regress the cosine similarity of <span class="arithmatex">\((\mathbf{u},\mathbf{v})\)</span> onto a similarity label (1 for entailment, 0 for contradiction).</li>
+<li><strong>Multiple Negatives Ranking (MNR) loss</strong> (also called InfoNCE): for a batch of (anchor, positive) pairs, treat <strong>every other positive in the batch as a negative</strong> for each anchor. Compute the matrix of similarities and apply a softmax cross-entropy so each anchor picks out its own positive. Larger batches give more negatives and usually better embeddings; adding <strong>hard negatives</strong> (similar-looking but wrong) helps more.</li>
+</ul>
+<figure class="fig" id="fig-f30_mnr"><img src="figs/f30_mnr.svg" loading="lazy" decoding="async" alt="Left: the in-batch similarity matrix used by MNR loss. Right: STS-B results reported in the book for the three losses, and for fine-tuning an already-pretrained sentence-transformer."><figcaption><b>Figure 30.3</b> Left: the in-batch similarity matrix used by MNR loss. Right: STS-B results reported in the book for the three losses, and for fine-tuning an already-pretrained sentence-transformer.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span><span class="p">,</span> <span class="n">losses</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformerTrainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers.training_args</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformerTrainingArguments</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"bert-base-uncased"</span><span class="p">)</span>              <span class="c1"># or start from an embedding model</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">MultipleNegativesRankingLoss</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">SentenceTransformerTrainingArguments</span><span class="p">(</span><span class="n">output_dir</span><span class="o">=</span><span class="s2">"mnrloss_embedding"</span><span class="p">,</span> <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                            <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">warmup_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">fp16</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">SentenceTransformerTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">=</span><span class="n">anchor_positive_negative_ds</span><span class="p">,</span>
+                           <span class="n">loss</span><span class="o">=</span><span class="n">loss</span><span class="p">,</span> <span class="n">evaluator</span><span class="o">=</span><span class="n">sts_evaluator</span><span class="p">)</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</code></pre></div>
+
+<p>Evaluate on held-out pairs (STS-B) and, more broadly, on the <strong>MTEB</strong> benchmark covering retrieval, clustering, classification, reranking and more.</p>
+<h3>Fine-tuning with little data</h3>
+<ul>
+<li><strong>Supervised fine-tuning</strong> of an existing embedding model on your pairs is usually best (0.85 on STS-B in the book's run).</li>
+<li><strong>Augmented SBERT:</strong> when you have only a small labelled ("gold") set, train a <strong>cross-encoder</strong> on it, use the cross-encoder to label many new sentence pairs ("silver" data), then train the bi-encoder on gold + silver. The book reaches about 0.71 using only a fraction of the gold data.</li>
+<li><strong>TSDAE</strong> (Transformer-based Sequential Denoising Auto-Encoder) needs <strong>no labels</strong>: corrupt sentences by deleting words, and train an encoder–decoder in which the decoder must reconstruct the original sentence from the encoder's single sentence embedding. That forces the embedding to capture the meaning. Useful for <strong>domain adaptation</strong>: pretrain with TSDAE on in-domain text, then fine-tune on whatever labels you have (about 0.70 in the book without any labels).</li>
+</ul>
+<h2 id="c30-s3"><span class="secnum">30.3</span> Fine-tuning representation models for classification</h2>
+<h3>Full fine-tuning vs freezing layers</h3>
+<p>In Chapter 28 we used frozen models. <strong>Fine-tuning</strong> BERT end to end for classification (add a classification head on the <code>[CLS]</code> token and train everything with cross-entropy and a small learning rate, around 2e-5) usually does better. The book's sentiment example reaches F1 0.85, beating the task-specific model's 0.80.</p>
+<p>You can trade accuracy for speed and memory by <strong>freezing</strong> layers: train only the head (0.63, poor, since the frozen BERT features weren't tuned for this task), or freeze the first 10 encoder blocks and train the last two plus the head (0.80, close to full fine-tuning at a fraction of the cost). Lower layers capture general language features; higher layers are more task-specific.</p>
+<figure class="fig" id="fig-f30_bert_ft"><img src="figs/f30_bert_ft.svg" loading="lazy" decoding="async" alt="Freezing lower layers and training upper ones, with the F1 scores reported in the book."><figcaption><b>Figure 30.4</b> Freezing lower layers and training upper ones, with the F1 scores reported in the book.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForSequenceClassification</span><span class="p">,</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">Trainer</span><span class="p">,</span> <span class="n">TrainingArguments</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"bert-base-cased"</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"classifier"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"encoder.layer.10"</span> <span class="ow">in</span> <span class="n">name</span> <span class="ow">or</span> <span class="s2">"encoder.layer.11"</span> <span class="ow">in</span> <span class="n">name</span><span class="p">):</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">requires_grad</span> <span class="o">=</span> <span class="kc">False</span>                                 <span class="c1"># freeze all but top 2 blocks + head</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">TrainingArguments</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">2e-5</span><span class="p">,</span> <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+                         <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">weight_decay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">Trainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">=</span><span class="n">tok_train</span><span class="p">,</span> <span class="n">eval_dataset</span><span class="o">=</span><span class="n">tok_test</span><span class="p">,</span>
+        <span class="n">tokenizer</span><span class="o">=</span><span class="n">tokenizer</span><span class="p">,</span> <span class="n">compute_metrics</span><span class="o">=</span><span class="n">compute_metrics</span><span class="p">)</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</code></pre></div>
+
+<h3>Few-shot classification with SetFit</h3>
+<p><strong>SetFit</strong> (Tunstall et al., 2022) achieves strong accuracy from a handful of labels per class:</p>
+<ol>
+<li>Generate sentence pairs from the few labelled examples: same class = positive, different class = negative.</li>
+<li>Contrastively fine-tune a sentence-transformer on these pairs.</li>
+<li>Train a simple classifier (logistic regression) on the fine-tuned embeddings.</li>
+</ol>
+<p>With only <strong>32 labelled reviews</strong>, the book's SetFit model reaches F1 <strong>0.85</strong>, matching full fine-tuning on thousands. SetFit is fast and needs no prompts.</p>
+<figure class="fig" id="fig-f30_setfit"><img src="figs/f30_setfit.svg" loading="lazy" decoding="async" alt="SetFit&#x27;s three steps."><figcaption><b>Figure 30.5</b> SetFit's three steps.</figcaption></figure>
+
+<h3>Continued pretraining with masked language modelling</h3>
+<p>If your domain's language differs from the pretraining data (legal contracts, clinical notes, financial filings, movie reviews), first <strong>continue pretraining</strong> the model on unlabelled in-domain text with its original objective, <strong>masked language modelling (MLM)</strong>: randomly mask about 15% of tokens and train the model to predict them. Then fine-tune on your labelled task. This three-step recipe (pretrain → continue pretraining → fine-tune) often gives a notable boost; domain models such as BioBERT and FinBERT are built this way.</p>
+<figure class="fig" id="fig-f30_mlm"><img src="figs/f30_mlm.svg" loading="lazy" decoding="async" alt="Masked language modelling: predict the hidden tokens from both sides of the context."><figcaption><b>Figure 30.6</b> Masked language modelling: predict the hidden tokens from both sides of the context.</figcaption></figure>
+
+<h3>Named-entity recognition</h3>
+<p><strong>NER</strong> is <strong>token classification</strong>: label each token as part of a person, organisation, location, etc., typically with <strong>BIO</strong> tags (B-beginning, I-inside, O-outside). Two practical details: a word may be split into several subword tokens, so word-level labels must be <strong>aligned</strong> to tokens (label the first subword and ignore the rest with label −100, or propagate the label); and evaluation is done at the entity level (with <code>seqeval</code>), not token level.</p>
+<figure class="fig" id="fig-f30_ner"><img src="figs/f30_ner.svg" loading="lazy" decoding="async" alt="NER as token classification with BIO tags."><figcaption><b>Figure 30.7</b> NER as token classification with BIO tags.</figcaption></figure>
+
+<h2 id="c30-s4"><span class="secnum">30.4</span> Fine-tuning generative models</h2>
+<h3>The three training steps, again</h3>
+<p>Recall Chapter 27: <strong>pretraining</strong> (next-token prediction on huge corpora) produces a base model; <strong>supervised fine-tuning (SFT)</strong> on instruction–response data makes it follow instructions; <strong>preference tuning</strong> aligns it with what people prefer. Here we perform the last two.</p>
+<h3>Supervised fine-tuning</h3>
+<p><strong>Full fine-tuning</strong> updates every parameter, like pretraining but on a small, curated, labelled dataset. It's the most expressive option but very expensive: with Adam you need memory for weights, gradients and two optimiser moments, roughly 16 bytes per parameter in mixed precision, so well over 100 GB for a 7B model, plus activations.</p>
+<p><strong>Parameter-efficient fine-tuning (PEFT)</strong> updates only a small number of (new) parameters while the original weights stay frozen:</p>
+<ul>
+<li><strong>Adapters</strong> (Houlsby et al., 2019) insert small bottleneck modules inside each transformer block; only they are trained. Different adapters can be swapped in for different tasks.</li>
+<li><strong>LoRA</strong> (Low-Rank Adaptation, Hu et al., 2021) is the most popular. Fine-tuning updates <span class="arithmatex">\(\Delta\mathbf{W}\)</span> to a large weight matrix tend to have low "intrinsic rank", so LoRA represents the update as the product of two thin matrices, <span class="arithmatex">\(\Delta\mathbf{W} = \mathbf{B}\mathbf{A}\)</span>, with <span class="arithmatex">\(\mathbf{B}\in\mathbb{R}^{d\times r}\)</span>, <span class="arithmatex">\(\mathbf{A}\in\mathbb{R}^{r\times d}\)</span> and rank <span class="arithmatex">\(r\)</span> of 8–64. The layer computes <span class="arithmatex">\(\mathbf{W}\mathbf{x} + \frac{\alpha}{r}\mathbf{B}\mathbf{A}\mathbf{x}\)</span>. <span class="arithmatex">\(\mathbf{B}\)</span> starts at zero so training begins from the original model. For a 4096×4096 matrix and <span class="arithmatex">\(r=8\)</span> that's 65,536 trainable parameters instead of 16.8 million. After training, the update can be <strong>merged</strong> into <span class="arithmatex">\(\mathbf{W}\)</span>, so inference costs nothing extra.</li>
+</ul>
+<figure class="fig" id="fig-f30_peft"><img src="figs/f30_peft.svg" loading="lazy" decoding="async" alt="Full fine-tuning versus parameter-efficient methods."><figcaption><b>Figure 30.8</b> Full fine-tuning versus parameter-efficient methods.</figcaption></figure>
+
+<figure class="fig" id="fig-f30_lora"><img src="figs/f30_lora.svg" loading="lazy" decoding="async" alt="LoRA: a frozen weight matrix plus a trainable low-rank update."><figcaption><b>Figure 30.9</b> LoRA: a frozen weight matrix plus a trainable low-rank update.</figcaption></figure>
+
+<h3>Quantisation and QLoRA</h3>
+<p><strong>Quantisation</strong> stores weights with fewer bits. A float32 weight takes 4 bytes; bfloat16 takes 2; int8 one; 4-bit half a byte. Fewer bits mean fewer representable values, so you map the original values to the nearest available level. Since neural-network weights are roughly normally distributed, <strong>4-bit NormalFloat (NF4)</strong> places its 16 levels at the quantiles of a normal distribution, wasting fewer levels on the rare extreme values. Blockwise scaling (one scale per block of 64 weights) limits the damage from outliers.</p>
+<figure class="fig" id="fig-f30_quant"><img src="figs/f30_quant.svg" loading="lazy" decoding="async" alt="Left: 4-bit quantisation snaps each weight to one of 16 levels. Right: memory for a 7B-parameter model&#x27;s weights at different precisions."><figcaption><b>Figure 30.10</b> Left: 4-bit quantisation snaps each weight to one of 16 levels. Right: memory for a 7B-parameter model's weights at different precisions.</figcaption></figure>
+
+<p><strong>QLoRA</strong> (Dettmers et al., 2023) combines the two: load the base model in <strong>4-bit NF4</strong> (frozen), add LoRA adapters in 16-bit, and backpropagate through the quantised model into the adapters. With <strong>double quantisation</strong> (quantising the quantisation constants) and <strong>paged optimisers</strong> (spilling optimiser state to CPU memory on spikes), a 7B model can be fine-tuned on a single consumer GPU, and the book does exactly this on a free Colab T4 with TinyLlama.</p>
+<h3>Instruction tuning in practice</h3>
+<ol>
+<li><strong>Template the data</strong> with the model's chat format, so the fine-tuned model learns where user and assistant turns begin and end. The loss is often computed only on the assistant's tokens.</li>
+<li><strong>Load the model quantised</strong> (<code>BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16)</code>).</li>
+<li><strong>Configure LoRA:</strong> rank <code>r</code> (e.g. 64), <code>lora_alpha</code> (scaling, often 2r or 32), dropout, and <strong>target modules</strong> (all attention and MLP projections usually work best).</li>
+<li><strong>Train</strong> with a small learning rate (around 2e-4 for LoRA), cosine schedule with warm-up, paged 8-bit AdamW, gradient accumulation, and a handful of epochs at most.</li>
+<li><strong>Merge</strong> the adapter into the base weights for deployment (or keep adapters separate to serve many tasks from one base).</li>
+</ol>
+<figure class="fig" id="fig-f30_template"><img src="figs/f30_template.svg" loading="lazy" decoding="async" alt="An instruction example formatted with a chat template."><figcaption><b>Figure 30.11</b> An instruction example formatted with a chat template.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">peft</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoraConfig</span><span class="p">,</span> <span class="n">prepare_model_for_kbit_training</span><span class="p">,</span> <span class="n">get_peft_model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">trl</span><span class="w"> </span><span class="kn">import</span> <span class="n">SFTTrainer</span><span class="p">,</span> <span class="n">SFTConfig</span>
+<span class="n">peft_config</span> <span class="o">=</span> <span class="n">LoraConfig</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">lora_alpha</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">lora_dropout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">task_type</span><span class="o">=</span><span class="s2">"CAUSAL_LM"</span><span class="p">,</span>
+                         <span class="n">target_modules</span><span class="o">=</span><span class="p">[</span><span class="s2">"k_proj"</span><span class="p">,</span> <span class="s2">"gate_proj"</span><span class="p">,</span> <span class="s2">"v_proj"</span><span class="p">,</span> <span class="s2">"up_proj"</span><span class="p">,</span>
+                                         <span class="s2">"q_proj"</span><span class="p">,</span> <span class="s2">"o_proj"</span><span class="p">,</span> <span class="s2">"down_proj"</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">get_peft_model</span><span class="p">(</span><span class="n">prepare_model_for_kbit_training</span><span class="p">(</span><span class="n">model</span><span class="p">),</span> <span class="n">peft_config</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">SFTTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">=</span><span class="n">chat_formatted_ds</span><span class="p">,</span> <span class="n">peft_config</span><span class="o">=</span><span class="n">peft_config</span><span class="p">,</span>
+                     <span class="n">args</span><span class="o">=</span><span class="n">SFTConfig</span><span class="p">(</span><span class="n">output_dir</span><span class="o">=</span><span class="s2">"./results"</span><span class="p">,</span> <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                                    <span class="n">gradient_accumulation_steps</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">optim</span><span class="o">=</span><span class="s2">"paged_adamw_32bit"</span><span class="p">,</span>
+                                    <span class="n">learning_rate</span><span class="o">=</span><span class="mf">2e-4</span><span class="p">,</span> <span class="n">lr_scheduler_type</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">,</span>
+                                    <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fp16</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gradient_checkpointing</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+<span class="n">merged</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">merge_and_unload</span><span class="p">()</span>
+</code></pre></div>
+
+<h2 id="c30-s5"><span class="secnum">30.5</span> Evaluating generative models</h2>
+<p>Evaluating open-ended text is hard: there are many good answers. A toolbox, from cheap to expensive:</p>
+<ul>
+<li><strong>Word-level metrics:</strong> <strong>perplexity</strong> (how surprised the model is by reference text; lower is better; measures fluency, not usefulness); <strong>BLEU</strong> and <strong>ROUGE</strong> (n-gram overlap with reference outputs, common in translation and summarisation); <strong>BERTScore</strong> (similarity of contextual embeddings). They correlate weakly with human judgements for open-ended tasks.</li>
+<li><strong>Benchmarks:</strong> standardised tests such as <strong>MMLU</strong> (multitask knowledge), <strong>GSM8k</strong> (grade-school maths), <strong>HumanEval</strong> (code), <strong>HellaSwag</strong> (commonsense), <strong>TruthfulQA</strong> (resisting common misconceptions), <strong>GLUE/SuperGLUE</strong> (language understanding). Beware <strong>data contamination</strong> (benchmark questions leaking into training data) and overfitting to benchmarks.</li>
+<li><strong>Leaderboards</strong> aggregate many benchmarks (e.g. the Open LLM Leaderboard).</li>
+<li><strong>Automated evaluation with LLM-as-a-judge:</strong> a strong model grades outputs against a rubric or chooses the better of two answers. Scalable; judges have biases (position, length, self-preference), so randomise order and validate against humans.</li>
+<li><strong>Human evaluation:</strong> the gold standard. The <strong>Chatbot Arena</strong> collects pairwise votes from users on anonymous models and computes <strong>Elo</strong> ratings. Ultimately, evaluate on <em>your</em> use case with <em>your</em> users ("Goodhart's law": when a measure becomes a target, it ceases to be a good measure).</li>
+</ul>
+<figure class="fig" id="fig-f30_eval"><img src="figs/f30_eval.svg" loading="lazy" decoding="async" alt="Approaches to evaluating generative models."><figcaption><b>Figure 30.12</b> Approaches to evaluating generative models.</figcaption></figure>
+
+<h2 id="c30-s6"><span class="secnum">30.6</span> Preference tuning and alignment</h2>
+<p>SFT teaches a model <em>what</em> answers look like; <strong>preference tuning</strong> teaches it <em>which</em> answers people prefer: more helpful, more honest, safer, better formatted.</p>
+<h3>Reward models</h3>
+<p>Collect <strong>preference data</strong>: for a prompt, generate two (or more) answers and have humans (or a strong LLM) pick the better one. Train a <strong>reward model</strong>, usually a copy of the LLM with a scalar output head, to score answers so that preferred answers score higher. The standard <strong>Bradley–Terry</strong> loss is</p>
+<div class="arithmatex">\[\mathcal{L} = -\log\sigma\left(r(x, y_{\text{chosen}}) - r(x, y_{\text{rejected}})\right).\]</div>
+<p>Some systems train separate reward models for helpfulness and safety (Llama 2 did this).</p>
+<h3>RLHF with PPO</h3>
+<p><strong>Reinforcement Learning from Human Feedback</strong> then fine-tunes the LLM (the <strong>policy</strong>) to generate answers that the reward model scores highly, using the <strong>PPO</strong> (Proximal Policy Optimisation) algorithm from reinforcement learning (Chapter 32). A <strong>KL-divergence penalty</strong> keeps the policy close to the SFT model, so it doesn't drift into gibberish that happens to fool the reward model (<strong>reward hacking</strong>). RLHF was central to InstructGPT and ChatGPT. It's powerful but complex: four models in memory (policy, reference, reward, value), sensitive hyperparameters, unstable training.</p>
+<figure class="fig" id="fig-f30_rlhf"><img src="figs/f30_rlhf.svg" loading="lazy" decoding="async" alt="The RLHF pipeline."><figcaption><b>Figure 30.13</b> The RLHF pipeline.</figcaption></figure>
+
+<h3>Direct Preference Optimisation (DPO)</h3>
+<p><strong>DPO</strong> (Rafailov et al., 2023) shows that the RLHF objective can be optimised <strong>directly on the preference pairs</strong>, with no separate reward model and no RL loop. The policy is trained so that, relative to a frozen reference model, it increases the log-probability of chosen answers and decreases that of rejected ones:</p>
+<div class="arithmatex">\[\mathcal{L}_{\text{DPO}} = -\log\sigma\!\left(\beta\left[\log\frac{\pi_\theta(y_c\mid x)}{\pi_{\text{ref}}(y_c\mid x)} - \log\frac{\pi_\theta(y_r\mid x)}{\pi_{\text{ref}}(y_r\mid x)}\right]\right).\]</div>
+<p>It's simple, stable and cheap, and with LoRA/QLoRA it runs on a single GPU; the book DPO-tunes its SFT TinyLlama this way using the <code>trl</code> library's <code>DPOTrainer</code>. Variants such as <strong>ORPO</strong> merge SFT and preference tuning in one step, and <strong>KTO</strong> needs only thumbs-up/down labels instead of pairs.</p>
+<figure class="fig" id="fig-f30_dpo"><img src="figs/f30_dpo.svg" loading="lazy" decoding="async" alt="DPO trains directly on preference pairs."><figcaption><b>Figure 30.14</b> DPO trains directly on preference pairs.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">trl</span><span class="w"> </span><span class="kn">import</span> <span class="n">DPOConfig</span><span class="p">,</span> <span class="n">DPOTrainer</span>
+<span class="n">dpo_trainer</span> <span class="o">=</span> <span class="n">DPOTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">sft_model_with_lora</span><span class="p">,</span> <span class="n">ref_model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">DPOConfig</span><span class="p">(</span>
+                             <span class="n">output_dir</span><span class="o">=</span><span class="s2">"./dpo"</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span>
+                             <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">gradient_accumulation_steps</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+                             <span class="n">max_steps</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">warmup_ratio</span><span class="o">=</span><span class="mf">0.1</span><span class="p">),</span>
+                         <span class="n">train_dataset</span><span class="o">=</span><span class="n">prompt_chosen_rejected_ds</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="n">tokenizer</span><span class="p">,</span>
+                         <span class="n">peft_config</span><span class="o">=</span><span class="n">peft_config</span><span class="p">)</span>
+<span class="n">dpo_trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="admonition intuition">
+<p class="admonition-title">A decision guide</p>
+<p>Try prompting first, then RAG for knowledge, then fine-tuning for behaviour and format. For classification with some labels: SetFit or embeddings + classifier; with lots of labels: full fine-tuning of an encoder. For generation: QLoRA SFT on high-quality instruction data (a few thousand excellent examples beat a million noisy ones), then DPO if you have preference data.</p>
+</div>
+<div class="admonition fun">
+<p class="admonition-title">Fine-tuning gone wrong</p>
+<p>A team fine-tuned their support bot on old customer-service transcripts. It learned to answer every question perfectly, and then to end every reply with "Please hold" and play no music. Data quality <em>is</em> model behaviour.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Embedding models</strong> learn with <strong>contrastive</strong> pairs; <strong>SBERT</strong> bi-encoders make embeddings comparable; <strong>MNR loss</strong> with in-batch (and hard) negatives works best; <strong>Augmented SBERT</strong> and <strong>TSDAE</strong> help with little or no labelled data.</li>
+<li><strong>Classification:</strong> full fine-tuning of BERT; freezing lower layers trades a little accuracy for speed; <strong>SetFit</strong> gives strong few-shot results; <strong>continued MLM pretraining</strong> adapts to a domain; <strong>NER</strong> is token classification with BIO tags and label alignment.</li>
+<li><strong>Generative SFT:</strong> full fine-tuning is costly; <strong>PEFT</strong> with adapters or <strong>LoRA</strong> (low-rank updates, mergeable); <strong>quantisation</strong> (INT8, <strong>NF4</strong>) and <strong>QLoRA</strong> fit training on one GPU; use chat templates.</li>
+<li><strong>Evaluation:</strong> perplexity, BLEU/ROUGE/BERTScore, benchmarks (MMLU, GSM8k, HumanEval…), leaderboards, <strong>LLM-as-a-judge</strong>, human evaluation (Chatbot Arena, Elo).</li>
+<li><strong>Alignment:</strong> reward models (Bradley–Terry), <strong>RLHF with PPO</strong> and a KL penalty, or <strong>DPO</strong> directly on preference pairs.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Why does MNR loss benefit from larger batch sizes? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: every other example in the batch serves as a negative, so larger batches give more (and harder) negatives.</span></li>
+<li>How many trainable parameters does LoRA with r = 16 add to one 4096×4096 matrix? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 2 × 4096 × 16 = 131,072.</span></li>
+<li>What makes QLoRA memory-efficient? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the frozen base model is stored in 4-bit NF4, only small LoRA adapters are trained, plus double quantisation and paged optimisers.</span></li>
+<li>Why does RLHF include a KL penalty? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: to keep the policy close to the SFT model and prevent reward hacking / degenerate text.</span></li>
+<li>What does DPO remove from the RLHF pipeline? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the separate reward model and the reinforcement-learning (PPO) loop.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain LoRA."</em> Low-rank decomposition of weight updates; few trainable parameters; frozen base; mergeable.</li>
+<li><em>"When would you fine-tune vs use RAG?"</em> RAG for knowledge that changes or must be cited; fine-tuning for behaviour, format, style, specialised tasks or smaller models; often both.</li>
+<li><em>"How are chat models aligned?"</em> SFT on demonstrations, then RLHF (reward model + PPO) or DPO on preference data.</li>
+<li><em>"How do you evaluate an LLM for your use case?"</em> Task-specific test set, automatic metrics where valid, LLM-as-judge with rubrics, human review, online A/B tests.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Alammar &amp; Grootendorst Chapter 10 (embedding models, contrastive learning, SBERT, generating contrastive examples from NLI, training and evaluating embedding models, loss functions, supervised fine-tuning, Augmented SBERT, TSDAE and domain adaptation), Chapter 11 (fine-tuning BERT, freezing layers, SetFit few-shot classification, continued pretraining with MLM, named-entity recognition) and Chapter 12 (the three training steps, full fine-tuning, PEFT with adapters and LoRA, model quantisation and QLoRA, instruction tuning with templated data, evaluating generative models, preference tuning with reward models, RLHF and DPO); and Géron's published 2nd edition, Chapter 11 (reusing pretrained layers).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-29.html"><small>← Previous</small><b>Chapter 29: Semantic Search and Retrieval-Augmented Generation</b></a><a class="nx" href="ch-31.html"><small>Next →</small><b>Chapter 31: Multimodal and Generative Models</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

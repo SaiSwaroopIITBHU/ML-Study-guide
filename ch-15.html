@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 15: Decision Trees · ML Field Guide</title>
+<meta name="description" content="Chapter 15 of the ML Field Guide: Decision Trees. Twenty questions, played by an algorithm">
+<meta property="og:title" content="Chapter 15: Decision Trees · ML Field Guide"><meta property="og:description" content="Chapter 15 of the ML Field Guide: Decision Trees. Twenty questions, played by an algorithm"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#4EA8DE" data-id="ch-15" data-title="Chapter 15: Decision Trees">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>15</b></div>
+<div class="opmain"><h1>Decision Trees</h1><p class="opsub">Twenty questions, played by an algorithm</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"A decision tree is a flowchart that learned to write itself. It's also the only model I've met that can explain itself to your manager in under a minute."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Read a decision tree and trace a prediction</li><li>Compute Gini impurity, entropy and information gain, and evaluate a split by hand</li><li>Explain the greedy CART algorithm and its complexity</li><li>Regularise trees with depth, leaf-size limits and cost-complexity pruning</li><li>Build regression trees and understand piecewise-constant predictions</li><li>Recognise trees' instability and axis-alignment, the weaknesses that ensembles fix</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c15-s1">15.1 Learning by asking questions</a><a href="#c15-s2">15.2 A tree on the iris data</a><a href="#c15-s3">15.3 Measuring impurity</a><a href="#c15-s4">15.4 The CART training algorithm</a><a href="#c15-s5">15.5 Regularisation: stopping the tree from memorising</a><a href="#c15-s6">15.6 Regression trees</a><a href="#c15-s7">15.7 Weaknesses: orientation and instability</a><a href="#c15-s8">15.8 Feature importance</a><a href="#c15-s9">15.9 Pros and cons</a></nav>
+<div class="prose"><h2 id="c15-s1"><span class="secnum">15.1</span> Learning by asking questions</h2>
+<p>You've played <em>twenty questions</em>: "Does it have feathers?" "Can it fly?" Each answer narrows the possibilities until you can name the animal. A <strong>decision tree</strong> works exactly like this. Starting at the <strong>root</strong>, each internal <strong>node</strong> asks a yes/no question about one feature ("is petal length ≤ 2.45 cm?"), and you follow the branch matching the answer until you reach a <strong>leaf</strong>, which holds the prediction.</p>
+<figure class="fig" id="fig-f15_twenty_q"><img src="figs/f15_twenty_q.svg" loading="lazy" decoding="async" alt="A hand-made decision tree for guessing an animal. Machine learning builds trees like this automatically, choosing the questions from data."><figcaption><b>Figure 15.1</b> A hand-made decision tree for guessing an animal. Machine learning builds trees like this automatically, choosing the questions from data.</figcaption></figure>
+
+<p>Decision trees are versatile (classification, regression, multioutput), need very little data preparation (<strong>no feature scaling or centring</strong>), handle numerical and categorical features, and are <strong>white-box models</strong>: you can read and explain every decision. They are also the building blocks of random forests and gradient boosting (Chapter 16), among the most powerful models for tabular data.</p>
+<h2 id="c15-s2"><span class="secnum">15.2</span> A tree on the iris data</h2>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_iris</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span><span class="p">,</span> <span class="n">export_graphviz</span><span class="p">,</span> <span class="n">plot_tree</span>
+
+<span class="n">iris</span> <span class="o">=</span> <span class="n">load_iris</span><span class="p">(</span><span class="n">as_frame</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">iris</span><span class="o">.</span><span class="n">data</span><span class="p">[[</span><span class="s2">"petal length (cm)"</span><span class="p">,</span> <span class="s2">"petal width (cm)"</span><span class="p">]]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">iris</span><span class="o">.</span><span class="n">target</span>
+<span class="n">tree_clf</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="n">plot_tree</span><span class="p">(</span><span class="n">tree_clf</span><span class="p">,</span> <span class="n">feature_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"petal length"</span><span class="p">,</span> <span class="s2">"petal width"</span><span class="p">],</span>
+          <span class="n">class_names</span><span class="o">=</span><span class="n">iris</span><span class="o">.</span><span class="n">target_names</span><span class="p">,</span> <span class="n">filled</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f15_iris_tree"><img src="figs/f15_iris_tree.svg" loading="lazy" decoding="async" alt="The trained tree. Each node shows its question, impurity, number of training samples, and how many of each class reached it."><figcaption><b>Figure 15.2</b> The trained tree. Each node shows its question, impurity, number of training samples, and how many of each class reached it.</figcaption></figure>
+
+<p>To classify a flower, start at the root: is petal length ≤ 2.45 cm? If yes, go left: it's a pure leaf of 50 setosas, so predict <em>setosa</em>. If not, ask about petal width: ≤ 1.75 cm predicts <em>versicolor</em>, otherwise <em>virginica</em>. Each node reports:</p>
+<ul>
+<li><strong>samples:</strong> how many training instances reached it;</li>
+<li><strong>value:</strong> how many of each class;</li>
+<li><strong>gini:</strong> its impurity (0 means all instances belong to one class).</li>
+</ul>
+<p>Geometrically, each question is a cut perpendicular to one axis, so the tree splits feature space into rectangular boxes, each with its own prediction.</p>
+<figure class="fig" id="fig-f15_iris_regions"><img src="figs/f15_iris_regions.svg" loading="lazy" decoding="async" alt="The tree&#x27;s decision boundaries. The root&#x27;s split is the thick line; depth-1 splits are dashed; a deeper tree would add the dotted splits."><figcaption><b>Figure 15.3</b> The tree's decision boundaries. The root's split is the thick line; depth-1 splits are dashed; a deeper tree would add the dotted splits.</figcaption></figure>
+
+<p><strong>Estimating probabilities.</strong> A tree estimates class probabilities as the class fractions in the leaf. A flower with petals 5 cm long and 1.5 cm wide lands in the leaf with value [0, 49, 5], so it predicts versicolor with probability 49/54 ≈ 0.91. Every instance in the same leaf gets the same probabilities.</p>
+<h2 id="c15-s3"><span class="secnum">15.3</span> Measuring impurity</h2>
+<p>To choose questions, the algorithm needs a measure of how "mixed" a node is. With <span class="arithmatex">\(p_{i,k}\)</span> the fraction of class <span class="arithmatex">\(k\)</span> among the training instances in node <span class="arithmatex">\(i\)</span>:</p>
+<p><strong>Gini impurity:</strong></p>
+<div class="arithmatex">\[G_i = 1-\sum_{k=1}^{K}p_{i,k}^2 .\]</div>
+<p>It's the probability of mislabelling a random instance from the node if you labelled it randomly according to the node's class distribution. The depth-1 left node above has <span class="arithmatex">\(G = 1-(0/54)^2-(49/54)^2-(5/54)^2\approx0.168\)</span>.</p>
+<p><strong>Entropy</strong> (from Chapter 2):</p>
+<div class="arithmatex">\[H_i = -\sum_{k:\,p_{i,k}\neq0}p_{i,k}\log_2p_{i,k}.\]</div>
+<figure class="fig" id="fig-f15_impurity"><img src="figs/f15_impurity.svg" loading="lazy" decoding="async" alt="For two classes, Gini and entropy have similar shapes: zero for a pure node, highest at 50/50."><figcaption><b>Figure 15.4</b> For two classes, Gini and entropy have similar shapes: zero for a pure node, highest at 50/50.</figcaption></figure>
+
+<p>The reduction in entropy produced by a split is called <strong>information gain</strong>:</p>
+<div class="arithmatex">\[\text{IG} = H(\text{parent}) - \sum_{\text{children } c}\frac{m_c}{m_{\text{parent}}}H(c).\]</div>
+<p><strong>Gini or entropy?</strong> Most of the time it makes little difference and they produce similar trees. Gini is slightly faster to compute (no logarithm), so it's scikit-learn's default. Gini tends to isolate the most frequent class in its own branch; entropy tends to produce slightly more balanced trees.</p>
+<h2 id="c15-s4"><span class="secnum">15.4</span> The CART training algorithm</h2>
+<p>scikit-learn uses the <strong>Classification And Regression Tree (CART)</strong> algorithm, which builds <strong>binary</strong> trees (every split has exactly two children). It works greedily, top-down:</p>
+<ol>
+<li>For every feature <span class="arithmatex">\(k\)</span> and every candidate threshold <span class="arithmatex">\(t_k\)</span> (midpoints between sorted unique values), split the node's instances into left (<span class="arithmatex">\(x_k\le t_k\)</span>) and right.</li>
+<li>Score each split with the <strong>weighted impurity of the children</strong>:</li>
+</ol>
+<div class="arithmatex">\[J(k,t_k) = \frac{m_{\text{left}}}{m}G_{\text{left}} + \frac{m_{\text{right}}}{m}G_{\text{right}}.\]</div>
+<ol start="3">
+<li>Choose the <span class="arithmatex">\((k, t_k)\)</span> with the lowest <span class="arithmatex">\(J\)</span>, split, and recurse on each child.</li>
+<li>Stop when a node is pure, or when a stopping rule (depth, minimum samples…) is hit.</li>
+</ol>
+<div class="admonition example">
+<p class="admonition-title">Scoring two candidate splits</p>
+<p>A node has 10 positives and 10 negatives (Gini 0.5). Split A produces children with 8/2 and 2/8 (Gini 0.32 each, weighted average 0.32). Split B peels off a single negative: children 10/9 (Gini 0.499) and 0/1 (Gini 0), weighted 0.95 × 0.499 + 0.05 × 0 = 0.474. Split A lowers impurity much more, so CART picks it.</p>
+</div>
+<figure class="fig" id="fig-f15_split_example"><img src="figs/f15_split_example.svg" loading="lazy" decoding="async" alt="Weighted Gini impurity for two candidate splits."><figcaption><b>Figure 15.5</b> Weighted Gini impurity for two candidate splits.</figcaption></figure>
+
+<p>CART is <strong>greedy</strong>: it picks the best split now without considering whether a worse split now would enable much better splits later. Finding the truly optimal tree is NP-complete, so a greedy "reasonably good" solution is the practical choice. Older algorithms such as <strong>ID3</strong> and <strong>C4.5</strong> (by Ross Quinlan) used entropy and allowed nodes with more than two children; C4.5 also handled missing values and pruning.</p>
+<p><strong>Complexity.</strong> Prediction only walks one root-to-leaf path: about <span class="arithmatex">\(O(\log_2 m)\)</span> nodes for a balanced tree, independent of the number of features, so trees predict very fast. Training compares all features at every node: roughly <span class="arithmatex">\(O(n\,m\log_2 m)\)</span>.</p>
+<h2 id="c15-s5"><span class="secnum">15.5</span> Regularisation: stopping the tree from memorising</h2>
+<p>Decision trees make almost no assumptions about the data (they are <strong>non-parametric</strong>: the number of parameters isn't fixed in advance). Left unconstrained, a tree keeps splitting until every leaf is pure, which means memorising the training data, noise and all.</p>
+<figure class="fig" id="fig-f15_regularize"><img src="figs/f15_regularize.svg" loading="lazy" decoding="async" alt="Left: an unrestricted tree carves out tiny regions around individual noisy points. Right: requiring at least five samples per leaf gives a simpler, more general boundary."><figcaption><b>Figure 15.6</b> Left: an unrestricted tree carves out tiny regions around individual noisy points. Right: requiring at least five samples per leaf gives a simpler, more general boundary.</figcaption></figure>
+
+<p>Hyperparameters that restrict the tree's shape (increase <code>min_*</code>, decrease <code>max_*</code> to regularise more):</p>
+<table>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_depth</code></td>
+<td>maximum number of levels</td>
+</tr>
+<tr>
+<td><code>min_samples_split</code></td>
+<td>minimum samples a node needs before it can be split</td>
+</tr>
+<tr>
+<td><code>min_samples_leaf</code></td>
+<td>minimum samples every leaf must have</td>
+</tr>
+<tr>
+<td><code>min_weight_fraction_leaf</code></td>
+<td>same, as a fraction of total (weighted) samples</td>
+</tr>
+<tr>
+<td><code>max_leaf_nodes</code></td>
+<td>maximum number of leaves (best-first growth)</td>
+</tr>
+<tr>
+<td><code>max_features</code></td>
+<td>number of features considered at each split (adds randomness)</td>
+</tr>
+<tr>
+<td><code>min_impurity_decrease</code></td>
+<td>only split if impurity drops by at least this much</td>
+</tr>
+</tbody>
+</table>
+<h3>Pruning</h3>
+<p>An alternative is to grow the full tree and then <strong>prune</strong> it back. Classic statistical pruning removes a node's children if a chi-squared test says the split isn't significant. scikit-learn implements <strong>minimal cost-complexity pruning</strong>: for a tree <span class="arithmatex">\(T\)</span> with <span class="arithmatex">\(|T|\)</span> leaves, minimise</p>
+<div class="arithmatex">\[R_\alpha(T) = R(T) + \alpha\,|T|,\]</div>
+<p>where <span class="arithmatex">\(R(T)\)</span> is the total training impurity of the leaves. Larger <span class="arithmatex">\(\alpha\)</span> (<code>ccp_alpha</code>) penalises leaves more and prunes more. Pick <span class="arithmatex">\(\alpha\)</span> by cross-validation.</p>
+<figure class="fig" id="fig-f15_ccp"><img src="figs/f15_ccp.svg" loading="lazy" decoding="async" alt="As pruning strength grows, training accuracy falls, while test accuracy first rises (less overfitting) then falls (underfitting)."><figcaption><b>Figure 15.7</b> As pruning strength grows, training accuracy falls, while test accuracy first rises (less overfitting) then falls (underfitting).</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">path</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">()</span><span class="o">.</span><span class="n">cost_complexity_pruning_path</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="c1"># try each path.ccp_alphas[i] with cross-validation, keep the best</span>
+<span class="n">pruned</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">ccp_alpha</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c15-s6"><span class="secnum">15.6</span> Regression trees</h2>
+<p>Trees can predict numbers too. A <strong>regression tree</strong> has the same structure, but each leaf predicts the <strong>average target value</strong> of its training instances, and splits minimise the weighted <strong>MSE</strong> of the children instead of their impurity:</p>
+<div class="arithmatex">\[J(k,t_k) = \frac{m_{\text{left}}}{m}\text{MSE}_{\text{left}} + \frac{m_{\text{right}}}{m}\text{MSE}_{\text{right}}, \qquad \text{MSE}_{\text{node}} = \frac{1}{m_{\text{node}}}\sum_{i\in\text{node}}(\hat{y}_{\text{node}}-y^{(i)})^2.\]</div>
+<p>The prediction is a <strong>piecewise-constant</strong> (staircase) function. Deeper trees have more steps.</p>
+<figure class="fig" id="fig-f15_regression_tree"><img src="figs/f15_regression_tree.svg" loading="lazy" decoding="async" alt="Regression trees on a noisy parabola. Depth 2 gives four steps; depth 3 gives eight; an unrestricted tree fits every noisy point."><figcaption><b>Figure 15.8</b> Regression trees on a noisy parabola. Depth 2 gives four steps; depth 3 gives eight; an unrestricted tree fits every noisy point.</figcaption></figure>
+
+<p>Two practical consequences: regression trees <strong>cannot extrapolate</strong> (beyond the training range they predict the value of the last leaf), and they are just as prone to overfitting as classification trees.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeRegressor</span>
+<span class="n">tree_reg</span> <span class="o">=</span> <span class="n">DecisionTreeRegressor</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">min_samples_leaf</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c15-s7"><span class="secnum">15.7</span> Weaknesses: orientation and instability</h2>
+<p><strong>Axis-aligned splits.</strong> Every split is perpendicular to a feature axis. A boundary that is diagonal in feature space must be approximated by a staircase of many splits, which generalises poorly. Rotating the data (or scaling then applying PCA, Chapter 17) can help when the important directions aren't aligned with the features.</p>
+<figure class="fig" id="fig-f15_rotation"><img src="figs/f15_rotation.svg" loading="lazy" decoding="async" alt="The same separable data, original and rotated by 45°. The rotated version needs many splits."><figcaption><b>Figure 15.9</b> The same separable data, original and rotated by 45°. The rotated version needs many splits.</figcaption></figure>
+
+<p><strong>High variance.</strong> Small changes in the training data, or even in the random seed (when <code>max_features</code> is used), can produce very different trees, because one different early split changes everything below it. This instability is the tree's biggest weakness, and it's exactly what <strong>random forests</strong> fix by averaging many trees (Chapter 16).</p>
+<figure class="fig" id="fig-f15_instability"><img src="figs/f15_instability.svg" loading="lazy" decoding="async" alt="Two depth-3 trees trained on different random 80% subsets of the same data draw noticeably different boundaries."><figcaption><b>Figure 15.10</b> Two depth-3 trees trained on different random 80% subsets of the same data draw noticeably different boundaries.</figcaption></figure>
+
+<h2 id="c15-s8"><span class="secnum">15.8</span> Feature importance</h2>
+<p>A tree can tell you which features it used most. A feature's <strong>importance</strong> is the total (weighted) impurity reduction from all splits on that feature, normalised to sum to 1 (<code>tree.feature_importances_</code>). It's a useful quick look but biased towards continuous and high-cardinality features; prefer permutation importance for decisions (Chapter 6).</p>
+<h2 id="c15-s9"><span class="secnum">15.9</span> Pros and cons</h2>
+<table>
+<thead>
+<tr>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Easy to understand, visualise and explain</td>
+<td>Overfit easily without regularisation</td>
+</tr>
+<tr>
+<td>No scaling needed; handles mixed feature types</td>
+<td>Unstable: high variance</td>
+</tr>
+<tr>
+<td>Fast predictions; captures interactions and non-linearity</td>
+<td>Axis-aligned, staircase boundaries</td>
+</tr>
+<tr>
+<td>Gives feature importances</td>
+<td>Greedy, so not globally optimal</td>
+</tr>
+<tr>
+<td>Building block for the best tabular models</td>
+<td>Regression trees can't extrapolate</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition fun">
+<p class="admonition-title">The tree that knows you too well</p>
+<p>Unregularised tree, explaining why it approved your loan: "Applicant's income &gt; ₹8L, age between 31.5 and 31.6, lives on a street whose name starts with 'K', and applied on a Tuesday after 3:14 pm." That's not a rule, that's a horoscope.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>A decision tree asks a sequence of yes/no questions about features; leaves hold predictions (class fractions or mean values).</li>
+<li>Splits are chosen to reduce <strong>impurity</strong>: <strong>Gini</strong> <span class="arithmatex">\(1-\sum p_k^2\)</span> or <strong>entropy</strong>; the drop in entropy is <strong>information gain</strong>.</li>
+<li><strong>CART</strong> greedily picks the (feature, threshold) minimising weighted child impurity (or MSE for regression); binary splits; prediction is <span class="arithmatex">\(O(\log m)\)</span>.</li>
+<li>Regularise with <strong>max_depth, min_samples_leaf, max_leaf_nodes</strong>, etc., or <strong>cost-complexity pruning</strong> (<code>ccp_alpha</code>).</li>
+<li><strong>Regression trees</strong> give piecewise-constant predictions and can't extrapolate.</li>
+<li>Weaknesses: <strong>axis-aligned</strong> boundaries and <strong>high variance</strong>; ensembles fix the latter.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Compute the Gini impurity of a node with 3 cats and 1 dog. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 1 − (0.75² + 0.25²) = 0.375.</span></li>
+<li>Do decision trees need feature scaling? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: no; thresholds on a feature are unaffected by monotonic rescaling.</span></li>
+<li>Your tree has 100% training accuracy and 70% validation accuracy. Name three fixes. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: limit max_depth, increase min_samples_leaf, prune with ccp_alpha (or use a random forest).</span></li>
+<li>What does a regression tree predict for inputs beyond the training range? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the constant value of the nearest edge leaf; it cannot extrapolate.</span></li>
+<li>Approximately how deep is a balanced tree trained to purity on 1 million instances? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: about log₂(10⁶) ≈ 20.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"How does a decision tree decide where to split?"</em> Try all features and thresholds, minimise weighted Gini/entropy (or MSE).</li>
+<li><em>"Gini vs entropy?"</em> Similar results; Gini is faster; entropy slightly more balanced trees.</li>
+<li><em>"Why do trees overfit and how do you prevent it?"</em> Non-parametric, grow until pure; restrict depth/leaf size, prune, or ensemble.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 6 (training and visualising a decision tree, making predictions, estimating class probabilities, CART, computational complexity, Gini vs entropy, regularisation hyperparameters, regression, instability); CampusX <em>100 Days of ML</em> (decision tree series: entropy, Gini, information gain, hyperparameters, regression trees, visualisation with dtreeviz); and Stanford CS229 Lecture 10 (decision trees, cross-entropy splitting criteria, regression trees).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-14.html"><small>← Previous</small><b>Chapter 14: Support Vector Machines</b></a><a class="nx" href="ch-16.html"><small>Next →</small><b>Chapter 16: Ensemble Learning, Random Forests and Boosting</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

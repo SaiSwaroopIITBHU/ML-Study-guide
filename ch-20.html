@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 20: Neural Networks from Scratch · ML Field Guide</title>
+<meta name="description" content="Chapter 20 of the ML Field Guide: Neural Networks from Scratch. From one artificial neuron to deep networks">
+<meta property="og:title" content="Chapter 20: Neural Networks from Scratch · ML Field Guide"><meta property="og:description" content="Chapter 20 of the ML Field Guide: Neural Networks from Scratch. From one artificial neuron to deep networks"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#43AA8B" data-id="ch-20" data-title="Chapter 20: Neural Networks from Scratch">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>20</b></div>
+<div class="opmain"><h1>Neural Networks from Scratch</h1><p class="opsub">From one artificial neuron to deep networks</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#43AA8B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#43AA8B" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Deep learning sounds terrifying, but a neural network is just logistic regression that joined a band, added more members, and stopped explaining its lyrics."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Describe the artificial neuron, the perceptron and why a single layer can't solve XOR</li><li>Build multilayer perceptrons and compute a forward pass in matrix form</li><li>Choose activation functions (sigmoid, tanh, ReLU and its variants, GELU, softmax) and know their trade-offs</li><li>Explain the universal approximation idea and what hidden layers learn</li><li>Pick the right output layer and loss for regression, binary, multiclass and multilabel tasks</li><li>Build and train a network in Keras and PyTorch</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c20-s1">20.1 From brains to artificial neurons</a><a href="#c20-s2">20.2 The perceptron and its limits</a><a href="#c20-s3">20.3 The multilayer perceptron</a><a href="#c20-s4">20.4 Activation functions</a><a href="#c20-s5">20.5 How powerful are neural networks?</a><a href="#c20-s6">20.6 Output layers and loss functions</a><a href="#c20-s7">20.7 Building networks in Keras and PyTorch</a></nav>
+<div class="prose"><h2 id="c20-s1"><span class="secnum">20.1</span> From brains to artificial neurons</h2>
+<p>Birds inspired us to fly; brains inspired neural networks. A biological neuron receives electrical signals from other neurons through branches called <strong>dendrites</strong>. When the combined input is strong enough, it fires a spike along its <strong>axon</strong>, which passes signals to thousands of other neurons through <strong>synapses</strong>. Learning, roughly, adjusts the strength of synapses. Billions of these simple units, wired together, produce thought.</p>
+<figure class="fig" id="fig-f20_bio"><img src="figs/f20_bio.svg" loading="lazy" decoding="async" alt="A biological neuron, very loosely: inputs, a cell body that sums them, and an output that fires when the sum is large enough."><figcaption><b>Figure 20.1</b> A biological neuron, very loosely: inputs, a cell body that sums them, and an output that fires when the sum is large enough.</figcaption></figure>
+
+<p>Artificial neural networks keep the idea and drop the biology. An <strong>artificial neuron</strong> computes a weighted sum of its inputs plus a bias, then applies a non-linear <strong>activation function</strong>:</p>
+<div class="arithmatex">\[z = \mathbf{w}^\top\mathbf{x} + b, \qquad a = \varphi(z).\]</div>
+<figure class="fig" id="fig-f20_neuron"><img src="figs/f20_neuron.svg" loading="lazy" decoding="async" alt="An artificial neuron. With φ = sigmoid this is exactly logistic regression (Chapter 10)."><figcaption><b>Figure 20.2</b> An artificial neuron. With φ = sigmoid this is exactly logistic regression (Chapter 10).</figcaption></figure>
+
+<p>That's it. Everything in Part V, including transformers with billions of parameters, is built from this unit, arranged cleverly and trained with gradient descent.</p>
+<div class="admonition fun">
+<p class="admonition-title">A short history of hype</p>
+<p>1943: McCulloch and Pitts model a neuron with logic. 1957: Rosenblatt's perceptron makes headlines; newspapers predict machines that will walk, talk and be conscious. 1969: Minsky and Papert show a single perceptron can't learn XOR; funding freezes. 1986: backpropagation popularised; hype returns. 1990s: SVMs win; hype freezes again. 2012: GPUs + big data + deep nets win ImageNet. The hype has not frozen since.</p>
+</div>
+<h2 id="c20-s2"><span class="secnum">20.2</span> The perceptron and its limits</h2>
+<p>Rosenblatt's <strong>perceptron</strong> is a single layer of neurons with a <strong>step</strong> activation (output 1 if <span class="arithmatex">\(z\ge0\)</span>, else 0), trained with the rule from Chapter 10: when the prediction is wrong, nudge the weights towards the right answer, <span class="arithmatex">\(\mathbf{w}\leftarrow\mathbf{w}+\eta(y-\hat{y})\mathbf{x}\)</span>. Each output neuron draws a straight line (hyperplane) through input space.</p>
+<p>The problem: many simple functions aren't linearly separable. The classic example is <strong>XOR</strong> (exclusive or): output 1 when exactly one input is 1. No straight line separates {(0,1), (1,0)} from {(0,0), (1,1)}.</p>
+<figure class="fig" id="fig-f20_xor"><img src="figs/f20_xor.svg" loading="lazy" decoding="async" alt="AND and OR can be computed by a single neuron; XOR cannot."><figcaption><b>Figure 20.3</b> AND and OR can be computed by a single neuron; XOR cannot.</figcaption></figure>
+
+<p>The fix is to <strong>stack</strong> neurons. A hidden neuron computing OR and another computing AND, combined by an output neuron that says "OR but not AND", computes XOR. Each hidden neuron draws one line; the output neuron combines the half-planes into a band.</p>
+<figure class="fig" id="fig-f20_xor_mlp"><img src="figs/f20_xor_mlp.svg" loading="lazy" decoding="async" alt="A two-layer network solves XOR. The hidden layer creates new features (OR, AND) in which the problem becomes linearly separable."><figcaption><b>Figure 20.4</b> A two-layer network solves XOR. The hidden layer creates new features (OR, AND) in which the problem becomes linearly separable.</figcaption></figure>
+
+<p>This is the key insight of deep learning: <strong>hidden layers learn new representations of the data in which the task becomes easy.</strong> Until 1986, though, nobody knew how to <em>train</em> the hidden layers' weights; backpropagation (Chapter 21) solved that.</p>
+<h2 id="c20-s3"><span class="secnum">20.3</span> The multilayer perceptron</h2>
+<p>A <strong>multilayer perceptron (MLP)</strong>, also called a <em>fully connected</em> or <em>dense</em> feedforward network, has:</p>
+<ul>
+<li>an <strong>input layer</strong> (the features; it does no computation),</li>
+<li>one or more <strong>hidden layers</strong> of neurons, each connected to every neuron in the previous layer,</li>
+<li>an <strong>output layer</strong>.</li>
+</ul>
+<p>Signals flow in one direction, input to output, so it's a <strong>feedforward</strong> network. With two or more hidden layers it's usually called a <strong>deep neural network (DNN)</strong>.</p>
+<p>3Blue1Brown's classic example recognises handwritten digits: 28×28 = 784 input pixels (brightness between 0 and 1), two hidden layers of 16 neurons, and 10 output neurons, one per digit. The brightest output is the prediction. Even this tiny network has <span class="arithmatex">\(784\cdot16 + 16\cdot16 + 16\cdot10\)</span> weights and <span class="arithmatex">\(16+16+10\)</span> biases: 13,002 parameters.</p>
+<figure class="fig" id="fig-f20_mnist_net"><img src="figs/f20_mnist_net.svg" loading="lazy" decoding="async" alt="The 784–16–16–10 digit network. Every line is a weight to learn."><figcaption><b>Figure 20.5</b> The 784–16–16–10 digit network. Every line is a weight to learn.</figcaption></figure>
+
+<h3>The forward pass in matrix form</h3>
+<p>Let <span class="arithmatex">\(\mathbf{a}^{(0)} = \mathbf{x}\)</span>. Layer <span class="arithmatex">\(l\)</span> has weight matrix <span class="arithmatex">\(\mathbf{W}^{(l)}\)</span> (shape: neurons in layer <span class="arithmatex">\(l\)</span> × neurons in layer <span class="arithmatex">\(l-1\)</span>) and bias vector <span class="arithmatex">\(\mathbf{b}^{(l)}\)</span>. Then</p>
+<div class="arithmatex">\[\mathbf{z}^{(l)} = \mathbf{W}^{(l)}\mathbf{a}^{(l-1)}+\mathbf{b}^{(l)}, \qquad \mathbf{a}^{(l)} = \varphi\left(\mathbf{z}^{(l)}\right),\]</div>
+<p>for <span class="arithmatex">\(l = 1,\ldots,L\)</span>, and the output is <span class="arithmatex">\(\hat{\mathbf{y}} = \mathbf{a}^{(L)}\)</span>. For a batch, stack instances as rows of <span class="arithmatex">\(\mathbf{X}\)</span> and compute <span class="arithmatex">\(\mathbf{Z} = \mathbf{X}\mathbf{W}^\top+\mathbf{b}\)</span> for all of them at once: one matrix multiplication per layer, which GPUs do blazingly fast.</p>
+<figure class="fig" id="fig-f20_forward_matrix"><img src="figs/f20_forward_matrix.svg" loading="lazy" decoding="async" alt="One layer of the forward pass: multiply by the weight matrix, add the bias, apply the activation."><figcaption><b>Figure 20.6</b> One layer of the forward pass: multiply by the weight matrix, add the bias, apply the activation.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">relu</span><span class="p">(</span><span class="n">z</span><span class="p">):</span> <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">z</span><span class="p">):</span>
+    <span class="n">e</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">z</span> <span class="o">-</span> <span class="n">z</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">));</span> <span class="k">return</span> <span class="n">e</span> <span class="o">/</span> <span class="n">e</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">X</span>
+    <span class="k">for</span> <span class="n">W</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">params</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">relu</span><span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">W</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>          <span class="c1"># hidden layers</span>
+    <span class="n">W</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">softmax</span><span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">W</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span>        <span class="c1"># output probabilities</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">sizes</span> <span class="o">=</span> <span class="p">[</span><span class="mi">784</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">10</span><span class="p">]</span>
+<span class="n">params</span> <span class="o">=</span> <span class="p">[(</span><span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span> <span class="o">/</span> <span class="n">m</span><span class="p">),</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
+          <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sizes</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">sizes</span><span class="p">[</span><span class="mi">1</span><span class="p">:])]</span>
+<span class="n">probs</span> <span class="o">=</span> <span class="n">forward</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">((</span><span class="mi">5</span><span class="p">,</span> <span class="mi">784</span><span class="p">)),</span> <span class="n">params</span><span class="p">)</span>     <span class="c1"># 5 images -&gt; (5, 10) probabilities</span>
+</code></pre></div>
+
+<h3>What do hidden layers learn?</h3>
+<p>The hopeful story (told by 3Blue1Brown, and only partly true in practice) is a <strong>hierarchy of features</strong>: the first hidden layer detects little edges, the second combines edges into loops and lines, and the output combines those into digits ("9 = loop on top + line on the right"). In real trained networks, individual neurons are messier than that, but the principle that <strong>deeper layers compute increasingly abstract features</strong> holds strongly in convolutional networks (Chapter 23) and language models (Chapter 27).</p>
+<figure class="fig" id="fig-f20_hierarchy"><img src="figs/f20_hierarchy.svg" loading="lazy" decoding="async" alt="The intuition of feature hierarchies: each layer builds on the representations of the previous one."><figcaption><b>Figure 20.7</b> The intuition of feature hierarchies: each layer builds on the representations of the previous one.</figcaption></figure>
+
+<h2 id="c20-s4"><span class="secnum">20.4</span> Activation functions</h2>
+<p>Without non-linear activations, stacking layers is pointless: a composition of linear maps is a single linear map, so a 100-layer linear network is just linear regression. The activation function is what gives depth its power. Backpropagation also needs it to have useful derivatives.</p>
+<figure class="fig" id="fig-f20_activations"><img src="figs/f20_activations.svg" loading="lazy" decoding="async" alt="Common activation functions (solid) and their derivatives (dashed)."><figcaption><b>Figure 20.8</b> Common activation functions (solid) and their derivatives (dashed).</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Activation</th>
+<th>Formula</th>
+<th>Range</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sigmoid</strong></td>
+<td><span class="arithmatex">\(\frac{1}{1+e^{-z}}\)</span></td>
+<td>(0, 1)</td>
+<td>probability output</td>
+<td>saturates (gradient ≈ 0 for large |z|), not zero-centred</td>
+</tr>
+<tr>
+<td><strong>Tanh</strong></td>
+<td><span class="arithmatex">\(\frac{e^z-e^{-z}}{e^z+e^{-z}}\)</span></td>
+<td>(−1, 1)</td>
+<td>zero-centred</td>
+<td>still saturates</td>
+</tr>
+<tr>
+<td><strong>ReLU</strong></td>
+<td><span class="arithmatex">\(\max(0,z)\)</span></td>
+<td>[0, ∞)</td>
+<td>cheap; no saturation for z &gt; 0; sparse; the default</td>
+<td>"dying ReLU": neurons stuck at 0</td>
+</tr>
+<tr>
+<td><strong>Leaky ReLU</strong></td>
+<td><span class="arithmatex">\(\max(\alpha z,z)\)</span></td>
+<td>ℝ</td>
+<td>never fully dies</td>
+<td>extra hyperparameter α</td>
+</tr>
+<tr>
+<td><strong>ELU / SELU</strong></td>
+<td><span class="arithmatex">\(z\)</span> if <span class="arithmatex">\(z&gt;0\)</span>, else <span class="arithmatex">\(\alpha(e^z-1)\)</span></td>
+<td>(−α, ∞)</td>
+<td>smooth, mean closer to 0; SELU self-normalises</td>
+<td>slower to compute</td>
+</tr>
+<tr>
+<td><strong>GELU</strong></td>
+<td><span class="arithmatex">\(z\,\Phi(z)\)</span></td>
+<td>≈(−0.17, ∞)</td>
+<td>smooth; default in BERT, GPT</td>
+<td>more compute</td>
+</tr>
+<tr>
+<td><strong>SiLU / Swish</strong></td>
+<td><span class="arithmatex">\(z\,\sigma(z)\)</span></td>
+<td>≈(−0.28, ∞)</td>
+<td>smooth; strong in CNNs and LLMs (SwiGLU)</td>
+<td>more compute</td>
+</tr>
+<tr>
+<td><strong>Softmax</strong></td>
+<td><span class="arithmatex">\(\frac{e^{z_k}}{\sum_je^{z_j}}\)</span></td>
+<td>probabilities</td>
+<td>multiclass outputs</td>
+<td>output layer only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Saturation</strong> is the big problem with sigmoid and tanh: for large positive or negative inputs their slope is nearly zero, so gradients flowing back through many such layers shrink towards nothing (the <strong>vanishing gradient problem</strong>, Chapter 22). ReLU's derivative is exactly 1 for positive inputs, which is a big reason deep networks became trainable. Rules of thumb: <strong>ReLU</strong> for hidden layers in general; <strong>GELU/SiLU</strong> in transformers; sigmoid and softmax only in output layers (and in gates of LSTMs).</p>
+<h2 id="c20-s5"><span class="secnum">20.5</span> How powerful are neural networks?</h2>
+<p>The <strong>universal approximation theorem</strong> (Cybenko 1989; Hornik 1991) states that a network with a <strong>single hidden layer</strong> and enough neurons can approximate any continuous function on a bounded region to any accuracy. The intuition with ReLUs is simple: each ReLU unit is a hinge, and a weighted sum of hinges placed at different points is a piecewise-linear curve that can follow any shape.</p>
+<figure class="fig" id="fig-f20_universal"><img src="figs/f20_universal.svg" loading="lazy" decoding="async" alt="Eight ReLU hinges add up to a piecewise-linear approximation of a wiggly function. More units, better fit."><figcaption><b>Figure 20.9</b> Eight ReLU hinges add up to a piecewise-linear approximation of a wiggly function. More units, better fit.</figcaption></figure>
+
+<p>The theorem says such a network <em>exists</em>, not that we can find it by training, nor that it's efficient. In practice <strong>deep</strong> networks are far more parameter-efficient than wide shallow ones: they reuse lower-level features to build higher-level ones, the way a program reuses functions. Some functions need exponentially many neurons in a shallow network but only polynomially many in a deep one.</p>
+<figure class="fig" id="fig-f20_width"><img src="figs/f20_width.svg" loading="lazy" decoding="async" alt="Networks of increasing capacity on noisy half-moons. One hidden neuron draws a line; three can bend; larger networks fit intricate (eventually overfit) boundaries."><figcaption><b>Figure 20.10</b> Networks of increasing capacity on noisy half-moons. One hidden neuron draws a line; three can bend; larger networks fit intricate (eventually overfit) boundaries.</figcaption></figure>
+
+<h2 id="c20-s6"><span class="secnum">20.6</span> Output layers and loss functions</h2>
+<p>Pick the output layer and loss from the task:</p>
+<figure class="fig" id="fig-f20_output_design"><img src="figs/f20_output_design.svg" loading="lazy" decoding="async" alt="Output layer and loss by task type."><figcaption><b>Figure 20.11</b> Output layer and loss by task type.</figcaption></figure>
+
+<ul>
+<li><strong>Regression:</strong> one output neuron per target value, no activation (or ReLU/softplus if outputs must be positive). Loss: <strong>MSE</strong>; <strong>MAE</strong> or <strong>Huber</strong> if there are outliers. Huber is quadratic for small errors and linear for large ones:</li>
+</ul>
+<div class="arithmatex">\[L_\delta(e) = \begin{cases}\tfrac12e^2 &amp; |e|\le\delta\\ \delta(|e|-\tfrac12\delta) &amp; \text{otherwise.}\end{cases}\]</div>
+<ul>
+<li><strong>Binary classification:</strong> one sigmoid neuron; <strong>binary cross-entropy</strong>.</li>
+<li><strong>Multilabel classification:</strong> one sigmoid per label; binary cross-entropy summed over labels.</li>
+<li><strong>Multiclass classification:</strong> <span class="arithmatex">\(K\)</span> neurons with <strong>softmax</strong>; <strong>categorical cross-entropy</strong> (use "sparse" variants when labels are class indices rather than one-hot vectors).</li>
+</ul>
+<figure class="fig" id="fig-f20_losses"><img src="figs/f20_losses.svg" loading="lazy" decoding="async" alt="Regression losses. Huber combines MSE&#x27;s smoothness near zero with MAE&#x27;s robustness to large errors."><figcaption><b>Figure 20.12</b> Regression losses. Huber combines MSE's smoothness near zero with MAE's robustness to large errors.</figcaption></figure>
+
+<h2 id="c20-s7"><span class="secnum">20.7</span> Building networks in Keras and PyTorch</h2>
+<h3>Keras</h3>
+<p>Keras (part of TensorFlow, and multi-backend since Keras 3) offers the most concise high-level API. The <strong>Sequential API</strong> stacks layers in order:</p>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">keras</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">)),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span>                         <span class="c1"># 28x28 image -&gt; 784 vector</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"softmax"</span><span class="p">),</span>
+<span class="p">])</span>
+<span class="n">model</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>                                <span class="c1"># 266,610 parameters</span>
+<span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">loss</span><span class="o">=</span><span class="s2">"sparse_categorical_crossentropy"</span><span class="p">,</span>
+              <span class="n">optimizer</span><span class="o">=</span><span class="s2">"sgd"</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">])</span>
+<span class="n">history</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="p">(</span><span class="n">X_valid</span><span class="p">,</span> <span class="n">y_valid</span><span class="p">))</span>
+<span class="n">model</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_new</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>                  <span class="c1"># class probabilities</span>
+</code></pre></div>
+
+<p>On Fashion MNIST (70,000 28×28 images of clothing in 10 classes, a harder drop-in replacement for MNIST used by Géron), this simple MLP reaches about 88–89% test accuracy. For more complex topologies (multiple inputs or outputs, skip connections), use the <strong>Functional API</strong>, where you call layers on tensors like functions; for full flexibility, subclass <code>keras.Model</code>.</p>
+<div class="hl"><pre><span></span><code><span class="n">inp</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,))</span>
+<span class="n">hidden1</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">)(</span><span class="n">inp</span><span class="p">)</span>
+<span class="n">hidden2</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">)(</span><span class="n">hidden1</span><span class="p">)</span>
+<span class="n">concat</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">Concatenate</span><span class="p">()([</span><span class="n">inp</span><span class="p">,</span> <span class="n">hidden2</span><span class="p">])</span>          <span class="c1"># "wide &amp; deep": raw input skips ahead</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">1</span><span class="p">)(</span><span class="n">concat</span><span class="p">)</span>
+<span class="n">wide_deep</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="p">[</span><span class="n">inp</span><span class="p">],</span> <span class="n">outputs</span><span class="o">=</span><span class="p">[</span><span class="n">out</span><span class="p">])</span>
+</code></pre></div>
+
+<p>Callbacks such as <code>ModelCheckpoint</code> (save the best model) and <code>EarlyStopping(patience=10, restore_best_weights=True)</code> handle saving and early stopping; TensorBoard visualises learning curves.</p>
+<h3>PyTorch</h3>
+<p>PyTorch is the dominant framework in research and for LLMs. You define a module, then write the training loop yourself, which is more code but very transparent:</p>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MLP</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">net</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">784</span><span class="p">,</span> <span class="mi">300</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
+                                 <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">net</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>                      <span class="c1"># raw logits; softmax lives in the loss</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">MLP</span><span class="p">()</span>
+<span class="n">loss_fn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">CrossEntropyLoss</span><span class="p">()</span>                 <span class="c1"># = log_softmax + negative log-likelihood</span>
+<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">30</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">xb</span><span class="p">,</span> <span class="n">yb</span> <span class="ow">in</span> <span class="n">train_loader</span><span class="p">:</span>                 <span class="c1"># mini-batches</span>
+        <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">xb</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_fn</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">yb</span><span class="p">)</span>
+        <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>                         <span class="c1"># clear old gradients</span>
+        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>                         <span class="c1"># backpropagation (Chapter 21)</span>
+        <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>                              <span class="c1"># gradient-descent update</span>
+</code></pre></div>
+
+<p>Those last three lines, <em>zero the gradients, backpropagate, step</em>, are the heartbeat of all deep learning. The next chapter opens up <code>loss.backward()</code>.</p>
+<h3>Hyperparameters of an MLP</h3>
+<ul>
+<li><strong>Number of hidden layers:</strong> start with 1–2 for simple problems; deeper for complex ones. Deeper nets reuse features and often generalise better for the same parameter count.</li>
+<li><strong>Neurons per layer:</strong> a common modern practice is to use the same size for all hidden layers and rely on regularisation (Chapter 22). A popular heuristic is the "stretch pants" approach: pick a model a bit bigger than needed, then use early stopping and regularisation to prevent overfitting.</li>
+<li><strong>Learning rate:</strong> the most important one. Try a range on a log scale.</li>
+<li><strong>Batch size, optimiser, activation, epochs:</strong> covered in Chapter 22.</li>
+</ul>
+<div class="admonition intuition">
+<p class="admonition-title">A neural network is a feature learner plus a linear model</p>
+<p>Everything up to the last hidden layer transforms the input into a new representation; the output layer is just linear/logistic/softmax regression on that representation. Training adjusts both at once so the representation makes the final regression easy. This view explains transfer learning: keep the learned representation, replace the last layer.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>An artificial neuron computes <span class="arithmatex">\(\varphi(\mathbf{w}^\top\mathbf{x}+b)\)</span>. A single layer draws linear boundaries and can't solve <strong>XOR</strong>.</li>
+<li><strong>MLPs</strong> stack fully connected layers; the forward pass is <span class="arithmatex">\(\mathbf{a}^{(l)} = \varphi(\mathbf{W}^{(l)}\mathbf{a}^{(l-1)}+\mathbf{b}^{(l)})\)</span>, computed as matrix multiplications.</li>
+<li><strong>Non-linear activations</strong> are essential; <strong>ReLU</strong> is the default for hidden layers, <strong>GELU/SiLU</strong> in transformers; sigmoid/tanh saturate.</li>
+<li><strong>Universal approximation:</strong> one wide hidden layer can approximate any continuous function, but depth is more efficient; hidden layers learn hierarchical features.</li>
+<li>Output/loss pairs: linear + MSE/Huber (regression), sigmoid + BCE (binary, multilabel), softmax + cross-entropy (multiclass).</li>
+<li>Keras: Sequential/Functional APIs with <code>compile</code>/<code>fit</code>; PyTorch: modules + explicit loop (<code>zero_grad</code>, <code>backward</code>, <code>step</code>).</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Why is a deep network with only linear activations no more powerful than linear regression? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: composing linear maps gives another linear map.</span></li>
+<li>How many parameters does a Dense layer with 100 inputs and 50 neurons have? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 100×50 weights + 50 biases = 5,050.</span></li>
+<li>Which output layer and loss for predicting whether an image contains a cat, a dog, both or neither? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: two sigmoid outputs with binary cross-entropy (multilabel).</span></li>
+<li>Why did ReLU help train deeper networks? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its gradient is 1 for positive inputs, so it doesn't saturate the way sigmoid and tanh do.</span></li>
+<li>In PyTorch, why do we call <code>opt.zero_grad()</code>? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: gradients accumulate by default; without zeroing, each step would add the previous batches' gradients.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Why do neural networks need non-linear activations?"</em> Otherwise they collapse to a linear model.</li>
+<li><em>"Compare sigmoid, tanh and ReLU."</em> Ranges, saturation, zero-centring, dying ReLU, computational cost.</li>
+<li><em>"What does the universal approximation theorem say, and what doesn't it say?"</em> Existence with one hidden layer; nothing about learnability, data needs or efficiency.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron's published 2nd edition, Chapter 10 (from biological to artificial neurons, the perceptron, the MLP and backpropagation overview, regression and classification MLPs, Keras Sequential/Functional/Subclassing APIs, callbacks, hyperparameters); 3Blue1Brown <em>Deep Learning</em> chapters 1–2 (what a neural network is; the 784–16–16–10 digit network, layered features); CampusX <em>100 Days of Deep Learning</em> (perceptron, perceptron trick, loss functions, MLP notation and intuition, forward propagation, activation functions); and Stanford CS229 Lecture 11 (neural networks).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-19.html"><small>← Previous</small><b>Chapter 19: Learning Theory and Practical ML Advice</b></a><a class="nx" href="ch-21.html"><small>Next →</small><b>Chapter 21: Backpropagation</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

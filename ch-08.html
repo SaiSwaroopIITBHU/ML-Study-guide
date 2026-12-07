@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 8: Gradient Descent · ML Field Guide</title>
+<meta name="description" content="Chapter 8 of the ML Field Guide: Gradient Descent. Walking downhill, one careful step at a time">
+<meta property="og:title" content="Chapter 8: Gradient Descent · ML Field Guide"><meta property="og:description" content="Chapter 8 of the ML Field Guide: Gradient Descent. Walking downhill, one careful step at a time"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#4EA8DE" data-id="ch-08" data-title="Chapter 8: Gradient Descent">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>8</b></div>
+<div class="opmain"><h1>Gradient Descent</h1><p class="opsub">Walking downhill, one careful step at a time</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"This is my favourite chapter. It's literally about me. I go down slopes. Sometimes gracefully. Sometimes off a cliff."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain gradient descent intuitively and write its update rule</li><li>Derive the gradient of the MSE cost and implement batch gradient descent from scratch</li><li>Choose a learning rate by reading loss curves</li><li>Compare batch, stochastic and mini-batch gradient descent, epochs and learning schedules</li><li>Recognise local minima, saddle points and plateaus</li><li>Understand Newton's method and why it converges faster but costs more</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c8-s1">8.1 The idea</a><a href="#c8-s2">8.2 Batch gradient descent for linear regression</a><a href="#c8-s3">8.3 Stochastic gradient descent</a><a href="#c8-s4">8.4 Mini-batch gradient descent</a><a href="#c8-s5">8.5 Hazards on non-convex surfaces</a><a href="#c8-s6">8.6 Newton&#x27;s method</a></nav>
+<div class="prose"><h2 id="c8-s1"><span class="secnum">8.1</span> The idea</h2>
+<p><strong>Gradient descent</strong> is a general algorithm for finding the parameters that minimise a cost function. It is used to train linear models with millions of features, logistic regression, SVMs and, above all, every neural network including LLMs with hundreds of billions of parameters. The idea fits on a postcard:</p>
+<ol>
+<li>Start with some (often random) parameters <span class="arithmatex">\(\boldsymbol\theta\)</span>.</li>
+<li>Compute the gradient of the cost, <span class="arithmatex">\(\nabla_{\boldsymbol\theta}J(\boldsymbol\theta)\)</span>, which points uphill.</li>
+<li>Take a small step in the opposite direction:</li>
+</ol>
+<div class="arithmatex">\[\boldsymbol\theta^{(\text{next})} = \boldsymbol\theta - \eta\,\nabla_{\boldsymbol\theta}J(\boldsymbol\theta).\]</div>
+<ol start="4">
+<li>Repeat until the steps become tiny (convergence).</li>
+</ol>
+<p>The size of each step is the gradient's magnitude times the <strong>learning rate</strong> <span class="arithmatex">\(\eta\)</span>, the most important hyperparameter you'll tune. Near the minimum the slope flattens, so steps automatically get smaller even with a fixed <span class="arithmatex">\(\eta\)</span>.</p>
+<figure class="fig" id="fig-f08_steps_1d"><img src="figs/f08_steps_1d.svg" loading="lazy" decoding="async" alt="Gradient descent on a one-dimensional cost with three learning rates. Too small takes forever; too large overshoots and diverges."><figcaption><b>Figure 8.1</b> Gradient descent on a one-dimensional cost with three learning rates. Too small takes forever; too large overshoots and diverges.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">Why not just set the gradient to zero and solve?</p>
+<p>For linear regression we can (that's the normal equation, Chapter 7). For almost every other model, the equation <span class="arithmatex">\(\nabla J = 0\)</span> has no closed-form solution. Even when it does, solving it costs too much with many features. Gradient descent only ever needs the gradient at the current point, which is cheap to compute, so it scales to enormous models.</p>
+</div>
+<h2 id="c8-s2"><span class="secnum">8.2</span> Batch gradient descent for linear regression</h2>
+<p>To use gradient descent we need the partial derivative of the cost with respect to every parameter. For the MSE cost <span class="arithmatex">\(J(\boldsymbol\theta) = \frac1m\sum_i(\boldsymbol\theta^\top\mathbf{x}^{(i)}-y^{(i)})^2\)</span>:</p>
+<div class="arithmatex">\[\frac{\partial J}{\partial\theta_j} = \frac{2}{m}\sum_{i=1}^{m}\left(\boldsymbol\theta^\top\mathbf{x}^{(i)}-y^{(i)}\right)x_j^{(i)} .\]</div>
+<p>In vector form, for all parameters at once:</p>
+<div class="arithmatex">\[\nabla_{\boldsymbol\theta}J(\boldsymbol\theta) = \frac{2}{m}\,\mathbf{X}^\top(\mathbf{X}\boldsymbol\theta-\mathbf{y}).\]</div>
+<div class="admonition intuition">
+<p class="admonition-title">Reading the update rule</p>
+<p>Each parameter <span class="arithmatex">\(\theta_j\)</span> is nudged by (prediction error) × (feature value), averaged over all examples. If the model predicts too high on examples where <span class="arithmatex">\(x_j\)</span> is large, <span class="arithmatex">\(\theta_j\)</span> goes down. If an example is predicted perfectly, it contributes nothing. CS229 calls this the <strong>LMS (least mean squares)</strong> or <strong>Widrow–Hoff</strong> rule: the update is proportional to the error.</p>
+</div>
+<p>This version is called <strong>batch gradient descent</strong> because every step uses the full training set. It is slow on very large datasets but scales well with the number of features, and on a convex cost such as linear regression's it reaches the global minimum (given a reasonable learning rate).</p>
+<div class="hl"><pre><span></span><code><span class="n">eta</span> <span class="o">=</span> <span class="mf">0.1</span>                    <span class="c1"># learning rate</span>
+<span class="n">n_epochs</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">X_b</span><span class="p">)</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">theta</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>   <span class="c1"># random initialisation</span>
+
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_epochs</span><span class="p">):</span>
+    <span class="n">gradients</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">/</span> <span class="n">m</span> <span class="o">*</span> <span class="n">X_b</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">X_b</span> <span class="o">@</span> <span class="n">theta</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">-</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">gradients</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>                 <span class="c1"># ~[4.2, 2.8], same as the normal equation</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f08_gd_from_scratch"><img src="figs/f08_gd_from_scratch.svg" loading="lazy" decoding="async" alt="Batch gradient descent on a small dataset. Left: the fitted line after 1, 3, 6, 16 and 60 steps. Right: the loss drops quickly and levels off."><figcaption><b>Figure 8.2</b> Batch gradient descent on a small dataset. Left: the fitted line after 1, 3, 6, 16 and 60 steps. Right: the loss drops quickly and levels off.</figcaption></figure>
+
+<h3>Choosing the learning rate</h3>
+<p>The learning rate makes or breaks training. Plot the <strong>loss against iterations</strong> (a <em>learning curve over time</em>) and read it:</p>
+<ul>
+<li>Falls slowly in a straight-ish line: <span class="arithmatex">\(\eta\)</span> too small; increase it.</li>
+<li>Falls fast and flattens smoothly: good.</li>
+<li>Falls but bounces around: a bit too high; decrease it or use a schedule.</li>
+<li>Goes up or becomes <code>NaN</code>: much too high; divide by 10.</li>
+</ul>
+<figure class="fig" id="fig-f08_loss_curves"><img src="figs/f08_loss_curves.svg" loading="lazy" decoding="async" alt="Typical loss curves for different learning rates."><figcaption><b>Figure 8.3</b> Typical loss curves for different learning rates.</figcaption></figure>
+
+<p>A practical recipe: try values on a log scale (0.0001, 0.001, 0.01, 0.1, 1) for a few hundred steps and pick the largest one that decreases smoothly. In deep learning, the "learning-rate range test" raises <span class="arithmatex">\(\eta\)</span> exponentially during a short run and picks a value just before the loss blows up.</p>
+<h3>When to stop</h3>
+<p>Set a large number of iterations but stop when the gradient's norm (or the improvement in validation loss) falls below a tolerance <span class="arithmatex">\(\epsilon\)</span>. With a convex cost and a fixed learning rate, batch gradient descent reaches within <span class="arithmatex">\(\epsilon\)</span> of the optimum in roughly <span class="arithmatex">\(O(1/\epsilon)\)</span> iterations; for very smooth, well-conditioned costs it's much faster.</p>
+<h3>Feature scaling matters</h3>
+<p>When features have very different scales, the cost bowl becomes a long, narrow valley. Gradients point mostly across the valley rather than along it, so gradient descent zig-zags and takes ages to reach the bottom. Standardise your features before gradient descent (see the scaling section of Chapter 5).</p>
+<h2 id="c8-s3"><span class="secnum">8.3</span> Stochastic gradient descent</h2>
+<p>Batch gradient descent computes the gradient over <em>all</em> <span class="arithmatex">\(m\)</span> examples for each step. With a million examples, that's a million calculations per tiny step. <strong>Stochastic gradient descent (SGD)</strong> goes to the other extreme: at each step it picks <strong>one random example</strong> and computes the gradient on it alone:</p>
+<div class="arithmatex">\[\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\cdot 2\left(\boldsymbol\theta^\top\mathbf{x}^{(i)}-y^{(i)}\right)\mathbf{x}^{(i)} .\]</div>
+<p>Each step is extremely cheap, and the algorithm can process huge datasets that don't fit in memory (out-of-core learning) or learn from a stream (online learning). The price is noise: single-example gradients point in roughly the right direction on average but jitter around, so the cost bounces up and down instead of decreasing smoothly, and the final parameters hover near the minimum rather than settling on it.</p>
+<p>That noise has a bonus: on irregular (non-convex) cost functions it can kick the parameters out of shallow local minima, so SGD has a better chance of finding a good minimum than batch gradient descent.</p>
+<h3>Learning schedules</h3>
+<p>To get the best of both worlds, start with a large learning rate (fast progress, escape bad regions) and gradually reduce it (settle down near the minimum). The function that sets <span class="arithmatex">\(\eta\)</span> at each step is a <strong>learning schedule</strong>. Reduce too fast and you freeze before reaching the minimum; too slowly and you keep bouncing around.</p>
+<figure class="fig" id="fig-f08_schedule"><img src="figs/f08_schedule.svg" loading="lazy" decoding="async" alt="Common learning-rate schedules. Cosine and step schedules are popular for deep networks; LLM training usually adds a short linear &quot;warm-up&quot; at the start."><figcaption><b>Figure 8.4</b> Common learning-rate schedules. Cosine and step schedules are popular for deep networks; LLM training usually adds a short linear "warm-up" at the start.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">n_epochs</span><span class="p">,</span> <span class="n">t0</span><span class="p">,</span> <span class="n">t1</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">50</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">learning_schedule</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>            <span class="c1"># power schedule</span>
+    <span class="k">return</span> <span class="n">t0</span> <span class="o">/</span> <span class="p">(</span><span class="n">t</span> <span class="o">+</span> <span class="n">t1</span><span class="p">)</span>
+
+<span class="n">theta</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_epochs</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="n">m</span><span class="p">):</span>     <span class="c1"># shuffle each epoch</span>
+        <span class="n">xi</span><span class="p">,</span> <span class="n">yi</span> <span class="o">=</span> <span class="n">X_b</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">gradients</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">xi</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="p">(</span><span class="n">xi</span> <span class="o">@</span> <span class="n">theta</span> <span class="o">-</span> <span class="n">yi</span><span class="p">)</span>
+        <span class="n">theta</span> <span class="o">-=</span> <span class="n">learning_schedule</span><span class="p">(</span><span class="n">epoch</span> <span class="o">*</span> <span class="n">m</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span> <span class="o">*</span> <span class="n">gradients</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SGDRegressor</span>
+<span class="n">sgd</span> <span class="o">=</span> <span class="n">SGDRegressor</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span> <span class="n">penalty</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">eta0</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
+                   <span class="n">n_iter_no_change</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+</code></pre></div>
+
+<p>By convention we iterate in rounds of <span class="arithmatex">\(m\)</span> steps; each round through the data is called an <strong>epoch</strong>. Shuffle the data every epoch so the model doesn't see examples in a fixed (possibly sorted) order. SGD also assumes the training instances are independent and identically distributed (IID); if your data is sorted by label, unshuffled SGD will first optimise for one class, then the next, and never converge to a good solution.</p>
+<h2 id="c8-s4"><span class="secnum">8.4</span> Mini-batch gradient descent</h2>
+<p><strong>Mini-batch gradient descent</strong> computes each gradient on a small random subset, typically 32 to 1,024 examples. It is the default in practice, and especially in deep learning, because:</p>
+<ul>
+<li>matrix operations on a batch are hugely efficient on GPUs, so a batch of 64 costs about as much time as one example;</li>
+<li>averaging over a batch reduces the noise compared with pure SGD, so convergence is steadier;</li>
+<li>it still processes data in small pieces, so it handles huge and streaming data.</li>
+</ul>
+<figure class="fig" id="fig-f08_epochs"><img src="figs/f08_epochs.svg" loading="lazy" decoding="async" alt="Epochs and mini-batches. With 1,000 examples and batch size 100, one epoch is 10 gradient steps."><figcaption><b>Figure 8.5</b> Epochs and mini-batches. With 1,000 examples and batch size 100, one epoch is 10 gradient steps.</figcaption></figure>
+
+<figure class="fig" id="fig-f08_paths"><img src="figs/f08_paths.svg" loading="lazy" decoding="async" alt="Paths taken through parameter space by batch, mini-batch and stochastic gradient descent towards the same minimum. Batch is smooth; mini-batch is a bit wobbly; stochastic wanders."><figcaption><b>Figure 8.6</b> Paths taken through parameter space by batch, mini-batch and stochastic gradient descent towards the same minimum. Batch is smooth; mini-batch is a bit wobbly; stochastic wanders.</figcaption></figure>
+
+<figure class="fig" id="fig-f08_sgd_noise"><img src="figs/f08_sgd_noise.svg" loading="lazy" decoding="async" alt="The loss curve during training is smoothest for batch gradient descent and noisiest for SGD."><figcaption><b>Figure 8.7</b> The loss curve during training is smoothest for batch gradient descent and noisiest for SGD.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Examples per step</th>
+<th>Large m</th>
+<th>Out-of-core</th>
+<th>Large n</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal equation</td>
+<td>all (once)</td>
+<td>fast</td>
+<td>no</td>
+<td>slow</td>
+<td>no hyperparameters, no scaling needed</td>
+</tr>
+<tr>
+<td>SVD (<code>LinearRegression</code>)</td>
+<td>all (once)</td>
+<td>fast</td>
+<td>no</td>
+<td>slow</td>
+<td>handles singular matrices</td>
+</tr>
+<tr>
+<td>Batch GD</td>
+<td>all</td>
+<td>slow</td>
+<td>no</td>
+<td>fast</td>
+<td>smooth convergence; needs scaling</td>
+</tr>
+<tr>
+<td>Stochastic GD</td>
+<td>1</td>
+<td>fast</td>
+<td>yes</td>
+<td>fast</td>
+<td>noisy; needs a schedule</td>
+</tr>
+<tr>
+<td>Mini-batch GD</td>
+<td>b (e.g. 32–512)</td>
+<td>fast</td>
+<td>yes</td>
+<td>fast</td>
+<td>GPU-friendly; the deep-learning default</td>
+</tr>
+</tbody>
+</table>
+<p>The batch size itself is a hyperparameter. Smaller batches add noise that sometimes helps generalisation; larger batches give more accurate gradients and use hardware better but may need a larger learning rate (a common heuristic scales <span class="arithmatex">\(\eta\)</span> roughly linearly with batch size) and warm-up.</p>
+<h2 id="c8-s5"><span class="secnum">8.5</span> Hazards on non-convex surfaces</h2>
+<p>For linear and logistic regression the cost is convex, and gradient descent is guaranteed to approach the global minimum. Neural network losses are not convex. Several features of their landscapes cause trouble:</p>
+<ul>
+<li><strong>Local minima:</strong> valleys that aren't the deepest. In very high dimensions, true bad local minima turn out to be rarer than once feared; most critical points are saddle points.</li>
+<li><strong>Saddle points:</strong> the gradient is zero, but the surface curves up in some directions and down in others, like a horse saddle or a mountain pass. Plain gradient descent slows to a crawl near them.</li>
+<li><strong>Plateaus:</strong> large flat regions with tiny gradients, where progress stalls.</li>
+<li><strong>Cliffs and ravines:</strong> sudden steep regions where a normal-sized step overshoots enormously (common in recurrent networks; gradient clipping helps).</li>
+</ul>
+<figure class="fig" id="fig-f08_saddle"><img src="figs/f08_saddle.svg" loading="lazy" decoding="async" alt="Left: a saddle point. Right: a plateau slows descent dramatically before the loss drops again."><figcaption><b>Figure 8.8</b> Left: a saddle point. Right: a plateau slows descent dramatically before the loss drops again.</figcaption></figure>
+
+<p>The optimisers of Chapter 22 (momentum, RMSProp, Adam) are all modifications of gradient descent designed to move faster through ravines, plateaus and saddles.</p>
+<h2 id="c8-s6"><span class="secnum">8.6</span> Newton's method</h2>
+<p>Gradient descent uses only the slope. <strong>Newton's method</strong> also uses the curvature. In one dimension, to minimise <span class="arithmatex">\(J(\theta)\)</span> we look for a zero of <span class="arithmatex">\(J'(\theta)\)</span>; Newton's root-finding update is</p>
+<div class="arithmatex">\[\theta \leftarrow \theta - \frac{J'(\theta)}{J''(\theta)}.\]</div>
+<p>Geometrically, it fits a parabola to the function at the current point (matching value, slope and curvature) and jumps straight to that parabola's minimum. With many parameters, the second derivative becomes the <strong>Hessian</strong> matrix <span class="arithmatex">\(\mathbf{H}\)</span>:</p>
+<div class="arithmatex">\[\boldsymbol\theta \leftarrow \boldsymbol\theta - \mathbf{H}^{-1}\nabla_{\boldsymbol\theta}J(\boldsymbol\theta).\]</div>
+<figure class="fig" id="fig-f08_newton"><img src="figs/f08_newton.svg" loading="lazy" decoding="async" alt="Newton&#x27;s method. Each dashed parabola matches the function&#x27;s slope and curvature at the current point; the next point is the parabola&#x27;s minimum."><figcaption><b>Figure 8.9</b> Newton's method. Each dashed parabola matches the function's slope and curvature at the current point; the next point is the parabola's minimum.</figcaption></figure>
+
+<p>Near the optimum, Newton's method converges <strong>quadratically</strong>: the number of correct digits roughly doubles each iteration, so it typically needs only a handful of steps where gradient descent needs hundreds. CS229 uses it to fit logistic regression (Chapter 10), where it is known as <em>Fisher scoring</em> or <em>IRLS</em>. The catch is cost: with <span class="arithmatex">\(n\)</span> parameters the Hessian has <span class="arithmatex">\(n^2\)</span> entries and inverting it costs about <span class="arithmatex">\(O(n^3)\)</span>. That is fine for 50 parameters and impossible for a neural network with millions. <strong>Quasi-Newton</strong> methods such as <strong>L-BFGS</strong> build a cheap approximation of the Hessian from recent gradients; L-BFGS is the default solver for scikit-learn's <code>LogisticRegression</code>.</p>
+<div class="admonition fun">
+<p class="admonition-title">Gradient descent's dating profile</p>
+<p>Enjoys: long walks downhill, convex functions, normalised features. Dislikes: saddle points, plateaus, people who set the learning rate to 10. Looking for: someone who'll stick around until convergence (estimated: 3 to 3,000 epochs).</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>Gradient descent repeats <span class="arithmatex">\(\boldsymbol\theta \leftarrow \boldsymbol\theta - \eta\nabla J(\boldsymbol\theta)\)</span>. For MSE, <span class="arithmatex">\(\nabla J = \frac2m\mathbf{X}^\top(\mathbf{X}\boldsymbol\theta-\mathbf{y})\)</span> (the LMS rule).</li>
+<li>The <strong>learning rate</strong> controls step size: read the loss curve to tune it. <strong>Scale features</strong> first.</li>
+<li><strong>Batch GD</strong> uses all data per step (smooth, slow per step); <strong>SGD</strong> uses one example (fast, noisy, escapes shallow minima, needs a <strong>learning schedule</strong>); <strong>mini-batch GD</strong> uses small batches (the practical default). An <strong>epoch</strong> is one pass over the data; shuffle every epoch.</li>
+<li>Non-convex losses have local minima, <strong>saddle points</strong> and <strong>plateaus</strong>.</li>
+<li><strong>Newton's method</strong> uses curvature (Hessian) for quadratic convergence but costs <span class="arithmatex">\(O(n^3)\)</span> per step; quasi-Newton (L-BFGS) approximates it.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>Your training loss is increasing every epoch. What is the most likely cause? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the learning rate is too high.</span></li>
+<li>With 50,000 examples and batch size 500, how many steps are in one epoch? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 100.</span></li>
+<li>Why does SGD's final solution bounce around the minimum? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: each step uses a noisy single-example gradient; a decreasing learning rate is needed to settle.</span></li>
+<li>Why don't we use Newton's method for neural networks? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the Hessian is n×n; computing and inverting it for millions of parameters is infeasible.</span></li>
+<li>Would gradient descent on linear regression's MSE get stuck in a local minimum? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: no, the cost is convex with a single global minimum.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain SGD vs mini-batch vs batch gradient descent."</em> Use the table above; mention GPU efficiency and noise.</li>
+<li><em>"What happens if the learning rate is too high or too low?"</em> Divergence/oscillation vs slow convergence or getting stuck.</li>
+<li><em>"Why must data be shuffled for SGD?"</em> To keep gradient estimates unbiased (IID); sorted data biases successive updates.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 4 (gradient descent: batch, stochastic, mini-batch; learning schedules; complexity comparison table); CampusX <em>100 Days of ML</em>, Days 51–53 (gradient descent from scratch, batch/stochastic/mini-batch variants with animations); Stanford CS229 Lectures 2–3 (LMS rule, batch vs stochastic gradient descent, Newton's method); and 3Blue1Brown's <em>Gradient descent, how neural networks learn</em>.</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-07.html"><small>← Previous</small><b>Chapter 7: Linear Regression</b></a><a class="nx" href="ch-09.html"><small>Next →</small><b>Chapter 9: Polynomial Regression, Bias–Variance and Regularisation</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

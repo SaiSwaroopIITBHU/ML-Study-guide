@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 11: Evaluating and Tuning Models · ML Field Guide</title>
+<meta name="description" content="Chapter 11 of the ML Field Guide: Evaluating and Tuning Models. Confusion matrices, curves, cross-validation and honest scores">
+<meta property="og:title" content="Chapter 11: Evaluating and Tuning Models · ML Field Guide"><meta property="og:description" content="Chapter 11 of the ML Field Guide: Evaluating and Tuning Models. Confusion matrices, curves, cross-validation and honest scores"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-11" data-title="Chapter 11: Evaluating and Tuning Models">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>11</b></div>
+<div class="opmain"><h1>Evaluating and Tuning Models</h1><p class="opsub">Confusion matrices, curves, cross-validation and honest scores</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="49" r="8" fill="#fff"/><circle cx="75" cy="49" r="8" fill="#fff"/><circle cx="44" cy="51" r="4" fill="#1D3557"/><circle cx="74" cy="51" r="4" fill="#1D3557"/><path d="M35 36 L52 40 M85 36 L68 40" stroke="#1D3557" stroke-width="3" stroke-linecap="round"/><path d="M96 30 q4 8 0 12 q-4 -4 0 -12" fill="#9ad0ff"/>
+  <g transform="translate(0,-4)"><path d="M44 74 Q60 62 76 74" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"My spam filter is 99% accurate! …it just marks everything as 'not spam' and 99% of email isn't spam. Please don't promote me yet."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why accuracy misleads on imbalanced data</li><li>Read a confusion matrix and compute precision, recall, specificity, F1 and F-beta</li><li>Trade precision against recall by moving the decision threshold</li><li>Draw and interpret ROC and precision–recall curves and their AUCs</li><li>Evaluate multiclass, multilabel and probabilistic predictions (macro/micro averages, log loss, calibration)</li><li>Choose the right cross-validation scheme and tune hyperparameters without leaking information</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c11-s1">11.1 Accuracy is a trap</a><a href="#c11-s2">11.2 The confusion matrix</a><a href="#c11-s3">11.3 The precision–recall trade-off</a><a href="#c11-s4">11.4 ROC and precision–recall curves</a><a href="#c11-s5">11.5 Beyond binary</a><a href="#c11-s6">11.6 Cross-validation done right</a><a href="#c11-s7">11.7 Hyperparameter tuning</a></nav>
+<div class="prose"><h2 id="c11-s1"><span class="secnum">11.1</span> Accuracy is a trap</h2>
+<p>Classification <strong>accuracy</strong>, the fraction of correct predictions, is the first metric everybody reaches for. It is often the wrong one. Géron's example: on the MNIST handwritten-digit dataset, build a "5-detector" that answers "is this image a 5?". A classifier that <em>always says "not 5"</em> is right about 90% of the time, because only about 10% of the images are fives. In fraud detection with 0.1% fraud, the useless always-negative model scores 99.9%.</p>
+<p>Accuracy is only meaningful when classes are balanced and all errors cost the same. Neither is usually true: missing a cancer (false negative) is far worse than a false alarm that leads to one more test. We need richer tools.</p>
+<h2 id="c11-s2"><span class="secnum">11.2</span> The confusion matrix</h2>
+<p>Count, for each actual class, how many instances were predicted as each class. For binary problems this gives four numbers:</p>
+<figure class="fig" id="fig-f11_confusion"><img src="figs/f11_confusion.svg" loading="lazy" decoding="async" alt="The confusion matrix. Rows are actual classes, columns are predicted classes (scikit-learn&#x27;s convention)."><figcaption><b>Figure 11.1</b> The confusion matrix. Rows are actual classes, columns are predicted classes (scikit-learn's convention).</figcaption></figure>
+
+<ul>
+<li><strong>True positives (TP):</strong> positives correctly flagged.</li>
+<li><strong>True negatives (TN):</strong> negatives correctly left alone.</li>
+<li><strong>False positives (FP, Type I error):</strong> negatives wrongly flagged, false alarms.</li>
+<li><strong>False negatives (FN, Type II error):</strong> positives missed.</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_predict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">confusion_matrix</span><span class="p">,</span> <span class="n">ConfusionMatrixDisplay</span>
+<span class="n">y_pred</span> <span class="o">=</span> <span class="n">cross_val_predict</span><span class="p">(</span><span class="n">clf</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>   <span class="c1"># clean out-of-fold predictions</span>
+<span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y_train</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">)</span>
+<span class="c1"># [[53892,   687],     TN  FP</span>
+<span class="c1">#  [ 1891,  3530]]     FN  TP</span>
+</code></pre></div>
+
+<h3>Metrics built from the confusion matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Formula</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Accuracy</strong></td>
+<td><span class="arithmatex">\(\frac{TP+TN}{TP+TN+FP+FN}\)</span></td>
+<td>How often is the model right?</td>
+</tr>
+<tr>
+<td><strong>Precision</strong></td>
+<td><span class="arithmatex">\(\frac{TP}{TP+FP}\)</span></td>
+<td>When it says "positive", how often is it right?</td>
+</tr>
+<tr>
+<td><strong>Recall</strong> (sensitivity, TPR)</td>
+<td><span class="arithmatex">\(\frac{TP}{TP+FN}\)</span></td>
+<td>Of all actual positives, how many did it catch?</td>
+</tr>
+<tr>
+<td><strong>Specificity</strong> (TNR)</td>
+<td><span class="arithmatex">\(\frac{TN}{TN+FP}\)</span></td>
+<td>Of all actual negatives, how many did it leave alone?</td>
+</tr>
+<tr>
+<td><strong>False positive rate</strong></td>
+<td><span class="arithmatex">\(\frac{FP}{FP+TN} = 1-\text{specificity}\)</span></td>
+<td>How often are negatives falsely flagged?</td>
+</tr>
+<tr>
+<td><strong>F1 score</strong></td>
+<td><span class="arithmatex">\(\frac{2}{1/P + 1/R} = \frac{2PR}{P+R}\)</span></td>
+<td>Harmonic mean of precision and recall</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig" id="fig-f11_prec_recall_visual"><img src="figs/f11_prec_recall_visual.svg" loading="lazy" decoding="async" alt="Precision looks inside the predicted-positive region: how many are truly positive? Recall looks at all true positives: how many were captured?"><figcaption><b>Figure 11.2</b> Precision looks inside the predicted-positive region: how many are truly positive? Recall looks at all true positives: how many were captured?</figcaption></figure>
+
+<p>With the numbers above: precision = 3530 / (3530 + 687) = 84%, recall = 3530 / (3530 + 1891) = 65%. When this detector claims an image is a 5, it is right 84% of the time, but it only finds 65% of the fives.</p>
+<p>The <strong>F1 score</strong> is the harmonic mean, which is dragged down by whichever of the two is lower: you only get a high F1 if both precision and recall are high. The general <strong>F-beta</strong> score lets you weigh recall <span class="arithmatex">\(\beta\)</span> times as much as precision:</p>
+<div class="arithmatex">\[F_\beta = (1+\beta^2)\frac{P\cdot R}{\beta^2P + R}.\]</div>
+<p>Use <span class="arithmatex">\(F_2\)</span> when missing positives is costly (disease screening), <span class="arithmatex">\(F_{0.5}\)</span> when false alarms are costly (flagging a video as unsafe for kids, where you'd rather reject some safe ones than show one unsafe one).</p>
+<figure class="fig" id="fig-f11_fbeta"><img src="figs/f11_fbeta.svg" loading="lazy" decoding="async" alt="How F0.5, F1 and F2 respond to recall when precision is fixed."><figcaption><b>Figure 11.3</b> How F0.5, F1 and F2 respond to recall when precision is fixed.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">Which do I care about?</p>
+<p><strong>Precision</strong> matters when false positives are expensive: a spam filter that deletes your job offer, a recommendation that annoys the user, a fraud block on a genuine purchase. <strong>Recall</strong> matters when false negatives are expensive: cancer screening, detecting shoplifters, safety-critical defects. Ask: "Which mistake hurts more, and by how much?"</p>
+</div>
+<h2 id="c11-s3"><span class="secnum">11.3</span> The precision–recall trade-off</h2>
+<p>Most classifiers compute a <strong>score</strong> (a probability or a raw decision value) and compare it to a <strong>threshold</strong>. Raising the threshold makes the model more conservative: fewer, more confident positive predictions, so precision tends to rise and recall falls. Lowering it does the opposite. You cannot have both for free.</p>
+<figure class="fig" id="fig-f11_threshold"><img src="figs/f11_threshold.svg" loading="lazy" decoding="async" alt="Moving the decision threshold along the score axis trades precision for recall."><figcaption><b>Figure 11.4</b> Moving the decision threshold along the score axis trades precision for recall.</figcaption></figure>
+
+<p>scikit-learn's <code>predict()</code> uses a default threshold (0 for decision functions, 0.5 for probabilities), but you can choose your own:</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">precision_recall_curve</span>
+<span class="n">y_scores</span> <span class="o">=</span> <span class="n">cross_val_predict</span><span class="p">(</span><span class="n">clf</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"decision_function"</span><span class="p">)</span>
+<span class="n">precisions</span><span class="p">,</span> <span class="n">recalls</span><span class="p">,</span> <span class="n">thresholds</span> <span class="o">=</span> <span class="n">precision_recall_curve</span><span class="p">(</span><span class="n">y_train</span><span class="p">,</span> <span class="n">y_scores</span><span class="p">)</span>
+<span class="n">idx</span> <span class="o">=</span> <span class="p">(</span><span class="n">precisions</span> <span class="o">&gt;=</span> <span class="mf">0.90</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span>            <span class="c1"># first threshold giving 90% precision</span>
+<span class="n">threshold_90</span> <span class="o">=</span> <span class="n">thresholds</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+<span class="n">y_pred_90</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_scores</span> <span class="o">&gt;=</span> <span class="n">threshold_90</span><span class="p">)</span>
+</code></pre></div>
+
+<figure class="fig" id="fig-f11_pr_threshold"><img src="figs/f11_pr_threshold.svg" loading="lazy" decoding="async" alt="Precision and recall as functions of the threshold. Precision can be bumpy (it may dip when the threshold rises), while recall can only go down."><figcaption><b>Figure 11.5</b> Precision and recall as functions of the threshold. Precision can be bumpy (it may dip when the threshold rises), while recall can only go down.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Tune the threshold on validation data, never on the test set</p>
+<p>The threshold is a hyperparameter. Pick it with cross-validated predictions or a validation set. Newer scikit-learn versions offer <code>TunedThresholdClassifierCV</code> to do this properly.</p>
+</div>
+<h2 id="c11-s4"><span class="secnum">11.4</span> ROC and precision–recall curves</h2>
+<h3>The ROC curve</h3>
+<p>The <strong>receiver operating characteristic (ROC)</strong> curve plots the <strong>true positive rate</strong> (recall) against the <strong>false positive rate</strong> for every possible threshold. A perfect classifier hugs the top-left corner; a random one follows the diagonal.</p>
+<p>The <strong>area under the ROC curve (ROC AUC)</strong> summarises it in one number between 0.5 (random) and 1 (perfect). It has a lovely interpretation: <strong>the probability that a randomly chosen positive gets a higher score than a randomly chosen negative.</strong> It is threshold-independent and insensitive to class balance.</p>
+<h3>The precision–recall curve</h3>
+<p>Plotting precision against recall directly gives the <strong>PR curve</strong>, summarised by <strong>average precision</strong> (AP, roughly the area under it). A random classifier's PR curve is a flat line at the positive-class rate.</p>
+<figure class="fig" id="fig-f11_pr_roc"><img src="figs/f11_pr_roc.svg" loading="lazy" decoding="async" alt="Left: ROC curves and their AUCs. Right: the same models as precision–recall curves."><figcaption><b>Figure 11.6</b> Left: ROC curves and their AUCs. Right: the same models as precision–recall curves.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">ROC or PR?</p>
+<p>When the positive class is <strong>rare</strong> or you care more about false positives than false negatives, prefer the <strong>PR curve</strong>. ROC curves can look great on very imbalanced data because the FPR's denominator (all the negatives) is huge, so many false positives barely move it. With 1 million negatives and 100 positives, 1,000 false alarms is an FPR of only 0.1%, yet precision is below 10%.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">roc_curve</span><span class="p">,</span> <span class="n">roc_auc_score</span><span class="p">,</span> <span class="n">average_precision_score</span>
+<span class="n">fpr</span><span class="p">,</span> <span class="n">tpr</span><span class="p">,</span> <span class="n">thresholds</span> <span class="o">=</span> <span class="n">roc_curve</span><span class="p">(</span><span class="n">y_train</span><span class="p">,</span> <span class="n">y_scores</span><span class="p">)</span>
+<span class="n">roc_auc_score</span><span class="p">(</span><span class="n">y_train</span><span class="p">,</span> <span class="n">y_scores</span><span class="p">)</span>
+<span class="n">average_precision_score</span><span class="p">(</span><span class="n">y_train</span><span class="p">,</span> <span class="n">y_scores</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c11-s5"><span class="secnum">11.5</span> Beyond binary</h2>
+<h3>Multiclass metrics</h3>
+<p>With <span class="arithmatex">\(K\)</span> classes the confusion matrix is <span class="arithmatex">\(K\times K\)</span>. Per-class precision and recall are computed by treating each class as "positive" in turn, then combined:</p>
+<ul>
+<li><strong>Macro average:</strong> mean of the per-class scores; every class counts equally (good when small classes matter).</li>
+<li><strong>Weighted average:</strong> per-class scores weighted by class frequency.</li>
+<li><strong>Micro average:</strong> pool all TP, FP and FN first; equals accuracy for single-label multiclass problems.</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">classification_report</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">classification_report</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">digits</span><span class="o">=</span><span class="mi">3</span><span class="p">))</span>   <span class="c1"># per class + macro/weighted</span>
+</code></pre></div>
+
+<h3>Error analysis</h3>
+<p>The confusion matrix is also a diagnostic tool. Normalise it by row and zero out the diagonal to see which mistakes dominate. On MNIST, typical confusions are 3↔5, 4↔9 and 7↔9. That suggests concrete fixes: more training examples of those digits, features that capture the differences (count closed loops: 8 has two, 6 one, 5 none), or preprocessing that centres and deskews digits.</p>
+<figure class="fig" id="fig-f11_multiclass_cm"><img src="figs/f11_multiclass_cm.svg" loading="lazy" decoding="async" alt="A 10-class confusion matrix for digit recognition. Normalising rows and hiding the diagonal makes the main confusions jump out."><figcaption><b>Figure 11.7</b> A 10-class confusion matrix for digit recognition. Normalising rows and hiding the diagonal makes the main confusions jump out.</figcaption></figure>
+
+<h3>Multilabel and multioutput</h3>
+<p>In <strong>multilabel</strong> classification each instance can have several labels at once (a photo containing Alice <em>and</em> Bob; a news article about politics <em>and</em> sport). Train one binary classifier per label (or a model that outputs several sigmoids) and evaluate each label's F1, then average. <strong>Multioutput</strong> classification generalises further: each output can be multiclass, such as a model that cleans noise from an image by predicting every pixel's intensity.</p>
+<h3>Probabilistic predictions and calibration</h3>
+<p>When you use predicted probabilities directly (risk scores, expected costs, ranking), check them with <strong>log loss</strong> (cross-entropy, lower is better) and the <strong>Brier score</strong> (mean squared error of probabilities). Also check <strong>calibration</strong>: among all cases predicted at 70%, about 70% should be positive. A <strong>reliability diagram</strong> plots predicted probability against observed frequency.</p>
+<figure class="fig" id="fig-f11_calibration"><img src="figs/f11_calibration.svg" loading="lazy" decoding="async" alt="A reliability diagram. Points below the diagonal at high probabilities mean the model is over-confident."><figcaption><b>Figure 11.8</b> A reliability diagram. Points below the diagonal at high probabilities mean the model is over-confident.</figcaption></figure>
+
+<p>Logistic regression is usually well calibrated. Naive Bayes, SVMs, boosted trees and modern deep networks are often not. Fix with <code>CalibratedClassifierCV</code> (Platt scaling, a logistic fit on the scores, or isotonic regression), or temperature scaling for neural networks.</p>
+<h2 id="c11-s6"><span class="secnum">11.6</span> Cross-validation done right</h2>
+<p>We met k-fold cross-validation in Chapters 1 and 3. Here are the variants and when to use each.</p>
+<figure class="fig" id="fig-f11_kfold"><img src="figs/f11_kfold.svg" loading="lazy" decoding="async" alt="k-fold cross-validation. Every example is used for validation exactly once; the k scores give a mean and a spread."><figcaption><b>Figure 11.9</b> k-fold cross-validation. Every example is used for validation exactly once; the k scores give a mean and a spread.</figcaption></figure>
+
+<ul>
+<li><strong>KFold (k = 5 or 10):</strong> the default for regression.</li>
+<li><strong>StratifiedKFold:</strong> keeps class proportions in every fold; the default for classification in <code>cross_val_score</code>.</li>
+<li><strong>Leave-one-out (LOOCV):</strong> k = m. Nearly unbiased but very expensive and high-variance; only for tiny datasets.</li>
+<li><strong>GroupKFold:</strong> when several rows belong to the same entity (patient, user, machine), keep each group in a single fold, otherwise the model is validated on people it has already seen.</li>
+<li><strong>TimeSeriesSplit:</strong> train on the past, validate on the following block; never shuffle time.</li>
+<li><strong>Repeated k-fold:</strong> repeat with different shuffles to reduce the noise of the estimate.</li>
+</ul>
+<figure class="fig" id="fig-f11_cv_variants"><img src="figs/f11_cv_variants.svg" loading="lazy" decoding="async" alt="Time-ordered splits and group splits prevent two common forms of leakage."><figcaption><b>Figure 11.10</b> Time-ordered splits and group splits prevent two common forms of leakage.</figcaption></figure>
+
+<h3>Nested cross-validation</h3>
+<p>If you tune hyperparameters with cross-validation and report that same CV score, it is optimistically biased: you picked the best of many tries. To estimate how well the <em>whole tuning procedure</em> generalises, use <strong>nested CV</strong>: an inner loop chooses hyperparameters, and an outer loop evaluates the chosen configuration on folds the inner loop never saw.</p>
+<figure class="fig" id="fig-f11_nested"><img src="figs/f11_nested.svg" loading="lazy" decoding="async" alt="Nested cross-validation separates choosing hyperparameters from estimating performance."><figcaption><b>Figure 11.11</b> Nested cross-validation separates choosing hyperparameters from estimating performance.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridSearchCV</span><span class="p">,</span> <span class="n">cross_val_score</span><span class="p">,</span> <span class="n">StratifiedKFold</span>
+<span class="n">inner</span> <span class="o">=</span> <span class="n">GridSearchCV</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">param_grid</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">StratifiedKFold</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">outer_scores</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">inner</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">StratifiedKFold</span><span class="p">(</span><span class="mi">5</span><span class="p">),</span> <span class="n">scoring</span><span class="o">=</span><span class="s2">"f1"</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c11-s7"><span class="secnum">11.7</span> Hyperparameter tuning</h2>
+<ul>
+<li><strong>Grid search</strong> tries every combination of the values you list. Exhaustive, but the cost multiplies with each hyperparameter, and it wastes trials on unimportant ones.</li>
+<li><strong>Random search</strong> samples combinations from distributions (e.g. log-uniform for learning rates and regularisation strengths). With the same budget it tests many more distinct values of each hyperparameter, which matters because usually only a few hyperparameters really matter. Bergstra and Bengio showed it beats grid search in most practical settings.</li>
+<li><strong>Successive halving / Hyperband:</strong> start many configurations on a small budget (few samples or epochs), keep the best fraction, give them more budget, repeat.</li>
+<li><strong>Bayesian optimisation</strong> (Optuna, scikit-optimize, Hyperopt): build a model of "hyperparameters → score" from past trials and pick the next trial where improvement looks most likely.</li>
+</ul>
+<figure class="fig" id="fig-f11_grid_vs_random"><img src="figs/f11_grid_vs_random.svg" loading="lazy" decoding="async" alt="With nine trials, grid search tests only three values of the important hyperparameter; random search tests nine."><figcaption><b>Figure 11.12</b> With nine trials, grid search tests only three values of the important hyperparameter; random search tests nine.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">loguniform</span><span class="p">,</span> <span class="n">randint</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomizedSearchCV</span>
+<span class="n">param_dist</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"clf__C"</span><span class="p">:</span> <span class="n">loguniform</span><span class="p">(</span><span class="mf">1e-3</span><span class="p">,</span> <span class="mf">1e3</span><span class="p">),</span>
+              <span class="s2">"clf__gamma"</span><span class="p">:</span> <span class="n">loguniform</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">,</span> <span class="mf">1e1</span><span class="p">)}</span>
+<span class="n">search</span> <span class="o">=</span> <span class="n">RandomizedSearchCV</span><span class="p">(</span><span class="n">pipe</span><span class="p">,</span> <span class="n">param_dist</span><span class="p">,</span> <span class="n">n_iter</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+                            <span class="n">scoring</span><span class="o">=</span><span class="s2">"roc_auc"</span><span class="p">,</span> <span class="n">n_jobs</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">search</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">objective</span><span class="p">(</span><span class="n">trial</span><span class="p">):</span>
+    <span class="n">C</span> <span class="o">=</span> <span class="n">trial</span><span class="o">.</span><span class="n">suggest_float</span><span class="p">(</span><span class="s2">"C"</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="mf">1e3</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">make_model</span><span class="p">(</span><span class="n">C</span><span class="p">),</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span><span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">)</span><span class="o">.</span><span class="n">optimize</span><span class="p">(</span><span class="n">objective</span><span class="p">,</span> <span class="n">n_trials</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div>
+
+<h3>Comparing two models fairly</h3>
+<p>If model A scores 0.871 and model B 0.868 in cross-validation, is A better? Check the fold-to-fold standard deviation. To be more rigorous, use the same folds for both and apply a <strong>paired test</strong> on the per-fold scores (a corrected resampled t-test), or McNemar's test on a single test set. Small differences are often noise.</p>
+<div class="admonition fun">
+<p class="admonition-title">Metric speed-dating</p>
+<p>Accuracy: "I'm simple and easy to explain!" Precision: "I never cry wolf." Recall: "I never miss a wolf." F1: "I'm in a committed relationship with both of them." ROC AUC: "I don't believe in thresholds." Log loss: "How <em>sure</em> were you, exactly?"</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>Accuracy misleads on imbalanced data. Start from the <strong>confusion matrix</strong> (TP, TN, FP, FN).</li>
+<li><strong>Precision</strong> = TP/(TP+FP); <strong>recall</strong> = TP/(TP+FN); <strong>F1</strong> = harmonic mean; <strong>F-beta</strong> weighs recall β times more.</li>
+<li>Moving the <strong>threshold</strong> trades precision against recall; tune it on validation data.</li>
+<li><strong>ROC curve</strong> (TPR vs FPR) and <strong>ROC AUC</strong> (probability a positive outranks a negative); prefer <strong>PR curves / average precision</strong> for rare positives.</li>
+<li>Multiclass: <strong>macro/micro/weighted</strong> averages; use the confusion matrix for <strong>error analysis</strong>. Multilabel: per-label metrics.</li>
+<li>Probabilities: <strong>log loss</strong>, <strong>Brier score</strong>, <strong>calibration</strong>.</li>
+<li>Use the right <strong>CV</strong> (stratified, group, time series); <strong>nested CV</strong> for honest estimates; tune with <strong>random search</strong> or <strong>Bayesian optimisation</strong>.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>TP = 40, FP = 10, FN = 40. Compute precision, recall and F1. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: P = 0.8, R = 0.5, F1 = 2·0.4/1.3 ≈ 0.615.</span></li>
+<li>A model has ROC AUC 0.5. What does that mean? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it ranks positives above negatives no better than chance.</span></li>
+<li>For a cancer-screening model, which metric would you emphasise? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: recall (or F2), keeping precision acceptable.</span></li>
+<li>Patient records have several rows per patient. Which CV splitter? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: GroupKFold (or StratifiedGroupKFold).</span></li>
+<li>Why is random search often better than grid search? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it explores more distinct values of each hyperparameter for the same budget, and usually only a few hyperparameters matter.</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Precision vs recall, give a business example for each."</em> Spam (precision), fraud/cancer (recall).</li>
+<li><em>"What does ROC AUC mean intuitively? When is it misleading?"</em> Ranking probability; misleading with heavy class imbalance (use PR AUC).</li>
+<li><em>"How would you choose a classification threshold?"</em> From business costs: minimise expected cost or meet a precision/recall constraint, using validation data.</li>
+<li><em>"Your model has 98% accuracy. Is it good?"</em> It depends on the base rate and on the cost of each error type.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Géron Chapter 3 (MNIST, measuring accuracy with cross-validation, confusion matrix, precision/recall and their trade-off, ROC curve, multiclass, error analysis, multilabel and multioutput classification) and Chapter 2 (grid and randomised search); CampusX <em>100 Days of ML</em> (accuracy and confusion matrix, precision, recall and F1, ROC-AUC, hyperparameter tuning with GridSearchCV/RandomizedSearchCV, cross-validation); and Stanford CS229 Lecture 13 (debugging ML models and error analysis).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-10.html"><small>← Previous</small><b>Chapter 10: Logistic Regression, Softmax and GLMs</b></a><a class="nx" href="ch-12.html"><small>Next →</small><b>Chapter 12: Generative Classifiers: GDA and Naive Bayes</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

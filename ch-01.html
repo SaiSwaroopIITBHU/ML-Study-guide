@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1: What Is Machine Learning? · ML Field Guide</title>
+<meta name="description" content="Chapter 1 of the ML Field Guide: What Is Machine Learning?. Teaching computers by example instead of by instruction">
+<meta property="og:title" content="Chapter 1: What Is Machine Learning? · ML Field Guide"><meta property="og:description" content="Chapter 1 of the ML Field Guide: What Is Machine Learning?. Teaching computers by example instead of by instruction"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#4EA8DE" data-id="ch-01" data-title="Chapter 1: What Is Machine Learning?">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part I · Foundations</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>1</b></div>
+<div class="opmain"><h1>What Is Machine Learning?</h1><p class="opsub">Teaching computers by example instead of by instruction</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Hi, I'm Gradi! I learn from my mistakes. Unfortunately, I also make a LOT of mistakes. Let's begin."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain in one sentence what machine learning is, and when it beats hand-written rules</li><li>Tell supervised, unsupervised, semi-supervised, self-supervised and reinforcement learning apart</li><li>Compare batch vs online learning and instance-based vs model-based learning</li><li>Name the main things that go wrong (bad data, overfitting, underfitting)</li><li>Split data correctly into training, validation and test sets</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c1-s1">1.1 Learning from examples</a><a href="#c1-s2">1.2 Why use machine learning at all?</a><a href="#c1-s3">1.3 AI, ML, deep learning and data science: who&#x27;s who</a><a href="#c1-s4">1.4 The main types of learning</a><a href="#c1-s5">1.5 Batch learning vs online learning</a><a href="#c1-s6">1.6 Instance-based vs model-based learning</a><a href="#c1-s7">1.7 What can go wrong: the main challenges</a><a href="#c1-s8">1.8 Testing and validating</a><a href="#c1-s9">1.9 The machine learning project lifecycle</a><a href="#c1-s10">1.10 A very short history</a></nav>
+<div class="prose"><h2 id="c1-s1"><span class="secnum">1.1</span> Learning from examples</h2>
+<p>Imagine you are asked to write a program that decides whether an email is spam. A natural first attempt is to sit down and write rules: <em>if the subject contains "FREE MONEY", mark it as spam; if the sender is unknown and the email has more than five links, mark it as spam</em>, and so on. After a week you have two hundred rules. After a month the spammers have learned to write "FR3E M0NEY", and you have four hundred rules that contradict each other. Nobody, including you, understands the program any more.</p>
+<p>Machine learning (ML) flips the approach. Instead of writing the rules, you collect thousands of emails that people have already marked as <em>spam</em> or <em>not spam</em> (often called <em>ham</em>), and you give them to a <strong>learning algorithm</strong>. The algorithm looks for whatever patterns separate the two piles (certain words, certain senders, odd formatting) and produces a program, called a <strong>model</strong>, that makes the decision for you. When the spammers change tactics, you collect fresh examples and let the algorithm learn again.</p>
+<figure class="fig" id="fig-f01_trad_vs_ml"><img src="figs/f01_trad_vs_ml.svg" loading="lazy" decoding="async" alt="In traditional programming a human writes the rules. In machine learning, the computer infers the rules from examples of inputs and correct answers."><figcaption><b>Figure 1.1</b> In traditional programming a human writes the rules. In machine learning, the computer infers the rules from examples of inputs and correct answers.</figcaption></figure>
+
+<p>Two classic definitions capture the idea. Arthur Samuel, who built a checkers program in the 1950s that eventually played better than he did, described machine learning as the field that gives computers the ability to learn without being explicitly programmed. Tom Mitchell later gave a more engineering-style definition that is worth memorising:</p>
+<div class="admonition intuition">
+<p class="admonition-title">Mitchell's definition, decoded</p>
+<p>A program <strong>learns</strong> from experience <strong>E</strong> with respect to some task <strong>T</strong> and performance measure <strong>P</strong> if its performance on T, as measured by P, improves with experience E.</p>
+<p>For the spam filter: the <strong>task</strong> T is flagging spam; the <strong>experience</strong> E is the collection of labelled emails; the <strong>performance</strong> P could be the percentage of emails classified correctly (called <em>accuracy</em>). If you show the filter more labelled emails and its accuracy goes up, it is learning.</p>
+</div>
+<p>Notice what is <em>not</em> machine learning: downloading all of Wikipedia onto your laptop gives your computer a lot more data, but it does not get any better at a task. Data alone is not learning; improvement on a task is.</p>
+<h3>Some vocabulary you'll use every day</h3>
+<p>Every ML problem in this book uses the same handful of words, so let's fix them now using a housing example: predicting the price of a flat from its features.</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+<th>Housing example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Instance / sample / example / row</strong></td>
+<td>One item in your data</td>
+<td>One flat</td>
+</tr>
+<tr>
+<td><strong>Feature / attribute / input / predictor</strong></td>
+<td>A measurable property of an instance</td>
+<td>Area, number of bedrooms, distance to metro</td>
+</tr>
+<tr>
+<td><strong>Label / target / output</strong></td>
+<td>What you want to predict</td>
+<td>Price</td>
+</tr>
+<tr>
+<td><strong>Training set</strong></td>
+<td>The examples the algorithm learns from</td>
+<td>20,000 past sales</td>
+</tr>
+<tr>
+<td><strong>Model</strong></td>
+<td>The learned function that maps features to a prediction</td>
+<td>"price ≈ 0.12 × area + 40"</td>
+</tr>
+<tr>
+<td><strong>Parameters / weights</strong></td>
+<td>The numbers inside the model that learning adjusts</td>
+<td>0.12 and 40</td>
+</tr>
+<tr>
+<td><strong>Hyperparameters</strong></td>
+<td>Settings <em>you</em> choose before learning starts</td>
+<td>How complex the model may be, how fast it learns</td>
+</tr>
+<tr>
+<td><strong>Inference / prediction</strong></td>
+<td>Using a trained model on new inputs</td>
+<td>Estimating the price of a flat just listed</td>
+</tr>
+</tbody>
+</table>
+<p>We write a single instance's features as a vector <span class="arithmatex">\(\mathbf{x}\)</span> and its label as <span class="arithmatex">\(y\)</span>. A dataset of <span class="arithmatex">\(m\)</span> instances is the set <span class="arithmatex">\(\{(\mathbf{x}^{(i)}, y^{(i)})\}_{i=1}^{m}\)</span>, where the superscript <span class="arithmatex">\((i)\)</span> means "the <span class="arithmatex">\(i\)</span>-th example", not a power. The model is a function <span class="arithmatex">\(h\)</span> (for <em>hypothesis</em>), and its prediction for <span class="arithmatex">\(\mathbf{x}\)</span> is written <span class="arithmatex">\(\hat{y} = h(\mathbf{x})\)</span>, read "y-hat".</p>
+<h2 id="c1-s2"><span class="secnum">1.2</span> Why use machine learning at all?</h2>
+<p>Machine learning is not magic and it is not always the right tool. If you can write a simple, reliable rule (for instance, "reject a transaction if the account balance is negative"), write the rule. ML shines in four situations:</p>
+<ol>
+<li><strong>Problems where hand-written rules become long, fragile lists.</strong> Spam filtering, fraud detection and credit scoring are full of subtle patterns that interact. A model trained on data is usually shorter, easier to maintain and more accurate.</li>
+<li><strong>Problems that are too complex for any known algorithm.</strong> Nobody can write down the rules for recognising a face in a photo or understanding a spoken sentence. Yet a deep neural network trained on millions of examples does both remarkably well.</li>
+<li><strong>Environments that change.</strong> A model can be retrained on fresh data whenever the world shifts, such as new kinds of spam, new customer behaviour or new slang.</li>
+<li><strong>Getting insight from data.</strong> Once a model is trained, you can inspect what it learned (which words predict spam, which features drive house prices). This is sometimes called <em>data mining</em>, and it often teaches humans something new.</li>
+</ol>
+<figure class="fig" id="fig-f01_spam_flow"><img src="figs/f01_spam_flow.svg" loading="lazy" decoding="async" alt="The ML approach to a spam filter. Notice the loop: when performance is not good enough, you study the errors and try again; when the world changes, you retrain on new data."><figcaption><b>Figure 1.2</b> The ML approach to a spam filter. Notice the loop: when performance is not good enough, you study the errors and try again; when the world changes, you retrain on new data.</figcaption></figure>
+
+<p>Here is a sample of the problems ML now solves routinely. Almost every chapter of this book builds one of these.</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Kind of task</th>
+<th>Typical model (chapter)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Predicting next year's revenue</td>
+<td>Regression</td>
+<td>Linear regression, gradient boosting (7, 16)</td>
+</tr>
+<tr>
+<td>Detecting fraudulent card payments</td>
+<td>Classification / anomaly detection</td>
+<td>Logistic regression, random forests, isolation forest (10, 16, 18)</td>
+</tr>
+<tr>
+<td>Segmenting customers for marketing</td>
+<td>Clustering</td>
+<td>K-means, DBSCAN, Gaussian mixtures (18)</td>
+</tr>
+<tr>
+<td>Recognising tumours in scans</td>
+<td>Image classification / segmentation</td>
+<td>Convolutional neural networks (23)</td>
+</tr>
+<tr>
+<td>Translating text or summarising reports</td>
+<td>Sequence-to-sequence</td>
+<td>Transformers (25, 27)</td>
+</tr>
+<tr>
+<td>Answering questions from your company's documents</td>
+<td>Retrieval + generation</td>
+<td>Embeddings, RAG with LLMs (26, 29)</td>
+</tr>
+<tr>
+<td>Recommending songs or products</td>
+<td>Recommendation</td>
+<td>Embeddings, matrix factorisation (26)</td>
+</tr>
+<tr>
+<td>Teaching a robot to walk</td>
+<td>Control</td>
+<td>Reinforcement learning (32)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c1-s3"><span class="secnum">1.3</span> AI, ML, deep learning and data science: who's who</h2>
+<p>These words are thrown around interchangeably in the news, but they mean different things.</p>
+<figure class="fig" id="fig-f01_ai_nested"><img src="figs/f01_ai_nested.svg" loading="lazy" decoding="async" alt="The nesting of terms. Deep learning is a subset of machine learning, which is a subset of AI. Data science overlaps all of them but also includes statistics, visualisation and plain business analysis."><figcaption><b>Figure 1.3</b> The nesting of terms. Deep learning is a subset of machine learning, which is a subset of AI. Data science overlaps all of them but also includes statistics, visualisation and plain business analysis.</figcaption></figure>
+
+<ul>
+<li><strong>Artificial intelligence (AI)</strong> is the broad goal of making machines do things we consider intelligent. It includes ML but also older approaches such as hand-written expert systems and search algorithms (the chess engines of the 1990s were AI without being ML).</li>
+<li><strong>Machine learning</strong> is the part of AI where behaviour is learned from data instead of programmed.</li>
+<li><strong>Deep learning</strong> is the part of ML that uses <em>neural networks with many layers</em>. It powers modern vision, speech and language systems (Part V).</li>
+<li><strong>Large language models (LLMs)</strong> and <strong>generative AI</strong> are deep learning models, mostly transformers, trained on enormous text and image collections (Part VI).</li>
+<li><strong>Data science</strong> is the practice of extracting value from data. A data scientist uses statistics, visualisation, SQL, domain knowledge, and frequently ML.</li>
+</ul>
+<div class="admonition fun">
+<p class="admonition-title">How to tell them apart at a party</p>
+<p>If it is written in Python, it's probably machine learning. If it is written in PowerPoint, it's probably AI. If it is written in a job description, it's "AI/ML/DL/GenAI Data Scientist (5+ years of experience with tools released last year)".</p>
+</div>
+<h2 id="c1-s4"><span class="secnum">1.4</span> The main types of learning</h2>
+<p>There are several ways to classify ML systems. None of them is exclusive: a single system can be, say, supervised, online and model-based all at once. The most important split is by <strong>how much and what kind of supervision</strong> the algorithm receives during training.</p>
+<figure class="fig" id="fig-f01_taxonomy"><img src="figs/f01_taxonomy.svg" loading="lazy" decoding="async" alt="A map of the main families of machine learning, sorted by the kind of feedback the learner gets."><figcaption><b>Figure 1.4</b> A map of the main families of machine learning, sorted by the kind of feedback the learner gets.</figcaption></figure>
+
+<h3>Supervised learning</h3>
+<p>In <strong>supervised learning</strong>, every training example comes with the desired answer, its label. The algorithm's job is to learn a mapping from inputs to labels that also works on new inputs it has never seen. Supervised learning is by far the most common type in industry, and it comes in two flavours depending on what the label looks like.</p>
+<ul>
+<li><strong>Regression:</strong> the label is a <strong>continuous number</strong>. Predicting a house price, tomorrow's temperature, a patient's length of stay or a machine's remaining useful life are regression tasks.</li>
+<li><strong>Classification:</strong> the label is a <strong>category</strong> from a fixed set. Spam vs ham, which digit is in an image (0–9), whether a loan will default, which of 1,000 object types a photo shows are classification tasks. With two classes it is <em>binary</em> classification; with more it is <em>multiclass</em>.</li>
+</ul>
+<figure class="fig" id="fig-f01_supervised"><img src="figs/f01_supervised.svg" loading="lazy" decoding="async" alt="Left: regression fits a line (or curve) through numeric targets so it can predict a number for a new flat. Right: classification draws a boundary between categories so it can assign a new email to one side."><figcaption><b>Figure 1.5</b> Left: regression fits a line (or curve) through numeric targets so it can predict a number for a new flat. Right: classification draws a boundary between categories so it can assign a new email to one side.</figcaption></figure>
+
+<p>Some algorithms can do both. Logistic regression is named "regression" but is used for classification because it outputs a <em>probability</em> (a number between 0 and 1) that you then threshold. Decision trees, random forests, k-nearest neighbours and neural networks all come in regression and classification versions.</p>
+<p>The most important supervised algorithms, all covered in Part III and Part V, are linear and polynomial regression, logistic regression, k-nearest neighbours, support vector machines, decision trees, random forests and gradient boosting, naive Bayes, and neural networks.</p>
+<h3>Unsupervised learning</h3>
+<p>In <strong>unsupervised learning</strong> the data has no labels. The algorithm must discover structure on its own. That sounds vague, so here are the four concrete jobs it usually does:</p>
+<ul>
+<li><strong>Clustering</strong> groups similar instances together. A shop with a million customers but no idea who they are can cluster them by behaviour and discover "window shoppers", "big spenders" and "loyal regulars", without anyone defining those groups in advance.</li>
+<li><strong>Dimensionality reduction</strong> compresses data with many features into fewer features while keeping as much of the important information as possible. It speeds up other algorithms, removes noise, and lets you <em>visualise</em> high-dimensional data in 2-D or 3-D.</li>
+<li><strong>Anomaly and novelty detection</strong> learns what "normal" looks like and flags instances that do not fit: fraudulent transactions, failing machines, manufacturing defects.</li>
+<li><strong>Association rule learning</strong> finds rules of the form "people who buy X also buy Y" in large transaction logs (the famous, possibly mythical example being nappies and beer on Friday evenings).</li>
+</ul>
+<figure class="fig" id="fig-f01_unsupervised"><img src="figs/f01_unsupervised.svg" loading="lazy" decoding="async" alt="Clustering. Nobody told the algorithm there were three kinds of customers; it found three dense groups and we named them afterwards."><figcaption><b>Figure 1.6</b> Clustering. Nobody told the algorithm there were three kinds of customers; it found three dense groups and we named them afterwards.</figcaption></figure>
+
+<h3>Semi-supervised and self-supervised learning</h3>
+<p>Labelling data is slow and expensive: someone has to look at every photo, read every email or listen to every recording. Often you have a mountain of unlabelled data and a handful of labels. <strong>Semi-supervised learning</strong> uses both. A common recipe is to cluster all the data, then propagate the few known labels to the rest of each cluster, then train an ordinary supervised model on the result. Photo apps do this when you name one face and the app labels that person in hundreds of other photos.</p>
+<figure class="fig" id="fig-f01_semi"><img src="figs/f01_semi.svg" loading="lazy" decoding="async" alt="Semi-supervised learning: four labelled points and many unlabelled ones. The unlabelled points reveal the shape of the two groups, so the four labels can be spread to everything else."><figcaption><b>Figure 1.7</b> Semi-supervised learning: four labelled points and many unlabelled ones. The unlabelled points reveal the shape of the two groups, so the four labels can be spread to everything else.</figcaption></figure>
+
+<p><strong>Self-supervised learning</strong> goes one step further and creates labels automatically <em>from the data itself</em>. Hide a word in a sentence and ask the model to predict it; hide part of an image and ask the model to fill it in. No human labelling is needed, so you can train on billions of examples. This idea is the engine behind every modern large language model: GPT-style models learn by predicting the next word of internet text, and BERT-style models learn by filling in masked words. You will see it in full detail in Chapters 26–27. A model trained this way is usually then <em>fine-tuned</em> on a smaller labelled dataset for a specific task, which is called <strong>transfer learning</strong>.</p>
+<h3>Reinforcement learning</h3>
+<p><strong>Reinforcement learning (RL)</strong> is a different beast. The learner, called an <strong>agent</strong>, acts in an <strong>environment</strong>. After each action it observes the new situation and receives a <strong>reward</strong> (or a penalty). There are no labels saying what the right action was; the agent has to discover, by trial and error, a <strong>policy</strong> that collects as much reward as possible over time.</p>
+<figure class="fig" id="fig-f01_rl"><img src="figs/f01_rl.svg" loading="lazy" decoding="async" alt="The reinforcement-learning loop. The agent acts, the environment responds with a new state and a reward, and the agent adjusts its policy."><figcaption><b>Figure 1.8</b> The reinforcement-learning loop. The agent acts, the environment responds with a new state and a reward, and the agent adjusts its policy.</figcaption></figure>
+
+<p>RL taught computers to beat world champions at Go, controls robots and data-centre cooling, and is a key ingredient in making chatbots helpful: <em>reinforcement learning from human feedback</em> (RLHF) fine-tunes language models towards answers people prefer (Chapter 30). Chapter 32 covers the fundamentals.</p>
+<h2 id="c1-s5"><span class="secnum">1.5</span> Batch learning vs online learning</h2>
+<p>A second way to classify systems is whether they can learn <strong>incrementally</strong> from a stream of incoming data.</p>
+<p>In <strong>batch learning</strong> (also called <em>offline</em> learning), the system is trained on all available data at once, then deployed and left alone. It does not learn any more while it runs. To include new data, you retrain a new version on the full dataset (old plus new) and swap it in. That is simple and works well for many products, but training on everything can take hours or days and lots of compute, and a frozen model slowly goes stale as the world changes. This slow decay is called <strong>model rot</strong> or <strong>data drift</strong>.</p>
+<p>In <strong>online learning</strong>, the system is trained incrementally by feeding it data one instance or one small <strong>mini-batch</strong> at a time. Each step is fast and cheap, so the model can adapt in near real time (stock prices, news recommendations) and can learn from datasets too large to fit in memory (this second use is called <em>out-of-core</em> learning).</p>
+<figure class="fig" id="fig-f01_batch_online"><img src="figs/f01_batch_online.svg" loading="lazy" decoding="async" alt="Batch learning retrains from scratch on everything; online learning keeps nudging the same model with each new chunk of data."><figcaption><b>Figure 1.9</b> Batch learning retrains from scratch on everything; online learning keeps nudging the same model with each new chunk of data.</figcaption></figure>
+
+<p>The key hyperparameter of an online system is the <strong>learning rate</strong>: how strongly each new batch changes the model. A high learning rate adapts quickly but also forgets old patterns quickly and over-reacts to noise; a low learning rate is stable but sluggish.</p>
+<div class="admonition pitfall">
+<p class="admonition-title">Online learning can learn the wrong thing, fast</p>
+<p>If a sensor breaks and starts sending garbage, or someone floods your system with fake data, an online model will happily learn from it. Production online systems monitor their input data and their performance, and can roll back to an earlier model when something looks off.</p>
+</div>
+<h2 id="c1-s6"><span class="secnum">1.6</span> Instance-based vs model-based learning</h2>
+<p>A third way to classify systems is by <strong>how they generalise</strong>, that is, how they make predictions on examples they have never seen.</p>
+<p><strong>Instance-based learning</strong> memorises the training examples and, for a new case, finds the most <em>similar</em> stored examples and copies their answer. The best-known example is <strong>k-nearest neighbours</strong>: to classify a new point, look at the <em>k</em> closest training points and take a majority vote. It needs a notion of similarity (a <em>distance</em> measure) but no real "training" step.</p>
+<p><strong>Model-based learning</strong> builds a compact model from the examples, for instance a line or a set of rules, and then uses only the model to predict. The typical workflow looks like this:</p>
+<ol>
+<li>Study the data and <strong>choose a model family</strong> (for example, "price is a straight-line function of area").</li>
+<li><strong>Train</strong> it: find the parameter values that make the model fit the training data best. "Best" is defined by a <strong>cost function</strong> (also called a <em>loss</em> function) that measures how bad the model's predictions are, which training tries to minimise. Some people instead define a <em>utility</em> or <em>fitness</em> function that measures how good the model is, which training tries to maximise.</li>
+<li><strong>Predict</strong> on new cases by plugging them into the trained model.</li>
+</ol>
+<figure class="fig" id="fig-f01_instance_model"><img src="figs/f01_instance_model.svg" loading="lazy" decoding="async" alt="Left: an instance-based learner classifies the star by looking at its three nearest stored neighbours. Right: a model-based learner has summarised the data with a line and only needs the line."><figcaption><b>Figure 1.10</b> Left: an instance-based learner classifies the star by looking at its three nearest stored neighbours. Right: a model-based learner has summarised the data with a line and only needs the line.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">A tiny model-based learner</p>
+<p>Suppose you think a country's life satisfaction grows linearly with its GDP per capita. Your model is</p>
+<div class="arithmatex">\[\text{satisfaction} = \theta_0 + \theta_1 \times \text{GDP}.\]</div>
+<p>The two numbers <span class="arithmatex">\(\theta_0\)</span> (intercept) and <span class="arithmatex">\(\theta_1\)</span> (slope) are the parameters. Training means searching for the values that make the line pass as close as possible to the data points, which, if you use the standard <em>linear regression</em> algorithm, gives you something like <span class="arithmatex">\(\theta_0 = 4.85\)</span> and <span class="arithmatex">\(\theta_1 = 4.9\times10^{-5}\)</span>. To predict the satisfaction of a new country with GDP 22,500, compute <span class="arithmatex">\(4.85 + 4.9\times10^{-5}\times 22{,}500 \approx 5.96\)</span>. That's it: the 30 data points can now be thrown away.</p>
+</div>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNeighborsRegressor</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">9054</span><span class="p">],</span> <span class="p">[</span><span class="mi">12240</span><span class="p">],</span> <span class="p">[</span><span class="mi">27195</span><span class="p">],</span> <span class="p">[</span><span class="mi">37675</span><span class="p">],</span> <span class="p">[</span><span class="mi">50962</span><span class="p">]])</span>   <span class="c1"># GDP per capita</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">5.1</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">,</span> <span class="mf">7.3</span><span class="p">,</span> <span class="mf">7.2</span><span class="p">])</span>                       <span class="c1"># life satisfaction</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LinearRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>          <span class="c1"># model-based</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">22587</span><span class="p">]]))</span>               <span class="c1"># -&gt; about 5.9</span>
+
+<span class="n">knn</span> <span class="o">=</span> <span class="n">KNeighborsRegressor</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>   <span class="c1"># instance-based</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">knn</span><span class="o">.</span><span class="n">predict</span><span class="p">([[</span><span class="mi">22587</span><span class="p">]]))</span>                 <span class="c1"># average of the 2 nearest countries</span>
+</code></pre></div>
+
+<p>Notice how scikit-learn makes both approaches look identical: create an estimator, call <code>fit(X, y)</code>, call <code>predict(X_new)</code>. You will use this pattern hundreds of times.</p>
+<h2 id="c1-s7"><span class="secnum">1.7</span> What can go wrong: the main challenges</h2>
+<p>Since the job of ML is to <em>select an algorithm and train it on data</em>, the two things that can go wrong are <strong>bad data</strong> and <strong>a bad algorithm</strong>. Let's go through both.</p>
+<h3>Not enough training data</h3>
+<p>A toddler learns what an apple is after seeing a handful of apples. Most ML algorithms are far less efficient: simple problems need thousands of examples, and complex problems such as image or speech recognition may need millions (unless you start from a pretrained model, a trick called <em>transfer learning</em> that we will use heavily in Part V and VI). A famous 2001 study by Microsoft researchers found that, on a language task, very different algorithms performed almost identically once they had enough data. Peter Norvig and colleagues later called this "the unreasonable effectiveness of data". Data is often worth more than clever algorithms, although small and medium datasets are still extremely common, so you cannot ignore algorithms either.</p>
+<h3>Non-representative training data</h3>
+<p>To generalise well, your training data must represent the cases you will meet in production. If it doesn't, even infinite data will not save you. A small sample suffers from <strong>sampling noise</strong> (bad luck in who got picked); a large sample collected the wrong way suffers from <strong>sampling bias</strong>.</p>
+<div class="admonition fun">
+<p class="admonition-title">The poll that predicted the wrong president</p>
+<p>In 1936 the <em>Literary Digest</em> mailed ten million poll forms for the US presidential election and got over two million replies. It confidently predicted that Landon would beat Roosevelt. Roosevelt won by a landslide. The mailing list came from telephone directories, magazine subscriptions and club memberships, which skewed towards wealthier voters, and the people who bothered to reply were a further skewed group (<em>non-response bias</em>). Two million biased answers lose to a few thousand well-chosen ones.</p>
+</div>
+<h3>Poor-quality data</h3>
+<p>Real data is full of errors, outliers, missing values and noise from bad sensors or careless entry. Most data scientists spend a large share of their time cleaning data, and it is time well spent. Typical decisions: remove or fix obvious outliers, and decide how to handle missing values (drop the feature, drop the rows, fill them with a median, or train with and without them). Chapter 5 is entirely about this.</p>
+<h3>Irrelevant features</h3>
+<p><em>Garbage in, garbage out.</em> A model can only learn from the features it is given. Coming up with good features is called <strong>feature engineering</strong> (Chapter 6) and involves <strong>feature selection</strong> (keeping the useful ones), <strong>feature extraction</strong> (combining existing features into more useful ones, for example with dimensionality reduction) and <strong>creating new features</strong> from new data.</p>
+<h3>Overfitting the training data</h3>
+<p>Suppose a tourist gets overcharged once by a taxi driver in a new city and concludes that <em>all</em> taxi drivers there are crooks. That's overgeneralising from too little evidence, and models do it too. <strong>Overfitting</strong> means the model performs very well on the training data but badly on new data, because it has learned the noise and quirks of the training set rather than the real pattern.</p>
+<figure class="fig" id="fig-f01_fitting"><img src="figs/f01_fitting.svg" loading="lazy" decoding="async" alt="The same 16 points fitted with a straight line (underfits), a moderately flexible curve (about right), and a very flexible degree-15 polynomial (overfits: it passes through every point but wiggles wildly between them)."><figcaption><b>Figure 1.11</b> The same 16 points fitted with a straight line (underfits), a moderately flexible curve (about right), and a very flexible degree-15 polynomial (overfits: it passes through every point but wiggles wildly between them).</figcaption></figure>
+
+<p>Overfitting happens when the model is too complex relative to the amount and noisiness of the data. The cures are:</p>
+<ul>
+<li><strong>Simplify the model:</strong> fewer parameters, fewer features, or a more constrained model family.</li>
+<li><strong>Get more training data.</strong></li>
+<li><strong>Reduce the noise:</strong> fix data errors and remove outliers.</li>
+<li><strong>Regularise:</strong> add a constraint during training that keeps the model simple. The amount of regularisation is a hyperparameter. Chapter 9 covers this in depth.</li>
+</ul>
+<h3>Underfitting the training data</h3>
+<p><strong>Underfitting</strong> is the opposite: the model is too simple to capture the real structure, so it performs badly <em>even on the training data</em>. A straight line cannot describe a sine wave, however much data you give it. The cures are a more powerful model (more parameters), better features, or less regularisation.</p>
+<div class="admonition intuition">
+<p class="admonition-title">Bias and variance in one breath</p>
+<p>Underfitting = <strong>high bias</strong>: the model makes strong wrong assumptions. Overfitting = <strong>high variance</strong>: the model is so sensitive that small changes in the training data change it a lot. Good models balance the two. Chapter 9 gives this idea its full mathematical treatment.</p>
+</div>
+<h2 id="c1-s8"><span class="secnum">1.8</span> Testing and validating</h2>
+<p>The only way to know how well a model will generalise is to try it on new cases. You can't wait for production users to tell you, so you <strong>hold out</strong> part of your data.</p>
+<h3>Train set and test set</h3>
+<p>Split your data into a <strong>training set</strong> (to learn from) and a <strong>test set</strong> (to evaluate on). The error rate on new cases is called the <strong>generalisation error</strong> (or <em>out-of-sample error</em>), and the test-set error is your estimate of it. If training error is low but test error is high, you are overfitting. A typical split uses 80% for training and 20% for testing, but with a very large dataset even 1% may be plenty for testing: 1% of 10 million instances is 100,000 test cases.</p>
+<h3>Validation set and hyperparameter tuning</h3>
+<p>Here's a trap. Say you train 100 models with different hyperparameters, evaluate each on the test set, and pick the best one. It scores 95%. In production it scores 88%. What happened? You <em>tuned on the test set</em>: you picked the model that happened to suit that particular test set, so the test set is no longer an unbiased estimate.</p>
+<p>The fix is a third split. <strong>Holdout validation</strong> sets aside part of the training data as a <strong>validation set</strong> (also called a <em>development</em> or <em>dev</em> set). You train candidate models on the reduced training set, choose the best on the validation set, retrain the winner on the full training set, and only then evaluate <em>once</em> on the test set.</p>
+<figure class="fig" id="fig-f01_split"><img src="figs/f01_split.svg" loading="lazy" decoding="async" alt="The standard three-way split. The test set is a sealed envelope: open it once, at the end."><figcaption><b>Figure 1.12</b> The standard three-way split. The test set is a sealed envelope: open it once, at the end.</figcaption></figure>
+
+<p>If the validation set is small, the choice is noisy. <strong>Cross-validation</strong> solves this by rotating: split the training data into several <em>folds</em>, train on all but one fold, validate on the held-out fold, repeat for each fold and average. It costs more computation but gives a far more reliable estimate. Chapter 11 covers cross-validation properly.</p>
+<h3>Data mismatch</h3>
+<p>Sometimes the data you can collect cheaply differs from production data. If you are building an app that identifies flowers from phone photos, you might scrape a million flower images from the web but only have 1,000 real phone photos. The test and validation sets must come from the <em>real</em> distribution (phone photos). Andrew Ng suggests also holding out a slice of the web images as a <strong>train-dev set</strong>: if the model does well on train-dev but badly on the validation set, the problem is data mismatch rather than overfitting, and you fix it by making the training data look more like production data.</p>
+<div class="admonition intuition">
+<p class="admonition-title">The No Free Lunch theorem</p>
+<p>In 1996 David Wolpert showed that if you make <em>no</em> assumptions about the data, no model is better than any other on average across all possible problems. A linear model is great when the world is roughly linear and terrible when it isn't. That is why practitioners try several reasonable models and let validation decide, rather than trusting one "best algorithm".</p>
+</div>
+<h2 id="c1-s9"><span class="secnum">1.9</span> The machine learning project lifecycle</h2>
+<p>Every project in this book, from a house-price regressor to a retrieval-augmented chatbot, follows roughly the same loop. Chapter 3 walks through a complete project end to end.</p>
+<figure class="fig" id="fig-f01_lifecycle"><img src="figs/f01_lifecycle.svg" loading="lazy" decoding="async" alt="The ML project lifecycle. Deployment is not the end: data drifts, so you monitor, collect new data and go round again."><figcaption><b>Figure 1.13</b> The ML project lifecycle. Deployment is not the end: data drifts, so you monitor, collect new data and go round again.</figcaption></figure>
+
+<ol>
+<li><strong>Frame the problem.</strong> What is the business objective? How will the model be used? What does the current solution look like? Is it supervised or not, classification or regression, batch or online?</li>
+<li><strong>Get the data</strong> and make sure you are allowed to use it.</li>
+<li><strong>Explore and visualise</strong> it to gain insight (Chapter 4).</li>
+<li><strong>Prepare</strong> it: clean, transform and engineer features (Chapters 5–6).</li>
+<li><strong>Train several models</strong> and shortlist the promising ones.</li>
+<li><strong>Fine-tune</strong> the best models and combine them.</li>
+<li><strong>Present</strong> the solution and <strong>launch</strong> it.</li>
+<li><strong>Monitor and maintain</strong> it: watch for drift, retrain, roll back when needed.</li>
+</ol>
+<h2 id="c1-s10"><span class="secnum">1.10</span> A very short history</h2>
+<figure class="fig" id="fig-f01_timeline"><img src="figs/f01_timeline.svg" loading="lazy" decoding="async" alt="Milestones in machine learning. The field has had several &quot;winters&quot; when funding dried up, followed by springs driven by more data, faster hardware and better ideas."><figcaption><b>Figure 1.14</b> Milestones in machine learning. The field has had several "winters" when funding dried up, followed by springs driven by more data, faster hardware and better ideas.</figcaption></figure>
+
+<p>The first wave (1950s–60s) produced the perceptron, a single artificial neuron that could learn simple rules. Its limits, publicised in 1969, triggered the first winter. Backpropagation, popularised in 1986, made it possible to train networks with hidden layers. The 1990s and 2000s belonged to statistical learning: support vector machines, boosting and random forests, which still dominate tabular data today. In 2012 a deep convolutional network called AlexNet crushed an image-recognition competition, and deep learning took over vision, speech and translation. In 2017 the transformer architecture arrived, followed by BERT and GPT in 2018 and ChatGPT in late 2022, which made large language models a household topic. This book follows the same path, which is also the order in which the ideas build on each other.</p>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li><strong>Machine learning</strong> builds programs from examples instead of hand-written rules. A program learns if its performance on a task improves with experience.</li>
+<li>Use ML for problems with long rule lists, problems with no known algorithm, changing environments, and for extracting insight.</li>
+<li><strong>Supervised</strong> learning has labels (regression for numbers, classification for categories). <strong>Unsupervised</strong> learning finds structure without labels (clustering, dimensionality reduction, anomaly detection, association rules). <strong>Semi-supervised</strong> mixes a few labels with many unlabelled examples; <strong>self-supervised</strong> creates labels from the data itself (how LLMs are pretrained). <strong>Reinforcement</strong> learning learns a policy from rewards.</li>
+<li><strong>Batch</strong> systems train once on all the data; <strong>online</strong> systems learn incrementally from a stream.</li>
+<li><strong>Instance-based</strong> systems compare new cases with stored examples; <strong>model-based</strong> systems learn parameters that minimise a cost function.</li>
+<li>Things go wrong because of too little, unrepresentative, noisy or irrelevant data, or because the model <strong>overfits</strong> (too complex) or <strong>underfits</strong> (too simple).</li>
+<li>Use a <strong>train / validation / test</strong> split (or cross-validation). Never tune on the test set.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>A model scores 99% accuracy on its training data and 71% on new data. What is happening, and name three fixes. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: overfitting. Simplify or regularise the model, get more data, reduce noise in the data.</span></li>
+<li>You want to group news articles by topic, but nobody has labelled them. Which type of learning is this? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: unsupervised learning, specifically clustering (Chapter 28 does exactly this with LLM embeddings).</span></li>
+<li>Is predicting tomorrow's maximum temperature a classification or a regression task? What about predicting "hot / mild / cold"? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: regression; classification.</span></li>
+<li>Why can't you pick hyperparameters using the test set? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: you would be fitting the hyperparameters to that specific test set, so the test score would be optimistically biased and no longer estimate real-world performance.</span></li>
+<li>What is the difference between a parameter and a hyperparameter? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: parameters are learned from data during training (weights); hyperparameters are set before training and control the learning process (learning rate, regularisation strength, model size).</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain the difference between supervised and unsupervised learning to a non-technical manager."</em> Tip: use the spam (labelled) vs customer segmentation (unlabelled) examples.</li>
+<li><em>"What is overfitting and how do you detect it?"</em> Compare training and validation error; a large gap signals overfitting.</li>
+<li><em>"What is self-supervised learning, and why does it matter for LLMs?"</em> It removes the labelling bottleneck, so models can learn from trillions of words.</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>This chapter draws on Géron, <em>Hands-On ML</em>, Chapter 1 (The Machine Learning Landscape); CampusX <em>100 Days of ML</em>, Days 1–6 (what ML is, types of ML, batch vs online, instance vs model based, challenges, the ML development life cycle); Stanford CS229 Lecture 1 (definitions of ML, Samuel and Mitchell); and Alammar &amp; Grootendorst, Chapter 1 (the history leading to LLMs).</p>
+</div>
+<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><span class="pv"></span><a class="nx" href="ch-02.html"><small>Next →</small><b>Chapter 2: The Maths You Actually Need</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (32 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>
