@@ -351,9 +351,10 @@ sources = (
     f'<p class="sub">Four playlists, about 250 videos, and an unreasonable amount of chai.</p>'
     f'<div class="shelf vids">{vids_html}</div></section>'
     f'<section class="band" aria-labelledby="notes"><h2 id="notes">✍️ The author\'s own notes</h2>'
-    f'<div class="src mynotes"><div class="sbody"><p class="quip">Chapter 27 (<a href="{BERT_FILE}">BERT from Scratch</a>) is built on the author\'s handwritten notes: '
-    f"tokenisation, the three embeddings, every equation in the encoder layer, masked language modelling and next-sentence prediction. "
-    f"Gradi photocopied them. Twice. More chapters will get the same treatment as the notebook fills up.</p></div></div></section>"
+    f'<div class="src mynotes"><div class="sbody"><p class="quip">Behind every chapter sits a pile of the author\'s handwritten notes: '
+    f"equations derived by hand, diagrams drawn three times until they made sense, and margins full of \"wait, WHY?\". "
+    f"The books and videos taught it; the notebook is where it actually stuck. "
+    f"Gradi photocopied every page. Twice. As the notebook keeps filling up, so will this guide.</p></div></div></section>"
     f'<section class="band" aria-labelledby="map"><h2 id="map">🗺️ Which source for which chapter?</h2>'
     f'<p class="sub">Want the original lecture or book section behind a chapter? Find the row, follow the dot. Each chapter\'s "Where this comes from" box names the exact lectures and book chapters.</p>'
     f'<div class="tbl srcmap"><table><thead><tr><th scope="col">Chapter</th>{head_cells}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>'
