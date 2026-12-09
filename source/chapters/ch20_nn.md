@@ -84,7 +84,7 @@ probs = forward(rng.random((5, 784)), params)     # 5 images -> (5, 10) probabil
 
 ### What do hidden layers learn?
 
-The hopeful story (told by 3Blue1Brown, and only partly true in practice) is a **hierarchy of features**: the first hidden layer detects little edges, the second combines edges into loops and lines, and the output combines those into digits ("9 = loop on top + line on the right"). In real trained networks, individual neurons are messier than that, but the principle that **deeper layers compute increasingly abstract features** holds strongly in convolutional networks (Chapter 23) and language models (Chapter 27).
+The hopeful story (told by 3Blue1Brown, and only partly true in practice) is a **hierarchy of features**: the first hidden layer detects little edges, the second combines edges into loops and lines, and the output combines those into digits ("9 = loop on top + line on the right"). In real trained networks, individual neurons are messier than that, but the principle that **deeper layers compute increasingly abstract features** holds strongly in convolutional networks (Chapter 23) and language models (Chapter 28).
 
 @fig f20_hierarchy | The intuition of feature hierarchies: each layer builds on the representations of the previous one.
 

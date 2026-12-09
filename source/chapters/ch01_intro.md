@@ -116,7 +116,7 @@ Labelling data is slow and expensive: someone has to look at every photo, read e
 
 @fig f01_semi | Semi-supervised learning: four labelled points and many unlabelled ones. The unlabelled points reveal the shape of the two groups, so the four labels can be spread to everything else.
 
-**Self-supervised learning** goes one step further and creates labels automatically *from the data itself*. Hide a word in a sentence and ask the model to predict it; hide part of an image and ask the model to fill it in. No human labelling is needed, so you can train on billions of examples. This idea is the engine behind every modern large language model: GPT-style models learn by predicting the next word of internet text, and BERT-style models learn by filling in masked words. You will see it in full detail in Chapters 26–27. A model trained this way is usually then *fine-tuned* on a smaller labelled dataset for a specific task, which is called **transfer learning**.
+**Self-supervised learning** goes one step further and creates labels automatically *from the data itself*. Hide a word in a sentence and ask the model to predict it; hide part of an image and ask the model to fill it in. No human labelling is needed, so you can train on billions of examples. This idea is the engine behind every modern large language model: GPT-style models learn by predicting the next word of internet text, and BERT-style models learn by filling in masked words. You will see it in full detail in Chapter 27. A model trained this way is usually then *fine-tuned* on a smaller labelled dataset for a specific task, which is called **transfer learning**.
 
 ### Reinforcement learning
 
@@ -124,7 +124,7 @@ Labelling data is slow and expensive: someone has to look at every photo, read e
 
 @fig f01_rl | The reinforcement-learning loop. The agent acts, the environment responds with a new state and a reward, and the agent adjusts its policy.
 
-RL taught computers to beat world champions at Go, controls robots and data-centre cooling, and is a key ingredient in making chatbots helpful: *reinforcement learning from human feedback* (RLHF) fine-tunes language models towards answers people prefer (Chapter 30). Chapter 32 covers the fundamentals.
+RL taught computers to beat world champions at Go, controls robots and data-centre cooling, and is a key ingredient in making chatbots helpful: *reinforcement learning from human feedback* (RLHF) fine-tunes language models towards answers people prefer (Chapter 31). Chapter 33 covers the fundamentals.
 
 ## Batch learning vs online learning
 
@@ -277,7 +277,7 @@ The first wave (1950s–60s) produced the perceptron, a single artificial neuron
 
 !!! check
     1. A model scores 99% accuracy on its training data and 71% on new data. What is happening, and name three fixes. <span class="ans">Answer: overfitting. Simplify or regularise the model, get more data, reduce noise in the data.</span>
-    2. You want to group news articles by topic, but nobody has labelled them. Which type of learning is this? <span class="ans">Answer: unsupervised learning, specifically clustering (Chapter 28 does exactly this with LLM embeddings).</span>
+    2. You want to group news articles by topic, but nobody has labelled them. Which type of learning is this? <span class="ans">Answer: unsupervised learning, specifically clustering (Chapter 29 does exactly this with LLM embeddings).</span>
     3. Is predicting tomorrow's maximum temperature a classification or a regression task? What about predicting "hot / mild / cold"? <span class="ans">Answer: regression; classification.</span>
     4. Why can't you pick hyperparameters using the test set? <span class="ans">Answer: you would be fitting the hyperparameters to that specific test set, so the test score would be optimistically biased and no longer estimate real-world performance.</span>
     5. What is the difference between a parameter and a hyperparameter? <span class="ans">Answer: parameters are learned from data during training (weights); hyperparameters are set before training and control the learning process (learning rate, regularisation strength, model size).</span>

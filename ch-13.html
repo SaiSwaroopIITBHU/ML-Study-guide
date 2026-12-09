@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#43AA8B" data-id="ch-13" data-title="Chapter 13: k-Nearest Neighbours">
+<article class="chap" style="--acc:#43AA8B" data-id="ch-13" data-k="ch13_knn" data-title="Chapter 13: k-Nearest Neighbours">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>13</b></div>
 <div class="opmain"><h1>k-Nearest Neighbours</h1><p class="opsub">Tell me who your neighbours are and I'll tell you who you are</p>
@@ -68,7 +69,7 @@
 </ol>
 <figure class="fig" id="fig-f13_vote"><img src="figs/f13_vote.svg" loading="lazy" decoding="async" alt="The star&#x27;s prediction depends on k: its three nearest neighbours vote one way, its seven nearest another."><figcaption><b>Figure 13.1</b> The star's prediction depends on k: its three nearest neighbours vote one way, its seven nearest another.</figcaption></figure>
 
-<p>Because all the work happens at prediction time, k-NN is called a <strong>lazy learner</strong>. Despite its simplicity it is a strong baseline, works naturally with any number of classes, makes no assumptions about the shape of the boundary, and is the conceptual core of modern vector search (Chapter 29), where "find the most similar documents" is literally a nearest-neighbour query over embeddings.</p>
+<p>Because all the work happens at prediction time, k-NN is called a <strong>lazy learner</strong>. Despite its simplicity it is a strong baseline, works naturally with any number of classes, makes no assumptions about the shape of the boundary, and is the conceptual core of modern vector search (Chapter 30), where "find the most similar documents" is literally a nearest-neighbour query over embeddings.</p>
 <div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">KNeighborsClassifier</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.pipeline</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_pipeline</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.preprocessing</span><span class="w"> </span><span class="kn">import</span> <span class="n">StandardScaler</span>
@@ -243,15 +244,16 @@
 <p class="admonition-title">Where this comes from</p>
 <p>Based on CampusX <em>100 Days of ML</em> (KNN intuition, code, choosing k, decision surfaces, KNN regression, curse of dimensionality); Géron Chapters 1–3 and 8 (instance-based learning, KNeighborsClassifier, the curse of dimensionality); Stanford CS229 discussion of non-parametric methods; and Alammar &amp; Grootendorst Chapter 8 (nearest-neighbour search for dense retrieval).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
 <nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-12.html"><small>← Previous</small><b>Chapter 12: Generative Classifiers: GDA and Naive Bayes</b></a><a class="nx" href="ch-14.html"><small>Next →</small><b>Chapter 14: Support Vector Machines</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

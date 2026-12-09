@@ -276,7 +276,7 @@ device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is
 model = model.to(device); xb, yb = xb.to(device), yb.to(device)
 ```
 
-`CUDA out of memory` errors: reduce the batch size, use mixed precision, gradient accumulation or checkpointing, or a smaller/quantised model (Chapters 22 and 30).
+`CUDA out of memory` errors: reduce the batch size, use mixed precision, gradient accumulation or checkpointing, or a smaller/quantised model (Chapters 22 and 31).
 
 ### Organising an ML project
 

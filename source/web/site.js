@@ -42,20 +42,133 @@ if (chap) {
   const bar = $(".prog");
   const onScroll = () => { const h = document.documentElement; const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); bar.style.width = (p * 100).toFixed(1) + "%"; };
   addEventListener("scroll", onScroll, {passive: true}); onScroll();
-  const db = $("#done"), key = "mlfg-done-" + chap.dataset.id;
-  const paint = () => { const d = store.get(key) === "1"; db.setAttribute("aria-pressed", d); db.textContent = d ? "✓ Done! (tap to undo)" : "Mark this chapter as done"; };
-  if (db) { paint(); db.addEventListener("click", () => { store.set(key, store.get(key) === "1" ? "0" : "1"); paint(); }); }
-  store.set("mlfg-last", chap.dataset.id + "|" + location.pathname.split("/").pop() + "|" + chap.dataset.title);
 }
 
-/* home: progress ticks + continue reading */
+/* ---------- progress (saved in this browser) ---------- */
+const M = window.MLFG || {pages: [], parts: [], v1: {}};
+const PK = k => "mlfg-p-" + k;
+const getP = k => { try { return JSON.parse(store.get(PK(k)) || "{}") || {}; } catch (e) { return {}; } };
+const setP = (k, v) => store.set(PK(k), JSON.stringify(v));
+const byKey = Object.fromEntries(M.pages.map(p => [p.k, p]));
+const frac = pg => { const p = getP(pg.k); if (p.d) return 1; return pg.n ? Math.min(1, (p.s || []).length / pg.n) : 0; };
+const overall = () => { let W = 0, A = 0; M.pages.forEach(pg => { W += pg.w; A += pg.w * frac(pg); }); return W ? A / W : 0; };
+const pct = x => Math.round(x * 100);
+
+/* one-time move from the old numbered storage (before Chapter 27, BERT, was added) */
+if (store.get("mlfg-v") !== "2") {
+  Object.entries(M.v1 || {}).forEach(([old, k]) => {
+    if (store.get("mlfg-done-" + old) === "1" && byKey[k]) { const p = getP(k); p.d = 1; setP(k, p); }
+  });
+  const last = (store.get("mlfg-last") || "").split("|");
+  if (last.length > 1 && M.v1[last[0]]) store.set("mlfg-last", M.v1[last[0]]);
+  store.set("mlfg-v", "2");
+}
+
+function paintBadges() {
+  const o = pct(overall());
+  $$(".pbadge").forEach(b => { b.querySelector("i").style.width = o + "%"; b.querySelector("b").textContent = o + "%"; b.title = `You've covered ${o}% of the guide`; });
+}
+
+if (chap) {
+  const k = chap.dataset.k, pg = byKey[k], db = $("#done");
+  const heads = $$(".prose h2[id]", chap), links = $$(".side a", chap), endBox = $(".donebox", chap);
+  const paintChap = () => {
+    const p = getP(k), f = pg ? frac(pg) : 0, done = !!p.d;
+    const cp = $(".chprog", chap); if (cp) { cp.querySelector("i").style.width = pct(f) + "%"; cp.querySelector("b").textContent = pct(f) + "%"; }
+    db.setAttribute("aria-pressed", done); db.textContent = done ? "✓ Done! (tap to undo)" : "Mark this chapter as done";
+    const read = new Set(p.s || []);
+    links.forEach((a, i) => a.classList.toggle("read", done || read.has(i)));
+    paintBadges();
+  };
+  /* a section counts as read when its end scrolls up past the reading line during normal scrolling.
+     Big jumps (links, search results) only count sections that were actually on screen. */
+  const seen = new Set(); let lastY = null;
+  const check = () => {
+    if (!pg) return;
+    const p = getP(k), read = new Set(p.s || []); let changed = false;
+    const y = scrollY, line = innerHeight * 0.55;
+    const box = heads.map((h, i) => { const end = heads[i + 1] || endBox; return [h.getBoundingClientRect().top, end ? end.getBoundingClientRect().top : Infinity]; });
+    box.forEach(([top, bot], i) => { if (top < innerHeight && bot > 0) seen.add(i); });
+    if (lastY === null) { lastY = y; return; }
+    const smooth = Math.abs(y - lastY) <= innerHeight * 1.5;
+    const atBottom = y + innerHeight >= document.documentElement.scrollHeight - 4;
+    box.forEach(([top, bot], i) => {
+      const crossed = (bot < line && bot + (y - lastY) >= line) || (atBottom && bot < innerHeight && seen.has(i));
+      if (!read.has(i) && crossed && (smooth || seen.has(i))) { read.add(i); changed = true; }
+    });
+    lastY = y;
+    if (changed) { p.s = [...read].sort((a, b) => a - b); setP(k, p); paintChap(); }
+  };
+  let ticking = false;
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; check(); }); } }, {passive: true});
+  db.addEventListener("click", () => { const p = getP(k); p.d = p.d ? 0 : 1; setP(k, p); paintChap(); });
+  store.set("mlfg-last", k);
+  paintChap(); setTimeout(check, 400);
+} else {
+  paintBadges();
+}
+
+/* home: overall + per-part bars, chapter tags, continue reading, progress codes */
 const parts = $("#parts");
 if (parts) {
-  let n = 0;
-  $$("[data-done]", parts).forEach(t => { if (store.get("mlfg-done-" + t.dataset.done) === "1") { t.hidden = false; n++; } });
-  const note = $("#prog-note"); if (note && n) { note.textContent = `You've finished ${n} of ${$$("[data-done]", parts).length} chapters. Keep going!`; note.hidden = false; }
-  const last = (store.get("mlfg-last") || "").split("|"), cont = $("#continue");
-  if (cont && last[1]) { cont.href = last[1]; cont.querySelector("small").textContent = last[2] || ""; cont.hidden = false; }
+  const paintHome = () => {
+    $$(".ctag", parts).forEach(t => {
+      const pg = byKey[t.dataset.k]; if (!pg) return;
+      const f = frac(pg); t.hidden = f === 0;
+      t.textContent = f >= 1 ? "✓ done" : pct(f) + "%"; t.classList.toggle("full", f >= 1);
+    });
+    M.parts.forEach(pt => {
+      const el = $(`.part[data-part="${pt.r}"] .pprog`, parts); if (!el) return;
+      const pgs = pt.k.map(k => byKey[k]).filter(Boolean);
+      let W = 0, A = 0, d = 0; pgs.forEach(pg => { const f = frac(pg); W += pg.w; A += pg.w * f; if (f >= 1) d++; });
+      el.querySelector("i").style.width = (W ? pct(A / W) : 0) + "%";
+      el.querySelector("b").textContent = `${d} / ${pgs.length} done · ${W ? pct(A / W) : 0}%`;
+    });
+    const o = overall(), done = M.pages.filter(pg => frac(pg) >= 1).length, started = M.pages.filter(pg => frac(pg) > 0).length;
+    const box = $("#progress");
+    if (box) {
+      box.querySelector(".pb.big i").style.width = pct(o) + "%";
+      $("#ppct").textContent = pct(o) + "%";
+      const msgs = [[0, "Nothing read yet. Every expert started at 0%."], [0.01, "Warming up. The loss is already going down."],
+        [0.25, "A quarter of the way. Gradi is mildly impressed."], [0.5, "Past halfway! You're over the hump of the loss curve."],
+        [0.75, "Three quarters done. The global minimum is in sight (allegedly)."], [0.999, "100%. You've converged. Go build something."]];
+      let m = msgs[0][1]; msgs.forEach(([t, s]) => { if (o >= t) m = s; });
+      $("#pmsg").textContent = o > 0 ? `${m} ${done} of ${M.pages.length} finished, ${started - done} in progress.` : m;
+    }
+    paintBadges();
+  };
+  paintHome();
+  const last = store.get("mlfg-last"), cont = $("#continue");
+  if (cont && last && byKey[last]) { cont.href = byKey[last].f; cont.querySelector("small").textContent = byKey[last].l; cont.hidden = false; }
+
+  const codeBox = $("#pcodebox"), ta = $("#pcode"), st = $("#pstatus");
+  const encode = () => {
+    const data = {}; M.pages.forEach(pg => { const p = getP(pg.k); if (p.d || (p.s && p.s.length)) data[pg.k] = p; });
+    return "MLFG1." + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  };
+  $("#pcopy").addEventListener("click", e => {
+    const code = encode(), b = e.currentTarget;
+    codeBox.hidden = false; ta.value = code; ta.select();
+    Promise.resolve().then(() => navigator.clipboard.writeText(code)).then(() => { b.textContent = "Copied! Paste it on your other device"; }, () => { b.textContent = "Select the code below and copy it"; });
+    setTimeout(() => b.textContent = "Copy my progress code", 3000);
+  });
+  $("#pload").addEventListener("click", () => { codeBox.hidden = false; ta.value = ""; ta.focus(); st.textContent = ""; });
+  $("#papply").addEventListener("click", () => {
+    try {
+      const raw = ta.value.trim(); if (!raw.startsWith("MLFG1.")) throw 0;
+      const data = JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));
+      let n = 0;
+      Object.entries(data).forEach(([k, v]) => { if (!byKey[k]) return; const p = getP(k);
+        p.d = (p.d || v.d) ? 1 : 0; p.s = [...new Set([...(p.s || []), ...(v.s || [])])].sort((a, b) => a - b); setP(k, p); n++; });
+      st.textContent = `Loaded progress for ${n} chapters. Welcome back!`; paintHome();
+    } catch (e) { st.textContent = "That code didn't work. Check you copied all of it (it starts with MLFG1.)"; }
+  });
+  const rb = $("#preset"); let armed = false;
+  rb.addEventListener("click", () => {
+    if (!armed) { armed = true; rb.textContent = "Tap again to erase everything"; setTimeout(() => { armed = false; rb.textContent = "Reset"; }, 3000); return; }
+    M.pages.forEach(pg => store.set(PK(pg.k), "{}")); store.set("mlfg-last", ""); armed = false; rb.textContent = "Reset"; paintHome();
+    if (cont) cont.hidden = true;
+  });
 }
 
 /* clicks: answers, copy, figure zoom */

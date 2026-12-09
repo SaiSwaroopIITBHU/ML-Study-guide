@@ -114,7 +114,7 @@ The ImageNet Large Scale Visual Recognition Challenge (ILSVRC, 1.2 million image
 - **Xception and MobileNet:** replace standard convolutions with **depthwise separable convolutions** (a per-channel spatial filter followed by a 1×1 channel-mixing convolution), slashing computation, ideal for phones.
 - **SENet (2017):** **squeeze-and-excitation** blocks learn to reweight channels based on global context: a cheap attention mechanism.
 - **EfficientNet (2019):** scales depth, width and resolution together with a **compound scaling** rule; excellent accuracy per FLOP.
-- **ConvNeXt (2022):** modernises ResNet with ideas borrowed from transformers, competing with **Vision Transformers** (Chapter 31).
+- **ConvNeXt (2022):** modernises ResNet with ideas borrowed from transformers, competing with **Vision Transformers** (Chapter 32).
 
 @fig f23_inception | An inception module: several filter sizes in parallel, concatenated along the depth.
 

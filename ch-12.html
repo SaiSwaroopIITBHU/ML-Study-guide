@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-12" data-title="Chapter 12: Generative Classifiers: GDA and Naive Bayes">
+<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-12" data-k="ch12_generative" data-title="Chapter 12: Generative Classifiers: GDA and Naive Bayes">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>12</b></div>
 <div class="opmain"><h1>Generative Classifiers: GDA and Naive Bayes</h1><p class="opsub">Model what each class looks like, then let Bayes decide</p>
@@ -66,7 +67,7 @@
 <p>The denominator <span class="arithmatex">\(p(\mathbf{x}) = \sum_y p(\mathbf{x}\mid y)p(y)\)</span> is the same for every class, so we can ignore it when we only need the most likely class.</p>
 <figure class="fig" id="fig-f12_disc_gen"><img src="figs/f12_disc_gen.svg" loading="lazy" decoding="async" alt="Discriminative models learn the boundary; generative models learn a description of each class and derive the boundary from it."><figcaption><b>Figure 12.1</b> Discriminative models learn the boundary; generative models learn a description of each class and derive the boundary from it.</figcaption></figure>
 
-<p>Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low <span class="arithmatex">\(p(\mathbf{x})\)</span>), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 31) takes the "model <span class="arithmatex">\(p(\mathbf{x})\)</span>" idea to its extreme.</p>
+<p>Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low <span class="arithmatex">\(p(\mathbf{x})\)</span>), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 32) takes the "model <span class="arithmatex">\(p(\mathbf{x})\)</span>" idea to its extreme.</p>
 <h2 id="c12-s2"><span class="secnum">12.2</span> Gaussian Discriminant Analysis</h2>
 <h3>The multivariate normal distribution</h3>
 <p>GDA assumes each class's features follow a <strong>multivariate Gaussian</strong> with mean vector <span class="arithmatex">\(\boldsymbol\mu\in\mathbb{R}^n\)</span> and covariance matrix <span class="arithmatex">\(\boldsymbol\Sigma\in\mathbb{R}^{n\times n}\)</span>:</p>
@@ -225,15 +226,16 @@
 <p class="admonition-title">Where this comes from</p>
 <p>Based on Stanford CS229 Lecture 5 (generative learning algorithms: GDA, the GDA–logistic regression relationship, Naive Bayes, Laplace smoothing) and Lecture 6 (multinomial event model); CampusX <em>100 Days of ML</em> (Naive Bayes series: probability recap, intuition, the mathematics, Gaussian NB, text classification with NB); and scikit-learn's discriminant analysis and naive Bayes modules.</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
 <nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-11.html"><small>← Previous</small><b>Chapter 11: Evaluating and Tuning Models</b></a><a class="nx" href="ch-13.html"><small>Next →</small><b>Chapter 13: k-Nearest Neighbours</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

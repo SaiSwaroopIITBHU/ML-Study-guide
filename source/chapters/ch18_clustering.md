@@ -20,7 +20,7 @@ Applications are everywhere:
 - **Semi-supervised learning:** propagate a few labels to whole clusters.
 - **Search and deduplication:** find images or documents similar to a query; group near-duplicates.
 - **Image segmentation:** group pixels by colour.
-- **Topic discovery:** cluster document embeddings into topics (Chapter 28).
+- **Topic discovery:** cluster document embeddings into topics (Chapter 29).
 
 ## K-means
 
@@ -174,7 +174,7 @@ $$\phi_j = \frac1m\sum_iw_j^{(i)},\qquad \boldsymbol\mu_j = \frac{\sum_iw_j^{(i)
 !!! math "Why EM works (CS229's Jensen argument)"
     We want to maximise the log-likelihood $\sum_i\log\sum_zp(\mathbf{x}^{(i)},z;\theta)$, which has a log of a sum, hard to optimise. For any distribution $Q_i(z)$ over the latent variable, **Jensen's inequality** (log is concave) gives a lower bound:
     $$\log\sum_zQ_i(z)\frac{p(\mathbf{x}^{(i)},z;\theta)}{Q_i(z)} \;\ge\; \sum_zQ_i(z)\log\frac{p(\mathbf{x}^{(i)},z;\theta)}{Q_i(z)},$$
-    called the **ELBO** (evidence lower bound). The E-step chooses $Q_i(z) = p(z\mid\mathbf{x}^{(i)};\theta)$, which makes the bound *tight* (equal to the log-likelihood at the current θ). The M-step maximises the bound over θ. So each iteration can only increase the likelihood. The same bound reappears in variational autoencoders (Chapter 31).
+    called the **ELBO** (evidence lower bound). The E-step chooses $Q_i(z) = p(z\mid\mathbf{x}^{(i)};\theta)$, which makes the bound *tight* (equal to the log-likelihood at the current θ). The M-step maximises the bound over θ. So each iteration can only increase the likelihood. The same bound reappears in variational autoencoders (Chapter 32).
 
 ```python
 from sklearn.mixture import GaussianMixture

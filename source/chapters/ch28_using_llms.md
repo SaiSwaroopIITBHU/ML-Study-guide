@@ -9,7 +9,7 @@ mood: smirk
 
 ## Pretrained models as building blocks
 
-Training an LLM is out of reach for most teams, but using one is not. This chapter follows Part II of Alammar and Grootendorst's book: we take pretrained models and apply them, without training them, to classification, clustering, topic modelling and generation tasks. Chapter 30 covers fine-tuning.
+Training an LLM is out of reach for most teams, but using one is not. This chapter follows Part II of Alammar and Grootendorst's book: we take pretrained models and apply them, without training them, to classification, clustering, topic modelling and generation tasks. Chapter 31 covers fine-tuning.
 
 ## Text classification
 
@@ -46,7 +46,7 @@ zero_shot_pred = cosine_similarity(test_emb, label_emb).argmax(axis=1)   # no la
 @fig f28_cls_scores | Results reported in the book on the same test set (weighted F1). Even zero-shot methods are competitive.
 
 !!! intuition "Which approach should I pick?"
-    If you have a few hundred labelled examples, **embeddings + logistic regression** is a fantastic first baseline: cheap, fast, private and strong. If you have no labels, try zero-shot embeddings or a prompted generative model. If you need the last few points and have data, fine-tune (Chapter 30).
+    If you have a few hundred labelled examples, **embeddings + logistic regression** is a fantastic first baseline: cheap, fast, private and strong. If you have no labels, try zero-shot embeddings or a prompted generative model. If you need the last few points and have data, fine-tune (Chapter 31).
 
 ## Text clustering and topic modelling
 
@@ -105,7 +105,7 @@ Prompt engineering is the craft of designing inputs that get the behaviour you w
 
 ### Controlling the model's output
 
-Besides the prompt, you control generation with `temperature`, `top_p` and length (Chapter 27). For chat models, prompts follow a **chat template**: a list of messages with roles (`system`, `user`, `assistant`) that the tokenizer converts into the model's special format.
+Besides the prompt, you control generation with `temperature`, `top_p` and length (Chapter 28). For chat models, prompts follow a **chat template**: a list of messages with roles (`system`, `user`, `assistant`) that the tokenizer converts into the model's special format.
 
 ```python
 messages = [{"role": "system", "content": "You are a concise, helpful assistant."},
@@ -161,7 +161,7 @@ Sampling (temperature > 0) can produce different reasoning paths. **Self-consist
 @fig f28_tot | Tree-of-thought expands promising thoughts and prunes weak ones.
 
 !!! intuition "Reasoning models"
-    Newer "reasoning" LLMs are trained (often with reinforcement learning, Chapter 32) to produce long internal chains of thought before answering, building CoT into the model itself. Prompting techniques still help, but the model does more of the work.
+    Newer "reasoning" LLMs are trained (often with reinforcement learning, Chapter 33) to produce long internal chains of thought before answering, building CoT into the model itself. Prompting techniques still help, but the model does more of the work.
 
 ## Verifying and constraining output
 
@@ -175,7 +175,7 @@ Production systems need outputs that are **valid** (parseable), **grounded** and
 
 ## Building applications: chains, memory and agents
 
-Frameworks such as **LangChain** and **LlamaIndex** provide reusable components for LLM applications. The book loads a **quantised** model locally (a GGUF file run by llama.cpp; Chapter 30 explains quantisation) and builds on it.
+Frameworks such as **LangChain** and **LlamaIndex** provide reusable components for LLM applications. The book loads a **quantised** model locally (a GGUF file run by llama.cpp; Chapter 31 explains quantisation) and builds on it.
 
 ### Chains
 
@@ -200,7 +200,7 @@ LLMs are **stateless**: each call knows only what's in its prompt. To hold a con
 - **Windowed buffer:** keep only the last $k$ exchanges. Bounded, but forgets earlier facts ("What's my name?" fails once it scrolls out).
 - **Conversation summary:** after each turn, an LLM updates a running summary, which is placed in the prompt. Compact and long-lived, but costs extra calls and loses detail.
 
-Long-term memory across sessions typically stores facts or past messages in a vector database and retrieves the relevant ones (Chapter 29).
+Long-term memory across sessions typically stores facts or past messages in a vector database and retrieves the relevant ones (Chapter 30).
 
 ### Agents
 

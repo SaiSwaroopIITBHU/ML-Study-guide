@@ -14,7 +14,7 @@ Stacking many layers lets a network learn rich features, but it introduces probl
 - **Vanishing and exploding gradients:** gradients shrink or grow exponentially as they flow back through many layers, so early layers learn nothing or training blows up.
 - **Slow training:** millions of parameters and ill-conditioned loss surfaces.
 - **Overfitting:** millions of parameters can memorise the training set.
-- **Not enough labelled data:** addressed by transfer learning and self-supervised pretraining (Chapters 23, 26–30).
+- **Not enough labelled data:** addressed by transfer learning and self-supervised pretraining (Chapters 23, 26–31).
 
 This chapter is the toolkit that makes deep learning work in practice. Most of it was developed between 2010 and 2017 and is now standard in every framework.
 

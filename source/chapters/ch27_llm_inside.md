@@ -56,7 +56,7 @@ out = model.generate(ids, max_new_tokens=100, do_sample=True,
                      temperature=0.7, top_p=0.9, repetition_penalty=1.1)
 ```
 
-Rules of thumb: low temperature (0–0.3) for extraction, classification, code and factual Q&A; around 0.7–1.0 with top-p for creative writing and brainstorming. Chapter 28 adds **constrained decoding** (forcing outputs to follow a grammar such as JSON).
+Rules of thumb: low temperature (0–0.3) for extraction, classification, code and factual Q&A; around 0.7–1.0 with top-p for creative writing and brainstorming. Chapter 29 adds **constrained decoding** (forcing outputs to follow a grammar such as JSON).
 
 ## Processing tokens in parallel
 
@@ -136,18 +136,18 @@ As models scaled, they became able to perform tasks they were never explicitly t
 @fig f27_stages | From base model to assistant: pretraining, supervised fine-tuning, preference tuning.
 
 1. **Pretraining:** next-token prediction on massive unlabelled text (this chapter). By far the most compute.
-2. **Supervised fine-tuning (SFT) / instruction tuning:** continue training on curated (instruction, response) pairs so the model learns to follow instructions and adopt a conversational format (Chapter 30).
-3. **Preference tuning / alignment:** further tune with human (or AI) preference judgments, via **RLHF** or **DPO**, to make answers more helpful, honest and harmless (Chapter 30).
+2. **Supervised fine-tuning (SFT) / instruction tuning:** continue training on curated (instruction, response) pairs so the model learns to follow instructions and adopt a conversational format (Chapter 31).
+3. **Preference tuning / alignment:** further tune with human (or AI) preference judgments, via **RLHF** or **DPO**, to make answers more helpful, honest and harmless (Chapter 31).
 
 ## Open and closed models
 
 - **Proprietary models** (OpenAI's GPT-4 family, Anthropic's Claude, Google's Gemini) are accessed through APIs: very capable, no GPU needed, but you send data to a provider, pay per token, and can't inspect or fully control the model.
-- **Open-weight models** (Llama, Mistral/Mixtral, Phi, Gemma, Qwen, DeepSeek, Falcon…) can be downloaded and run locally or fine-tuned, giving control and privacy at the cost of hardware and engineering. **Quantisation** (storing weights in 8, 4 or fewer bits; Chapter 30) makes billion-parameter models fit on consumer GPUs and even laptops (llama.cpp, GGUF files, Ollama).
-- **Libraries:** Hugging Face `transformers` for most models; vLLM and TGI for fast serving; LangChain and LlamaIndex for building applications (Chapter 28).
+- **Open-weight models** (Llama, Mistral/Mixtral, Phi, Gemma, Qwen, DeepSeek, Falcon…) can be downloaded and run locally or fine-tuned, giving control and privacy at the cost of hardware and engineering. **Quantisation** (storing weights in 8, 4 or fewer bits; Chapter 31) makes billion-parameter models fit on consumer GPUs and even laptops (llama.cpp, GGUF files, Ollama).
+- **Libraries:** Hugging Face `transformers` for most models; vLLM and TGI for fast serving; LangChain and LlamaIndex for building applications (Chapter 29).
 
 ## Limitations to keep in mind
 
-- **Hallucinations:** LLMs generate fluent text that can be confidently wrong, including invented citations and facts. They predict plausible text, not verified truth. Retrieval (Chapter 29), verification and careful prompting reduce but don't eliminate this.
+- **Hallucinations:** LLMs generate fluent text that can be confidently wrong, including invented citations and facts. They predict plausible text, not verified truth. Retrieval (Chapter 30), verification and careful prompting reduce but don't eliminate this.
 - **Knowledge cut-off:** a model knows nothing after its training data was collected unless given tools or retrieved documents.
 - **Context limits and "lost in the middle":** information in very long prompts may be used less reliably, especially in the middle.
 - **Bias and safety:** models absorb biases and harmful content from training data; alignment reduces but doesn't remove risks.

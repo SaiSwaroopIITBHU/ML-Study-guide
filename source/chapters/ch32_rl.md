@@ -13,7 +13,7 @@ In supervised learning someone tells the model the right answer for every exampl
 
 @fig f32_loop | The reinforcement-learning loop.
 
-RL has produced some of AI's most famous results (TD-Gammon in backgammon, Atari games from pixels with DQN, AlphaGo and AlphaZero), and it controls robots, data-centre cooling and recommendation strategies. For this book's story, its most important modern use is **RLHF**, which turned pretrained language models into helpful assistants (Chapter 30), and the RL training of "reasoning" models.
+RL has produced some of AI's most famous results (TD-Gammon in backgammon, Atari games from pixels with DQN, AlphaGo and AlphaZero), and it controls robots, data-centre cooling and recommendation strategies. For this book's story, its most important modern use is **RLHF**, which turned pretrained language models into helpful assistants (Chapter 31), and the RL training of "reasoning" models.
 
 ## Markov decision processes
 
@@ -169,7 +169,7 @@ Policy methods handle continuous actions naturally (output the mean of a Gaussia
 
 $$L^{\text{CLIP}} = \mathbb{E}\left[\min\left(\rho\,\hat{A},\;\text{clip}(\rho,1-\epsilon,1+\epsilon)\,\hat{A}\right)\right].$$
 
-PPO is robust, simple and the default in many domains, including the RLHF stage of training LLMs: the "state" is the prompt plus tokens so far, an "action" is the next token, and the "reward" comes from a reward model at the end of the response, with a KL penalty to the reference model (Chapter 30).
+PPO is robust, simple and the default in many domains, including the RLHF stage of training LLMs: the "state" is the prompt plus tokens so far, an "action" is the next token, and the "reward" comes from a reward model at the end of the response, with a KL penalty to the reference model (Chapter 31).
 
 @fig f32_taxonomy | A map of RL methods.
 

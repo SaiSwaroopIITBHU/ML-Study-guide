@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#FF6B6B" data-id="ch-02" data-title="Chapter 2: The Maths You Actually Need">
+<article class="chap" style="--acc:#FF6B6B" data-id="ch-02" data-k="ch02_math" data-title="Chapter 2: The Maths You Actually Need">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part I · Foundations</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>2</b></div>
 <div class="opmain"><h1>The Maths You Actually Need</h1><p class="opsub">Vectors, slopes, chances and surprises, minus the fear</p>
@@ -421,7 +422,7 @@
 <p>For classification, <span class="arithmatex">\(P\)</span> is the one-hot true label (all probability on the correct class <span class="arithmatex">\(c\)</span>), so cross-entropy simplifies to <span class="arithmatex">\(-\log q_c\)</span>: <em>minus the log of the probability the model gave the right answer</em>. Give the right class probability 0.9 and the loss is 0.105; give it 0.01 and the loss is 4.6. Confident mistakes are punished hard.</p>
 <p>The extra surprise caused by using <span class="arithmatex">\(Q\)</span> instead of <span class="arithmatex">\(P\)</span> is the <strong>Kullback–Leibler (KL) divergence</strong>:</p>
 <div class="arithmatex">\[D_{\mathrm{KL}}(P\,\|\,Q) = \sum_k p_k\log\frac{p_k}{q_k} = H(P,Q) - H(P) \;\ge 0 .\]</div>
-<p>It is zero only when <span class="arithmatex">\(Q = P\)</span>, and it is not symmetric. KL divergence appears in variational autoencoders (Chapter 31), in t-SNE (Chapter 17), in knowledge distillation, and in RLHF, where it stops a fine-tuned LLM from drifting too far from its original behaviour (Chapter 30).</p>
+<p>It is zero only when <span class="arithmatex">\(Q = P\)</span>, and it is not symmetric. KL divergence appears in variational autoencoders (Chapter 32), in t-SNE (Chapter 17), in knowledge distillation, and in RLHF, where it stops a fine-tuned LLM from drifting too far from its original behaviour (Chapter 31).</p>
 <figure class="fig" id="fig-f02_entropy"><img src="figs/f02_entropy.svg" loading="lazy" decoding="async" alt="Left: entropy is highest when outcomes are equally likely. Right: the binary cross-entropy loss. Predicting 0.01 for the true class costs far more than predicting 0.4."><figcaption><b>Figure 2.16</b> Left: entropy is highest when outcomes are equally likely. Right: the binary cross-entropy loss. Predicting 0.01 for the true class costs far more than predicting 0.4.</figcaption></figure>
 
 <div class="admonition example">
@@ -464,15 +465,16 @@
 <p class="admonition-title">Where this comes from</p>
 <p>Built from Stanford CS229 Lecture 2 and the linear-algebra/probability review sessions; CampusX <em>100 Days of ML</em> (descriptive statistics, distributions, Bayes and the statistics primers used before EDA); 3Blue1Brown's visual intuition for vectors, matrices and gradients; Géron Chapter 4 (gradients) and the information-theory sidebar on entropy and cross-entropy; Alammar &amp; Grootendorst Chapter 3 (probability distributions over tokens).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
 <nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-01.html"><small>← Previous</small><b>Chapter 1: What Is Machine Learning?</b></a><a class="nx" href="ch-03.html"><small>Next →</small><b>Chapter 3: Your Toolkit and an End-to-End Project</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

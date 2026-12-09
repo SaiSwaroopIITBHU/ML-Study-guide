@@ -330,7 +330,7 @@ The extra surprise caused by using $Q$ instead of $P$ is the **Kullback–Leible
 
 $$D_{\mathrm{KL}}(P\,\|\,Q) = \sum_k p_k\log\frac{p_k}{q_k} = H(P,Q) - H(P) \;\ge 0 .$$
 
-It is zero only when $Q = P$, and it is not symmetric. KL divergence appears in variational autoencoders (Chapter 31), in t-SNE (Chapter 17), in knowledge distillation, and in RLHF, where it stops a fine-tuned LLM from drifting too far from its original behaviour (Chapter 30).
+It is zero only when $Q = P$, and it is not symmetric. KL divergence appears in variational autoencoders (Chapter 32), in t-SNE (Chapter 17), in knowledge distillation, and in RLHF, where it stops a fine-tuned LLM from drifting too far from its original behaviour (Chapter 31).
 
 @fig f02_entropy | Left: entropy is highest when outcomes are equally likely. Right: the binary cross-entropy loss. Predicting 0.01 for the true class costs far more than predicting 0.4.
 

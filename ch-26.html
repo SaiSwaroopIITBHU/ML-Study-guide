@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-26" data-title="Chapter 26: Tokens and Embeddings">
+<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-26" data-k="ch26_tokens" data-title="Chapter 26: Tokens and Embeddings">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>26</b></div>
 <div class="opmain"><h1>Tokens and Embeddings</h1><p class="opsub">How text becomes numbers that mean something</p>
@@ -126,7 +127,7 @@
 <li><strong>CBOW</strong> (continuous bag of words): predict the centre word from its context.</li>
 </ul>
 <h3>Negative sampling and contrastive training</h3>
-<p>Predicting the exact neighbour among 100,000+ words requires a huge softmax. <strong>Negative sampling</strong> turns the task into binary classification: given a pair (centre word, other word), is it a real neighbour pair from the text (label 1) or a randomly sampled pair (label 0)? The model scores pairs with the dot product of the two words' vectors passed through a sigmoid. Training pulls real pairs' vectors together and pushes random pairs apart. This idea of learning by contrasting <strong>positive</strong> and <strong>negative</strong> examples, <strong>contrastive learning</strong>, reappears in sentence embeddings, CLIP and retrieval (Chapters 29–31).</p>
+<p>Predicting the exact neighbour among 100,000+ words requires a huge softmax. <strong>Negative sampling</strong> turns the task into binary classification: given a pair (centre word, other word), is it a real neighbour pair from the text (label 1) or a randomly sampled pair (label 0)? The model scores pairs with the dot product of the two words' vectors passed through a sigmoid. Training pulls real pairs' vectors together and pushes random pairs apart. This idea of learning by contrasting <strong>positive</strong> and <strong>negative</strong> examples, <strong>contrastive learning</strong>, reappears in sentence embeddings, CLIP and retrieval (Chapters 30–32).</p>
 <figure class="fig" id="fig-f26_skipgram"><img src="figs/f26_skipgram.svg" loading="lazy" decoding="async" alt="Skip-gram with negative sampling: real neighbours are positive examples; random words are negatives."><figcaption><b>Figure 26.6</b> Skip-gram with negative sampling: real neighbours are positive examples; random words are negatives.</figcaption></figure>
 
 <h3>What the vectors capture</h3>
@@ -155,7 +156,7 @@
 <p>Many applications need one vector per <strong>sentence or document</strong>: semantic search, clustering, classification, deduplication, recommendations. Options:</p>
 <ul>
 <li>Average the token embeddings from a model's last layer (<strong>mean pooling</strong>), or take the special <code>[CLS]</code> token's vector.</li>
-<li>Better: use a model <strong>trained specifically</strong> to produce sentence embeddings, such as <strong>Sentence-BERT</strong> (SBERT) and its successors (all-MiniLM, all-mpnet, BGE, E5, GTE…), trained contrastively so that paraphrases are close and unrelated sentences far apart (Chapter 30 shows how).</li>
+<li>Better: use a model <strong>trained specifically</strong> to produce sentence embeddings, such as <strong>Sentence-BERT</strong> (SBERT) and its successors (all-MiniLM, all-mpnet, BGE, E5, GTE…), trained contrastively so that paraphrases are close and unrelated sentences far apart (Chapter 31 shows how).</li>
 </ul>
 <figure class="fig" id="fig-f26_pooling"><img src="figs/f26_pooling.svg" loading="lazy" decoding="async" alt="Pooling per-token vectors into a single sentence embedding."><figcaption><b>Figure 26.9</b> Pooling per-token vectors into a single sentence embedding.</figcaption></figure>
 
@@ -208,22 +209,23 @@
 <ul>
 <li><em>"Explain BPE tokenisation."</em> Start from characters/bytes; iteratively merge frequent pairs; vocabulary size trade-off.</li>
 <li><em>"How does word2vec work?"</em> Skip-gram/CBOW, sliding windows, negative sampling, dot-product similarity, distributional hypothesis.</li>
-<li><em>"How would you build semantic search?"</em> Embed documents with a sentence-embedding model, store vectors in an ANN index, embed queries, retrieve nearest neighbours (Chapter 29).</li>
+<li><em>"How would you build semantic search?"</em> Embed documents with a sentence-embedding model, store vectors in an ANN index, embed queries, retrieve nearest neighbours (Chapter 30).</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
 <p>Based on Alammar &amp; Grootendorst Chapter 1 (bag-of-words, dense embeddings, types of embeddings) and Chapter 2 (LLM tokenisation, word vs subword vs character vs byte tokens, comparing trained tokenizers from BERT to GPT-4 and StarCoder, tokenizer properties, token embeddings, contextualised embeddings, text embeddings, word2vec and contrastive training, recommending songs by embeddings); Géron's published 2nd edition, Chapter 16 (tokenisation, embeddings, pretrained embeddings); and CampusX <em>100 Days of Deep Learning</em> (word embeddings and word2vec).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-25.html"><small>← Previous</small><b>Chapter 25: Attention and Transformers</b></a><a class="nx" href="ch-27.html"><small>Next →</small><b>Chapter 27: Inside Large Language Models</b></a></nav>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-25.html"><small>← Previous</small><b>Chapter 25: Attention and Transformers</b></a><a class="nx" href="ch-27.html"><small>Next →</small><b>Chapter 27: BERT, from Scratch</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

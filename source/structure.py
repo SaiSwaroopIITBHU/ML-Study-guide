@@ -16,7 +16,7 @@ PARTS = [
      "From a single neuron to transformers: how neural networks learn, see, remember and pay attention.",
      ["ch20_nn", "ch21_backprop", "ch22_training", "ch23_cnn", "ch24_rnn", "ch25_transformers"]),
     ("VI", "Large Language Models & Beyond",
-     "Tokens, embeddings, LLM internals, prompting, retrieval, fine-tuning, multimodal and generative models, and reinforcement learning.",
-     ["ch26_tokens", "ch27_llm_inside", "ch28_using_llms", "ch29_rag", "ch30_finetuning", "ch31_generative", "ch32_rl"]),
+     "Tokens, embeddings, BERT, LLM internals, prompting, retrieval, fine-tuning, multimodal and generative models, and reinforcement learning.",
+     ["ch26_tokens", "ch27_bert", "ch27_llm_inside", "ch28_using_llms", "ch29_rag", "ch30_finetuning", "ch31_generative", "ch32_rl"]),
 ]
 APPENDICES = ["appD_python", "appA_cheatsheets", "appB_interview", "appC_glossary"]

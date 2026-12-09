@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#4EA8DE" data-id="ch-01" data-title="Chapter 1: What Is Machine Learning?">
+<article class="chap" style="--acc:#4EA8DE" data-id="ch-01" data-k="ch01_intro" data-title="Chapter 1: What Is Machine Learning?">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part I · Foundations</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>1</b></div>
 <div class="opmain"><h1>What Is Machine Learning?</h1><p class="opsub">Teaching computers by example instead of by instruction</p>
@@ -230,12 +231,12 @@
 <p>Labelling data is slow and expensive: someone has to look at every photo, read every email or listen to every recording. Often you have a mountain of unlabelled data and a handful of labels. <strong>Semi-supervised learning</strong> uses both. A common recipe is to cluster all the data, then propagate the few known labels to the rest of each cluster, then train an ordinary supervised model on the result. Photo apps do this when you name one face and the app labels that person in hundreds of other photos.</p>
 <figure class="fig" id="fig-f01_semi"><img src="figs/f01_semi.svg" loading="lazy" decoding="async" alt="Semi-supervised learning: four labelled points and many unlabelled ones. The unlabelled points reveal the shape of the two groups, so the four labels can be spread to everything else."><figcaption><b>Figure 1.7</b> Semi-supervised learning: four labelled points and many unlabelled ones. The unlabelled points reveal the shape of the two groups, so the four labels can be spread to everything else.</figcaption></figure>
 
-<p><strong>Self-supervised learning</strong> goes one step further and creates labels automatically <em>from the data itself</em>. Hide a word in a sentence and ask the model to predict it; hide part of an image and ask the model to fill it in. No human labelling is needed, so you can train on billions of examples. This idea is the engine behind every modern large language model: GPT-style models learn by predicting the next word of internet text, and BERT-style models learn by filling in masked words. You will see it in full detail in Chapters 26–27. A model trained this way is usually then <em>fine-tuned</em> on a smaller labelled dataset for a specific task, which is called <strong>transfer learning</strong>.</p>
+<p><strong>Self-supervised learning</strong> goes one step further and creates labels automatically <em>from the data itself</em>. Hide a word in a sentence and ask the model to predict it; hide part of an image and ask the model to fill it in. No human labelling is needed, so you can train on billions of examples. This idea is the engine behind every modern large language model: GPT-style models learn by predicting the next word of internet text, and BERT-style models learn by filling in masked words. You will see it in full detail in Chapter 27. A model trained this way is usually then <em>fine-tuned</em> on a smaller labelled dataset for a specific task, which is called <strong>transfer learning</strong>.</p>
 <h3>Reinforcement learning</h3>
 <p><strong>Reinforcement learning (RL)</strong> is a different beast. The learner, called an <strong>agent</strong>, acts in an <strong>environment</strong>. After each action it observes the new situation and receives a <strong>reward</strong> (or a penalty). There are no labels saying what the right action was; the agent has to discover, by trial and error, a <strong>policy</strong> that collects as much reward as possible over time.</p>
 <figure class="fig" id="fig-f01_rl"><img src="figs/f01_rl.svg" loading="lazy" decoding="async" alt="The reinforcement-learning loop. The agent acts, the environment responds with a new state and a reward, and the agent adjusts its policy."><figcaption><b>Figure 1.8</b> The reinforcement-learning loop. The agent acts, the environment responds with a new state and a reward, and the agent adjusts its policy.</figcaption></figure>
 
-<p>RL taught computers to beat world champions at Go, controls robots and data-centre cooling, and is a key ingredient in making chatbots helpful: <em>reinforcement learning from human feedback</em> (RLHF) fine-tunes language models towards answers people prefer (Chapter 30). Chapter 32 covers the fundamentals.</p>
+<p>RL taught computers to beat world champions at Go, controls robots and data-centre cooling, and is a key ingredient in making chatbots helpful: <em>reinforcement learning from human feedback</em> (RLHF) fine-tunes language models towards answers people prefer (Chapter 31). Chapter 33 covers the fundamentals.</p>
 <h2 id="c1-s5"><span class="secnum">1.5</span> Batch learning vs online learning</h2>
 <p>A second way to classify systems is whether they can learn <strong>incrementally</strong> from a stream of incoming data.</p>
 <p>In <strong>batch learning</strong> (also called <em>offline</em> learning), the system is trained on all available data at once, then deployed and left alone. It does not learn any more while it runs. To include new data, you retrain a new version on the full dataset (old plus new) and swap it in. That is simple and works well for many products, but training on everything can take hours or days and lots of compute, and a frozen model slowly goes stale as the world changes. This slow decay is called <strong>model rot</strong> or <strong>data drift</strong>.</p>
@@ -360,7 +361,7 @@
 <p class="admonition-title">Quick check</p>
 <ol>
 <li>A model scores 99% accuracy on its training data and 71% on new data. What is happening, and name three fixes. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: overfitting. Simplify or regularise the model, get more data, reduce noise in the data.</span></li>
-<li>You want to group news articles by topic, but nobody has labelled them. Which type of learning is this? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: unsupervised learning, specifically clustering (Chapter 28 does exactly this with LLM embeddings).</span></li>
+<li>You want to group news articles by topic, but nobody has labelled them. Which type of learning is this? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: unsupervised learning, specifically clustering (Chapter 29 does exactly this with LLM embeddings).</span></li>
 <li>Is predicting tomorrow's maximum temperature a classification or a regression task? What about predicting "hot / mild / cold"? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: regression; classification.</span></li>
 <li>Why can't you pick hyperparameters using the test set? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: you would be fitting the hyperparameters to that specific test set, so the test score would be optimistically biased and no longer estimate real-world performance.</span></li>
 <li>What is the difference between a parameter and a hyperparameter? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: parameters are learned from data during training (weights); hyperparameters are set before training and control the learning process (learning rate, regularisation strength, model size).</span></li>
@@ -378,15 +379,16 @@
 <p class="admonition-title">Where this comes from</p>
 <p>This chapter draws on Géron, <em>Hands-On ML</em>, Chapter 1 (The Machine Learning Landscape); CampusX <em>100 Days of ML</em>, Days 1–6 (what ML is, types of ML, batch vs online, instance vs model based, challenges, the ML development life cycle); Stanford CS229 Lecture 1 (definitions of ML, Samuel and Mitchell); and Alammar &amp; Grootendorst, Chapter 1 (the history leading to LLMs).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
 <nav class="pn" aria-label="Chapter navigation"><span class="pv"></span><a class="nx" href="ch-02.html"><small>Next →</small><b>Chapter 2: The Maths You Actually Need</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

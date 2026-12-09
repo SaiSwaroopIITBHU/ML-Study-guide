@@ -152,7 +152,7 @@ rbf_pca = KernelPCA(n_components=2, kernel="rbf", gamma=0.04, fit_inverse_transf
 
 ### UMAP
 
-**UMAP** (Uniform Manifold Approximation and Projection, McInnes et al. 2018) builds a fuzzy nearest-neighbour graph in high dimensions and optimises a low-dimensional layout with a similar graph. Compared with t-SNE it is much faster, scales to millions of points, tends to preserve more global structure, and *can* transform new data, so it's also used as a preprocessing step (for instance, before clustering document embeddings in BERTopic, Chapter 28).
+**UMAP** (Uniform Manifold Approximation and Projection, McInnes et al. 2018) builds a fuzzy nearest-neighbour graph in high dimensions and optimises a low-dimensional layout with a similar graph. Compared with t-SNE it is much faster, scales to millions of points, tends to preserve more global structure, and *can* transform new data, so it's also used as a preprocessing step (for instance, before clustering document embeddings in BERTopic, Chapter 29).
 
 ```python
 from sklearn.manifold import TSNE
@@ -181,7 +181,7 @@ The **Johnson–Lindenstrauss lemma** says that projecting high-dimensional data
 
 ### Factor analysis and others
 
-**Factor analysis** (also in CS229) models data as generated from a few latent Gaussian factors plus feature-specific noise, fitted with EM; useful when you have few examples and many dimensions. **Non-negative matrix factorisation (NMF)** finds parts-based, non-negative components (topics in text, parts of faces). **Autoencoders** (Chapter 31) learn non-linear reductions with neural networks.
+**Factor analysis** (also in CS229) models data as generated from a few latent Gaussian factors plus feature-specific noise, fitted with EM; useful when you have few examples and many dimensions. **Non-negative matrix factorisation (NMF)** finds parts-based, non-negative components (topics in text, parts of faces). **Autoencoders** (Chapter 32) learn non-linear reductions with neural networks.
 
 | Method | Linear? | Supervised? | Transforms new data? | Best for |
 |---|---|---|---|---|

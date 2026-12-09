@@ -148,7 +148,7 @@ Text must become numbers. Split it into **tokens** (characters, words or subword
 
 ### Generating text with a character-level RNN
 
-Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The **temperature** $T$ controls randomness: divide the logits by $T$ before the softmax. Low $T$ gives safe, repetitive text; high $T$ gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 27), just with a far better model.
+Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The **temperature** $T$ controls randomness: divide the logits by $T$ before the softmax. Low $T$ gives safe, repetitive text; high $T$ gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 28), just with a far better model.
 
 @fig f24_temperature | The same next-token distribution at three temperatures.
 
@@ -163,7 +163,7 @@ A **stateful RNN** keeps its hidden state between batches (each batch continues 
 
 ### Sentiment analysis
 
-For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use **masking** so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from **pretrained** word embeddings or, better, a pretrained language model (Chapters 26–30) works far better than training from scratch on 25,000 reviews.
+For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use **masking** so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from **pretrained** word embeddings or, better, a pretrained language model (Chapters 26–31) works far better than training from scratch on 25,000 reviews.
 
 ### Encoder–decoder translation
 

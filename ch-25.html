@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#7B61FF" data-id="ch-25" data-title="Chapter 25: Attention and Transformers">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-25" data-k="ch25_transformers" data-title="Chapter 25: Attention and Transformers">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>25</b></div>
 <div class="opmain"><h1>Attention and Transformers</h1><p class="opsub">Attention is (almost) all you need</p>
@@ -130,7 +131,7 @@
 <h2 id="c25-s3"><span class="secnum">25.3</span> Positional encodings</h2>
 <p>Self-attention treats its input as a <strong>set</strong>: shuffle the tokens and each output is the same (just shuffled). Word order obviously matters, so position information must be injected. The original Transformer adds a <strong>positional encoding</strong> to each embedding, built from sines and cosines of different frequencies:</p>
 <div class="arithmatex">\[PE_{(p,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right),\qquad PE_{(p,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right).\]</div>
-<p>Each dimension oscillates at a different wavelength, giving every position a unique pattern, much like the hands of a clock at different speeds. A fixed offset corresponds to a linear transformation of these features, which makes relative positions easy to learn, and the formula extends to any length. Alternatives: <strong>learned</strong> positional embeddings (BERT, GPT-2), relative position biases (T5), and <strong>rotary position embeddings (RoPE)</strong>, which rotate queries and keys by position-dependent angles and are used in most modern LLMs (Chapter 27).</p>
+<p>Each dimension oscillates at a different wavelength, giving every position a unique pattern, much like the hands of a clock at different speeds. A fixed offset corresponds to a linear transformation of these features, which makes relative positions easy to learn, and the formula extends to any length. Alternatives: <strong>learned</strong> positional embeddings (BERT, GPT-2), relative position biases (T5), and <strong>rotary position embeddings (RoPE)</strong>, which rotate queries and keys by position-dependent angles and are used in most modern LLMs (Chapter 28).</p>
 <figure class="fig" id="fig-f25_posenc"><img src="figs/f25_posenc.svg" loading="lazy" decoding="async" alt="Sinusoidal positional encodings. Low dimensions change quickly with position; high dimensions change slowly."><figcaption><b>Figure 25.9</b> Sinusoidal positional encodings. Low dimensions change quickly with position; high dimensions change slowly.</figcaption></figure>
 
 <h2 id="c25-s4"><span class="secnum">25.4</span> The Transformer architecture</h2>
@@ -171,7 +172,7 @@
 </ol>
 <figure class="fig" id="fig-f25_mole"><img src="figs/f25_mole.svg" loading="lazy" decoding="async" alt="In 3Blue1Brown&#x27;s framing, attention nudges a word&#x27;s embedding towards its meaning in context."><figcaption><b>Figure 25.12</b> In 3Blue1Brown's framing, attention nudges a word's embedding towards its meaning in context.</figcaption></figure>
 
-<p>Generation is just this, in a loop: sample a token, append it, run again. Chapter 27 opens up that loop.</p>
+<p>Generation is just this, in a loop: sample a token, append it, run again. Chapter 28 opens up that loop.</p>
 <h2 id="c25-s6"><span class="secnum">25.6</span> Implementing a transformer block</h2>
 <div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
 
@@ -212,7 +213,7 @@
 <li><strong>Short paths:</strong> any two tokens interact directly in one attention step, instead of through dozens of recurrent steps, so long-range dependencies are easy to learn.</li>
 <li><strong>Generality:</strong> the same architecture works for text, images (Vision Transformers), audio, proteins, code and their combinations.</li>
 </ul>
-<p>The main cost: attention compares every token with every other, so compute and memory grow as <span class="arithmatex">\(O(n^2)\)</span> with sequence length. Much research targets this (sparse and local attention, FlashAttention's memory-efficient exact computation, sliding windows, grouped-query attention; Chapter 27).</p>
+<p>The main cost: attention compares every token with every other, so compute and memory grow as <span class="arithmatex">\(O(n^2)\)</span> with sequence length. Much research targets this (sparse and local attention, FlashAttention's memory-efficient exact computation, sliding windows, grouped-query attention; Chapter 28).</p>
 <figure class="fig" id="fig-f25_complexity"><img src="figs/f25_complexity.svg" loading="lazy" decoding="async" alt="Self-attention&#x27;s quadratic cost in sequence length."><figcaption><b>Figure 25.13</b> Self-attention's quadratic cost in sequence length.</figcaption></figure>
 
 <h2 id="c25-s8"><span class="secnum">25.8</span> Three families</h2>
@@ -220,8 +221,8 @@
 <figure class="fig" id="fig-f25_families"><img src="figs/f25_families.svg" loading="lazy" decoding="async" alt="Encoder-only, decoder-only and encoder–decoder transformers."><figcaption><b>Figure 25.14</b> Encoder-only, decoder-only and encoder–decoder transformers.</figcaption></figure>
 
 <ul>
-<li><strong>Encoder-only (BERT and friends):</strong> bidirectional attention, pretrained by predicting masked words. Produce rich contextual embeddings; excellent for classification, named-entity recognition, search and embeddings (Chapters 26, 28–30).</li>
-<li><strong>Decoder-only (GPT and friends):</strong> causal attention, pretrained to predict the next token. Generate text; with enough scale and instruction tuning they become general-purpose assistants (Chapters 27–30).</li>
+<li><strong>Encoder-only (BERT and friends):</strong> bidirectional attention, pretrained by predicting masked words. Produce rich contextual embeddings; excellent for classification, named-entity recognition, search and embeddings (Chapter 27 is all about BERT; also Chapters 26 and 29–31).</li>
+<li><strong>Decoder-only (GPT and friends):</strong> causal attention, pretrained to predict the next token. Generate text; with enough scale and instruction tuning they become general-purpose assistants (Chapters 28–31).</li>
 <li><strong>Encoder–decoder (T5, BART, the original Transformer):</strong> for tasks mapping one text to another, such as translation and summarisation.</li>
 </ul>
 <div class="admonition fun">
@@ -262,15 +263,16 @@
 <p class="admonition-title">Where this comes from</p>
 <p>Based on Géron's published 2nd edition, Chapter 16 (attention mechanisms, Bahdanau and Luong attention, visual attention, <em>Attention Is All You Need</em>: positional encodings, multi-head attention, the Transformer architecture); 3Blue1Brown <em>Deep Learning</em> chapters 5–7 (transformers explained visually; attention in transformers; how might LLMs store facts); CampusX <em>100 Days of Deep Learning</em> (attention mechanism, Bahdanau vs Luong attention, self-attention, scaled dot-product, multi-head attention, positional encoding, layer normalisation, transformer encoder and decoder architecture, masked self-attention, cross-attention); and Alammar &amp; Grootendorst Chapters 1 and 3 (attention, the transformer block, the forward pass).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
 <nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-24.html"><small>← Previous</small><b>Chapter 24: Recurrent Networks, LSTMs and Sequence Models</b></a><a class="nx" href="ch-26.html"><small>Next →</small><b>Chapter 26: Tokens and Embeddings</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

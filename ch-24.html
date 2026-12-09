@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-24" data-title="Chapter 24: Recurrent Networks, LSTMs and Sequence Models">
+<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-24" data-k="ch24_rnn" data-title="Chapter 24: Recurrent Networks, LSTMs and Sequence Models">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>24</b></div>
 <div class="opmain"><h1>Recurrent Networks, LSTMs and Sequence Models</h1><p class="opsub">Networks with memory</p>
@@ -167,7 +168,7 @@
 <h3>Turning text into numbers</h3>
 <p>Text must become numbers. Split it into <strong>tokens</strong> (characters, words or subwords; Chapter 26), map each token to an integer ID, then map each ID to a learned dense vector with an <strong>embedding layer</strong>. Embeddings start random and are trained along with the model, so tokens used in similar contexts end up with similar vectors.</p>
 <h3>Generating text with a character-level RNN</h3>
-<p>Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The <strong>temperature</strong> <span class="arithmatex">\(T\)</span> controls randomness: divide the logits by <span class="arithmatex">\(T\)</span> before the softmax. Low <span class="arithmatex">\(T\)</span> gives safe, repetitive text; high <span class="arithmatex">\(T\)</span> gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 27), just with a far better model.</p>
+<p>Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The <strong>temperature</strong> <span class="arithmatex">\(T\)</span> controls randomness: divide the logits by <span class="arithmatex">\(T\)</span> before the softmax. Low <span class="arithmatex">\(T\)</span> gives safe, repetitive text; high <span class="arithmatex">\(T\)</span> gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 28), just with a far better model.</p>
 <figure class="fig" id="fig-f24_temperature"><img src="figs/f24_temperature.svg" loading="lazy" decoding="async" alt="The same next-token distribution at three temperatures."><figcaption><b>Figure 24.10</b> The same next-token distribution at three temperatures.</figcaption></figure>
 
 <div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">next_char</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
@@ -178,7 +179,7 @@
 
 <p>A <strong>stateful RNN</strong> keeps its hidden state between batches (each batch continues where the previous one left off), letting it learn longer patterns than one training window.</p>
 <h3>Sentiment analysis</h3>
-<p>For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use <strong>masking</strong> so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from <strong>pretrained</strong> word embeddings or, better, a pretrained language model (Chapters 26–30) works far better than training from scratch on 25,000 reviews.</p>
+<p>For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use <strong>masking</strong> so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from <strong>pretrained</strong> word embeddings or, better, a pretrained language model (Chapters 26–31) works far better than training from scratch on 25,000 reviews.</p>
 <h3>Encoder–decoder translation</h3>
 <p>For translation, an <strong>encoder</strong> RNN reads the source sentence ("I drink milk") and its final state summarises it; a <strong>decoder</strong> RNN, initialised with that state, generates the target sentence word by word ("Je bois du lait").</p>
 <figure class="fig" id="fig-f24_seq2seq"><img src="figs/f24_seq2seq.svg" loading="lazy" decoding="async" alt="An encoder–decoder translator. At training time the decoder is fed the true previous target word (teacher forcing)."><figcaption><b>Figure 24.11</b> An encoder–decoder translator. At training time the decoder is fed the true previous target word (teacher forcing).</figcaption></figure>
@@ -235,15 +236,16 @@
 <p class="admonition-title">Where this comes from</p>
 <p>Based on Géron's published 2nd edition, Chapter 15 (recurrent neurons and layers, memory cells, input/output sequences, training RNNs, forecasting time series, handling long sequences, LSTM and GRU cells, 1-D convolutions, WaveNet) and Chapter 16 (char-RNN, stateful RNNs, sentiment analysis, masking, encoder–decoder networks, bidirectional RNNs, beam search); CampusX <em>100 Days of Deep Learning</em> (RNN intuition, forward propagation, types of RNNs, backpropagation in RNNs, problems with RNNs, LSTM architecture with gates, GRU, deep and bidirectional RNNs, encoder–decoder, next-word prediction); and Alammar &amp; Grootendorst Chapter 1 (the history from RNNs to attention).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
 <nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-23.html"><small>← Previous</small><b>Chapter 23: Convolutional Neural Networks</b></a><a class="nx" href="ch-25.html"><small>Next →</small><b>Chapter 25: Attention and Transformers</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>
