@@ -26,7 +26,7 @@ ViTs have weaker built-in assumptions than CNNs (no locality or translation equi
 
 ### How it's trained
 
-CLIP has an **image encoder** (a ViT or ResNet) and a **text encoder** (a transformer). Training uses about 400 million (image, caption) pairs collected from the internet. For a batch of $N$ pairs, compute all $N\times N$ cosine similarities between image and text embeddings. The $N$ matching pairs are positives (the diagonal); all other combinations are negatives. A symmetric cross-entropy loss pushes the diagonal up in each row and column: the same contrastive idea as Chapter 30's MNR loss, across two modalities.
+CLIP has an **image encoder** (a ViT or ResNet) and a **text encoder** (a transformer). Training uses about 400 million (image, caption) pairs collected from the internet. For a batch of $N$ pairs, compute all $N\times N$ cosine similarities between image and text embeddings. The $N$ matching pairs are positives (the diagonal); all other combinations are negatives. A symmetric cross-entropy loss pushes the diagonal up in each row and column: the same contrastive idea as Chapter 31's MNR loss, across two modalities.
 
 @fig f31_clip_train | CLIP's contrastive objective over a batch of image–caption pairs.
 

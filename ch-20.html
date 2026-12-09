@@ -30,12 +30,13 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#43AA8B" data-id="ch-20" data-title="Chapter 20: Neural Networks from Scratch">
+<article class="chap" style="--acc:#43AA8B" data-id="ch-20" data-k="ch20_nn" data-title="Chapter 20: Neural Networks from Scratch">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>20</b></div>
 <div class="opmain"><h1>Neural Networks from Scratch</h1><p class="opsub">From one artificial neuron to deep networks</p>
@@ -118,7 +119,7 @@
 </code></pre></div>
 
 <h3>What do hidden layers learn?</h3>
-<p>The hopeful story (told by 3Blue1Brown, and only partly true in practice) is a <strong>hierarchy of features</strong>: the first hidden layer detects little edges, the second combines edges into loops and lines, and the output combines those into digits ("9 = loop on top + line on the right"). In real trained networks, individual neurons are messier than that, but the principle that <strong>deeper layers compute increasingly abstract features</strong> holds strongly in convolutional networks (Chapter 23) and language models (Chapter 27).</p>
+<p>The hopeful story (told by 3Blue1Brown, and only partly true in practice) is a <strong>hierarchy of features</strong>: the first hidden layer detects little edges, the second combines edges into loops and lines, and the output combines those into digits ("9 = loop on top + line on the right"). In real trained networks, individual neurons are messier than that, but the principle that <strong>deeper layers compute increasingly abstract features</strong> holds strongly in convolutional networks (Chapter 23) and language models (Chapter 28).</p>
 <figure class="fig" id="fig-f20_hierarchy"><img src="figs/f20_hierarchy.svg" loading="lazy" decoding="async" alt="The intuition of feature hierarchies: each layer builds on the representations of the previous one."><figcaption><b>Figure 20.7</b> The intuition of feature hierarchies: each layer builds on the representations of the previous one.</figcaption></figure>
 
 <h2 id="c20-s4"><span class="secnum">20.4</span> Activation functions</h2>
@@ -318,15 +319,16 @@
 <p class="admonition-title">Where this comes from</p>
 <p>Based on Géron's published 2nd edition, Chapter 10 (from biological to artificial neurons, the perceptron, the MLP and backpropagation overview, regression and classification MLPs, Keras Sequential/Functional/Subclassing APIs, callbacks, hyperparameters); 3Blue1Brown <em>Deep Learning</em> chapters 1–2 (what a neural network is; the 784–16–16–10 digit network, layered features); CampusX <em>100 Days of Deep Learning</em> (perceptron, perceptron trick, loss functions, MLP notation and intuition, forward propagation, activation functions); and Stanford CS229 Lecture 11 (neural networks).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
 <nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-19.html"><small>← Previous</small><b>Chapter 19: Learning Theory and Practical ML Advice</b></a><a class="nx" href="ch-21.html"><small>Next →</small><b>Chapter 21: Backpropagation</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

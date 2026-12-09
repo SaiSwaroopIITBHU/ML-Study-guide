@@ -19,7 +19,7 @@ The denominator $p(\mathbf{x}) = \sum_y p(\mathbf{x}\mid y)p(y)$ is the same for
 
 @fig f12_disc_gen | Discriminative models learn the boundary; generative models learn a description of each class and derive the boundary from it.
 
-Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low $p(\mathbf{x})$), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 31) takes the "model $p(\mathbf{x})$" idea to its extreme.
+Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low $p(\mathbf{x})$), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 32) takes the "model $p(\mathbf{x})$" idea to its extreme.
 
 ## Gaussian Discriminant Analysis
 

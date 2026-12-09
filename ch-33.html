@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 33: Reinforcement Learning · ML Field Guide</title>
+<meta name="description" content="Chapter 33 of the ML Field Guide: Reinforcement Learning. Learning from rewards, one decision at a time">
+<meta property="og:title" content="Chapter 33: Reinforcement Learning · ML Field Guide"><meta property="og:description" content="Chapter 33 of the ML Field Guide: Reinforcement Learning. Learning from rewards, one decision at a time"><meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script>try{var t=localStorage.getItem("mlfg-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="prog" aria-hidden="true"></div>
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="ML Field Guide home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="34" height="42">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><span>ML Field Guide</span></a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
+  <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
+  <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
+</header>
+<main id="main">
+<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-33" data-k="ch32_rl" data-title="Chapter 33: Reinforcement Learning">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
+<header class="ophead"><div class="blob"><span>Chapter</span><b>33</b></div>
+<div class="opmain"><h1>Reinforcement Learning</h1><p class="opsub">Learning from rewards, one decision at a time</p>
+<div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
+  <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
+  <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
+  <rect x="14" y="22" width="92" height="70" rx="26" fill="#FFB703" stroke="#1D3557" stroke-width="4"/>
+  <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
+  <rect x="34" y="94" width="52" height="42" rx="14" fill="#FFB703" stroke="#1D3557" stroke-width="4"/>
+  <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
+  <path d="M52 112 h4 l3 -5 l4 10 l3 -5 h4" stroke="#FF6B6B" stroke-width="2.2" fill="none"/>
+  <path d="M34 108 q-16 4 -20 18" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M86 108 q16 -6 22 -20" stroke="#1D3557" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="13" cy="128" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
+  <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
+  
+</svg><p class="bub">"Nobody gives me labels in reinforcement learning. I just try things, and occasionally someone gives me a cookie. Mostly I walk into walls. It's very character-building."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Formalise sequential decision problems as Markov decision processes (states, actions, transitions, rewards, discount)</li><li>Define policies and value functions, and write the Bellman equations</li><li>Solve known MDPs with value iteration and policy iteration</li><li>Learn without a model using Q-learning and the exploration–exploitation trade-off</li><li>Scale up with deep Q-networks, policy gradients, actor–critic methods and PPO</li><li>Connect RL to continuous control (LQR) and to RLHF for language models</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c33-s1">33.1 Learning from rewards</a><a href="#c33-s2">33.2 Markov decision processes</a><a href="#c33-s3">33.3 Policies and value functions</a><a href="#c33-s4">33.4 Solving known MDPs: value and policy iteration</a><a href="#c33-s5">33.5 Model-free learning: Q-learning</a><a href="#c33-s6">33.6 Scaling up: function approximation</a><a href="#c33-s7">33.7 RL in practice</a></nav>
+<div class="prose"><h2 id="c33-s1"><span class="secnum">33.1</span> Learning from rewards</h2>
+<p>In supervised learning someone tells the model the right answer for every example. In many problems nobody can: what is the "correct" move in a game of Go, or the correct motor command for a walking robot at this instant? What we <em>can</em> provide is a <strong>reward</strong> signal that says how well things went, often long after the decisive actions. <strong>Reinforcement learning (RL)</strong> learns behaviour from such rewards by trial and error.</p>
+<figure class="fig" id="fig-f32_loop"><img src="figs/f32_loop.svg" loading="lazy" decoding="async" alt="The reinforcement-learning loop."><figcaption><b>Figure 33.1</b> The reinforcement-learning loop.</figcaption></figure>
+
+<p>RL has produced some of AI's most famous results (TD-Gammon in backgammon, Atari games from pixels with DQN, AlphaGo and AlphaZero), and it controls robots, data-centre cooling and recommendation strategies. For this book's story, its most important modern use is <strong>RLHF</strong>, which turned pretrained language models into helpful assistants (Chapter 31), and the RL training of "reasoning" models.</p>
+<h2 id="c33-s2"><span class="secnum">33.2</span> Markov decision processes</h2>
+<p>CS229 formalises the problem as a <strong>Markov decision process (MDP)</strong>, a tuple <span class="arithmatex">\((S, A, \{P_{sa}\}, \gamma, R)\)</span>:</p>
+<ul>
+<li><span class="arithmatex">\(S\)</span>: the set of <strong>states</strong> (positions on a board, a robot's joint angles).</li>
+<li><span class="arithmatex">\(A\)</span>: the set of <strong>actions</strong>.</li>
+<li><span class="arithmatex">\(P_{sa}\)</span>: the <strong>transition probabilities</strong>: taking action <span class="arithmatex">\(a\)</span> in state <span class="arithmatex">\(s\)</span> leads to state <span class="arithmatex">\(s'\)</span> with probability <span class="arithmatex">\(P_{sa}(s')\)</span>.</li>
+<li><span class="arithmatex">\(\gamma\in[0,1)\)</span>: the <strong>discount factor</strong>.</li>
+<li><span class="arithmatex">\(R\)</span>: the <strong>reward function</strong>, <span class="arithmatex">\(R(s)\)</span> or <span class="arithmatex">\(R(s,a)\)</span>.</li>
+</ul>
+<p>The <strong>Markov property</strong> says the future depends only on the current state and action, not on how you got there. The agent's goal is to choose actions maximising the expected <strong>discounted return</strong>:</p>
+<div class="arithmatex">\[\mathbb{E}\left[R(s_0) + \gamma R(s_1) + \gamma^2R(s_2) + \cdots\right].\]</div>
+<p>Discounting makes the sum finite, expresses a preference for rewards sooner rather than later (money now is worth more than money later), and accounts for uncertainty about the far future. With <span class="arithmatex">\(\gamma = 0.99\)</span>, a reward 100 steps ahead is worth about 37% of an immediate one.</p>
+<figure class="fig" id="fig-f32_discount"><img src="figs/f32_discount.svg" loading="lazy" decoding="async" alt="How much future rewards count for different discount factors."><figcaption><b>Figure 33.2</b> How much future rewards count for different discount factors.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">CS229's grid world</p>
+<p>A robot lives in a 4×3 grid with one wall. Two squares are terminal: +1 (goal) and −1 (pit). Actions are N, S, E, W, but the robot is unreliable: it moves in the intended direction with probability 0.8 and slips sideways with probability 0.1 each way (bumping into walls leaves it in place). Every non-terminal step costs a little (reward −0.02), encouraging it to finish.</p>
+</div>
+<figure class="fig" id="fig-f32_grid"><img src="figs/f32_grid.svg" loading="lazy" decoding="async" alt="The grid world MDP and its noisy dynamics."><figcaption><b>Figure 33.3</b> The grid world MDP and its noisy dynamics.</figcaption></figure>
+
+<h2 id="c33-s3"><span class="secnum">33.3</span> Policies and value functions</h2>
+<p>A <strong>policy</strong> <span class="arithmatex">\(\pi\)</span> maps states to actions (or to probabilities of actions, <span class="arithmatex">\(\pi(a\mid s)\)</span>). The <strong>value function</strong> of a policy is the expected return when starting in <span class="arithmatex">\(s\)</span> and following <span class="arithmatex">\(\pi\)</span>:</p>
+<div class="arithmatex">\[V^\pi(s) = \mathbb{E}\left[R(s_0)+\gamma R(s_1)+\gamma^2R(s_2)+\cdots\;\middle|\;s_0 = s,\pi\right].\]</div>
+<p>It satisfies the <strong>Bellman equation</strong>: the value of a state is the immediate reward plus the discounted expected value of the next state,</p>
+<div class="arithmatex">\[V^\pi(s) = R(s) + \gamma\sum_{s'}P_{s\pi(s)}(s')\,V^\pi(s').\]</div>
+<p>For a fixed policy and finite MDP, that's a system of <span class="arithmatex">\(|S|\)</span> linear equations, which you can solve directly.</p>
+<p>The <strong>optimal value function</strong> <span class="arithmatex">\(V^*(s) = \max_\pi V^\pi(s)\)</span> satisfies the <strong>Bellman optimality equation</strong>:</p>
+<div class="arithmatex">\[V^*(s) = R(s) + \max_{a\in A}\gamma\sum_{s'}P_{sa}(s')\,V^*(s'),\]</div>
+<p>and the optimal policy acts greedily with respect to it: <span class="arithmatex">\(\pi^*(s) = \arg\max_a\sum_{s'}P_{sa}(s')V^*(s')\)</span>. Remarkably, one policy is optimal for <em>every</em> starting state.</p>
+<figure class="fig" id="fig-f32_bellman"><img src="figs/f32_bellman.svg" loading="lazy" decoding="async" alt="The Bellman backup: a state&#x27;s value comes from the best action&#x27;s expected next-state values."><figcaption><b>Figure 33.4</b> The Bellman backup: a state's value comes from the best action's expected next-state values.</figcaption></figure>
+
+<p>It's often more convenient to use the <strong>action-value</strong> (Q) function, the expected return after taking action <span class="arithmatex">\(a\)</span> in state <span class="arithmatex">\(s\)</span> and acting optimally afterwards:</p>
+<div class="arithmatex">\[Q^*(s,a) = R(s) + \gamma\sum_{s'}P_{sa}(s')\max_{a'}Q^*(s',a').\]</div>
+<p>With <span class="arithmatex">\(Q^*\)</span> you can act optimally without knowing the transition probabilities: just pick <span class="arithmatex">\(\arg\max_aQ^*(s,a)\)</span>.</p>
+<h2 id="c33-s4"><span class="secnum">33.4</span> Solving known MDPs: value and policy iteration</h2>
+<p>When the MDP (transitions and rewards) is known, dynamic programming finds the optimal policy.</p>
+<p><strong>Value iteration:</strong></p>
+<ol>
+<li>Initialise <span class="arithmatex">\(V(s) = 0\)</span> for all <span class="arithmatex">\(s\)</span>.</li>
+<li>Repeat until convergence: for every state, <span class="arithmatex">\(V(s) \leftarrow R(s) + \max_a\gamma\sum_{s'}P_{sa}(s')V(s')\)</span>.</li>
+</ol>
+<p>Each sweep applies the Bellman optimality equation as an update. Because it's a contraction (with <span class="arithmatex">\(\gamma&lt;1\)</span>), <span class="arithmatex">\(V\)</span> converges to <span class="arithmatex">\(V^*\)</span>.</p>
+<figure class="fig" id="fig-f32_value_iter"><img src="figs/f32_value_iter.svg" loading="lazy" decoding="async" alt="Value iteration on the grid world. Values spread outwards from the terminal squares with each sweep."><figcaption><b>Figure 33.5</b> Value iteration on the grid world. Values spread outwards from the terminal squares with each sweep.</figcaption></figure>
+
+<p><strong>Policy iteration:</strong></p>
+<ol>
+<li>Initialise <span class="arithmatex">\(\pi\)</span> randomly.</li>
+<li>Repeat: (a) <strong>policy evaluation:</strong> solve the linear Bellman equations for <span class="arithmatex">\(V^\pi\)</span>; (b) <strong>policy improvement:</strong> set <span class="arithmatex">\(\pi(s)\leftarrow\arg\max_a\sum_{s'}P_{sa}(s')V^\pi(s')\)</span>.</li>
+<li>Stop when the policy no longer changes.</li>
+</ol>
+<p>Policy iteration converges in few iterations but each is expensive for large state spaces (a linear solve); value iteration does cheap sweeps. Both are used.</p>
+<figure class="fig" id="fig-f32_policy"><img src="figs/f32_policy.svg" loading="lazy" decoding="async" alt="Optimal policies for two step costs. With a small cost the robot takes the long safe route; with a large cost it risks the pit to finish quickly."><figcaption><b>Figure 33.6</b> Optimal policies for two step costs. With a small cost the robot takes the long safe route; with a large cost it risks the pit to finish quickly.</figcaption></figure>
+
+<h3>Learning a model</h3>
+<p>If you don't know <span class="arithmatex">\(P_{sa}\)</span>, you can <strong>estimate</strong> it from experience: run the agent, count transitions, and set <span class="arithmatex">\(\hat{P}_{sa}(s') = \frac{\#(s\xrightarrow{a}s')}{\#(s,a)}\)</span> (and average observed rewards). Then plan with value iteration on the estimated model, act, collect more data, and repeat. This is <strong>model-based RL</strong>.</p>
+<h2 id="c33-s5"><span class="secnum">33.5</span> Model-free learning: Q-learning</h2>
+<p>Often building a model is impractical. <strong>Model-free</strong> methods learn values or policies directly from experienced transitions <span class="arithmatex">\((s, a, r, s')\)</span>.</p>
+<p><strong>Q-learning</strong> (Watkins, 1989) keeps an estimate <span class="arithmatex">\(Q(s,a)\)</span> and, after each transition, nudges it towards a <strong>temporal-difference (TD) target</strong>:</p>
+<div class="arithmatex">\[Q(s,a)\leftarrow Q(s,a) + \alpha\left[r + \gamma\max_{a'}Q(s',a') - Q(s,a)\right].\]</div>
+<p>The bracket is the <strong>TD error</strong>: the difference between a better-informed estimate (actual reward plus the estimated value of where you landed) and the old estimate. Q-learning is <strong>off-policy</strong>: it learns about the optimal (greedy) policy even while behaving differently, for example while exploring. Its on-policy cousin <strong>SARSA</strong> uses the action actually taken next instead of the max.</p>
+<figure class="fig" id="fig-f32_qlearning"><img src="figs/f32_qlearning.svg" loading="lazy" decoding="async" alt="Q-learning on the grid world: returns improve as the agent learns from its own experience."><figcaption><b>Figure 33.7</b> Q-learning on the grid world: returns improve as the agent learns from its own experience.</figcaption></figure>
+
+<h3>Exploration vs exploitation</h3>
+<p>To learn, the agent must try actions it doesn't yet think are best (<strong>explore</strong>); to earn reward, it should use what it knows (<strong>exploit</strong>). The simplest balance is <strong>ε-greedy</strong>: with probability ε take a random action, otherwise the greedy one, typically decaying ε over time. Alternatives include optimistic initial values, upper confidence bounds (UCB) and Thompson sampling. The pure form of the dilemma is the <strong>multi-armed bandit</strong>: several slot machines with unknown payout rates; which do you play?</p>
+<figure class="fig" id="fig-f32_bandit"><img src="figs/f32_bandit.svg" loading="lazy" decoding="async" alt="On a 5-armed bandit, never exploring (ε = 0) locks onto a mediocre arm; a little exploration finds the best one."><figcaption><b>Figure 33.8</b> On a 5-armed bandit, never exploring (ε = 0) locks onto a mediocre arm; a little exploration finds the best one.</figcaption></figure>
+
+<h2 id="c33-s6"><span class="secnum">33.6</span> Scaling up: function approximation</h2>
+<p>Tables of <span class="arithmatex">\(Q(s,a)\)</span> only work for small, discrete state spaces. A robot's or a game's states are continuous or astronomically many, so we <strong>approximate</strong> values or policies with parameterised functions, typically neural networks.</p>
+<h3>Continuous states and fitted value iteration</h3>
+<p>CS229 discusses <strong>discretisation</strong> (coarse grids, which suffer from the curse of dimensionality) and <strong>fitted value iteration</strong>: sample states, compute Bellman targets using a simulator, and fit a regression model <span class="arithmatex">\(V(s)\approx\boldsymbol\theta^\top\phi(s)\)</span> to them, repeating. For systems with linear dynamics and quadratic costs, the <strong>Linear Quadratic Regulator (LQR)</strong> gives the optimal controller in closed form (a linear feedback law found by solving a Riccati equation), and it's widely used in robotics and control, including locally around non-linear trajectories.</p>
+<h3>Deep Q-networks</h3>
+<p><strong>DQN</strong> (DeepMind, 2013–2015) learned to play dozens of Atari games from raw pixels at human level with a CNN estimating <span class="arithmatex">\(Q(s,\cdot)\)</span> for all actions. Two tricks stabilised training:</p>
+<ul>
+<li><strong>Experience replay:</strong> store transitions in a buffer and train on random minibatches, breaking the correlation between consecutive samples.</li>
+<li><strong>Target network:</strong> compute TD targets with a slowly updated copy of the network, so the target doesn't chase itself.</li>
+</ul>
+<p>Improvements followed: Double DQN (reduces overestimation), dueling networks, prioritised replay, and the combined "Rainbow".</p>
+<figure class="fig" id="fig-f32_dqn"><img src="figs/f32_dqn.svg" loading="lazy" decoding="async" alt="The DQN training setup."><figcaption><b>Figure 33.9</b> The DQN training setup.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span><span class="o">,</span><span class="w"> </span><span class="nn">copy</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"CartPole-v1"</span><span class="p">)</span>
+<span class="n">q_net</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">q_net</span><span class="p">)</span>                      <span class="c1"># separate target network</span>
+<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">q_net</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">);</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="p">[],</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mf">1.0</span>
+
+<span class="k">for</span> <span class="n">episode</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">500</span><span class="p">):</span>
+    <span class="n">s</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">();</span> <span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">while</span> <span class="ow">not</span> <span class="n">done</span><span class="p">:</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span> <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">eps</span> <span class="k">else</span> <span class="n">q_net</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+        <span class="n">s2</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">term</span><span class="p">,</span> <span class="n">trunc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">a</span><span class="p">);</span> <span class="n">done</span> <span class="o">=</span> <span class="n">term</span> <span class="ow">or</span> <span class="n">trunc</span>
+        <span class="n">buffer</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">term</span><span class="p">));</span> <span class="n">s</span> <span class="o">=</span> <span class="n">s2</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">:</span>
+            <span class="n">S</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">S2</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="mi">64</span><span class="p">)))</span>
+            <span class="n">q</span> <span class="o">=</span> <span class="n">q_net</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">A</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">])</span><span class="o">.</span><span class="n">squeeze</span><span class="p">()</span>
+            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+                <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">target</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">S2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+            <span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">smooth_l1_loss</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">y</span><span class="p">);</span> <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+    <span class="n">eps</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">eps</span> <span class="o">*</span> <span class="mf">0.99</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">episode</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="n">target</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">q_net</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
+</code></pre></div>
+
+<h3>Policy gradients</h3>
+<p>Instead of learning values and acting greedily, <strong>policy-gradient</strong> methods parameterise the policy directly, <span class="arithmatex">\(\pi_\theta(a\mid s)\)</span> (e.g. a network with a softmax over actions), and adjust θ by gradient ascent on the expected return. The <strong>REINFORCE</strong> estimator (Williams, 1992; derived in CS229) is</p>
+<div class="arithmatex">\[\nabla_\theta J(\theta) = \mathbb{E}\left[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\;G_t\right],\]</div>
+<p>where <span class="arithmatex">\(G_t\)</span> is the return following time <span class="arithmatex">\(t\)</span>. In words: <strong>increase the log-probability of actions in proportion to how good the outcome after them was.</strong> Subtracting a <strong>baseline</strong> (such as the average return, or a learned value <span class="arithmatex">\(V(s)\)</span>) from <span class="arithmatex">\(G_t\)</span> leaves the gradient unbiased but greatly reduces its variance; <span class="arithmatex">\(G_t - V(s_t)\)</span> is called the <strong>advantage</strong>.</p>
+<figure class="fig" id="fig-f32_pg"><img src="figs/f32_pg.svg" loading="lazy" decoding="async" alt="Policy gradient in a picture: after a good outcome, the actions that produced it become more probable."><figcaption><b>Figure 33.10</b> Policy gradient in a picture: after a good outcome, the actions that produced it become more probable.</figcaption></figure>
+
+<p>Policy methods handle continuous actions naturally (output the mean of a Gaussian over torques) and can learn stochastic policies.</p>
+<h3>Actor–critic and PPO</h3>
+<p><strong>Actor–critic</strong> methods combine both: an <strong>actor</strong> (the policy) and a <strong>critic</strong> (a value function) that estimates advantages to reduce variance. Large policy updates can wreck performance, so <strong>Proximal Policy Optimisation (PPO)</strong> (Schulman et al., 2017) limits how far each update moves the policy by <strong>clipping</strong> the probability ratio <span class="arithmatex">\(\rho = \frac{\pi_\theta(a\mid s)}{\pi_{\text{old}}(a\mid s)}\)</span>:</p>
+<div class="arithmatex">\[L^{\text{CLIP}} = \mathbb{E}\left[\min\left(\rho\,\hat{A},\;\text{clip}(\rho,1-\epsilon,1+\epsilon)\,\hat{A}\right)\right].\]</div>
+<p>PPO is robust, simple and the default in many domains, including the RLHF stage of training LLMs: the "state" is the prompt plus tokens so far, an "action" is the next token, and the "reward" comes from a reward model at the end of the response, with a KL penalty to the reference model (Chapter 31).</p>
+<figure class="fig" id="fig-f32_taxonomy"><img src="figs/f32_taxonomy.svg" loading="lazy" decoding="async" alt="A map of RL methods."><figcaption><b>Figure 33.11</b> A map of RL methods.</figcaption></figure>
+
+<h2 id="c33-s7"><span class="secnum">33.7</span> RL in practice</h2>
+<ul>
+<li><strong>Reward design is hard.</strong> Agents optimise exactly what you reward, which may not be what you meant (<strong>reward hacking</strong>): a boat-racing agent famously learned to circle forever collecting bonus points instead of finishing the race.</li>
+<li><strong>Sample inefficiency:</strong> RL often needs millions of interactions; simulators, model-based methods and offline RL (learning from logged data) help.</li>
+<li><strong>Instability and variance:</strong> results vary across random seeds; evaluate over several.</li>
+<li><strong>Tools:</strong> Gymnasium (environments), Stable-Baselines3 and RLlib (algorithms), TRL (RLHF for language models).</li>
+</ul>
+<div class="admonition fun">
+<p class="admonition-title">The reward function strikes again</p>
+<p>Researchers rewarded a simulated robot for moving its body forward fast. It discovered that exploiting a physics glitch to vibrate across the floor upside-down scored better than walking. Technically correct. The best kind of correct. Absolutely not what anyone wanted.</p>
+</div>
+<div class="admonition summary">
+<p class="admonition-title">TL;DR</p>
+<ul>
+<li>RL learns behaviour from <strong>rewards</strong> through interaction; it underlies game-playing AIs, robotics and <strong>RLHF</strong>.</li>
+<li>An <strong>MDP</strong> has states, actions, transitions, rewards and a discount γ; the goal is maximal expected discounted return.</li>
+<li><strong>Value functions</strong> <span class="arithmatex">\(V^\pi\)</span>, <span class="arithmatex">\(V^*\)</span>, <span class="arithmatex">\(Q^*\)</span> satisfy <strong>Bellman equations</strong>; the optimal policy is greedy with respect to <span class="arithmatex">\(V^*\)</span> or <span class="arithmatex">\(Q^*\)</span>.</li>
+<li>With a known model: <strong>value iteration</strong> (repeated Bellman optimality backups) and <strong>policy iteration</strong> (evaluate, improve); or <strong>learn the model</strong> from experience.</li>
+<li>Model-free: <strong>Q-learning</strong> with TD updates (off-policy), <strong>ε-greedy</strong> exploration; bandits illustrate explore vs exploit.</li>
+<li>Scale up with <strong>function approximation</strong>: fitted value iteration, <strong>LQR</strong> for linear-quadratic control, <strong>DQN</strong> (replay buffer, target network), <strong>policy gradients</strong> (REINFORCE with baselines/advantages), <strong>actor–critic</strong> and <strong>PPO</strong> (clipped updates; used in RLHF).</li>
+<li>Beware reward hacking, sample inefficiency and instability.</li>
+</ul>
+</div>
+<div class="admonition check">
+<p class="admonition-title">Quick check</p>
+<ol>
+<li>What does the discount factor γ = 0 make the agent care about? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: only the immediate reward.</span></li>
+<li>Write the Q-learning update. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: Q(s,a) ← Q(s,a) + α[r + γ max_a′ Q(s′,a′) − Q(s,a)].</span></li>
+<li>Why is Q-learning called off-policy? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it learns the value of the greedy (optimal) policy while following a different, exploratory behaviour policy.</span></li>
+<li>What two tricks stabilise DQN? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: experience replay and a target network.</span></li>
+<li>In RLHF, what plays the role of the reward? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the score from a reward model trained on human preference comparisons (minus a KL penalty).</span></li>
+</ol>
+</div>
+<div class="admonition interview">
+<p class="admonition-title">Interview corner</p>
+<ul>
+<li><em>"Explain the Bellman equation."</em> Value = immediate reward + discounted expected value of the next state (max over actions for optimality).</li>
+<li><em>"Value iteration vs policy iteration?"</em> Repeated optimality backups vs alternating exact evaluation and greedy improvement.</li>
+<li><em>"How is RL used to train ChatGPT-style models?"</em> Reward model from preferences + PPO with KL penalty (or DPO as an RL-free alternative).</li>
+</ul>
+</div>
+<div class="admonition source">
+<p class="admonition-title">Where this comes from</p>
+<p>Based on Stanford CS229 Lectures 17–20 (Markov decision processes, value and policy iteration, learning a model, continuous state MDPs and fitted value iteration, state-action rewards, finite-horizon MDPs, LQR, debugging RL, policy search and REINFORCE); Géron's published 2nd edition, Chapter 18 (reinforcement learning, policy gradients, Q-learning, DQN variants); and Alammar &amp; Grootendorst Chapter 12 (PPO in RLHF).</p>
+</div>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-32.html"><small>← Previous</small><b>Chapter 32: Multimodal and Generative Models</b></a><a class="nx" href="appendix-a.html"><small>Next →</small><b>Appendix A: Python for Machine Learning, a Crash Course</b></a></nav>
+</div></div></article>
+</main>
+<footer class="foot">
+  <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+</footer>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
+<script defer src="assets/site.js"></script>
+</body></html>

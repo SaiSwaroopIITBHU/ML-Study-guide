@@ -98,7 +98,7 @@ Self-attention treats its input as a **set**: shuffle the tokens and each output
 
 $$PE_{(p,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right),\qquad PE_{(p,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right).$$
 
-Each dimension oscillates at a different wavelength, giving every position a unique pattern, much like the hands of a clock at different speeds. A fixed offset corresponds to a linear transformation of these features, which makes relative positions easy to learn, and the formula extends to any length. Alternatives: **learned** positional embeddings (BERT, GPT-2), relative position biases (T5), and **rotary position embeddings (RoPE)**, which rotate queries and keys by position-dependent angles and are used in most modern LLMs (Chapter 27).
+Each dimension oscillates at a different wavelength, giving every position a unique pattern, much like the hands of a clock at different speeds. A fixed offset corresponds to a linear transformation of these features, which makes relative positions easy to learn, and the formula extends to any length. Alternatives: **learned** positional embeddings (BERT, GPT-2), relative position biases (T5), and **rotary position embeddings (RoPE)**, which rotate queries and keys by position-dependent angles and are used in most modern LLMs (Chapter 28).
 
 @fig f25_posenc | Sinusoidal positional encodings. Low dimensions change quickly with position; high dimensions change slowly.
 
@@ -144,7 +144,7 @@ A final linear layer and softmax turn each decoder output into next-token probab
 
 @fig f25_mole | In 3Blue1Brown's framing, attention nudges a word's embedding towards its meaning in context.
 
-Generation is just this, in a loop: sample a token, append it, run again. Chapter 27 opens up that loop.
+Generation is just this, in a loop: sample a token, append it, run again. Chapter 28 opens up that loop.
 
 ## Implementing a transformer block
 
@@ -189,7 +189,7 @@ Trained with cross-entropy on next-token prediction (targets = input shifted lef
 - **Short paths:** any two tokens interact directly in one attention step, instead of through dozens of recurrent steps, so long-range dependencies are easy to learn.
 - **Generality:** the same architecture works for text, images (Vision Transformers), audio, proteins, code and their combinations.
 
-The main cost: attention compares every token with every other, so compute and memory grow as $O(n^2)$ with sequence length. Much research targets this (sparse and local attention, FlashAttention's memory-efficient exact computation, sliding windows, grouped-query attention; Chapter 27).
+The main cost: attention compares every token with every other, so compute and memory grow as $O(n^2)$ with sequence length. Much research targets this (sparse and local attention, FlashAttention's memory-efficient exact computation, sliding windows, grouped-query attention; Chapter 28).
 
 @fig f25_complexity | Self-attention's quadratic cost in sequence length.
 
@@ -199,8 +199,8 @@ The encoder and decoder halves turned out to be useful separately, giving three 
 
 @fig f25_families | Encoder-only, decoder-only and encoder–decoder transformers.
 
-- **Encoder-only (BERT and friends):** bidirectional attention, pretrained by predicting masked words. Produce rich contextual embeddings; excellent for classification, named-entity recognition, search and embeddings (Chapters 26, 28–30).
-- **Decoder-only (GPT and friends):** causal attention, pretrained to predict the next token. Generate text; with enough scale and instruction tuning they become general-purpose assistants (Chapters 27–30).
+- **Encoder-only (BERT and friends):** bidirectional attention, pretrained by predicting masked words. Produce rich contextual embeddings; excellent for classification, named-entity recognition, search and embeddings (Chapter 27 is all about BERT; also Chapters 26 and 29–31).
+- **Decoder-only (GPT and friends):** causal attention, pretrained to predict the next token. Generate text; with enough scale and instruction tuning they become general-purpose assistants (Chapters 28–31).
 - **Encoder–decoder (T5, BART, the original Transformer):** for tasks mapping one text to another, such as translation and summarisation.
 
 !!! fun "A transformer at a party"

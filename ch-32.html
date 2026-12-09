@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 32: Reinforcement Learning · ML Field Guide</title>
-<meta name="description" content="Chapter 32 of the ML Field Guide: Reinforcement Learning. Learning from rewards, one decision at a time">
-<meta property="og:title" content="Chapter 32: Reinforcement Learning · ML Field Guide"><meta property="og:description" content="Chapter 32 of the ML Field Guide: Reinforcement Learning. Learning from rewards, one decision at a time"><meta property="og:type" content="website">
+<title>Chapter 32: Multimodal and Generative Models · ML Field Guide</title>
+<meta name="description" content="Chapter 32 of the ML Field Guide: Multimodal and Generative Models. Vision transformers, CLIP, autoencoders, GANs and diffusion">
+<meta property="og:title" content="Chapter 32: Multimodal and Generative Models · ML Field Guide"><meta property="og:description" content="Chapter 32 of the ML Field Guide: Multimodal and Generative Models. Vision transformers, CLIP, autoencoders, GANs and diffusion"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -30,22 +30,23 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#7B61FF" data-id="ch-32" data-title="Chapter 32: Reinforcement Learning">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-32" data-k="ch31_generative" data-title="Chapter 32: Multimodal and Generative Models">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>32</b></div>
-<div class="opmain"><h1>Reinforcement Learning</h1><p class="opsub">Learning from rewards, one decision at a time</p>
+<div class="opmain"><h1>Multimodal and Generative Models</h1><p class="opsub">Vision transformers, CLIP, autoencoders, GANs and diffusion</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -56,182 +57,180 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"Nobody gives me labels in reinforcement learning. I just try things, and occasionally someone gives me a cookie. Mostly I walk into walls. It's very character-building."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Formalise sequential decision problems as Markov decision processes (states, actions, transitions, rewards, discount)</li><li>Define policies and value functions, and write the Bellman equations</li><li>Solve known MDPs with value iteration and policy iteration</li><li>Learn without a model using Q-learning and the exploration–exploitation trade-off</li><li>Scale up with deep Q-networks, policy gradients, actor–critic methods and PPO</li><li>Connect RL to continuous control (LQR) and to RLHF for language models</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c32-s1">32.1 Learning from rewards</a><a href="#c32-s2">32.2 Markov decision processes</a><a href="#c32-s3">32.3 Policies and value functions</a><a href="#c32-s4">32.4 Solving known MDPs: value and policy iteration</a><a href="#c32-s5">32.5 Model-free learning: Q-learning</a><a href="#c32-s6">32.6 Scaling up: function approximation</a><a href="#c32-s7">32.7 RL in practice</a></nav>
-<div class="prose"><h2 id="c32-s1"><span class="secnum">32.1</span> Learning from rewards</h2>
-<p>In supervised learning someone tells the model the right answer for every example. In many problems nobody can: what is the "correct" move in a game of Go, or the correct motor command for a walking robot at this instant? What we <em>can</em> provide is a <strong>reward</strong> signal that says how well things went, often long after the decisive actions. <strong>Reinforcement learning (RL)</strong> learns behaviour from such rewards by trial and error.</p>
-<figure class="fig" id="fig-f32_loop"><img src="figs/f32_loop.svg" loading="lazy" decoding="async" alt="The reinforcement-learning loop."><figcaption><b>Figure 32.1</b> The reinforcement-learning loop.</figcaption></figure>
-
-<p>RL has produced some of AI's most famous results (TD-Gammon in backgammon, Atari games from pixels with DQN, AlphaGo and AlphaZero), and it controls robots, data-centre cooling and recommendation strategies. For this book's story, its most important modern use is <strong>RLHF</strong>, which turned pretrained language models into helpful assistants (Chapter 30), and the RL training of "reasoning" models.</p>
-<h2 id="c32-s2"><span class="secnum">32.2</span> Markov decision processes</h2>
-<p>CS229 formalises the problem as a <strong>Markov decision process (MDP)</strong>, a tuple <span class="arithmatex">\((S, A, \{P_{sa}\}, \gamma, R)\)</span>:</p>
-<ul>
-<li><span class="arithmatex">\(S\)</span>: the set of <strong>states</strong> (positions on a board, a robot's joint angles).</li>
-<li><span class="arithmatex">\(A\)</span>: the set of <strong>actions</strong>.</li>
-<li><span class="arithmatex">\(P_{sa}\)</span>: the <strong>transition probabilities</strong>: taking action <span class="arithmatex">\(a\)</span> in state <span class="arithmatex">\(s\)</span> leads to state <span class="arithmatex">\(s'\)</span> with probability <span class="arithmatex">\(P_{sa}(s')\)</span>.</li>
-<li><span class="arithmatex">\(\gamma\in[0,1)\)</span>: the <strong>discount factor</strong>.</li>
-<li><span class="arithmatex">\(R\)</span>: the <strong>reward function</strong>, <span class="arithmatex">\(R(s)\)</span> or <span class="arithmatex">\(R(s,a)\)</span>.</li>
-</ul>
-<p>The <strong>Markov property</strong> says the future depends only on the current state and action, not on how you got there. The agent's goal is to choose actions maximising the expected <strong>discounted return</strong>:</p>
-<div class="arithmatex">\[\mathbb{E}\left[R(s_0) + \gamma R(s_1) + \gamma^2R(s_2) + \cdots\right].\]</div>
-<p>Discounting makes the sum finite, expresses a preference for rewards sooner rather than later (money now is worth more than money later), and accounts for uncertainty about the far future. With <span class="arithmatex">\(\gamma = 0.99\)</span>, a reward 100 steps ahead is worth about 37% of an immediate one.</p>
-<figure class="fig" id="fig-f32_discount"><img src="figs/f32_discount.svg" loading="lazy" decoding="async" alt="How much future rewards count for different discount factors."><figcaption><b>Figure 32.2</b> How much future rewards count for different discount factors.</figcaption></figure>
-
-<div class="admonition example">
-<p class="admonition-title">CS229's grid world</p>
-<p>A robot lives in a 4×3 grid with one wall. Two squares are terminal: +1 (goal) and −1 (pit). Actions are N, S, E, W, but the robot is unreliable: it moves in the intended direction with probability 0.8 and slips sideways with probability 0.1 each way (bumping into walls leaves it in place). Every non-terminal step costs a little (reward −0.02), encouraging it to finish.</p>
-</div>
-<figure class="fig" id="fig-f32_grid"><img src="figs/f32_grid.svg" loading="lazy" decoding="async" alt="The grid world MDP and its noisy dynamics."><figcaption><b>Figure 32.3</b> The grid world MDP and its noisy dynamics.</figcaption></figure>
-
-<h2 id="c32-s3"><span class="secnum">32.3</span> Policies and value functions</h2>
-<p>A <strong>policy</strong> <span class="arithmatex">\(\pi\)</span> maps states to actions (or to probabilities of actions, <span class="arithmatex">\(\pi(a\mid s)\)</span>). The <strong>value function</strong> of a policy is the expected return when starting in <span class="arithmatex">\(s\)</span> and following <span class="arithmatex">\(\pi\)</span>:</p>
-<div class="arithmatex">\[V^\pi(s) = \mathbb{E}\left[R(s_0)+\gamma R(s_1)+\gamma^2R(s_2)+\cdots\;\middle|\;s_0 = s,\pi\right].\]</div>
-<p>It satisfies the <strong>Bellman equation</strong>: the value of a state is the immediate reward plus the discounted expected value of the next state,</p>
-<div class="arithmatex">\[V^\pi(s) = R(s) + \gamma\sum_{s'}P_{s\pi(s)}(s')\,V^\pi(s').\]</div>
-<p>For a fixed policy and finite MDP, that's a system of <span class="arithmatex">\(|S|\)</span> linear equations, which you can solve directly.</p>
-<p>The <strong>optimal value function</strong> <span class="arithmatex">\(V^*(s) = \max_\pi V^\pi(s)\)</span> satisfies the <strong>Bellman optimality equation</strong>:</p>
-<div class="arithmatex">\[V^*(s) = R(s) + \max_{a\in A}\gamma\sum_{s'}P_{sa}(s')\,V^*(s'),\]</div>
-<p>and the optimal policy acts greedily with respect to it: <span class="arithmatex">\(\pi^*(s) = \arg\max_a\sum_{s'}P_{sa}(s')V^*(s')\)</span>. Remarkably, one policy is optimal for <em>every</em> starting state.</p>
-<figure class="fig" id="fig-f32_bellman"><img src="figs/f32_bellman.svg" loading="lazy" decoding="async" alt="The Bellman backup: a state&#x27;s value comes from the best action&#x27;s expected next-state values."><figcaption><b>Figure 32.4</b> The Bellman backup: a state's value comes from the best action's expected next-state values.</figcaption></figure>
-
-<p>It's often more convenient to use the <strong>action-value</strong> (Q) function, the expected return after taking action <span class="arithmatex">\(a\)</span> in state <span class="arithmatex">\(s\)</span> and acting optimally afterwards:</p>
-<div class="arithmatex">\[Q^*(s,a) = R(s) + \gamma\sum_{s'}P_{sa}(s')\max_{a'}Q^*(s',a').\]</div>
-<p>With <span class="arithmatex">\(Q^*\)</span> you can act optimally without knowing the transition probabilities: just pick <span class="arithmatex">\(\arg\max_aQ^*(s,a)\)</span>.</p>
-<h2 id="c32-s4"><span class="secnum">32.4</span> Solving known MDPs: value and policy iteration</h2>
-<p>When the MDP (transitions and rewards) is known, dynamic programming finds the optimal policy.</p>
-<p><strong>Value iteration:</strong></p>
+</svg><p class="bub">"First we taught machines to read. Then to see. Then to read what they see. Then to draw what they read. Somewhere in there I learned to draw myself; I'm the robot on the cover."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain Vision Transformers and how images become token sequences</li><li>Describe CLIP's contrastive image–text training and use it for zero-shot classification and search</li><li>Explain how BLIP-2 connects a vision encoder to an LLM for captioning and visual chat</li><li>Build autoencoders (undercomplete, denoising) and variational autoencoders with the reparameterisation trick</li><li>Explain GANs, their training dynamics and failure modes</li><li>Explain diffusion models, latent diffusion and classifier-free guidance, and compare generative model families</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c32-s1">32.1 Transformers for vision</a><a href="#c32-s2">32.2 CLIP: connecting text and images</a><a href="#c32-s3">32.3 Making text-generation models multimodal</a><a href="#c32-s4">32.4 Autoencoders</a><a href="#c32-s5">32.5 Variational autoencoders</a><a href="#c32-s6">32.6 Generative Adversarial Networks</a><a href="#c32-s7">32.7 Diffusion models</a><a href="#c32-s8">32.8 Comparing generative families</a></nav>
+<div class="prose"><h2 id="c32-s1"><span class="secnum">32.1</span> Transformers for vision</h2>
+<p>Transformers began in language, but the architecture doesn't care what its tokens represent. The <strong>Vision Transformer (ViT)</strong> (Dosovitskiy et al., 2020) treats an image like a sentence:</p>
 <ol>
-<li>Initialise <span class="arithmatex">\(V(s) = 0\)</span> for all <span class="arithmatex">\(s\)</span>.</li>
-<li>Repeat until convergence: for every state, <span class="arithmatex">\(V(s) \leftarrow R(s) + \max_a\gamma\sum_{s'}P_{sa}(s')V(s')\)</span>.</li>
+<li>Cut the image into fixed-size <strong>patches</strong> (e.g. 16×16 pixels; a 224×224 image gives 196 patches).</li>
+<li>Flatten each patch and map it with a linear layer to an embedding: these are the "tokens".</li>
+<li>Add <strong>position embeddings</strong> and prepend a learnable <code>[CLS]</code> token.</li>
+<li>Run a standard transformer <strong>encoder</strong>; classify from the <code>[CLS]</code> output.</li>
 </ol>
-<p>Each sweep applies the Bellman optimality equation as an update. Because it's a contraction (with <span class="arithmatex">\(\gamma&lt;1\)</span>), <span class="arithmatex">\(V\)</span> converges to <span class="arithmatex">\(V^*\)</span>.</p>
-<figure class="fig" id="fig-f32_value_iter"><img src="figs/f32_value_iter.svg" loading="lazy" decoding="async" alt="Value iteration on the grid world. Values spread outwards from the terminal squares with each sweep."><figcaption><b>Figure 32.5</b> Value iteration on the grid world. Values spread outwards from the terminal squares with each sweep.</figcaption></figure>
+<figure class="fig" id="fig-f31_vit"><img src="figs/f31_vit.svg" loading="lazy" decoding="async" alt="A Vision Transformer turns an image into a sequence of patch embeddings."><figcaption><b>Figure 32.1</b> A Vision Transformer turns an image into a sequence of patch embeddings.</figcaption></figure>
 
-<p><strong>Policy iteration:</strong></p>
-<ol>
-<li>Initialise <span class="arithmatex">\(\pi\)</span> randomly.</li>
-<li>Repeat: (a) <strong>policy evaluation:</strong> solve the linear Bellman equations for <span class="arithmatex">\(V^\pi\)</span>; (b) <strong>policy improvement:</strong> set <span class="arithmatex">\(\pi(s)\leftarrow\arg\max_a\sum_{s'}P_{sa}(s')V^\pi(s')\)</span>.</li>
-<li>Stop when the policy no longer changes.</li>
-</ol>
-<p>Policy iteration converges in few iterations but each is expensive for large state spaces (a linear solve); value iteration does cheap sweeps. Both are used.</p>
-<figure class="fig" id="fig-f32_policy"><img src="figs/f32_policy.svg" loading="lazy" decoding="async" alt="Optimal policies for two step costs. With a small cost the robot takes the long safe route; with a large cost it risks the pit to finish quickly."><figcaption><b>Figure 32.6</b> Optimal policies for two step costs. With a small cost the robot takes the long safe route; with a large cost it risks the pit to finish quickly.</figcaption></figure>
+<p>ViTs have weaker built-in assumptions than CNNs (no locality or translation equivariance baked in), so they need more data or heavy augmentation, but at scale they match or beat CNNs, and they slot directly into multimodal systems because images and text become the same kind of thing: sequences of vectors.</p>
+<h2 id="c32-s2"><span class="secnum">32.2</span> CLIP: connecting text and images</h2>
+<p><strong>CLIP</strong> (Contrastive Language–Image Pre-training; Radford et al., OpenAI 2021) learns a <strong>shared embedding space</strong> for images and text, so that an image and a sentence describing it land close together.</p>
+<h3>How it's trained</h3>
+<p>CLIP has an <strong>image encoder</strong> (a ViT or ResNet) and a <strong>text encoder</strong> (a transformer). Training uses about 400 million (image, caption) pairs collected from the internet. For a batch of <span class="arithmatex">\(N\)</span> pairs, compute all <span class="arithmatex">\(N\times N\)</span> cosine similarities between image and text embeddings. The <span class="arithmatex">\(N\)</span> matching pairs are positives (the diagonal); all other combinations are negatives. A symmetric cross-entropy loss pushes the diagonal up in each row and column: the same contrastive idea as Chapter 31's MNR loss, across two modalities.</p>
+<figure class="fig" id="fig-f31_clip_train"><img src="figs/f31_clip_train.svg" loading="lazy" decoding="async" alt="CLIP&#x27;s contrastive objective over a batch of image–caption pairs."><figcaption><b>Figure 32.2</b> CLIP's contrastive objective over a batch of image–caption pairs.</figcaption></figure>
 
-<h3>Learning a model</h3>
-<p>If you don't know <span class="arithmatex">\(P_{sa}\)</span>, you can <strong>estimate</strong> it from experience: run the agent, count transitions, and set <span class="arithmatex">\(\hat{P}_{sa}(s') = \frac{\#(s\xrightarrow{a}s')}{\#(s,a)}\)</span> (and average observed rewards). Then plan with value iteration on the estimated model, act, collect more data, and repeat. This is <strong>model-based RL</strong>.</p>
-<h2 id="c32-s5"><span class="secnum">32.5</span> Model-free learning: Q-learning</h2>
-<p>Often building a model is impractical. <strong>Model-free</strong> methods learn values or policies directly from experienced transitions <span class="arithmatex">\((s, a, r, s')\)</span>.</p>
-<p><strong>Q-learning</strong> (Watkins, 1989) keeps an estimate <span class="arithmatex">\(Q(s,a)\)</span> and, after each transition, nudges it towards a <strong>temporal-difference (TD) target</strong>:</p>
-<div class="arithmatex">\[Q(s,a)\leftarrow Q(s,a) + \alpha\left[r + \gamma\max_{a'}Q(s',a') - Q(s,a)\right].\]</div>
-<p>The bracket is the <strong>TD error</strong>: the difference between a better-informed estimate (actual reward plus the estimated value of where you landed) and the old estimate. Q-learning is <strong>off-policy</strong>: it learns about the optimal (greedy) policy even while behaving differently, for example while exploring. Its on-policy cousin <strong>SARSA</strong> uses the action actually taken next instead of the max.</p>
-<figure class="fig" id="fig-f32_qlearning"><img src="figs/f32_qlearning.svg" loading="lazy" decoding="async" alt="Q-learning on the grid world: returns improve as the agent learns from its own experience."><figcaption><b>Figure 32.7</b> Q-learning on the grid world: returns improve as the agent learns from its own experience.</figcaption></figure>
+<h3>Zero-shot classification and search</h3>
+<p>Because text and images share a space, you can classify images <strong>without training a classifier</strong>: write each class as a sentence ("a photo of a dog", "a photo of a cat"), embed them, and pick the class whose text embedding is closest to the image's embedding. CLIP's zero-shot ImageNet accuracy matched a fully supervised ResNet-50. The same embeddings power text-to-image search ("photos of red cars at night"), image deduplication, and the text conditioning of image generators.</p>
+<figure class="fig" id="fig-f31_clip_zeroshot"><img src="figs/f31_clip_zeroshot.svg" loading="lazy" decoding="async" alt="Zero-shot classification with CLIP: compare one image embedding with several caption embeddings (illustrative)."><figcaption><b>Figure 32.3</b> Zero-shot classification with CLIP: compare one image embedding with several caption embeddings (illustrative).</figcaption></figure>
 
-<h3>Exploration vs exploitation</h3>
-<p>To learn, the agent must try actions it doesn't yet think are best (<strong>explore</strong>); to earn reward, it should use what it knows (<strong>exploit</strong>). The simplest balance is <strong>ε-greedy</strong>: with probability ε take a random action, otherwise the greedy one, typically decaying ε over time. Alternatives include optimistic initial values, upper confidence bounds (UCB) and Thompson sampling. The pure form of the dilemma is the <strong>multi-armed bandit</strong>: several slot machines with unknown payout rates; which do you play?</p>
-<figure class="fig" id="fig-f32_bandit"><img src="figs/f32_bandit.svg" loading="lazy" decoding="async" alt="On a 5-armed bandit, never exploring (ε = 0) locks onto a mediocre arm; a little exploration finds the best one."><figcaption><b>Figure 32.8</b> On a 5-armed bandit, never exploring (ε = 0) locks onto a mediocre arm; a little exploration finds the best one.</figcaption></figure>
-
-<h2 id="c32-s6"><span class="secnum">32.6</span> Scaling up: function approximation</h2>
-<p>Tables of <span class="arithmatex">\(Q(s,a)\)</span> only work for small, discrete state spaces. A robot's or a game's states are continuous or astronomically many, so we <strong>approximate</strong> values or policies with parameterised functions, typically neural networks.</p>
-<h3>Continuous states and fitted value iteration</h3>
-<p>CS229 discusses <strong>discretisation</strong> (coarse grids, which suffer from the curse of dimensionality) and <strong>fitted value iteration</strong>: sample states, compute Bellman targets using a simulator, and fit a regression model <span class="arithmatex">\(V(s)\approx\boldsymbol\theta^\top\phi(s)\)</span> to them, repeating. For systems with linear dynamics and quadratic costs, the <strong>Linear Quadratic Regulator (LQR)</strong> gives the optimal controller in closed form (a linear feedback law found by solving a Riccati equation), and it's widely used in robotics and control, including locally around non-linear trajectories.</p>
-<h3>Deep Q-networks</h3>
-<p><strong>DQN</strong> (DeepMind, 2013–2015) learned to play dozens of Atari games from raw pixels at human level with a CNN estimating <span class="arithmatex">\(Q(s,\cdot)\)</span> for all actions. Two tricks stabilised training:</p>
-<ul>
-<li><strong>Experience replay:</strong> store transitions in a buffer and train on random minibatches, breaking the correlation between consecutive samples.</li>
-<li><strong>Target network:</strong> compute TD targets with a slowly updated copy of the network, so the target doesn't chase itself.</li>
-</ul>
-<p>Improvements followed: Double DQN (reduces overestimation), dueling networks, prioritised replay, and the combined "Rainbow".</p>
-<figure class="fig" id="fig-f32_dqn"><img src="figs/f32_dqn.svg" loading="lazy" decoding="async" alt="The DQN training setup."><figcaption><b>Figure 32.9</b> The DQN training setup.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span><span class="o">,</span><span class="w"> </span><span class="nn">copy</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"CartPole-v1"</span><span class="p">)</span>
-<span class="n">q_net</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
-<span class="n">target</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">q_net</span><span class="p">)</span>                      <span class="c1"># separate target network</span>
-<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">q_net</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">);</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="p">[],</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mf">1.0</span>
-
-<span class="k">for</span> <span class="n">episode</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">500</span><span class="p">):</span>
-    <span class="n">s</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">();</span> <span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="k">while</span> <span class="ow">not</span> <span class="n">done</span><span class="p">:</span>
-        <span class="n">a</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span> <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">eps</span> <span class="k">else</span> <span class="n">q_net</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
-        <span class="n">s2</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">term</span><span class="p">,</span> <span class="n">trunc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">a</span><span class="p">);</span> <span class="n">done</span> <span class="o">=</span> <span class="n">term</span> <span class="ow">or</span> <span class="n">trunc</span>
-        <span class="n">buffer</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">term</span><span class="p">));</span> <span class="n">s</span> <span class="o">=</span> <span class="n">s2</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">:</span>
-            <span class="n">S</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">S2</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="mi">64</span><span class="p">)))</span>
-            <span class="n">q</span> <span class="o">=</span> <span class="n">q_net</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">A</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">])</span><span class="o">.</span><span class="n">squeeze</span><span class="p">()</span>
-            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
-                <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">target</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">S2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
-            <span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">smooth_l1_loss</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">y</span><span class="p">);</span> <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
-    <span class="n">eps</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">eps</span> <span class="o">*</span> <span class="mf">0.99</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">episode</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="n">target</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">q_net</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLIPTokenizerFast</span><span class="p">,</span> <span class="n">CLIPProcessor</span><span class="p">,</span> <span class="n">CLIPModel</span>
+<span class="n">model_id</span> <span class="o">=</span> <span class="s2">"openai/clip-vit-base-patch32"</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">CLIPModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_id</span><span class="p">);</span> <span class="n">processor</span> <span class="o">=</span> <span class="n">CLIPProcessor</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_id</span><span class="p">)</span>
+<span class="n">inputs</span> <span class="o">=</span> <span class="n">processor</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="p">[</span><span class="s2">"a photo of a pagoda"</span><span class="p">,</span> <span class="s2">"a photo of a cat"</span><span class="p">],</span> <span class="n">images</span><span class="o">=</span><span class="n">image</span><span class="p">,</span>
+                   <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">probs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">inputs</span><span class="p">)</span><span class="o">.</span><span class="n">logits_per_image</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 
-<h3>Policy gradients</h3>
-<p>Instead of learning values and acting greedily, <strong>policy-gradient</strong> methods parameterise the policy directly, <span class="arithmatex">\(\pi_\theta(a\mid s)\)</span> (e.g. a network with a softmax over actions), and adjust θ by gradient ascent on the expected return. The <strong>REINFORCE</strong> estimator (Williams, 1992; derived in CS229) is</p>
-<div class="arithmatex">\[\nabla_\theta J(\theta) = \mathbb{E}\left[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\;G_t\right],\]</div>
-<p>where <span class="arithmatex">\(G_t\)</span> is the return following time <span class="arithmatex">\(t\)</span>. In words: <strong>increase the log-probability of actions in proportion to how good the outcome after them was.</strong> Subtracting a <strong>baseline</strong> (such as the average return, or a learned value <span class="arithmatex">\(V(s)\)</span>) from <span class="arithmatex">\(G_t\)</span> leaves the gradient unbiased but greatly reduces its variance; <span class="arithmatex">\(G_t - V(s_t)\)</span> is called the <strong>advantage</strong>.</p>
-<figure class="fig" id="fig-f32_pg"><img src="figs/f32_pg.svg" loading="lazy" decoding="async" alt="Policy gradient in a picture: after a good outcome, the actions that produced it become more probable."><figcaption><b>Figure 32.10</b> Policy gradient in a picture: after a good outcome, the actions that produced it become more probable.</figcaption></figure>
-
-<p>Policy methods handle continuous actions naturally (output the mean of a Gaussian over torques) and can learn stochastic policies.</p>
-<h3>Actor–critic and PPO</h3>
-<p><strong>Actor–critic</strong> methods combine both: an <strong>actor</strong> (the policy) and a <strong>critic</strong> (a value function) that estimates advantages to reduce variance. Large policy updates can wreck performance, so <strong>Proximal Policy Optimisation (PPO)</strong> (Schulman et al., 2017) limits how far each update moves the policy by <strong>clipping</strong> the probability ratio <span class="arithmatex">\(\rho = \frac{\pi_\theta(a\mid s)}{\pi_{\text{old}}(a\mid s)}\)</span>:</p>
-<div class="arithmatex">\[L^{\text{CLIP}} = \mathbb{E}\left[\min\left(\rho\,\hat{A},\;\text{clip}(\rho,1-\epsilon,1+\epsilon)\,\hat{A}\right)\right].\]</div>
-<p>PPO is robust, simple and the default in many domains, including the RLHF stage of training LLMs: the "state" is the prompt plus tokens so far, an "action" is the next token, and the "reward" comes from a reward model at the end of the response, with a KL penalty to the reference model (Chapter 30).</p>
-<figure class="fig" id="fig-f32_taxonomy"><img src="figs/f32_taxonomy.svg" loading="lazy" decoding="async" alt="A map of RL methods."><figcaption><b>Figure 32.11</b> A map of RL methods.</figcaption></figure>
-
-<h2 id="c32-s7"><span class="secnum">32.7</span> RL in practice</h2>
+<p><strong>OpenCLIP</strong> is an open reproduction trained on public datasets (LAION), available in many sizes; <code>sentence-transformers</code> also wraps CLIP models so you can encode images and text with one API.</p>
+<h2 id="c32-s3"><span class="secnum">32.3</span> Making text-generation models multimodal</h2>
+<p>CLIP embeds images, but it can't <em>talk</em> about them. How do we give an LLM eyes? Training a multimodal model from scratch is extremely expensive. <strong>BLIP-2</strong> (Salesforce, 2023) bridges two <strong>frozen</strong> pretrained models, a vision transformer and an LLM, with a small trainable <strong>Querying Transformer (Q-Former)</strong>:</p>
 <ul>
-<li><strong>Reward design is hard.</strong> Agents optimise exactly what you reward, which may not be what you meant (<strong>reward hacking</strong>): a boat-racing agent famously learned to circle forever collecting bonus points instead of finishing the race.</li>
-<li><strong>Sample inefficiency:</strong> RL often needs millions of interactions; simulators, model-based methods and offline RL (learning from logged data) help.</li>
-<li><strong>Instability and variance:</strong> results vary across random seeds; evaluate over several.</li>
-<li><strong>Tools:</strong> Gymnasium (environments), Stable-Baselines3 and RLlib (algorithms), TRL (RLHF for language models).</li>
+<li>The Q-Former has a set of learned <strong>query vectors</strong> that attend to the image features and extract the visual information most relevant to language.</li>
+<li>It's trained in two stages: first to align its queries with text (contrastive image–text matching, image-grounded text generation, image–text matching), then to produce outputs that, after a linear projection, are fed into the frozen LLM as <strong>soft visual prompts</strong>.</li>
 </ul>
+<figure class="fig" id="fig-f31_blip2"><img src="figs/f31_blip2.svg" loading="lazy" decoding="async" alt="BLIP-2: a small Q-Former connects a frozen image encoder to a frozen LLM."><figcaption><b>Figure 32.4</b> BLIP-2: a small Q-Former connects a frozen image encoder to a frozen LLM.</figcaption></figure>
+
+<p>Only the Q-Former (around 100M parameters) is trained, which is cheap. Applications include <strong>image captioning</strong> and <strong>multimodal chat</strong>: "Question: what is unusual about this image? Answer:". Later models such as LLaVA use an even simpler bridge (a projection layer) and instruction-tune on visual conversations, and today's frontier models accept images, audio and video natively.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoProcessor</span><span class="p">,</span> <span class="n">Blip2ForConditionalGeneration</span>
+<span class="n">processor</span> <span class="o">=</span> <span class="n">AutoProcessor</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"Salesforce/blip2-opt-2.7b"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">Blip2ForConditionalGeneration</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"Salesforce/blip2-opt-2.7b"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
+<span class="n">inputs</span> <span class="o">=</span> <span class="n">processor</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"Question: What is shown in the image? Answer:"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
+<span class="n">processor</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="o">**</span><span class="n">inputs</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">30</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">skip_special_tokens</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="c32-s4"><span class="secnum">32.4</span> Autoencoders</h2>
+<p>An <strong>autoencoder</strong> learns to copy its input to its output through a <strong>bottleneck</strong>. An <strong>encoder</strong> compresses the input <span class="arithmatex">\(\mathbf{x}\)</span> into a small vector of <strong>codings</strong> <span class="arithmatex">\(\mathbf{z}\)</span> (a latent representation), and a <strong>decoder</strong> reconstructs <span class="arithmatex">\(\hat{\mathbf{x}}\)</span> from it. Training minimises the reconstruction error, with no labels.</p>
+<figure class="fig" id="fig-f31_autoencoder"><img src="figs/f31_autoencoder.svg" loading="lazy" decoding="async" alt="An undercomplete autoencoder: the bottleneck forces it to learn a compressed representation."><figcaption><b>Figure 32.5</b> An undercomplete autoencoder: the bottleneck forces it to learn a compressed representation.</figcaption></figure>
+
+<p>Because the codings are smaller than the input (<strong>undercomplete</strong>), the network can't just copy; it must learn the most important structure. A linear autoencoder with MSE loss learns the same subspace as PCA (Chapter 17); deep non-linear ones learn much richer representations. Uses: dimensionality reduction and visualisation, feature learning and pretraining, <strong>anomaly detection</strong> (anomalies reconstruct badly), and denoising.</p>
+<p>Variants:</p>
+<ul>
+<li><strong>Denoising autoencoders</strong> corrupt the input (noise, dropout) and learn to reconstruct the clean version: robust features and a practical denoiser.</li>
+<li><strong>Sparse autoencoders</strong> add a penalty that keeps most coding units inactive, so each unit learns a distinct feature. (Recently they've become a key tool for <em>interpreting</em> LLMs by decomposing their activations into human-understandable features.)</li>
+<li><strong>Convolutional</strong> and <strong>recurrent</strong> autoencoders for images and sequences.</li>
+</ul>
+<figure class="fig" id="fig-f31_ae_digits"><img src="figs/f31_ae_digits.svg" loading="lazy" decoding="async" alt="Digits reconstructed through an 8-dimensional bottleneck, and noisy digits cleaned by a denoising autoencoder."><figcaption><b>Figure 32.6</b> Digits reconstructed through an 8-dimensional bottleneck, and noisy digits cleaned by a denoising autoencoder.</figcaption></figure>
+
+<h2 id="c32-s5"><span class="secnum">32.5</span> Variational autoencoders</h2>
+<p>A plain autoencoder's latent space has gaps: decode a random point and you usually get garbage, so it can't <strong>generate</strong> new data. A <strong>variational autoencoder (VAE)</strong> (Kingma and Welling, 2013) fixes this by making the codings probabilistic:</p>
+<ul>
+<li>The encoder outputs a <strong>mean</strong> <span class="arithmatex">\(\boldsymbol\mu\)</span> and a <strong>standard deviation</strong> <span class="arithmatex">\(\boldsymbol\sigma\)</span> instead of a single point.</li>
+<li>A coding is <strong>sampled</strong>, <span class="arithmatex">\(\mathbf{z}\sim\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\)</span>, and decoded.</li>
+<li>The loss adds a <strong>KL-divergence</strong> term pushing each <span class="arithmatex">\(\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\)</span> towards the standard normal <span class="arithmatex">\(\mathcal{N}(\mathbf{0},\mathbf{I})\)</span>:</li>
+</ul>
+<div class="arithmatex">\[\mathcal{L} = \underbrace{\|\mathbf{x}-\hat{\mathbf{x}}\|^2}_{\text{reconstruction}} + \underbrace{D_{\mathrm{KL}}\left(\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\,\|\,\mathcal{N}(\mathbf{0},\mathbf{I})\right)}_{\text{latent regulariser}},\qquad D_{\mathrm{KL}} = \tfrac12\sum_j\left(\sigma_j^2+\mu_j^2-1-\log\sigma_j^2\right).\]</div>
+<p>This loss is the negative <strong>ELBO</strong> from Chapter 18's EM derivation. The KL term packs the codings into a smooth, continuous cloud around the origin, so you can <strong>sample</strong> <span class="arithmatex">\(\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})\)</span> and decode a brand-new, plausible example, or interpolate smoothly between two examples.</p>
+<p><strong>The reparameterisation trick.</strong> You can't backpropagate through a random sampling step. Write the sample as <span class="arithmatex">\(\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma\odot\boldsymbol\varepsilon\)</span> with <span class="arithmatex">\(\boldsymbol\varepsilon\sim\mathcal{N}(\mathbf{0},\mathbf{I})\)</span>: the randomness moves into an input, and gradients flow through <span class="arithmatex">\(\boldsymbol\mu\)</span> and <span class="arithmatex">\(\boldsymbol\sigma\)</span>.</p>
+<figure class="fig" id="fig-f31_vae"><img src="figs/f31_vae.svg" loading="lazy" decoding="async" alt="A VAE: the encoder outputs a distribution; the reparameterisation trick makes sampling differentiable."><figcaption><b>Figure 32.7</b> A VAE: the encoder outputs a distribution; the reparameterisation trick makes sampling differentiable.</figcaption></figure>
+
+<figure class="fig" id="fig-f31_latent"><img src="figs/f31_latent.svg" loading="lazy" decoding="async" alt="A plain autoencoder&#x27;s codings form separated islands; a VAE&#x27;s fill a smooth region you can sample from."><figcaption><b>Figure 32.8</b> A plain autoencoder's codings form separated islands; a VAE's fill a smooth region you can sample from.</figcaption></figure>
+
+<p>VAEs train stably and give useful latent spaces, but their samples tend to be blurry. Their decoders live on in <strong>latent diffusion</strong>, where a VAE compresses images before diffusion runs.</p>
+<h2 id="c32-s6"><span class="secnum">32.6</span> Generative Adversarial Networks</h2>
+<p>A <strong>GAN</strong> (Goodfellow et al., 2014) pits two networks against each other:</p>
+<ul>
+<li>The <strong>generator</strong> <span class="arithmatex">\(G\)</span> takes random noise <span class="arithmatex">\(\mathbf{z}\)</span> and produces fake data (an image).</li>
+<li>The <strong>discriminator</strong> <span class="arithmatex">\(D\)</span> receives real and fake images and outputs the probability that its input is real.</li>
+</ul>
+<p>They play a minimax game:</p>
+<div class="arithmatex">\[\min_G\max_D\;\mathbb{E}_{\mathbf{x}\sim\text{data}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z}}[\log(1-D(G(\mathbf{z})))].\]</div>
+<p>Training alternates: update <span class="arithmatex">\(D\)</span> on a batch of real (label 1) and fake (label 0) images; then update <span class="arithmatex">\(G\)</span> to make <span class="arithmatex">\(D\)</span> label its fakes as real (in practice maximising <span class="arithmatex">\(\log D(G(\mathbf{z}))\)</span>, which gives stronger gradients early on). Like a counterfeiter and a detective improving together, the generator eventually produces images the discriminator can't tell apart from real ones.</p>
+<figure class="fig" id="fig-f31_gan"><img src="figs/f31_gan.svg" loading="lazy" decoding="async" alt="The adversarial game between generator and discriminator."><figcaption><b>Figure 32.9</b> The adversarial game between generator and discriminator.</figcaption></figure>
+
+<p>GANs produce sharp, realistic images and sample in one fast forward pass, but are notoriously hard to train:</p>
+<ul>
+<li><strong>Unstable dynamics:</strong> losses oscillate rather than decrease; there is no single number to watch.</li>
+<li><strong>Mode collapse:</strong> the generator finds a few outputs that fool the discriminator and produces only those, losing diversity.</li>
+<li><strong>Vanishing gradients</strong> when the discriminator becomes too good.</li>
+</ul>
+<figure class="fig" id="fig-f31_gan_dynamics"><img src="figs/f31_gan_dynamics.svg" loading="lazy" decoding="async" alt="Left: oscillating losses. Right: mode collapse, where the generator covers only one of eight modes of the data."><figcaption><b>Figure 32.10</b> Left: oscillating losses. Right: mode collapse, where the generator covers only one of eight modes of the data.</figcaption></figure>
+
+<p>Remedies and milestones: <strong>DCGAN</strong> (architecture guidelines: strided convolutions, batch norm, no dense layers), Wasserstein GANs with gradient penalties (more stable loss), progressive growing, spectral normalisation, and <strong>StyleGAN</strong> (style-based generator that produces strikingly realistic faces with controllable attributes). Conditional GANs take a label or an image as extra input (pix2pix for image-to-image translation, CycleGAN for unpaired translation like horse ↔ zebra).</p>
+<h2 id="c32-s7"><span class="secnum">32.7</span> Diffusion models</h2>
+<p><strong>Diffusion models</strong> (Sohl-Dickstein 2015; Ho et al.'s DDPM 2020) now dominate image, video and audio generation. The idea:</p>
+<ul>
+<li><strong>Forward process (fixed):</strong> take a real image and add a little Gaussian noise, step after step (say 1,000 steps), until it's indistinguishable from pure noise. Thanks to a convenient property of Gaussians, you can jump directly to any step <span class="arithmatex">\(t\)</span>: <span class="arithmatex">\(\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon\)</span>.</li>
+<li><strong>Reverse process (learned):</strong> train a network (usually a U-Net, increasingly a transformer) to predict the noise <span class="arithmatex">\(\boldsymbol\varepsilon\)</span> that was added, given the noisy image <span class="arithmatex">\(\mathbf{x}_t\)</span> and the step <span class="arithmatex">\(t\)</span>. The loss is simply <span class="arithmatex">\(\|\boldsymbol\varepsilon - \boldsymbol\varepsilon_\theta(\mathbf{x}_t, t)\|^2\)</span>.</li>
+<li><strong>Generation:</strong> start from pure noise and repeatedly subtract the predicted noise, step by step, until a clean image emerges.</li>
+</ul>
+<figure class="fig" id="fig-f31_diffusion"><img src="figs/f31_diffusion.svg" loading="lazy" decoding="async" alt="Gradually adding noise to an image. A diffusion model learns to run this film backwards."><figcaption><b>Figure 32.11</b> Gradually adding noise to an image. A diffusion model learns to run this film backwards.</figcaption></figure>
+
+<p>Diffusion training is stable (just regression on noise), covers the data distribution well (no mode collapse) and produces superb quality, at the cost of many network evaluations per sample (faster samplers like DDIM and distillation cut this to a few steps).</p>
+<h3>Latent diffusion and text-to-image</h3>
+<p>Running diffusion on full-resolution pixels is expensive. <strong>Latent diffusion</strong> (the basis of <strong>Stable Diffusion</strong>) first compresses images with a VAE into a small latent tensor (e.g. 64×64×4 for a 512×512 image), runs the diffusion process in that latent space, then decodes. To condition on text, the denoiser <strong>cross-attends</strong> to embeddings from a text encoder (CLIP's or T5's).</p>
+<p><strong>Classifier-free guidance</strong> strengthens prompt-following: the model is trained sometimes with and sometimes without the text condition, and at sampling time the prediction is pushed away from the unconditional one: <span class="arithmatex">\(\hat{\boldsymbol\varepsilon} = \boldsymbol\varepsilon_\text{uncond} + w\,(\boldsymbol\varepsilon_\text{cond}-\boldsymbol\varepsilon_\text{uncond})\)</span>, with guidance scale <span class="arithmatex">\(w\)</span> typically 5–10. Higher <span class="arithmatex">\(w\)</span> means closer to the prompt but less diverse.</p>
+<figure class="fig" id="fig-f31_latent_diffusion"><img src="figs/f31_latent_diffusion.svg" loading="lazy" decoding="async" alt="Text-to-image with latent diffusion."><figcaption><b>Figure 32.12</b> Text-to-image with latent diffusion.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">diffusers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StableDiffusionPipeline</span>
+<span class="n">pipe</span> <span class="o">=</span> <span class="n">StableDiffusionPipeline</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"stabilityai/stable-diffusion-2-1"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"cuda"</span><span class="p">)</span>
+<span class="n">image</span> <span class="o">=</span> <span class="n">pipe</span><span class="p">(</span><span class="s2">"a cute robot sledding down a mountain-shaped loss curve, cartoon style"</span><span class="p">,</span>
+             <span class="n">num_inference_steps</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">guidance_scale</span><span class="o">=</span><span class="mf">7.5</span><span class="p">)</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div>
+
+<h2 id="c32-s8"><span class="secnum">32.8</span> Comparing generative families</h2>
+<figure class="fig" id="fig-f31_gen_compare"><img src="figs/f31_gen_compare.svg" loading="lazy" decoding="async" alt="Strengths and weaknesses of the main generative model families."><figcaption><b>Figure 32.13</b> Strengths and weaknesses of the main generative model families.</figcaption></figure>
+
+<p>All of these learn (implicitly or explicitly) the data distribution <span class="arithmatex">\(p(\mathbf{x})\)</span>, the generative goal introduced back in Chapter 12. Large language models are generative too: <strong>autoregressive</strong> models that factor <span class="arithmatex">\(p(\mathbf{x})\)</span> into next-token probabilities. Increasingly the families mix: diffusion transformers, autoregressive image tokens, and multimodal LLMs that read and produce text, images and audio in one model.</p>
+<div class="admonition pitfall">
+<p class="admonition-title">Generative AI responsibilities</p>
+<p>Image and voice generators can create convincing fakes of real people, infringe copyrighted styles and content, and amplify biases in training data. Responsible use includes consent, watermarking/provenance (e.g. content credentials), careful dataset curation and safety filters.</p>
+</div>
 <div class="admonition fun">
-<p class="admonition-title">The reward function strikes again</p>
-<p>Researchers rewarded a simulated robot for moving its body forward fast. It discovered that exploiting a physics glitch to vibrate across the floor upside-down scored better than walking. Technically correct. The best kind of correct. Absolutely not what anyone wanted.</p>
+<p class="admonition-title">The GAN Olympics</p>
+<p>The forger paints a fake Mona Lisa. The detective says "fake: her smile is wrong". The forger fixes the smile. The detective says "fake: there are three hands". The forger fixes the hands. Ten thousand rounds later, the forger has painted the most realistic Mona Lisa ever, and it's always the same one. That's mode collapse.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li>RL learns behaviour from <strong>rewards</strong> through interaction; it underlies game-playing AIs, robotics and <strong>RLHF</strong>.</li>
-<li>An <strong>MDP</strong> has states, actions, transitions, rewards and a discount γ; the goal is maximal expected discounted return.</li>
-<li><strong>Value functions</strong> <span class="arithmatex">\(V^\pi\)</span>, <span class="arithmatex">\(V^*\)</span>, <span class="arithmatex">\(Q^*\)</span> satisfy <strong>Bellman equations</strong>; the optimal policy is greedy with respect to <span class="arithmatex">\(V^*\)</span> or <span class="arithmatex">\(Q^*\)</span>.</li>
-<li>With a known model: <strong>value iteration</strong> (repeated Bellman optimality backups) and <strong>policy iteration</strong> (evaluate, improve); or <strong>learn the model</strong> from experience.</li>
-<li>Model-free: <strong>Q-learning</strong> with TD updates (off-policy), <strong>ε-greedy</strong> exploration; bandits illustrate explore vs exploit.</li>
-<li>Scale up with <strong>function approximation</strong>: fitted value iteration, <strong>LQR</strong> for linear-quadratic control, <strong>DQN</strong> (replay buffer, target network), <strong>policy gradients</strong> (REINFORCE with baselines/advantages), <strong>actor–critic</strong> and <strong>PPO</strong> (clipped updates; used in RLHF).</li>
-<li>Beware reward hacking, sample inefficiency and instability.</li>
+<li><strong>ViT:</strong> images → patches → linear embeddings + positions → transformer encoder.</li>
+<li><strong>CLIP:</strong> contrastive training of image and text encoders into a shared space; zero-shot classification and cross-modal search; OpenCLIP is an open reproduction.</li>
+<li><strong>BLIP-2:</strong> a trainable Q-Former bridges a frozen vision encoder and a frozen LLM for captioning and visual chat.</li>
+<li><strong>Autoencoders</strong> compress and reconstruct (undercomplete, denoising, sparse); uses include features, denoising and anomaly detection.</li>
+<li><strong>VAEs</strong> encode distributions, regularise with KL to N(0, I), use the <strong>reparameterisation trick</strong>, and can sample new data (often blurry).</li>
+<li><strong>GANs</strong>: generator vs discriminator minimax; sharp samples; unstable, mode collapse; DCGAN, WGAN, StyleGAN.</li>
+<li><strong>Diffusion</strong>: learn to reverse a noising process by predicting noise; <strong>latent diffusion</strong> + text cross-attention + <strong>classifier-free guidance</strong> power modern text-to-image models.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>What does the discount factor γ = 0 make the agent care about? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: only the immediate reward.</span></li>
-<li>Write the Q-learning update. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: Q(s,a) ← Q(s,a) + α[r + γ max_a′ Q(s′,a′) − Q(s,a)].</span></li>
-<li>Why is Q-learning called off-policy? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it learns the value of the greedy (optimal) policy while following a different, exploratory behaviour policy.</span></li>
-<li>What two tricks stabilise DQN? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: experience replay and a target network.</span></li>
-<li>In RLHF, what plays the role of the reward? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the score from a reward model trained on human preference comparisons (minus a KL penalty).</span></li>
+<li>How many tokens does a ViT with 16×16 patches see for a 224×224 image (excluding CLS)? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: (224/16)² = 196.</span></li>
+<li>How does CLIP classify an image into classes it was never explicitly trained on? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: by comparing the image embedding with embeddings of text prompts describing each class.</span></li>
+<li>Why can't you sample new data from a plain autoencoder? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its latent space has gaps; random points don't decode to valid data. VAEs regularise the latent space to fix this.</span></li>
+<li>What is mode collapse? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a GAN generator producing only a few kinds of outputs that fool the discriminator, losing diversity.</span></li>
+<li>What does a diffusion model's network predict during training? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the noise that was added to a noisy input at a given time step.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Explain the Bellman equation."</em> Value = immediate reward + discounted expected value of the next state (max over actions for optimality).</li>
-<li><em>"Value iteration vs policy iteration?"</em> Repeated optimality backups vs alternating exact evaluation and greedy improvement.</li>
-<li><em>"How is RL used to train ChatGPT-style models?"</em> Reward model from preferences + PPO with KL penalty (or DPO as an RL-free alternative).</li>
+<li><em>"Explain CLIP."</em> Dual encoders, contrastive loss over in-batch pairs, shared space, zero-shot use.</li>
+<li><em>"VAE vs GAN vs diffusion?"</em> Likelihood-based and smooth vs adversarial and sharp vs denoising with best quality but slower sampling.</li>
+<li><em>"What is the reparameterisation trick?"</em> z = μ + σ·ε makes sampling differentiable for backprop.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Stanford CS229 Lectures 17–20 (Markov decision processes, value and policy iteration, learning a model, continuous state MDPs and fitted value iteration, state-action rewards, finite-horizon MDPs, LQR, debugging RL, policy search and REINFORCE); Géron's published 2nd edition, Chapter 18 (reinforcement learning, policy gradients, Q-learning, DQN variants); and Alammar &amp; Grootendorst Chapter 12 (PPO in RLHF).</p>
+<p>Based on Alammar &amp; Grootendorst Chapter 9 (transformers for vision, multimodal embedding models, CLIP and how it generates multimodal embeddings, OpenCLIP, making text-generation models multimodal with BLIP-2, preprocessing multimodal inputs, image captioning, multimodal chat-based prompting); Géron's published 2nd edition, Chapter 17 (autoencoders, variational autoencoders, GANs, StyleGAN); the original diffusion papers (Ho et al. 2020; Rombach et al. 2022); CampusX <em>100 Days of Deep Learning</em> (autoencoders and GAN introductions); and Stanford CS229's treatment of EM and the ELBO for the VAE loss.</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-31.html"><small>← Previous</small><b>Chapter 31: Multimodal and Generative Models</b></a><a class="nx" href="appendix-a.html"><small>Next →</small><b>Appendix A: Python for Machine Learning, a Crash Course</b></a></nav>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-31.html"><small>← Previous</small><b>Chapter 31: Fine-Tuning Language Models</b></a><a class="nx" href="ch-33.html"><small>Next →</small><b>Chapter 33: Reinforcement Learning</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

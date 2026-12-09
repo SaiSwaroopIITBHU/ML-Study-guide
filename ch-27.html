@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 27: Inside Large Language Models · ML Field Guide</title>
-<meta name="description" content="Chapter 27 of the ML Field Guide: Inside Large Language Models. Pretraining, next-token prediction and the machinery that makes it fast">
-<meta property="og:title" content="Chapter 27: Inside Large Language Models · ML Field Guide"><meta property="og:description" content="Chapter 27 of the ML Field Guide: Inside Large Language Models. Pretraining, next-token prediction and the machinery that makes it fast"><meta property="og:type" content="website">
+<title>Chapter 27: BERT, from Scratch · ML Field Guide</title>
+<meta name="description" content="Chapter 27 of the ML Field Guide: BERT, from Scratch. The encoder that reads in both directions">
+<meta property="og:title" content="Chapter 27: BERT, from Scratch · ML Field Guide"><meta property="og:description" content="Chapter 27 of the ML Field Guide: BERT, from Scratch. The encoder that reads in both directions"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -30,15 +30,16 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#43AA8B" data-id="ch-27" data-title="Chapter 27: Inside Large Language Models">
+<article class="chap" style="--acc:#43AA8B" data-id="ch-27" data-k="ch27_bert" data-title="Chapter 27: BERT, from Scratch">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>27</b></div>
-<div class="opmain"><h1>Inside Large Language Models</h1><p class="opsub">Pretraining, next-token prediction and the machinery that makes it fast</p>
+<div class="opmain"><h1>BERT, from Scratch</h1><p class="opsub">The encoder that reads in both directions</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
@@ -56,175 +57,611 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"An LLM is, at heart, a very, very good autocomplete. The surprising part is how much you need to understand about the world to autocomplete it well."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Trace an LLM's forward pass from prompt to next-token probabilities</li><li>Compare decoding strategies: greedy, beam, temperature, top-k and top-p sampling</li><li>Explain parallel token processing, context windows and the KV cache</li><li>Describe modern transformer improvements: pre-norm/RMSNorm, SwiGLU, RoPE, multi-query and grouped-query attention, sparse/local and Flash attention, mixture of experts</li><li>Explain pretraining, scaling laws and the compute-optimal (Chinchilla) recipe</li><li>Know the three training stages and the main limitations of LLMs</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c27-s1">27.1 What is a large language model?</a><a href="#c27-s2">27.2 Choosing the next token: decoding</a><a href="#c27-s3">27.3 Processing tokens in parallel</a><a href="#c27-s4">27.4 Inside the transformer block, revisited</a><a href="#c27-s5">27.5 Pretraining</a><a href="#c27-s6">27.6 The three training stages</a><a href="#c27-s7">27.7 Open and closed models</a><a href="#c27-s8">27.8 Limitations to keep in mind</a></nav>
-<div class="prose"><h2 id="c27-s1"><span class="secnum">27.1</span> What is a large language model?</h2>
-<p>A <strong>language model</strong> assigns probabilities to sequences of tokens. A <strong>causal (autoregressive)</strong> language model does so one token at a time: given everything so far, it predicts a probability distribution for the next token. A <strong>large</strong> language model (LLM) is such a model, usually a decoder-only transformer, with billions of parameters, pretrained on trillions of tokens.</p>
-<p>What counts as "large" keeps moving: GPT-2 (2019, 1.5 billion parameters) was considered dangerously large; today much smaller models outperform it. Alammar and Grootendorst use "LLM" broadly for generative decoder models <em>and</em> representation (encoder) models such as BERT; this chapter focuses on the generative ones.</p>
-<h3>Inputs and outputs</h3>
-<p>At the highest level: text in, text out. Under the hood:</p>
-<figure class="fig" id="fig-f27_pipeline"><img src="figs/f27_pipeline.svg" loading="lazy" decoding="async" alt="The generation loop. The model outputs a distribution; a decoding strategy picks a token; it&#x27;s appended and the loop repeats."><figcaption><b>Figure 27.1</b> The generation loop. The model outputs a distribution; a decoding strategy picks a token; it's appended and the loop repeats.</figcaption></figure>
+</svg><p class="bub">"GPT reads a sentence like a novel, one word at a time, no peeking ahead. I read it like an exam paper: everything at once, then I fill in the blanks."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why BERT reads in both directions and how that differs from GPT and ELMo</li><li>Turn raw text into BERT's input matrix X = T + P + S, with WordPiece, special tokens and the three embeddings</li><li>Walk through one encoder layer with exact shapes, and derive why attention divides by √d_k</li><li>Explain residual connections, layer normalisation and GELU, and what each of the 12 layers tends to learn</li><li>Describe both pretraining tasks, masked language modelling (15%, 80/10/10) and next-sentence prediction, with their losses</li><li>Fine-tune BERT for classification, sentence pairs, tagging and question answering, and read the paper's results and ablations</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c27-s1">27.1 Why BERT?</a><a href="#c27-s2">27.2 The architecture at a glance</a><a href="#c27-s3">27.3 From raw text to the input matrix X</a><a href="#c27-s4">27.4 Inside one encoder layer</a><a href="#c27-s5">27.5 What the twelve layers learn</a><a href="#c27-s6">27.6 Pretraining task 1: masked language modelling</a><a href="#c27-s7">27.7 Pretraining task 2: next-sentence prediction</a><a href="#c27-s8">27.8 The pretraining recipe</a><a href="#c27-s9">27.9 Fine-tuning: one model, many tasks</a><a href="#c27-s10">27.10 Results and what mattered</a><a href="#c27-s11">27.11 After BERT: limits and descendants</a></nav>
+<div class="prose"><h2 id="c27-s1"><span class="secnum">27.1</span> Why BERT?</h2>
+<p>By 2018, NLP had a recipe that clearly worked: <strong>pretrain</strong> a model on a mountain of unlabelled text, then <strong>reuse</strong> what it learned on a small labelled task. There were two ways to reuse it:</p>
+<ul>
+<li><strong>Feature-based</strong> (ELMo, Peters et al. 2018): run the pretrained network, take its hidden vectors as extra input features, and train your own task-specific model on top.</li>
+<li><strong>Fine-tuning</strong> (OpenAI GPT, Radford et al. 2018): add a small output layer and train the <em>whole</em> pretrained network a little more on your task.</li>
+</ul>
+<p>Both used <strong>language modelling</strong> to pretrain: predict the next word from the words before it. That objective has a built-in blind spot. A left-to-right model reading "The <strong>bank</strong> of the river" has to build its representation of "bank" before it sees "river". ELMo patched this by training one LSTM left-to-right, another right-to-left, and gluing their outputs together; but each half still saw only one side, and they never interacted inside the network.</p>
+<p>In October 2018, Jacob Devlin, Ming-Wei Chang, Kenton Lee and Kristina Toutanova at Google published <strong>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</strong>. The name says what it is:</p>
+<blockquote>
+<p><strong>B</strong>idirectional <strong>E</strong>ncoder <strong>R</strong>epresentations from <strong>T</strong>ransformers.</p>
+</blockquote>
+<ul>
+<li><strong>Encoder only.</strong> BERT keeps the encoder half of the Transformer from Chapter 25 and throws the decoder away. It is built to <em>understand</em> text, not to generate it.</li>
+<li><strong>Bidirectional.</strong> Every token attends to every other token, left <em>and</em> right, in every layer. There is no causal mask.</li>
+<li><strong>Pretrain once, fine-tune everywhere.</strong> The same network, plus one small output layer, set new state-of-the-art results on eleven NLP tasks.</li>
+</ul>
+<figure class="fig" id="fig-fbert_three_models"><img src="figs/fbert_three_models.svg" loading="lazy" decoding="async" alt="BERT, GPT and ELMo side by side (redrawn from Figure 3 of the BERT paper). In BERT every layer connects every position to every other position. GPT only connects each position to those on its left. ELMo concatenates two separately trained one-directional LSTMs."><figcaption><b>Figure 27.1</b> BERT, GPT and ELMo side by side (redrawn from Figure 3 of the BERT paper). In BERT every layer connects every position to every other position. GPT only connects each position to those on its left. ELMo concatenates two separately trained one-directional LSTMs.</figcaption></figure>
 
-<ol>
-<li>The <strong>tokenizer</strong> turns the prompt into token IDs (Chapter 26).</li>
-<li>The <strong>embedding layer</strong> turns IDs into vectors (positions are added or applied inside attention).</li>
-<li>A <strong>stack of transformer blocks</strong> (32 in Llama-2-7B, 96 in GPT-3) refines each token's vector with attention and MLPs (Chapter 25).</li>
-<li>The <strong>language-modelling head</strong> (an "unembedding" matrix, <span class="arithmatex">\(d\times|V|\)</span>) maps the final vector at the <strong>last position</strong> to one logit per vocabulary token; a softmax gives probabilities.</li>
-<li>A <strong>decoding strategy</strong> chooses the next token. It is appended to the input and the whole process repeats until an end-of-sequence token or a length limit.</li>
-</ol>
-<figure class="fig" id="fig-f27_probs"><img src="figs/f27_probs.svg" loading="lazy" decoding="async" alt="The model&#x27;s output: a probability for every token in the vocabulary."><figcaption><b>Figure 27.2</b> The model's output: a probability for every token in the vocabulary.</figcaption></figure>
+<div class="admonition intuition">
+<p class="admonition-title">Why not just train a bidirectional language model?</p>
+<p>If you try to predict word <span class="arithmatex">\(i\)</span> while letting the network see all words, including word <span class="arithmatex">\(i\)</span> itself, the task is trivial: copy the input. Even if you hide word <span class="arithmatex">\(i\)</span> from its own position, after two bidirectional layers the information leaks back in through its neighbours ("each word could indirectly see itself", as the paper puts it). BERT's trick is to <strong>hide some words in the input itself</strong> and ask the model to recover them. That is the masked language model, and it is the whole reason bidirectional pretraining became possible.</p>
+</div>
+<figure class="fig" id="fig-fbert_pretrain_finetune"><img src="figs/fbert_pretrain_finetune.svg" loading="lazy" decoding="async" alt="The BERT workflow (redrawn from Figure 1 of the paper). Pretraining: unlabelled sentence pairs, two objectives. Fine-tuning: the same weights, a new tiny head per task."><figcaption><b>Figure 27.2</b> The BERT workflow (redrawn from Figure 1 of the paper). Pretraining: unlabelled sentence pairs, two objectives. Fine-tuning: the same weights, a new tiny head per task.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForCausalLM</span><span class="p">,</span> <span class="n">AutoTokenizer</span>
-<span class="n">name</span> <span class="o">=</span> <span class="s2">"microsoft/Phi-3-mini-4k-instruct"</span>
-<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">device_map</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
-<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">"The capital of France is"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
-<span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span>                    <span class="c1"># (1, seq_len, vocab_size)</span>
-<span class="n">next_id</span> <span class="o">=</span> <span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span>              <span class="c1"># greedy choice at the last position</span>
-<span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">next_id</span><span class="p">)</span>                           <span class="c1"># ' Paris'</span>
+<h2 id="c27-s2"><span class="secnum">27.2</span> The architecture at a glance</h2>
+<p>BERT is a stack of identical Transformer encoder layers sitting on top of an embedding layer:</p>
+<figure class="fig" id="fig-fbert_pipeline"><img src="figs/fbert_pipeline.svg" loading="lazy" decoding="async" alt="From raw text to contextual embeddings, with the shape of the data at every step (BERT-base, a sentence of n tokens)."><figcaption><b>Figure 27.3</b> From raw text to contextual embeddings, with the shape of the data at every step (BERT-base, a sentence of n tokens).</figcaption></figure>
+
+<p>The paper released two sizes. <span class="arithmatex">\(L\)</span> is the number of layers, <span class="arithmatex">\(H\)</span> the hidden size (every token is a vector of <span class="arithmatex">\(H\)</span> numbers all the way up the stack) and <span class="arithmatex">\(A\)</span> the number of attention heads.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Layers <span class="arithmatex">\(L\)</span></th>
+<th>Hidden size <span class="arithmatex">\(H\)</span></th>
+<th>Heads <span class="arithmatex">\(A\)</span></th>
+<th>Head size <span class="arithmatex">\(H/A\)</span></th>
+<th>Feed-forward size</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BERT-base</strong></td>
+<td>12</td>
+<td>768</td>
+<td>12</td>
+<td>64</td>
+<td>3,072</td>
+<td>110 M</td>
+</tr>
+<tr>
+<td><strong>BERT-large</strong></td>
+<td>24</td>
+<td>1,024</td>
+<td>16</td>
+<td>64</td>
+<td>4,096</td>
+<td>340 M</td>
+</tr>
+</tbody>
+</table>
+<p>BERT-base was deliberately made the same size as OpenAI GPT so the two could be compared fairly. The only big architectural difference is the attention mask.</p>
+<div class="admonition example">
+<p class="admonition-title">Where do 110 million parameters live?</p>
+<p>Count them yourself for BERT-base (vocabulary <span class="arithmatex">\(V = 30{,}522\)</span>, <span class="arithmatex">\(H = 768\)</span>, feed-forward size <span class="arithmatex">\(4H = 3{,}072\)</span>):</p>
+<ul>
+<li><strong>Embeddings:</strong> token <span class="arithmatex">\(30{,}522\times768\)</span> + position <span class="arithmatex">\(512\times768\)</span> + segment <span class="arithmatex">\(2\times768\)</span> + a LayerNorm (<span class="arithmatex">\(2\times768\)</span>) <span class="arithmatex">\(= 23{,}837{,}184\)</span>.</li>
+<li><strong>One attention block:</strong> four <span class="arithmatex">\(768\times768\)</span> matrices (<span class="arithmatex">\(W_Q, W_K, W_V, W_O\)</span>) plus biases <span class="arithmatex">\(= 4\times(768^2+768) = 2{,}362{,}368\)</span>.</li>
+<li><strong>One feed-forward block:</strong> <span class="arithmatex">\(768\times3{,}072 + 3{,}072 + 3{,}072\times768 + 768 = 4{,}722{,}432\)</span>.</li>
+<li><strong>Two LayerNorms per layer:</strong> <span class="arithmatex">\(4\times768 = 3{,}072\)</span>. One layer in total: <span class="arithmatex">\(7{,}087{,}872\)</span>. Twelve layers: <span class="arithmatex">\(85{,}054{,}464\)</span>.</li>
+<li><strong>Pooler</strong> (a <span class="arithmatex">\(768\times768\)</span> layer on [CLS], used for next-sentence prediction): <span class="arithmatex">\(590{,}592\)</span>.</li>
+</ul>
+<p>Total: <strong>109,482,240 ≈ 110 M</strong>. Two thirds of the weights are in the feed-forward blocks, and more than a fifth are in the token embedding table alone.</p>
+</div>
+<figure class="fig" id="fig-fbert_params"><img src="figs/fbert_params.svg" loading="lazy" decoding="async" alt="Where BERT-base&#x27;s 110 million parameters are. The feed-forward layers dominate."><figcaption><b>Figure 27.4</b> Where BERT-base's 110 million parameters are. The feed-forward layers dominate.</figcaption></figure>
+
+<h2 id="c27-s3"><span class="secnum">27.3</span> From raw text to the input matrix X</h2>
+<p>Before any attention happens, a sentence has to become a matrix of numbers. BERT builds it from three ingredients:</p>
+<div class="arithmatex">\[\mathbf{X} = \mathbf{T} + \mathbf{P} + \mathbf{S} \in \mathbb{R}^{n\times d}\]</div>
+<p>where <span class="arithmatex">\(\mathbf{T}\)</span> says <strong>what</strong> each token is, <span class="arithmatex">\(\mathbf{P}\)</span> says <strong>where</strong> it is, and <span class="arithmatex">\(\mathbf{S}\)</span> says <strong>which sentence</strong> it belongs to. Let's build each one for the sentence "I love NLP", with <span class="arithmatex">\(d = 768\)</span>.</p>
+<h3>Step 1: WordPiece tokenisation</h3>
+<p>BERT doesn't use whole words. A whole-word vocabulary would need to be enormous to cover every word form ("play", "plays", "played", "playing", "replay"…) and would still choke on rare or new words, which all collapse into one useless <code>[UNK]</code> token.</p>
+<p>BERT uses <strong>WordPiece</strong>, a subword tokeniser (Chapter 26 compares it with BPE). Common words stay whole; rarer words are split into known pieces. A piece that continues the previous one, with no space before it, is marked with <strong><code>##</code></strong>:</p>
+<ul>
+<li>"playing" → <code>play</code>, <code>##ing</code></li>
+<li>"NLP" (after lowercasing) → <code>nl</code>, <code>##p</code></li>
+<li>"tokenization" → <code>token</code>, <code>##ization</code></li>
+</ul>
+<p>Any word can be spelled from pieces, so almost nothing is ever unknown, and the vocabulary stays a manageable size: the paper describes "a 30,000 token vocabulary"; the released uncased model has exactly <strong>30,522</strong> entries.</p>
+<p>Then BERT adds <strong>special tokens</strong>:</p>
+<ul>
+<li><strong><code>[CLS]</code></strong> ("classification") is put at the start of <em>every</em> input. It's not a word, so it has no meaning of its own; through attention it collects information from the whole sequence, and its final vector is used as the summary of the input for classification tasks.</li>
+<li><strong><code>[SEP]</code></strong> ("separator") marks the end of a sentence, and separates sentence A from sentence B when the input is a pair.</li>
+<li><strong><code>[MASK]</code></strong> stands in for hidden words during pretraining.</li>
+<li><strong><code>[PAD]</code></strong> fills shorter sequences up to the batch length; the model is told to ignore it.</li>
+</ul>
+<p>So "I love NLP" becomes <code>[CLS] i love nl ##p [SEP]</code>, six tokens. Each token is then replaced by its row number in the vocabulary:</p>
+<figure class="fig" id="fig-fbert_wordpiece"><img src="figs/fbert_wordpiece.svg" loading="lazy" decoding="async" alt="&quot;I love NLP&quot; through BERT&#x27;s tokeniser (bert-base-uncased): six tokens and their vocabulary IDs."><figcaption><b>Figure 27.5</b> "I love NLP" through BERT's tokeniser (bert-base-uncased): six tokens and their vocabulary IDs.</figcaption></figure>
+
+<h3>Step 2: token embeddings</h3>
+<p>BERT owns one big learnable matrix, the <strong>token embedding table</strong></p>
+<div class="arithmatex">\[\mathbf{E}_{\text{tok}} \in \mathbb{R}^{V\times d} = \mathbb{R}^{30{,}522\times768}.\]</div>
+<p>Turning a token ID into a vector is just <strong>looking up a row</strong>: token ID <span class="arithmatex">\(t_i\)</span> gives the vector <span class="arithmatex">\(\mathbf{e}_i = \mathbf{E}_{\text{tok}}[t_i,:] \in \mathbb{R}^{768}\)</span>. For example <span class="arithmatex">\(\mathbf{e}_{\texttt{[CLS]}} = \mathbf{E}_{\text{tok}}[101,:]\)</span>. Stacking the six looked-up rows gives</p>
+<div class="arithmatex">\[\mathbf{T} = \begin{bmatrix}\mathbf{e}_{\texttt{[CLS]}}\\ \mathbf{e}_{\texttt{i}}\\ \mathbf{e}_{\texttt{love}}\\ \mathbf{e}_{\texttt{nl}}\\ \mathbf{e}_{\texttt{\#\#p}}\\ \mathbf{e}_{\texttt{[SEP]}}\end{bmatrix} \in \mathbb{R}^{n\times d} = \mathbb{R}^{6\times768}.\]</div>
+<figure class="fig" id="fig-fbert_lookup"><img src="figs/fbert_lookup.svg" loading="lazy" decoding="async" alt="An embedding lookup is row selection: each token ID picks one row of the 30,522 × 768 table, and the rows are stacked into T."><figcaption><b>Figure 27.6</b> An embedding lookup is row selection: each token ID picks one row of the 30,522 × 768 table, and the rows are stacked into T.</figcaption></figure>
+
+<div class="admonition math">
+<p class="admonition-title">A lookup is a matrix product in disguise</p>
+<p>If <span class="arithmatex">\(\mathbf{o}_i\in\{0,1\}^V\)</span> is the one-hot vector for token <span class="arithmatex">\(t_i\)</span>, then <span class="arithmatex">\(\mathbf{e}_i = \mathbf{o}_i\mathbf{E}_{\text{tok}}\)</span>. Libraries skip the multiplication and index the row directly, but this view explains why the table is learned by ordinary backpropagation: only the rows of tokens that appeared in the batch receive a gradient.</p>
+</div>
+<h3>Step 3: position embeddings</h3>
+<p>Self-attention, on its own, has no idea of order. It treats its input as a <strong>set</strong>: shuffle the tokens and every token's output is the same, just shuffled (the operation is <em>permutation-equivariant</em>). Without extra help, "dog bites man" and "man bites dog" would produce exactly the same token vectors, though they mean very different things.</p>
+<figure class="fig" id="fig-fbert_permutation"><img src="figs/fbert_permutation.svg" loading="lazy" decoding="async" alt="Without position information, attention sees a bag of tokens: both sentences give each word exactly the same output vector."><figcaption><b>Figure 27.7</b> Without position information, attention sees a bag of tokens: both sentences give each word exactly the same output vector.</figcaption></figure>
+
+<p>The original Transformer added fixed sinusoidal position codes (Chapter 25). BERT instead <strong>learns</strong> them: a second table</p>
+<div class="arithmatex">\[\mathbf{E}_{\text{pos}} \in \mathbb{R}^{n_{\max}\times d},\qquad n_{\max} = 512,\]</div>
+<p>where position <span class="arithmatex">\(i\)</span> looks up row <span class="arithmatex">\(i\)</span> to get <span class="arithmatex">\(\mathbf{p}_i\in\mathbb{R}^{d}\)</span>. Stacking rows <span class="arithmatex">\(0\)</span> to <span class="arithmatex">\(n-1\)</span> gives <span class="arithmatex">\(\mathbf{P}\in\mathbb{R}^{n\times d}\)</span>. Learned positions are simple and work well when the maximum length is fixed, but they are also why BERT cannot read past 512 tokens: there is simply no row 513.</p>
+<h3>Step 4: segment embeddings</h3>
+<p>For tasks that take a <strong>pair</strong> of sentences (next-sentence prediction, question answering, natural-language inference), BERT must know which sentence each token belongs to. A third table has just two rows:</p>
+<div class="arithmatex">\[\mathbf{E}_{\text{seg}} \in \mathbb{R}^{2\times d}\qquad\text{(row 0 = sentence A, row 1 = sentence B)}.\]</div>
+<p>Every token is tagged 0 or 1, looks up its row, and these stack into <span class="arithmatex">\(\mathbf{S}\in\mathbb{R}^{n\times d}\)</span>. For a single sentence, everything is segment 0. (Hugging Face calls these tags <code>token_type_ids</code>.)</p>
+<h3>Step 5: add them up</h3>
+<div class="arithmatex">\[\boxed{\;\mathbf{X} = \mathbf{T} + \mathbf{P} + \mathbf{S}\;}\qquad \mathbf{X}_0 = \operatorname{Dropout}\big(\operatorname{LayerNorm}(\mathbf{X})\big)\]</div>
+<p>A LayerNorm and dropout (rate 0.1) are applied before the sum enters the first encoder layer.</p>
+<figure class="fig" id="fig-fbert_input_repr"><img src="figs/fbert_input_repr.svg" loading="lazy" decoding="async" alt="BERT&#x27;s input representation (redrawn from Figure 2 of the paper): for every token, token + segment + position embeddings are added element-wise."><figcaption><b>Figure 27.8</b> BERT's input representation (redrawn from Figure 2 of the paper): for every token, token + segment + position embeddings are added element-wise.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">Why add, not concatenate?</p>
+<p>Adding lets all three signals live in the same <span class="arithmatex">\(d\)</span>-dimensional space without making the vectors three times longer, and the network learns, through training, to pull "what token" apart from "where" and "which sentence". It also loses less than it seems. Concatenate the three one-hot vectors <span class="arithmatex">\([\mathbf{o}^{\text{tok}};\mathbf{o}^{\text{pos}};\mathbf{o}^{\text{seg}}]\)</span> and multiply by one big stacked matrix <span class="arithmatex">\([\mathbf{E}_{\text{tok}};\mathbf{E}_{\text{pos}};\mathbf{E}_{\text{seg}}]\)</span>: the result is <em>exactly</em> <span class="arithmatex">\(\mathbf{e}+\mathbf{p}+\mathbf{s}\)</span>. So summing is the same as concatenating the one-hot inputs and applying one linear layer. In 768 dimensions there is plenty of room for the three signals to occupy nearly separate directions.</p>
+</div>
+<h4>Code: Look inside BERT's embedding layer</h4>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">AutoModel</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"bert-base-uncased"</span><span class="p">)</span>
+<span class="n">bert</span> <span class="o">=</span> <span class="n">AutoModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"bert-base-uncased"</span><span class="p">)</span>
+
+<span class="n">enc</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">"I love NLP"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tok</span><span class="o">.</span><span class="n">convert_ids_to_tokens</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">][</span><span class="mi">0</span><span class="p">]))</span>
+<span class="c1"># ['[CLS]', 'i', 'love', 'nl', '##p', '[SEP]']</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">])</span>       <span class="c1"># tensor([[101, 1045, 2293, 17953, 2361, 102]])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="s2">"token_type_ids"</span><span class="p">])</span>  <span class="c1"># all zeros: one sentence = segment A</span>
+
+<span class="n">emb</span> <span class="o">=</span> <span class="n">bert</span><span class="o">.</span><span class="n">embeddings</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">enc</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">T</span> <span class="o">=</span> <span class="n">emb</span><span class="o">.</span><span class="n">word_embeddings</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="s2">"input_ids"</span><span class="p">])</span>             <span class="c1"># (1, 6, 768)</span>
+<span class="n">P</span> <span class="o">=</span> <span class="n">emb</span><span class="o">.</span><span class="n">position_embeddings</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">))[</span><span class="kc">None</span><span class="p">]</span>    <span class="c1"># (1, 6, 768)</span>
+<span class="n">S</span> <span class="o">=</span> <span class="n">emb</span><span class="o">.</span><span class="n">token_type_embeddings</span><span class="p">(</span><span class="n">enc</span><span class="p">[</span><span class="s2">"token_type_ids"</span><span class="p">])</span>  <span class="c1"># (1, 6, 768)</span>
+<span class="n">X0</span> <span class="o">=</span> <span class="n">emb</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">T</span> <span class="o">+</span> <span class="n">P</span> <span class="o">+</span> <span class="n">S</span><span class="p">)</span>   <span class="c1"># enters layer 1 (dropout is off in eval mode)</span>
 </code></pre></div>
 
-<h2 id="c27-s2"><span class="secnum">27.2</span> Choosing the next token: decoding</h2>
-<p>The model outputs probabilities; how we turn them into text matters a lot.</p>
-<ul>
-<li><strong>Greedy decoding:</strong> always pick the most probable token. Deterministic, good for short factual answers, but tends to be dull and can loop ("I think that I think that…").</li>
-<li><strong>Beam search:</strong> keep the <span class="arithmatex">\(k\)</span> most probable partial sequences (Chapter 24). Good for translation and summarisation; tends to produce generic text in open-ended generation.</li>
-<li><strong>Sampling:</strong> draw the next token at random according to the probabilities. Diverse, but occasionally picks very unlikely tokens and derails.</li>
-<li><strong>Temperature</strong> <span class="arithmatex">\(T\)</span> rescales logits before the softmax, <span class="arithmatex">\(p_i\propto\exp(z_i/T)\)</span>: <span class="arithmatex">\(T&lt;1\)</span> sharpens (more predictable), <span class="arithmatex">\(T&gt;1\)</span> flattens (more creative, more errors), <span class="arithmatex">\(T\to0\)</span> approaches greedy.</li>
-<li><strong>Top-k sampling:</strong> sample only from the <span class="arithmatex">\(k\)</span> most probable tokens.</li>
-<li><strong>Top-p (nucleus) sampling:</strong> sample from the smallest set of tokens whose cumulative probability exceeds <span class="arithmatex">\(p\)</span> (e.g. 0.9). The set adapts: small when the model is confident, large when many continuations are plausible.</li>
-</ul>
-<figure class="fig" id="fig-f27_decoding"><img src="figs/f27_decoding.svg" loading="lazy" decoding="async" alt="Greedy, top-k and top-p decoding on the same distribution."><figcaption><b>Figure 27.3</b> Greedy, top-k and top-p decoding on the same distribution.</figcaption></figure>
+<h2 id="c27-s4"><span class="secnum">27.4</span> Inside one encoder layer</h2>
+<p>The encoder layer is where the model starts relating tokens to each other. BERT-base stacks 12 identical copies (each with its own weights). One layer does two things, each wrapped in a residual connection and a LayerNorm:</p>
+<div class="arithmatex">\[\mathbf{H} = \operatorname{LayerNorm}\big(\mathbf{X} + \operatorname{MultiHead}(\mathbf{X})\big),\qquad \mathbf{X}_{\text{out}} = \operatorname{LayerNorm}\big(\mathbf{H} + \operatorname{FFN}(\mathbf{H})\big).\]</div>
+<figure class="fig" id="fig-fbert_encoder_layer"><img src="figs/fbert_encoder_layer.svg" loading="lazy" decoding="async" alt="One BERT encoder layer with the shape of the data at every step (BERT-base, n tokens, 12 heads of size 64)."><figcaption><b>Figure 27.9</b> One BERT encoder layer with the shape of the data at every step (BERT-base, n tokens, 12 heads of size 64).</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                     <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">repetition_penalty</span><span class="o">=</span><span class="mf">1.1</span><span class="p">)</span>
+<p>We'll walk through it in order, following "[CLS] i love nl ##p [SEP]".</p>
+<h3>Queries, keys and values</h3>
+<p>Each token needs to ask the others a question, advertise what it has to offer, and hand over content. So each token vector is projected three ways (Chapter 25 has the full story):</p>
+<ul>
+<li><strong>Query</strong> <span class="arithmatex">\(\mathbf{q}_i\)</span>: the current token's <em>question</em> to the rest of the sequence.</li>
+<li><strong>Key</strong> <span class="arithmatex">\(\mathbf{k}_j\)</span>: what token <span class="arithmatex">\(j\)</span> <em>offers</em>, the thing queries are matched against.</li>
+<li><strong>Value</strong> <span class="arithmatex">\(\mathbf{v}_j\)</span>: the <em>content</em> that gets passed along once a match is found.</li>
+</ul>
+<div class="arithmatex">\[\mathbf{Q} = \mathbf{X}\mathbf{W}_Q,\qquad \mathbf{K} = \mathbf{X}\mathbf{W}_K,\qquad \mathbf{V} = \mathbf{X}\mathbf{W}_V,\qquad \mathbf{W}_Q,\mathbf{W}_K,\mathbf{W}_V\in\mathbb{R}^{d\times d_k}\]</div>
+<p>so <span class="arithmatex">\(\mathbf{Q},\mathbf{K},\mathbf{V}\in\mathbb{R}^{n\times d_k}\)</span>. In BERT-base each head has <span class="arithmatex">\(d_k = 64\)</span>.</p>
+<h3>Scores: why QKᵀ and not KQᵀ?</h3>
+<p>The raw attention scores are <span class="arithmatex">\(\mathbf{S} = \mathbf{Q}\mathbf{K}^\top\in\mathbb{R}^{n\times n}\)</span>, with entry <span class="arithmatex">\((i,j) = \mathbf{q}_i\cdot\mathbf{k}_j\)</span>.</p>
+<ul>
+<li>With <span class="arithmatex">\(\mathbf{Q}\mathbf{K}^\top\)</span>, <strong>row <span class="arithmatex">\(i\)</span></strong> answers "how does token <span class="arithmatex">\(i\)</span>'s <em>question</em> match every token's <em>offer</em>?"</li>
+<li>With <span class="arithmatex">\(\mathbf{K}\mathbf{Q}^\top\)</span> (the transpose), row <span class="arithmatex">\(i\)</span> would answer "how relevant is token <span class="arithmatex">\(i\)</span>'s offer to everyone else's question?"</li>
+</ul>
+<p>Both contain the same numbers. The convention <span class="arithmatex">\(\mathbf{Q}\mathbf{K}^\top\)</span> is chosen so that, after a <strong>row-wise</strong> softmax, each row is one query token's own probability distribution over what to attend to.</p>
+<h3>Why divide by √d_k? (the derivation)</h3>
+<p>Assume each component of <span class="arithmatex">\(\mathbf{q}\)</span> and <span class="arithmatex">\(\mathbf{k}\)</span> is independent with mean 0 and variance 1 (roughly what a well-initialised network produces). The score is</p>
+<div class="arithmatex">\[\mathbf{q}\cdot\mathbf{k} = \sum_{i=1}^{d_k} q_i k_i.\]</div>
+<p>Each term has mean <span class="arithmatex">\(\mathbb{E}[q_ik_i] = \mathbb{E}[q_i]\,\mathbb{E}[k_i] = 0\)</span> and variance</p>
+<div class="arithmatex">\[\operatorname{Var}(q_ik_i) = \mathbb{E}[q_i^2k_i^2] - \big(\mathbb{E}[q_ik_i]\big)^2 = \mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] - 0 = 1\cdot1 = 1.\]</div>
+<p>The terms are independent, so their variances add:</p>
+<div class="arithmatex">\[\operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = \sum_{i=1}^{d_k}\operatorname{Var}(q_ik_i) = d_k.\]</div>
+<p>The <strong>standard deviation of a raw score grows like <span class="arithmatex">\(\sqrt{d_k}\)</span></strong>: about 8 for <span class="arithmatex">\(d_k = 64\)</span>. That is a problem because these scores go into a softmax. With inputs spread over ±16 or so, the softmax becomes extremely peaked: the largest score takes almost all the weight (close to 1) and the rest get almost 0. In that saturated regime the softmax's gradient is tiny nearly everywhere, so learning stalls: a vanishing-gradient problem caused by the size of the scores, not by depth.</p>
+<p>The fix is to divide by <span class="arithmatex">\(\sqrt{d_k}\)</span>:</p>
+<div class="arithmatex">\[\operatorname{Var}\!\left(\frac{\mathbf{q}\cdot\mathbf{k}}{\sqrt{d_k}}\right) = \frac{1}{d_k}\operatorname{Var}(\mathbf{q}\cdot\mathbf{k}) = \frac{d_k}{d_k} = 1.\]</div>
+<figure class="fig" id="fig-fbert_scaling"><img src="figs/fbert_scaling.svg" loading="lazy" decoding="async" alt="A simulation with d_k = 64. Left: raw dot products have standard deviation ≈ 8; scaled ones ≈ 1. Right: the same eight scores through a softmax: unscaled, one token grabs almost all the attention; scaled, the weights stay soft and trainable."><figcaption><b>Figure 27.10</b> A simulation with d_k = 64. Left: raw dot products have standard deviation ≈ 8; scaled ones ≈ 1. Right: the same eight scores through a softmax: unscaled, one token grabs almost all the attention; scaled, the weights stay soft and trainable.</figcaption></figure>
+
+<h3>Softmax, row by row, and the padding mask</h3>
+<p>Next, each row of scores becomes a probability distribution:</p>
+<div class="arithmatex">\[\mathbf{A} = \operatorname{softmax}_{\text{row}}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}\right)\in\mathbb{R}^{n\times n},\qquad \sum_j A_{ij} = 1.\]</div>
+<p>Why rows? A row is <strong>one coherent decision</strong>: token <span class="arithmatex">\(i\)</span> deciding how to spend its 100% attention budget across the sequence. Normalising a <em>column</em> would instead mix together the unrelated questions of different tokens that happen to be asking about token <span class="arithmatex">\(j\)</span>.</p>
+<p><span class="arithmatex">\(\mathbf{M}\)</span> is the <strong>attention mask</strong>. In a batch, short sentences are padded with <code>[PAD]</code> up to the longest one. Padding must not receive attention, so every score in a <strong><code>[PAD]</code> column</strong> (a pad <em>key</em>) gets <span class="arithmatex">\(-\infty\)</span> added before the softmax (in practice a large negative number such as <span class="arithmatex">\(-10{,}000\)</span>). Since <span class="arithmatex">\(e^{-\infty} = 0\)</span>, those weights become exactly 0. There is <strong>no causal mask</strong>: unlike GPT, row <span class="arithmatex">\(i\)</span> may attend to positions after <span class="arithmatex">\(i\)</span>.</p>
+<figure class="fig" id="fig-fbert_mask"><img src="figs/fbert_mask.svg" loading="lazy" decoding="async" alt="Left: BERT&#x27;s attention weights for a padded input. Every token sees every real token in both directions; [PAD] columns are masked to zero. Right: a GPT-style causal mask for comparison, where each token sees only itself and the past."><figcaption><b>Figure 27.11</b> Left: BERT's attention weights for a padded input. Every token sees every real token in both directions; [PAD] columns are masked to zero. Right: a GPT-style causal mask for comparison, where each token sees only itself and the past.</figcaption></figure>
+
+<h3>The weighted sum</h3>
+<div class="arithmatex">\[\mathbf{Z} = \mathbf{A}\mathbf{V}\in\mathbb{R}^{n\times d_k},\qquad \mathbf{z}_i = \sum_{j=1}^{n} A_{ij}\,\mathbf{v}_j.\]</div>
+<p>This is where <strong>contextual embeddings</strong> are born. Before this step, the vector for "love" was the same in every sentence. Afterwards, <span class="arithmatex">\(\mathbf{z}_{\texttt{love}}\)</span> is a blend of the value vectors of all tokens, weighted by how relevant each was to "love", so it carries information from "i" and from "nl ##p" too. Put "love" in a different sentence and you get a different vector.</p>
+<h3>Multi-head attention</h3>
+<p>One attention pattern can't capture everything at once: syntax, coreference, nearby words and topic all want different weights. BERT-base runs <strong>12 heads in parallel</strong>, each with its own <span class="arithmatex">\(\mathbf{W}_Q^{(h)},\mathbf{W}_K^{(h)},\mathbf{W}_V^{(h)}\in\mathbb{R}^{768\times64}\)</span>, giving 12 outputs <span class="arithmatex">\(\mathbf{Z}^{(h)}\in\mathbb{R}^{n\times64}\)</span>. They are concatenated side by side (column-wise) and mixed by an output matrix:</p>
+<div class="arithmatex">\[\operatorname{MultiHead}(\mathbf{X}) = \operatorname{Concat}\big(\mathbf{Z}^{(1)},\ldots,\mathbf{Z}^{(12)}\big)\,\mathbf{W}_O,\qquad \underbrace{\operatorname{Concat}}_{n\times(12\cdot64)\,=\,n\times768},\quad \mathbf{W}_O\in\mathbb{R}^{768\times768}.\]</div>
+<p>Why <span class="arithmatex">\(\mathbf{W}_O\)</span>? Concatenation only places the heads' findings next to each other; they don't interact. <span class="arithmatex">\(\mathbf{W}_O\)</span> lets every output dimension draw on all 12 heads, blending them into one richer representation. Note the cost: 12 heads of size 64 cost about the same as one head of size 768.</p>
+<figure class="fig" id="fig-fbert_multihead"><img src="figs/fbert_multihead.svg" loading="lazy" decoding="async" alt="Twelve heads, each producing n × 64, are concatenated to n × 768 and mixed by W_O."><figcaption><b>Figure 27.12</b> Twelve heads, each producing n × 64, are concatenated to n × 768 and mixed by W_O.</figcaption></figure>
+
+<h3>Residual connections</h3>
+<p>After attention, BERT adds the layer's input back: <span class="arithmatex">\(\mathbf{X}' = \mathbf{X} + \operatorname{MultiHead}(\mathbf{X})\)</span>. Why?</p>
+<p>The network's output is a composition of many layers, <span class="arithmatex">\(f_{12}(f_{11}(\cdots f_1(\mathbf{x})))\)</span>, and backpropagation multiplies one Jacobian per layer:</p>
+<div class="arithmatex">\[\frac{\partial L}{\partial\mathbf{x}} = \frac{\partial L}{\partial\,\text{output}}\;\mathbf{J}_{12}\,\mathbf{J}_{11}\cdots\mathbf{J}_1.\]</div>
+<p>A product of many matrices is fragile. If the Jacobians tend to shrink vectors, the gradient fades exponentially with depth (vanishing gradients); if they tend to stretch them, it blows up. With a residual connection, each layer computes <span class="arithmatex">\(\mathbf{x}' = \mathbf{x} + F(\mathbf{x})\)</span>, so</p>
+<div class="arithmatex">\[\frac{\partial\mathbf{x}'}{\partial\mathbf{x}} = \mathbf{I} + \frac{\partial F}{\partial\mathbf{x}}.\]</div>
+<p>The identity term gives the gradient a <strong>direct path</strong> through every layer: even if <span class="arithmatex">\(\partial F/\partial\mathbf{x}\)</span> is small, a gradient of useful size always gets through. It also means each layer only has to learn a <em>correction</em> to its input, which is easier than learning a whole new representation.</p>
+<figure class="fig" id="fig-fbert_residual"><img src="figs/fbert_residual.svg" loading="lazy" decoding="async" alt="Simulated gradient size as it flows back through 12 layers of random weights. Without residuals it decays geometrically; with them it stays usable."><figcaption><b>Figure 27.13</b> Simulated gradient size as it flows back through 12 layers of random weights. Without residuals it decays geometrically; with them it stays usable.</figcaption></figure>
+
+<h3>Layer normalisation</h3>
+<p>Residual additions keep piling new values onto the same vector, so the scale of activations can drift from layer to layer, and later layers would waste effort adapting to that drift instead of learning patterns. (This drifting is often called <em>internal covariate shift</em>, the name from the BatchNorm paper; today the simpler explanation is that normalising keeps every layer's inputs at a stable scale, which makes optimisation smoother.) So BERT normalises right after each residual addition:</p>
+<div class="arithmatex">\[\operatorname{LayerNorm}(\mathbf{x}) = \boldsymbol{\gamma}\odot\frac{\mathbf{x}-\mu}{\sqrt{\sigma^2+\varepsilon}} + \boldsymbol{\beta},\qquad \mu = \frac{1}{d}\sum_{j=1}^{d}x_j,\quad \sigma^2 = \frac{1}{d}\sum_{j=1}^{d}(x_j-\mu)^2.\]</div>
+<ul>
+<li>The statistics are computed <strong>per token</strong>, across that token's 768 features. Each token is normalised on its own, independent of the batch and of the other tokens (unlike BatchNorm, which normalises each feature across the batch).</li>
+<li><span class="arithmatex">\(\boldsymbol{\gamma},\boldsymbol{\beta}\in\mathbb{R}^{768}\)</span> are <strong>learned</strong> and <strong>shared by all tokens</strong>. Why undo the normalisation we just did? Forcing every vector to mean 0 and variance 1 can be too restrictive; some features are more useful shifted or rescaled downstream, and <span class="arithmatex">\(\boldsymbol{\gamma},\boldsymbol{\beta}\)</span> let the model choose. <span class="arithmatex">\(\varepsilon\)</span> (about <span class="arithmatex">\(10^{-12}\)</span> in BERT) avoids division by zero.</li>
+</ul>
+<figure class="fig" id="fig-fbert_layernorm"><img src="figs/fbert_layernorm.svg" loading="lazy" decoding="async" alt="LayerNorm normalises each token&#x27;s 768 features (one row); BatchNorm normalises each feature across a batch (one column)."><figcaption><b>Figure 27.14</b> LayerNorm normalises each token's 768 features (one row); BatchNorm normalises each feature across a batch (one column).</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Post-LN versus pre-LN</p>
+<p>BERT, like the original Transformer, is <strong>post-LN</strong>: LayerNorm comes <em>after</em> each residual addition, <span class="arithmatex">\(\operatorname{LayerNorm}(\mathbf{x}+F(\mathbf{x}))\)</span>, and there are <strong>two</strong> per layer, one after attention and one after the feed-forward block. Most modern LLMs (GPT-2 onward, Chapter 28) are <strong>pre-LN</strong>: <span class="arithmatex">\(\mathbf{x}+F(\operatorname{LayerNorm}(\mathbf{x}))\)</span>, which is more stable to train when very deep and needs less learning-rate warm-up. If you read code, check which one you're looking at.</p>
+</div>
+<h3>The feed-forward network and GELU</h3>
+<p>Attention moves information <em>between</em> tokens. The feed-forward network then processes each token <strong>on its own</strong> (the same weights applied at every position), expanding to 4× the width and back:</p>
+<div class="arithmatex">\[\operatorname{FFN}(\mathbf{x}) = \operatorname{GELU}(\mathbf{x}\mathbf{W}_1+\mathbf{b}_1)\,\mathbf{W}_2+\mathbf{b}_2,\qquad \mathbf{W}_1\in\mathbb{R}^{768\times3072},\ \mathbf{W}_2\in\mathbb{R}^{3072\times768}.\]</div>
+<p>BERT uses <strong>GELU</strong>, the Gaussian Error Linear Unit (Hendrycks and Gimpel, 2016):</p>
+<div class="arithmatex">\[\operatorname{GELU}(x) = x\,\Phi(x) \approx 0.5\,x\left(1+\tanh\!\left[\sqrt{2/\pi}\,\big(x+0.044715\,x^3\big)\right]\right),\]</div>
+<p>where <span class="arithmatex">\(\Phi\)</span> is the standard normal CDF. Read it as "keep <span class="arithmatex">\(x\)</span> with probability <span class="arithmatex">\(\Phi(x)\)</span>": large positive inputs pass almost unchanged, large negative ones are nearly zeroed, and in between the gate is soft.</p>
+<p>Why GELU rather than ReLU?</p>
+<ol>
+<li><strong>No hard zero.</strong> Slightly negative inputs still give a small output and a non-zero gradient, so neurons are less likely to "die".</li>
+<li><strong>Smooth.</strong> It's differentiable everywhere (ReLU has a kink at 0), which tends to make optimisation a little smoother.</li>
+</ol>
+<figure class="fig" id="fig-fbert_gelu"><img src="figs/fbert_gelu.svg" loading="lazy" decoding="async" alt="GELU versus ReLU (left) and their derivatives (right). GELU is smooth and lets small negative values through."><figcaption><b>Figure 27.15</b> GELU versus ReLU (left) and their derivatives (right). GELU is smooth and lets small negative values through.</figcaption></figure>
+
+<p>Then the second residual connection and LayerNorm: <span class="arithmatex">\(\mathbf{X}_{\text{out}} = \operatorname{LayerNorm}(\mathbf{H}+\operatorname{FFN}(\mathbf{H}))\)</span>. That is one complete encoder layer. Its output has the same shape as its input, <span class="arithmatex">\(n\times768\)</span>, so twelve of them stack neatly.</p>
+<h4>Code: A BERT encoder layer from scratch</h4>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">BertLayer</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">768</span><span class="p">,</span> <span class="n">heads</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">d_ff</span><span class="o">=</span><span class="mi">3072</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dk</span> <span class="o">=</span> <span class="n">heads</span><span class="p">,</span> <span class="n">d</span> <span class="o">//</span> <span class="n">heads</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">Wq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Wk</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Wv</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">Wo</span> <span class="o">=</span> <span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ln2</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">eps</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ffn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d_ff</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">GELU</span><span class="p">(),</span>
+                                 <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_ff</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">drop</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">pad_mask</span><span class="p">):</span>
+        <span class="c1"># x: (B, n, d); pad_mask: (B, n), True for real tokens</span>
+        <span class="n">B</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">split</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>                                     <span class="c1"># (B, h, n, dk)</span>
+            <span class="k">return</span> <span class="n">t</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dk</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="n">split</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Wq</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="n">split</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Wk</span><span class="p">(</span><span class="n">x</span><span class="p">)),</span> <span class="n">split</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Wv</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">q</span> <span class="o">@</span> <span class="n">k</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dk</span><span class="p">)</span>  <span class="c1"># (B, h, n, n)</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="n">pad_mask</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="p">:],</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">))</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">F</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>               <span class="c1"># row-wise softmax</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>      <span class="c1"># concat the heads</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">Wo</span><span class="p">(</span><span class="n">z</span><span class="p">)))</span>           <span class="c1"># residual + post-LN</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">ln2</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ffn</span><span class="p">(</span><span class="n">x</span><span class="p">)))</span>       <span class="c1"># residual + post-LN</span>
 </code></pre></div>
 
-<p>Rules of thumb: low temperature (0–0.3) for extraction, classification, code and factual Q&A; around 0.7–1.0 with top-p for creative writing and brainstorming. Chapter 28 adds <strong>constrained decoding</strong> (forcing outputs to follow a grammar such as JSON).</p>
-<h2 id="c27-s3"><span class="secnum">27.3</span> Processing tokens in parallel</h2>
-<p>Each input token flows through the stack in its own "stream", and all streams are computed <strong>in parallel</strong>, interacting only through attention. The number of tokens a model can handle at once is its <strong>context window</strong> (or context length): 2,048 for GPT-3, 4,096 for the model above, and hundreds of thousands to millions for some recent models. During generation only the <strong>last</strong> stream's output is used to choose the next token, but the other streams' intermediate results are needed for attention.</p>
-<figure class="fig" id="fig-f27_parallel"><img src="figs/f27_parallel.svg" loading="lazy" decoding="async" alt="Tokens are processed in parallel streams; the last stream predicts the next token."><figcaption><b>Figure 27.4</b> Tokens are processed in parallel streams; the last stream predicts the next token.</figcaption></figure>
-
-<figure class="fig" id="fig-f27_context"><img src="figs/f27_context.svg" loading="lazy" decoding="async" alt="Context windows of a few landmark models at launch."><figcaption><b>Figure 27.5</b> Context windows of a few landmark models at launch.</figcaption></figure>
-
-<h3>The KV cache</h3>
-<p>When generating token 101, the keys and values of tokens 1–100 are exactly the same as when generating token 100 (causal attention means earlier tokens never see later ones). Recomputing them would waste effort. The <strong>KV cache</strong> stores every layer's keys and values for previous tokens, so each new step only computes the new token's query, key and value and attends over the cache. This makes generation dramatically faster, and it's on by default (<code>use_cache=True</code>). The cost is memory: the cache grows with layers × heads × head dimension × sequence length × batch size, and for long contexts it can exceed the model weights themselves.</p>
-<figure class="fig" id="fig-f27_kvcache"><img src="figs/f27_kvcache.svg" loading="lazy" decoding="async" alt="With a KV cache, each generation step processes one token instead of the whole sequence."><figcaption><b>Figure 27.6</b> With a KV cache, each generation step processes one token instead of the whole sequence.</figcaption></figure>
-
-<p>Generation therefore has two phases: <strong>prefill</strong> (process the whole prompt in parallel, filling the cache; compute-bound) and <strong>decode</strong> (one token at a time; memory-bandwidth-bound). That's why long prompts and long outputs have different costs and latencies.</p>
-<h2 id="c27-s4"><span class="secnum">27.4</span> Inside the transformer block, revisited</h2>
-<p>Each block has two parts (Chapter 25):</p>
+<h2 id="c27-s5"><span class="secnum">27.5</span> What the twelve layers learn</h2>
+<p>Stacking twelve layers isn't just "more of the same". Researchers probed BERT's layers by training small classifiers on each layer's vectors (Tenney, Das and Pavlick, 2019, <em>BERT Rediscovers the Classical NLP Pipeline</em>; Jawahar, Sagot and Seddah, 2019, <em>What Does BERT Learn about the Structure of Language?</em>). The broad picture:</p>
 <ul>
-<li><strong>Attention</strong> gathers information from other positions. Alammar and Grootendorst describe two steps: <em>relevance scoring</em> (how much each previous token matters to the current one, via queries and keys) and <em>combining information</em> (summing their value vectors weighted by those scores).</li>
-<li>The <strong>feed-forward network (MLP)</strong> processes each position independently and holds most of the parameters; it's where much of the model's memorised knowledge appears to live. A model that completes "The Shawshank…" with "Redemption" is drawing on patterns stored there.</li>
+<li><strong>Lower layers</strong> (roughly 1–4) capture <strong>surface</strong> features: word pieces, word position, sentence length, part of speech.</li>
+<li><strong>Middle layers</strong> capture <strong>syntax</strong>: phrase structure, subject–verb agreement, dependency relations.</li>
+<li><strong>Upper layers</strong> shift toward <strong>semantics and the pretraining task</strong>: coreference, semantic roles, meanings that depend on the whole sentence.</li>
 </ul>
-<h3>Recent improvements to the architecture</h3>
-<p>The 2017 Transformer has been refined in many small ways. A typical modern block (Llama-style) uses:</p>
+<p>These are tendencies, not hard boundaries, and information is spread across layers. It's also why the <em>last</em> layer isn't always the best one to take features from (see the feature-based results later).</p>
+<figure class="fig" id="fig-fbert_layers"><img src="figs/fbert_layers.svg" loading="lazy" decoding="async" alt="A rough map of what BERT-base&#x27;s layers tend to encode, from probing studies."><figcaption><b>Figure 27.16</b> A rough map of what BERT-base's layers tend to encode, from probing studies.</figcaption></figure>
+
+<p>Individual attention heads also specialise. Clark et al. (2019, <em>What Does BERT Look At?</em>) found heads that attend to the next or previous token, heads that link verbs to their objects or nouns to their determiners, heads that resolve coreference, and many heads that attend heavily to <code>[SEP]</code> or to punctuation, apparently as a "no-op" when they have nothing useful to do.</p>
+<h2 id="c27-s6"><span class="secnum">27.6</span> Pretraining task 1: masked language modelling</h2>
+<p>BERT is pretrained on <strong>two objectives at the same time</strong>. The first is the <strong>masked language model (MLM)</strong>, inspired by the <em>Cloze</em> test (fill in the blanks) from 1953.</p>
+<p>Take the input, choose <strong>15% of the WordPiece tokens</strong> at random, and ask the model to predict the original token at those positions. Of the chosen tokens:</p>
 <ul>
-<li><strong>Pre-normalisation with RMSNorm</strong> instead of post-LayerNorm: normalising <em>before</em> each sub-layer trains more stably, and RMSNorm (no mean subtraction) is cheaper.</li>
-<li><strong>SwiGLU</strong> feed-forward layers: a gated variant, <span class="arithmatex">\(\text{FFN}(\mathbf{x}) = (\text{SiLU}(\mathbf{x}\mathbf{W}_1)\odot\mathbf{x}\mathbf{W}_3)\mathbf{W}_2\)</span>, that consistently improves quality.</li>
-<li><strong>Rotary positional embeddings (RoPE):</strong> instead of adding a position vector at the input, rotate each pair of dimensions of the queries and keys by an angle proportional to the token's position. The dot product between a query and a key then depends only on their <strong>relative</strong> distance. RoPE handles long contexts well and can be extended beyond the training length with scaling tricks.</li>
+<li><strong>80%</strong> are replaced by <code>[MASK]</code>: "my dog is hairy" → "my dog is <code>[MASK]</code>"</li>
+<li><strong>10%</strong> are replaced by a <strong>random</strong> token: "my dog is apple"</li>
+<li><strong>10%</strong> are left <strong>unchanged</strong>: "my dog is hairy"</li>
 </ul>
-<figure class="fig" id="fig-f27_rope"><img src="figs/f27_rope.svg" loading="lazy" decoding="async" alt="RoPE rotates query and key vectors by position-dependent angles."><figcaption><b>Figure 27.7</b> RoPE rotates query and key vectors by position-dependent angles.</figcaption></figure>
+<p>In all three cases the model must output "hairy" at that position. The other 85% of tokens are not predicted at all.</p>
+<figure class="fig" id="fig-fbert_mlm"><img src="figs/fbert_mlm.svg" loading="lazy" decoding="async" alt="Masked language modelling on one sequence. 15% of positions are selected; each selected token is masked, randomised or kept, and the model predicts the original token at all selected positions."><figcaption><b>Figure 27.17</b> Masked language modelling on one sequence. 15% of positions are selected; each selected token is masked, randomised or kept, and the model predicts the original token at all selected positions.</figcaption></figure>
 
-<h3>More efficient attention</h3>
-<p>Attention's memory and compute grow quadratically with sequence length, and the KV cache grows linearly. Ways to cut the cost:</p>
+<div class="admonition intuition">
+<p class="admonition-title">Why not always use [MASK]?</p>
+<p><code>[MASK]</code> never appears when BERT is fine-tuned or used. If every selected token were <code>[MASK]</code>, the model could learn a lazy rule: "only build careful predictions where I see <code>[MASK]</code>; elsewhere just trust the input token". That creates a mismatch between pretraining and real use. Mixing in random and unchanged tokens means the model <strong>can't tell which tokens it will be asked about, or whether the token it sees is genuine</strong>, so it has to build a good contextual representation of <em>every</em> token. The random replacements happen to only 1.5% of all tokens (10% of 15%), which is too little to hurt its language understanding.</p>
+</div>
+<p>The paper tested other mixes (Table 8). Pure <code>[MASK]</code> was slightly worse, especially when BERT's vectors were used as fixed features, and using only random replacement was clearly worse:</p>
+<table>
+<thead>
+<tr>
+<th>Masking mix (MASK / same / random)</th>
+<th>MNLI dev</th>
+<th>NER dev (fine-tuned)</th>
+<th>NER dev (feature-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>80 / 10 / 10 (BERT)</strong></td>
+<td>84.2</td>
+<td><strong>95.4</strong></td>
+<td><strong>94.9</strong></td>
+</tr>
+<tr>
+<td>100 / 0 / 0</td>
+<td>84.3</td>
+<td>94.9</td>
+<td>94.0</td>
+</tr>
+<tr>
+<td>80 / 0 / 20</td>
+<td>84.1</td>
+<td>95.2</td>
+<td>94.6</td>
+</tr>
+<tr>
+<td>80 / 20 / 0</td>
+<td>84.4</td>
+<td>95.2</td>
+<td>94.7</td>
+</tr>
+<tr>
+<td>0 / 20 / 80</td>
+<td>83.7</td>
+<td>94.8</td>
+<td>94.6</td>
+</tr>
+<tr>
+<td>0 / 0 / 100</td>
+<td>83.6</td>
+<td>94.9</td>
+<td>94.6</td>
+</tr>
+</tbody>
+</table>
+<h3>The MLM head and its loss</h3>
+<p>Let <span class="arithmatex">\(\mathbf{x}_i^{(12)}\in\mathbb{R}^{768}\)</span> be the final-layer vector at a selected position <span class="arithmatex">\(i\)</span>. The <strong>MLM head</strong> first applies a small transform, then scores every vocabulary word using the <strong>token embedding matrix itself</strong>:</p>
+<div class="arithmatex">\[\mathbf{h}_i = \operatorname{LayerNorm}\big(\operatorname{GELU}(\mathbf{x}_i^{(12)}\mathbf{W}_t+\mathbf{b}_t)\big),\qquad \text{logits}_i = \mathbf{h}_i\,\mathbf{E}_{\text{tok}}^\top + \mathbf{b}_{\text{out}}\in\mathbb{R}^{30{,}522}.\]</div>
+<p>Reusing <span class="arithmatex">\(\mathbf{E}_{\text{tok}}\)</span> as the output layer is called <strong>weight tying</strong>: the vector used to <em>read</em> a word and the vector used to <em>predict</em> it are the same, which saves 23 million parameters and tends to help. The probability of each vocabulary word <span class="arithmatex">\(w\)</span> is <span class="arithmatex">\(P(w) = \operatorname{softmax}(\text{logits}_i)_w\)</span>, and the loss is the average cross-entropy over the set <span class="arithmatex">\(\mathcal{M}\)</span> of selected positions, where <span class="arithmatex">\(w_i^\*\)</span> is the original token:</p>
+<div class="arithmatex">\[\mathcal{L}_{\text{MLM}} = -\frac{1}{|\mathcal{M}|}\sum_{i\in\mathcal{M}}\log P\big(w_i^\* \mid \tilde{\mathbf{x}}\big),\]</div>
+<p>with <span class="arithmatex">\(\tilde{\mathbf{x}}\)</span> the corrupted input.</p>
+<figure class="fig" id="fig-fbert_mlm_head"><img src="figs/fbert_mlm_head.svg" loading="lazy" decoding="async" alt="The MLM head: transform, multiply by the tied embedding matrix, softmax over 30,522 tokens, cross-entropy against the original token."><figcaption><b>Figure 27.18</b> The MLM head: transform, multiply by the tied embedding matrix, softmax over 30,522 tokens, cross-entropy against the original token.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">The price of 15%</p>
+<p>A left-to-right language model gets a training signal at every position; BERT gets one at only 15% of positions. Mask more and each prediction has less context to work with; mask less and training gets even slower. The paper found MLM does converge a little more slowly than a left-to-right model, but it beats it in accuracy almost from the start, so the trade is worth it. (Later, ELECTRA found a way to learn from every token; see the end of this chapter.)</p>
+</div>
+<h4>Code: Masking a batch, the 80/10/10 way</h4>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mask_tokens</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">mask_id</span><span class="o">=</span><span class="mi">103</span><span class="p">,</span> <span class="n">vocab</span><span class="o">=</span><span class="mi">30522</span><span class="p">,</span> <span class="n">special</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">101</span><span class="p">,</span> <span class="mi">102</span><span class="p">),</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.15</span><span class="p">):</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="n">ids</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+    <span class="n">prob</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">special</span><span class="p">:</span>                   <span class="c1"># never mask [PAD], [CLS], [SEP]</span>
+        <span class="n">prob</span><span class="p">[</span><span class="n">ids</span> <span class="o">==</span> <span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">chosen</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">bernoulli</span><span class="p">(</span><span class="n">prob</span><span class="p">)</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span>
+    <span class="n">labels</span><span class="p">[</span><span class="o">~</span><span class="n">chosen</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span>              <span class="c1"># -100 is ignored by cross-entropy</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">ids</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+    <span class="n">coin</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">q</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">bernoulli</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">q</span><span class="p">))</span><span class="o">.</span><span class="n">bool</span><span class="p">()</span>
+    <span class="n">to_mask</span> <span class="o">=</span> <span class="n">coin</span><span class="p">(</span><span class="mf">0.8</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">chosen</span>
+    <span class="n">ids</span><span class="p">[</span><span class="n">to_mask</span><span class="p">]</span> <span class="o">=</span> <span class="n">mask_id</span>                                   <span class="c1"># 80%: [MASK]</span>
+    <span class="n">to_rand</span> <span class="o">=</span> <span class="n">coin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">chosen</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">to_mask</span>
+    <span class="n">ids</span><span class="p">[</span><span class="n">to_rand</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">ids</span><span class="o">.</span><span class="n">shape</span><span class="p">)[</span><span class="n">to_rand</span><span class="p">]</span>  <span class="c1"># 10%: random</span>
+    <span class="k">return</span> <span class="n">ids</span><span class="p">,</span> <span class="n">labels</span>                           <span class="c1"># last 10%: left unchanged</span>
+</code></pre></div>
+
+<p>(Half of the remaining 20% is randomised, giving 10% random and 10% unchanged.)</p>
+<h2 id="c27-s7"><span class="secnum">27.7</span> Pretraining task 2: next-sentence prediction</h2>
+<p>Many tasks, such as question answering and natural-language inference, depend on the <strong>relationship between two sentences</strong>, which word-level prediction doesn't directly teach. So BERT also learns <strong>next-sentence prediction (NSP)</strong>. Each pretraining example is a pair <code>[CLS] A [SEP] B [SEP]</code> where:</p>
 <ul>
-<li><strong>Local / sliding-window attention:</strong> each token attends only to the last <span class="arithmatex">\(w\)</span> tokens; stacking layers still propagates information further. <strong>Sparse attention</strong> combines local windows with strided or global tokens (GPT-3 alternated dense and sparse layers).</li>
-<li><strong>Multi-query attention (MQA):</strong> all heads share a single key and value projection, shrinking the KV cache by the number of heads.</li>
-<li><strong>Grouped-query attention (GQA):</strong> a middle ground: groups of query heads share key/value heads (Llama 2 70B and Llama 3 use it). Most of MQA's savings with almost no quality loss.</li>
-<li><strong>FlashAttention:</strong> computes <em>exact</em> attention but reorganises the computation into tiles that stay in the GPU's fast on-chip memory, avoiding writing the <span class="arithmatex">\(n\times n\)</span> matrix to slow memory. Big speedups and memory savings for free; now standard.</li>
-<li><strong>PagedAttention</strong> (vLLM) manages the KV cache like virtual memory pages, serving many requests efficiently.</li>
+<li><strong>50% of the time</strong>, B is the sentence that actually follows A in the corpus (label <strong>IsNext</strong>);</li>
+<li><strong>50% of the time</strong>, B is a random sentence from the corpus (label <strong>NotNext</strong>).</li>
 </ul>
-<figure class="fig" id="fig-f27_mha_gqa"><img src="figs/f27_mha_gqa.svg" loading="lazy" decoding="async" alt="Multi-head, grouped-query and multi-query attention differ in how many key/value heads the query heads share."><figcaption><b>Figure 27.8</b> Multi-head, grouped-query and multi-query attention differ in how many key/value heads the query heads share.</figcaption></figure>
+<figure class="fig" id="fig-fbert_nsp"><img src="figs/fbert_nsp.svg" loading="lazy" decoding="async" alt="Next-sentence prediction: the [CLS] vector goes through the pooler and a two-way classifier."><figcaption><b>Figure 27.19</b> Next-sentence prediction: the [CLS] vector goes through the pooler and a two-way classifier.</figcaption></figure>
 
-<figure class="fig" id="fig-f27_sparse_attn"><img src="figs/f27_sparse_attn.svg" loading="lazy" decoding="async" alt="Attention patterns. Purple cells are allowed query–key pairs."><figcaption><b>Figure 27.9</b> Attention patterns. Purple cells are allowed query–key pairs.</figcaption></figure>
+<p>The classifier reads the final <code>[CLS]</code> vector. In the released model it first passes through a <strong>pooler</strong>, a dense layer with tanh, <span class="arithmatex">\(\mathbf{c} = \tanh(\mathbf{x}_{\texttt{[CLS]}}^{(12)}\mathbf{W}_p+\mathbf{b}_p)\)</span>, and then a simple binary classifier:</p>
+<div class="arithmatex">\[\text{logits} = \mathbf{c}\,\mathbf{W}_{\text{NSP}}+\mathbf{b}_{\text{NSP}}\in\mathbb{R}^{2},\qquad \mathbf{W}_{\text{NSP}}\in\mathbb{R}^{768\times2},\]</div>
+<div class="arithmatex">\[P(\text{IsNext}\mid\mathbf{c}) = \operatorname{softmax}(\text{logits})_{\text{IsNext}},\qquad \mathcal{L}_{\text{NSP}} = -\log P(y\mid\mathbf{c}).\]</div>
+<p>The final pretrained model reaches 97–98% accuracy on NSP. The <strong>total pretraining loss</strong> is simply the sum:</p>
+<div class="arithmatex">\[\boxed{\;\mathcal{L} = \mathcal{L}_{\text{MLM}} + \mathcal{L}_{\text{NSP}}\;}\]</div>
+<div class="admonition pitfall">
+<p class="admonition-title">NSP turned out to be the weaker idea</p>
+<p>In the paper's own ablation, removing NSP hurt some tasks, most clearly QNLI (88.4 → 84.9) and MNLI. But RoBERTa (Liu et al., 2019) later showed that with better training (more data, longer full-length sequences) dropping NSP matches or slightly improves results. ALBERT's authors (Lan et al., 2019) offered a reason: a random "NotNext" sentence usually comes from a different document and topic, so NSP largely becomes topic detection, which MLM already teaches, rather than a test of coherence. ALBERT replaced it with <em>sentence-order prediction</em> (are these two consecutive sentences in the right order?). MLM is the part of BERT that lasted.</p>
+</div>
+<h2 id="c27-s8"><span class="secnum">27.8</span> The pretraining recipe</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>BERT's choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data</td>
+<td>BooksCorpus (800 M words) + English Wikipedia (2,500 M words, text passages only)</td>
+</tr>
+<tr>
+<td>Why documents, not shuffled sentences?</td>
+<td>Long contiguous text is needed to sample real "next sentences"</td>
+</tr>
+<tr>
+<td>Sequence</td>
+<td>Up to 512 tokens; sentence A + sentence B can each be longer than a real sentence</td>
+</tr>
+<tr>
+<td>Batch</td>
+<td>256 sequences × 512 tokens = 128,000 tokens</td>
+</tr>
+<tr>
+<td>Steps</td>
+<td>1,000,000 (about 40 passes over the 3.3 B-word corpus)</td>
+</tr>
+<tr>
+<td>Optimiser</td>
+<td>Adam, learning rate <span class="arithmatex">\(10^{-4}\)</span>, <span class="arithmatex">\(\beta_1 = 0.9\)</span>, <span class="arithmatex">\(\beta_2 = 0.999\)</span>, weight decay 0.01</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>Warm up over the first 10,000 steps, then linear decay</td>
+</tr>
+<tr>
+<td>Regularisation</td>
+<td>Dropout 0.1 on all layers; GELU activations</td>
+</tr>
+<tr>
+<td>Length trick</td>
+<td>128-token sequences for 90% of steps, 512 for the last 10% (attention costs grow with n²)</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>4 Cloud TPUs (16 TPU chips) for base, 16 Cloud TPUs (64 chips) for large; about 4 days each</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c27-s9"><span class="secnum">27.9</span> Fine-tuning: one model, many tasks</h2>
+<p>Fine-tuning is where BERT pays off. The pretrained network stays the same; you add a tiny task-specific layer and train <strong>everything</strong> end to end for a few epochs on labelled data. Because self-attention already handles pairs (thanks to <code>[SEP]</code> and segment embeddings), the same input format covers single sentences and sentence pairs.</p>
+<figure class="fig" id="fig-fbert_tasks"><img src="figs/fbert_tasks.svg" loading="lazy" decoding="async" alt="The four ways to attach BERT to a task (redrawn from Figure 4 of the paper)."><figcaption><b>Figure 27.20</b> The four ways to attach BERT to a task (redrawn from Figure 4 of the paper).</figcaption></figure>
 
-<h3>Mixture of experts</h3>
-<p>A <strong>mixture-of-experts (MoE)</strong> layer replaces the single feed-forward network with many "expert" FFNs and a small <strong>router</strong> that sends each token to only the top few experts (often 2 of 8, or 8 of 64+). The model has a huge total parameter count but uses only a fraction per token, so it gets the knowledge capacity of a big model at the compute cost of a smaller one. Mixtral 8×7B and several frontier models use MoE. Challenges: balancing load across experts and the memory needed to hold all of them.</p>
-<figure class="fig" id="fig-f27_moe"><img src="figs/f27_moe.svg" loading="lazy" decoding="async" alt="A mixture-of-experts layer: the router activates only a few experts per token."><figcaption><b>Figure 27.10</b> A mixture-of-experts layer: the router activates only a few experts per token.</figcaption></figure>
+<h3>Sequence classification (single sentence or pair)</h3>
+<p>Take the final <code>[CLS]</code> vector <span class="arithmatex">\(\mathbf{C}\in\mathbb{R}^{H}\)</span> and add one weight matrix <span class="arithmatex">\(\mathbf{W}\in\mathbb{R}^{K\times H}\)</span> for <span class="arithmatex">\(K\)</span> classes:</p>
+<div class="arithmatex">\[P(\text{class}) = \operatorname{softmax}(\mathbf{C}\mathbf{W}^\top).\]</div>
+<p>That's all the new parameters there are. Examples: sentiment (SST-2), grammatical acceptability (CoLA), and, with sentence pairs, entailment (MNLI, RTE), paraphrase (MRPC, QQP) and question–sentence matching (QNLI).</p>
+<h3>Token tagging</h3>
+<p>For named-entity recognition (and part-of-speech tagging), feed <em>every</em> token's final vector <span class="arithmatex">\(\mathbf{T}_i\)</span> to a shared classifier over the tag set. When a word is split into several WordPieces, BERT predicts its tag from the <strong>first piece</strong> only (for "playing" = <code>play ##ing</code>, the tag is read at <code>play</code>).</p>
+<h3>Span extraction: question answering</h3>
+<p>For SQuAD, the input is <code>[CLS] question [SEP] passage [SEP]</code>, and the answer is a span of the passage. Fine-tuning adds just <strong>two vectors</strong>, a start vector <span class="arithmatex">\(\mathbf{S}\in\mathbb{R}^{H}\)</span> and an end vector <span class="arithmatex">\(\mathbf{E}\in\mathbb{R}^{H}\)</span>. The probability that word <span class="arithmatex">\(i\)</span> starts the answer is a softmax over the passage of the dot products:</p>
+<div class="arithmatex">\[P_i^{\text{start}} = \frac{e^{\mathbf{S}\cdot\mathbf{T}_i}}{\sum_j e^{\mathbf{S}\cdot\mathbf{T}_j}},\qquad P_j^{\text{end}}\ \text{likewise with}\ \mathbf{E}.\]</div>
+<p>The score of the span from <span class="arithmatex">\(i\)</span> to <span class="arithmatex">\(j\)</span> is <span class="arithmatex">\(\mathbf{S}\cdot\mathbf{T}_i + \mathbf{E}\cdot\mathbf{T}_j\)</span>, maximised over <span class="arithmatex">\(j\ge i\)</span>. Training maximises the log-likelihood of the correct start and end. For SQuAD 2.0, where some questions have no answer, the no-answer score is the "span" at <code>[CLS]</code>, <span class="arithmatex">\(s_{\text{null}} = \mathbf{S}\cdot\mathbf{C}+\mathbf{E}\cdot\mathbf{C}\)</span>; BERT answers only if the best real span beats <span class="arithmatex">\(s_{\text{null}}+\tau\)</span>, with the threshold <span class="arithmatex">\(\tau\)</span> tuned on the dev set.</p>
+<figure class="fig" id="fig-fbert_squad"><img src="figs/fbert_squad.svg" loading="lazy" decoding="async" alt="Answer extraction on a toy passage: start and end probabilities for each token, and the highest-scoring valid span."><figcaption><b>Figure 27.21</b> Answer extraction on a toy passage: start and end probabilities for each token, and the highest-scoring valid span.</figcaption></figure>
 
-<h2 id="c27-s5"><span class="secnum">27.5</span> Pretraining</h2>
-<h3>The objective</h3>
-<p>Pretraining is <strong>self-supervised</strong> next-token prediction: take a huge text corpus, and at every position train the model to predict the following token with cross-entropy loss (Chapter 2). Because of causal masking, one sequence of <span class="arithmatex">\(n\)</span> tokens provides <span class="arithmatex">\(n\)</span> training examples at once. No labels are required, so the data can be trillions of tokens of web pages, books, Wikipedia, scientific papers, code and more, carefully filtered (quality classifiers, deduplication, removing personal data and toxic content) and mixed.</p>
-<p>To predict the next token well across that much text, the model must implicitly learn grammar, facts, reasoning patterns, coding conventions, styles and much else. Pretraining produces a <strong>base model</strong> (or <em>foundation model</em>): a powerful text continuer that doesn't yet follow instructions. Ask it "What is the capital of France?" and it might continue with "What is the capital of Germany?", because that's a plausible continuation of a quiz.</p>
-<h3>Scaling laws</h3>
-<p>In 2020, Kaplan et al. at OpenAI found that an LLM's loss falls smoothly as a <strong>power law</strong> in three quantities: parameters <span class="arithmatex">\(N\)</span>, training tokens <span class="arithmatex">\(D\)</span> and compute <span class="arithmatex">\(C\)</span> (roughly <span class="arithmatex">\(C\approx6ND\)</span> FLOPs), across many orders of magnitude. Bigger, longer-trained models are predictably better, which justified the enormous scale-up.</p>
-<p>In 2022, DeepMind's <strong>Chinchilla</strong> paper refined the recipe: for a fixed compute budget, parameters and training tokens should be scaled <strong>equally</strong>, at roughly <strong>20 tokens per parameter</strong>. Many earlier models (GPT-3: 175B parameters, 300B tokens) were undertrained; Chinchilla (70B parameters, 1.4T tokens) beat much larger models. Since then, models meant to be deployed widely are often trained far <em>beyond</em> compute-optimal (Llama 3 8B on about 15T tokens), because a smaller model that's been trained longer is cheaper to run for millions of users.</p>
-<figure class="fig" id="fig-f27_scaling"><img src="figs/f27_scaling.svg" loading="lazy" decoding="async" alt="Left: schematic scaling curves; each model size eventually plateaus, and the best size grows with compute. Right: tokens per parameter for some well-known models."><figcaption><b>Figure 27.11</b> Left: schematic scaling curves; each model size eventually plateaus, and the best size grows with compute. Right: tokens per parameter for some well-known models.</figcaption></figure>
+<h3>Fine-tuning settings</h3>
+<p>The paper found a small grid works for almost every task: <strong>batch size</strong> 16 or 32, <strong>learning rate</strong> <span class="arithmatex">\(5\times10^{-5}\)</span>, <span class="arithmatex">\(3\times10^{-5}\)</span> or <span class="arithmatex">\(2\times10^{-5}\)</span> (Adam), <strong>2–4 epochs</strong>, dropout 0.1. Fine-tuning a whole BERT-base takes at most about an hour on a single Cloud TPU, or a few hours on a GPU. Small datasets are sensitive to the random seed, so try several runs.</p>
+<h4>Code: Using and fine-tuning BERT with Hugging Face</h4>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">pipeline</span><span class="p">,</span> <span class="n">AutoTokenizer</span><span class="p">,</span>
+                          <span class="n">AutoModelForSequenceClassification</span><span class="p">)</span>
 
-<h3>Emergent abilities and in-context learning</h3>
-<p>As models scaled, they became able to perform tasks they were never explicitly trained for, simply from instructions or examples in the prompt: <strong>in-context learning</strong> (GPT-3, 2020). Some abilities (multi-step arithmetic, following complex instructions) appear to improve sharply at certain scales; whether these are truly sudden "emergent" jumps or artefacts of how they're measured is debated. In any case, scale plus good data plus the later training stages produced general-purpose models.</p>
-<h2 id="c27-s6"><span class="secnum">27.6</span> The three training stages</h2>
-<figure class="fig" id="fig-f27_stages"><img src="figs/f27_stages.svg" loading="lazy" decoding="async" alt="From base model to assistant: pretraining, supervised fine-tuning, preference tuning."><figcaption><b>Figure 27.12</b> From base model to assistant: pretraining, supervised fine-tuning, preference tuning.</figcaption></figure>
+<span class="n">fill</span> <span class="o">=</span> <span class="n">pipeline</span><span class="p">(</span><span class="s2">"fill-mask"</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="s2">"bert-base-uncased"</span><span class="p">)</span>  <span class="c1"># the MLM head</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">fill</span><span class="p">(</span><span class="s2">"The river overflowed its [MASK] after the storm."</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"token_str"</span><span class="p">],</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"score"</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>   <span class="c1"># top guesses + probability</span>
 
-<ol>
-<li><strong>Pretraining:</strong> next-token prediction on massive unlabelled text (this chapter). By far the most compute.</li>
-<li><strong>Supervised fine-tuning (SFT) / instruction tuning:</strong> continue training on curated (instruction, response) pairs so the model learns to follow instructions and adopt a conversational format (Chapter 30).</li>
-<li><strong>Preference tuning / alignment:</strong> further tune with human (or AI) preference judgments, via <strong>RLHF</strong> or <strong>DPO</strong>, to make answers more helpful, honest and harmless (Chapter 30).</li>
-</ol>
-<h2 id="c27-s7"><span class="secnum">27.7</span> Open and closed models</h2>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"bert-base-uncased"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span>
+    <span class="s2">"bert-base-uncased"</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>            <span class="c1"># [CLS] -&gt; new 2-way layer</span>
+<span class="n">pair</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">"A man is playing a guitar."</span><span class="p">,</span> <span class="s2">"Someone is making music."</span><span class="p">,</span>
+           <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pair</span><span class="p">[</span><span class="s2">"token_type_ids"</span><span class="p">])</span>    <span class="c1"># 0s for sentence A, 1s for sentence B</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">pair</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span>    <span class="c1"># then train: lr 2e-5, 3 epochs, batch 32</span>
+</code></pre></div>
+
+<p>Chapter 31 walks through a full fine-tuning run, freezing layers and SetFit.</p>
+<h3>Feature-based use</h3>
+<p>You can also freeze BERT and use its vectors as features, ELMo-style, which is cheaper when you train many models on the same data. On named-entity recognition (CoNLL-2003, Table 7 of the paper), fine-tuning BERT-base scored 96.4 dev F1. Freezing it and feeding a BiLSTM with the <strong>concatenation of the last four layers</strong> scored 96.1, only 0.3 behind. Using just the input embeddings gave 91.0.</p>
+<figure class="fig" id="fig-fbert_features"><img src="figs/fbert_features.svg" loading="lazy" decoding="async" alt="Feature-based BERT on CoNLL-2003 NER (dev F1). Which layers you take matters; the last four together work best, close to full fine-tuning."><figcaption><b>Figure 27.22</b> Feature-based BERT on CoNLL-2003 NER (dev F1). Which layers you take matters; the last four together work best, close to full fine-tuning.</figcaption></figure>
+
+<h2 id="c27-s10"><span class="secnum">27.10</span> Results and what mattered</h2>
+<p><strong>GLUE</strong> is a suite of nine language-understanding tasks. On its test sets, BERT jumped well past the previous best system, OpenAI GPT, whose size matched BERT-base:</p>
+<figure class="fig" id="fig-fbert_glue"><img src="figs/fbert_glue.svg" loading="lazy" decoding="async" alt="GLUE test results from Table 1 of the paper. The biggest gains are on small tasks (RTE, CoLA, MRPC)."><figcaption><b>Figure 27.23</b> GLUE test results from Table 1 of the paper. The biggest gains are on small tasks (RTE, CoLA, MRPC).</figcaption></figure>
+
+<p>On <strong>SQuAD 1.1</strong> an ensemble of BERT-large models (with extra TriviaQA training data) reached 93.2 test F1, above the human score of 91.2. On <strong>SQuAD 2.0</strong> a single BERT-large reached 83.1 F1, 5.1 points above the previous best. On <strong>SWAG</strong> (choosing the most plausible continuation of a sentence), BERT-large scored 86.3, against 78.0 for GPT and 85.0 for a human expert.</p>
+<p><strong>What made the difference?</strong> The paper's ablations (Table 5) trained BERT-base variants identically except for one change:</p>
+<figure class="fig" id="fig-fbert_ablation"><img src="figs/fbert_ablation.svg" loading="lazy" decoding="async" alt="Pretraining ablations (dev sets). Removing NSP hurts a little; training left-to-right instead of masked bidirectional hurts a lot, and adding a BiLSTM on top doesn&#x27;t recover it."><figcaption><b>Figure 27.24</b> Pretraining ablations (dev sets). Removing NSP hurts a little; training left-to-right instead of masked bidirectional hurts a lot, and adding a BiLSTM on top doesn't recover it.</figcaption></figure>
+
+<p>The headline: <strong>bidirectionality is what matters most</strong>. A left-to-right model with no NSP (essentially GPT's setup, with BERT's data) lost 10.7 F1 on SQuAD and 9.2 points on MRPC.</p>
+<p><strong>Does size help?</strong> Table 6 trained models from 3 to 24 layers. Bigger was better on every task, <strong>even on MRPC with only 3,600 training examples</strong>. That was a surprise at the time: it suggested that, with enough pretraining, scaling up the model helps even tiny downstream tasks.</p>
+<figure class="fig" id="fig-fbert_size"><img src="figs/fbert_size.svg" loading="lazy" decoding="async" alt="Model size versus accuracy (Table 6). Larger BERTs have lower masked-LM perplexity and better downstream accuracy, even on the 3.6k-example MRPC."><figcaption><b>Figure 27.25</b> Model size versus accuracy (Table 6). Larger BERTs have lower masked-LM perplexity and better downstream accuracy, even on the 3.6k-example MRPC.</figcaption></figure>
+
+<h2 id="c27-s11"><span class="secnum">27.11</span> After BERT: limits and descendants</h2>
+<p>BERT's design has some built-in limits:</p>
 <ul>
-<li><strong>Proprietary models</strong> (OpenAI's GPT-4 family, Anthropic's Claude, Google's Gemini) are accessed through APIs: very capable, no GPU needed, but you send data to a provider, pay per token, and can't inspect or fully control the model.</li>
-<li><strong>Open-weight models</strong> (Llama, Mistral/Mixtral, Phi, Gemma, Qwen, DeepSeek, Falcon…) can be downloaded and run locally or fine-tuned, giving control and privacy at the cost of hardware and engineering. <strong>Quantisation</strong> (storing weights in 8, 4 or fewer bits; Chapter 30) makes billion-parameter models fit on consumer GPUs and even laptops (llama.cpp, GGUF files, Ollama).</li>
-<li><strong>Libraries:</strong> Hugging Face <code>transformers</code> for most models; vLLM and TGI for fast serving; LangChain and LlamaIndex for building applications (Chapter 28).</li>
+<li><strong>512 tokens maximum</strong>, because of the learned position table and the <span class="arithmatex">\(O(n^2)\)</span> attention cost. Long documents must be chunked.</li>
+<li><strong>It doesn't generate text.</strong> There's no natural way to write left to right with a bidirectional encoder. For generation, use decoder-only models (Chapter 28).</li>
+<li><strong>Masked tokens are predicted independently.</strong> In "New <code>[MASK]</code> <code>[MASK]</code>", BERT may guess "York" and "Francisco" separately, even though they don't go together. (XLNet, 2019, attacked this with permutation language modelling.)</li>
+<li><strong>The <code>[MASK]</code> mismatch</strong> between pretraining and use, which the 80/10/10 recipe softens but doesn't remove.</li>
 </ul>
-<h2 id="c27-s8"><span class="secnum">27.8</span> Limitations to keep in mind</h2>
-<ul>
-<li><strong>Hallucinations:</strong> LLMs generate fluent text that can be confidently wrong, including invented citations and facts. They predict plausible text, not verified truth. Retrieval (Chapter 29), verification and careful prompting reduce but don't eliminate this.</li>
-<li><strong>Knowledge cut-off:</strong> a model knows nothing after its training data was collected unless given tools or retrieved documents.</li>
-<li><strong>Context limits and "lost in the middle":</strong> information in very long prompts may be used less reliably, especially in the middle.</li>
-<li><strong>Bias and safety:</strong> models absorb biases and harmful content from training data; alignment reduces but doesn't remove risks.</li>
-<li><strong>Cost and latency:</strong> large models are expensive to run; smaller, specialised or quantised models are often the practical choice.</li>
-</ul>
+<p>It also spawned a large family. The main branches:</p>
+<figure class="fig" id="fig-fbert_family"><img src="figs/fbert_family.svg" loading="lazy" decoding="async" alt="BERT&#x27;s descendants and what each changed."><figcaption><b>Figure 27.26</b> BERT's descendants and what each changed.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Year</th>
+<th>Key change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RoBERTa</strong></td>
+<td>2019</td>
+<td>Same architecture, trained better: 10× more data (160 GB), bigger batches, longer training, dynamic masking, <strong>no NSP</strong></td>
+</tr>
+<tr>
+<td><strong>ALBERT</strong></td>
+<td>2019</td>
+<td>Factorised embeddings and <strong>cross-layer weight sharing</strong> (far fewer parameters); sentence-order prediction instead of NSP</td>
+</tr>
+<tr>
+<td><strong>DistilBERT</strong></td>
+<td>2019</td>
+<td><strong>Knowledge distillation</strong>: 40% smaller, 60% faster, keeps about 97% of BERT's language understanding</td>
+</tr>
+<tr>
+<td><strong>ELECTRA</strong></td>
+<td>2020</td>
+<td><strong>Replaced-token detection</strong>: a small generator swaps tokens and the model judges <em>every</em> token as original or replaced, so it learns from 100% of positions</td>
+</tr>
+<tr>
+<td><strong>DeBERTa</strong></td>
+<td>2020</td>
+<td><strong>Disentangled attention</strong> (content and relative position handled separately) and an enhanced mask decoder</td>
+</tr>
+<tr>
+<td><strong>ModernBERT</strong></td>
+<td>2024</td>
+<td>Modern recipe: rotary positions, 8,192-token context, trained on 2 trillion tokens, faster attention</td>
+</tr>
+</tbody>
+</table>
+<p>There are also domain and language variants: <strong>BioBERT</strong> and <strong>SciBERT</strong> (science and medicine), <strong>FinBERT</strong> (finance), <strong>multilingual BERT</strong> (104 languages), and <strong>MuRIL</strong> and <strong>IndicBERT</strong> for Indian languages. And <strong>Sentence-BERT</strong> (Chapter 31) turned BERT into the embedding models that power semantic search and RAG (Chapter 30).</p>
 <div class="admonition fun">
-<p class="admonition-title">Ask a base model a question…</p>
-<p>User: "What's the best way to learn machine learning?" Base model: "What's the best way to learn deep learning? What's the best way to learn Python? What's the best way to learn…" It's not being evasive; it's continuing what looks like a list of forum questions. That's why stage two exists.</p>
+<p class="admonition-title">BERT's exam technique</p>
+<p>GPT is the student who writes the essay one word at a time and never goes back. BERT is the student who reads the whole question paper first, then fills in the blanks: 15% of them, cleverly chosen so it can't tell which blanks the examiner actually cares about. It also spent a while answering "does sentence B follow sentence A?", which, it turns out, was mostly a test of whether the two sentences were about the same thing. Every family has an embarrassing early photo.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li>An LLM tokenises the prompt, embeds tokens, passes them through a stack of transformer blocks, and maps the last position's vector to <strong>next-token probabilities</strong> with the LM head; generation repeats this <strong>autoregressively</strong>.</li>
-<li><strong>Decoding:</strong> greedy, beam, temperature, <strong>top-k</strong>, <strong>top-p</strong>; low temperature for precise tasks, higher for creative ones.</li>
-<li>Tokens are processed in <strong>parallel streams</strong> up to the <strong>context window</strong>; the <strong>KV cache</strong> avoids recomputation (prefill vs decode phases).</li>
-<li>Modern blocks: <strong>pre-RMSNorm</strong>, <strong>SwiGLU</strong>, <strong>RoPE</strong>; efficient attention via <strong>local/sparse</strong>, <strong>MQA/GQA</strong>, <strong>FlashAttention</strong>, PagedAttention; <strong>mixture of experts</strong> for capacity at lower compute.</li>
-<li><strong>Pretraining</strong> = self-supervised next-token prediction on trillions of filtered tokens → base model. <strong>Scaling laws</strong>: loss falls as a power law; <strong>Chinchilla</strong>: ~20 tokens per parameter for compute-optimal training.</li>
-<li>Three stages: pretraining → <strong>SFT</strong> → <strong>preference tuning</strong>. Open vs proprietary trade-offs; limitations include hallucination, cut-offs, context issues, bias and cost.</li>
+<li><strong>BERT</strong> = a stack of Transformer <strong>encoder</strong> layers with <strong>bidirectional</strong> self-attention (no causal mask). Base: 12 layers, 768 hidden, 12 heads, 110 M parameters; large: 24, 1,024, 16, 340 M.</li>
+<li><strong>Input:</strong> WordPiece tokens with <code>[CLS]</code> at the start and <code>[SEP]</code> after each sentence; <span class="arithmatex">\(\mathbf{X} = \mathbf{T}+\mathbf{P}+\mathbf{S}\)</span> from token, <strong>learned</strong> position (max 512) and segment embeddings, then LayerNorm and dropout.</li>
+<li><strong>Encoder layer:</strong> <span class="arithmatex">\(\mathbf{Q},\mathbf{K},\mathbf{V}\)</span> projections; <span class="arithmatex">\(\operatorname{softmax}_{\text{row}}(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k}+\mathbf{M})\mathbf{V}\)</span>, where <span class="arithmatex">\(\sqrt{d_k}\)</span> keeps score variance at 1 and <span class="arithmatex">\(\mathbf{M}\)</span> hides <code>[PAD]</code>; 12 heads concatenated and mixed by <span class="arithmatex">\(\mathbf{W}_O\)</span>; residual + LayerNorm; position-wise FFN (768 → 3,072 → 768) with <strong>GELU</strong>; residual + LayerNorm (<strong>post-LN</strong>).</li>
+<li><strong>Layers</strong> move from surface features (low) through syntax (middle) to semantics (high).</li>
+<li><strong>MLM:</strong> select 15% of tokens; 80% <code>[MASK]</code>, 10% random, 10% unchanged; predict originals with a weight-tied head; cross-entropy on selected positions only.</li>
+<li><strong>NSP:</strong> 50% real next sentence, 50% random; classify from the pooled <code>[CLS]</code>. Total loss <span class="arithmatex">\(\mathcal{L}_{\text{MLM}}+\mathcal{L}_{\text{NSP}}\)</span>. Later work dropped NSP.</li>
+<li><strong>Fine-tuning:</strong> <code>[CLS]</code> + one layer for classification; per-token layer for tagging; start/end vectors for QA. Batch 16–32, lr 2–5e-5, 2–4 epochs.</li>
+<li><strong>Results:</strong> big gains on GLUE, SQuAD and SWAG; ablations show <strong>bidirectionality</strong> matters most and bigger models help even small tasks.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>Which position's output is used to predict the next token? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the last position's.</span></li>
-<li>What does a temperature of 0.2 do compared with 1.0? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it sharpens the distribution, making outputs more deterministic and conservative.</span></li>
-<li>What does the KV cache store, and why is it valid to reuse? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: keys and values of previous tokens at every layer; with causal attention they never change when new tokens are appended.</span></li>
-<li>How does grouped-query attention save memory? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: several query heads share one key/value head, shrinking the KV cache.</span></li>
-<li>Under the Chinchilla rule, roughly how many tokens should a 10B-parameter model be trained on for compute-optimal training? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: about 200 billion.</span></li>
+<li>What are the shapes of <span class="arithmatex">\(\mathbf{T}\)</span>, <span class="arithmatex">\(\mathbf{P}\)</span> and <span class="arithmatex">\(\mathbf{S}\)</span> for a 20-token input to BERT-base? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: each is 20 × 768; they are added element-wise to give X, also 20 × 768.</span></li>
+<li>Why can't BERT simply be trained as a bidirectional next-word predictor? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: with attention over all positions, each word could see itself (directly or through its neighbours after a few layers), so predicting it would be trivial; masking hides the word in the input instead.</span></li>
+<li>If <span class="arithmatex">\(d_k = 256\)</span> and q, k have unit-variance independent components, what is the standard deviation of q·k before scaling? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: √256 = 16; after dividing by √d_k it is 1.</span></li>
+<li>In a 100-token sequence, about how many tokens are replaced by [MASK], by a random token, and left unchanged-but-predicted? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 15 are selected: about 12 [MASK], 1.5 random, 1.5 unchanged.</span></li>
+<li>Where are −∞ values placed in the attention mask for padding: rows or columns? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: in the columns of [PAD] keys, so no token attends to padding (pad rows' outputs are simply ignored).</span></li>
+<li>How many new parameters does fine-tuning add for SQuAD with BERT-base? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: just the start and end vectors, 2 × 768 = 1,536 (plus biases in some implementations).</span></li>
+<li>What does the identity term in ∂x′/∂x = I + ∂F/∂x buy you? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a direct gradient path through every layer, so gradients don't vanish even when ∂F/∂x is small.</span></li>
+<li>Which ablation hurt BERT the most, and what does that tell you? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: left-to-right training without NSP (e.g. −10.7 F1 on SQuAD); bidirectional context is the key ingredient.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Walk me through how an LLM generates text."</em> Tokenise → embed → N blocks → LM head → softmax → decode → append → repeat with a KV cache.</li>
-<li><em>"Top-k vs top-p?"</em> Fixed count vs adaptive probability mass.</li>
-<li><em>"Why are LLM outputs sometimes wrong?"</em> Trained to produce plausible continuations, not verified facts; knowledge cut-off; ambiguity; sampling randomness.</li>
-<li><em>"What are scaling laws?"</em> Power-law relationships between loss and parameters/data/compute; Chinchilla's compute-optimal ratio.</li>
+<li><em>"Explain BERT's pretraining objectives."</em> MLM with the 15% / 80-10-10 recipe and why; NSP with 50/50 pairs on the pooled [CLS]; total loss is the sum; later models dropped NSP.</li>
+<li><em>"BERT vs GPT?"</em> Encoder vs decoder; bidirectional vs causal attention; MLM vs next-token prediction; understanding tasks vs generation; [CLS]-based heads vs prompting.</li>
+<li><em>"Why divide attention scores by √d_k?"</em> The variance of a dot product of unit-variance components is d_k; scaling restores variance 1 and keeps the softmax out of saturation.</li>
+<li><em>"What are segment and position embeddings, and why are they added?"</em> Which sentence and where; learned tables; addition keeps dimension fixed and equals a linear layer on concatenated one-hots.</li>
+<li><em>"How would you use BERT for NER / QA / sentence-pair classification?"</em> Per-token head on first sub-tokens; start/end vectors with span scoring and a no-answer threshold; [CLS] + linear layer over a pair with segment IDs.</li>
+<li><em>"What's the [CLS] token? Is it a good sentence embedding?"</em> An aggregate position trained via NSP and fine-tuning; raw [CLS] (or mean pooling) from un-fine-tuned BERT gives poor similarity scores, which is why Sentence-BERT exists.</li>
+<li><em>"Limitations of BERT and how successors fixed them?"</em> 512 tokens, no generation, independent masked predictions, pretrain–finetune mismatch; RoBERTa, ALBERT, DistilBERT, ELECTRA, DeBERTa, ModernBERT.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Alammar &amp; Grootendorst Chapter 1 (the moving definition of an LLM, the training paradigm, proprietary vs open models, generating your first text) and Chapter 3 (inputs and outputs of a trained transformer LLM, components of the forward pass, sampling/decoding, parallel token processing and context size, caching keys and values, inside the transformer block, recent improvements: efficient attention, the modern transformer block, RoPE, other experiments) and Chapter 12 (the three training steps); 3Blue1Brown <em>Deep Learning</em> chapters 5–7 (GPT structure, unembedding, temperature, MLPs storing facts); and Géron's published 2nd edition, Chapter 16 (an avalanche of transformer models).</p>
+<p>Based on Devlin, Chang, Lee and Toutanova, <em>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</em> (NAACL 2019; arXiv:1810.04805): architecture and sizes (Section 3), input representation (Figure 2), MLM and NSP (Section 3.1, Appendix A.1), pretraining and fine-tuning procedures and hyperparameters (Appendix A.2–A.3), BERT vs GPT vs ELMo (Figure 3, Appendix A.4), task heads (Figure 4), GLUE, SQuAD and SWAG results (Tables 1–4), ablations (Tables 5–8). Figures 1–4 are redrawn in this guide's style; Tables 1, 5, 6 and 7 are re-plotted from the paper's numbers. Also builds on the reader's own handwritten BERT notes (tokenisation, the three embeddings, the encoder layer and its maths, MLM and NSP); Vaswani et al. (2017) for the encoder layer; Hendrycks and Gimpel (2016) for GELU; Ba, Kiros and Hinton (2016) for layer normalisation; Tenney et al. (2019), Jawahar et al. (2019) and Clark et al. (2019) for what layers and heads learn; Liu et al. (2019, RoBERTa) on NSP; and Alammar &amp; Grootendorst Chapters 2, 4 and 11 (tokenisers, representation models, fine-tuning BERT).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-26.html"><small>← Previous</small><b>Chapter 26: Tokens and Embeddings</b></a><a class="nx" href="ch-28.html"><small>Next →</small><b>Chapter 28: Using LLMs: Classification, Topics, Prompting and Agents</b></a></nav>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-26.html"><small>← Previous</small><b>Chapter 26: Tokens and Embeddings</b></a><a class="nx" href="ch-28.html"><small>Next →</small><b>Chapter 28: Inside Large Language Models</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

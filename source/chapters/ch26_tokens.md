@@ -91,7 +91,7 @@ Slide a window over a large corpus. For each centre word:
 
 ### Negative sampling and contrastive training
 
-Predicting the exact neighbour among 100,000+ words requires a huge softmax. **Negative sampling** turns the task into binary classification: given a pair (centre word, other word), is it a real neighbour pair from the text (label 1) or a randomly sampled pair (label 0)? The model scores pairs with the dot product of the two words' vectors passed through a sigmoid. Training pulls real pairs' vectors together and pushes random pairs apart. This idea of learning by contrasting **positive** and **negative** examples, **contrastive learning**, reappears in sentence embeddings, CLIP and retrieval (Chapters 29–31).
+Predicting the exact neighbour among 100,000+ words requires a huge softmax. **Negative sampling** turns the task into binary classification: given a pair (centre word, other word), is it a real neighbour pair from the text (label 1) or a randomly sampled pair (label 0)? The model scores pairs with the dot product of the two words' vectors passed through a sigmoid. Training pulls real pairs' vectors together and pushes random pairs apart. This idea of learning by contrasting **positive** and **negative** examples, **contrastive learning**, reappears in sentence embeddings, CLIP and retrieval (Chapters 30–32).
 
 @fig f26_skipgram | Skip-gram with negative sampling: real neighbours are positive examples; random words are negatives.
 
@@ -125,7 +125,7 @@ word2vec gives each word **one** vector regardless of context. "Bank" gets a ble
 Many applications need one vector per **sentence or document**: semantic search, clustering, classification, deduplication, recommendations. Options:
 
 - Average the token embeddings from a model's last layer (**mean pooling**), or take the special `[CLS]` token's vector.
-- Better: use a model **trained specifically** to produce sentence embeddings, such as **Sentence-BERT** (SBERT) and its successors (all-MiniLM, all-mpnet, BGE, E5, GTE…), trained contrastively so that paraphrases are close and unrelated sentences far apart (Chapter 30 shows how).
+- Better: use a model **trained specifically** to produce sentence embeddings, such as **Sentence-BERT** (SBERT) and its successors (all-MiniLM, all-mpnet, BGE, E5, GTE…), trained contrastively so that paraphrases are close and unrelated sentences far apart (Chapter 31 shows how).
 
 @fig f26_pooling | Pooling per-token vectors into a single sentence embedding.
 
@@ -175,7 +175,7 @@ More generally, collaborative-filtering models learn a vector per user and per i
 !!! interview
     - *"Explain BPE tokenisation."* Start from characters/bytes; iteratively merge frequent pairs; vocabulary size trade-off.
     - *"How does word2vec work?"* Skip-gram/CBOW, sliding windows, negative sampling, dot-product similarity, distributional hypothesis.
-    - *"How would you build semantic search?"* Embed documents with a sentence-embedding model, store vectors in an ANN index, embed queries, retrieve nearest neighbours (Chapter 29).
+    - *"How would you build semantic search?"* Embed documents with a sentence-embedding model, store vectors in an ANN index, embed queries, retrieve nearest neighbours (Chapter 30).
 
 !!! source
     Based on Alammar & Grootendorst Chapter 1 (bag-of-words, dense embeddings, types of embeddings) and Chapter 2 (LLM tokenisation, word vs subword vs character vs byte tokens, comparing trained tokenizers from BERT to GPT-4 and StarCoder, tokenizer properties, token embeddings, contextualised embeddings, text embeddings, word2vec and contrastive training, recommending songs by embeddings); Géron's published 2nd edition, Chapter 16 (tokenisation, embeddings, pretrained embeddings); and CampusX *100 Days of Deep Learning* (word embeddings and word2vec).

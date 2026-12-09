@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 28: Using LLMs: Classification, Topics, Prompting and Agents · ML Field Guide</title>
-<meta name="description" content="Chapter 28 of the ML Field Guide: Using LLMs: Classification, Topics, Prompting and Agents. Putting pretrained language models to work">
-<meta property="og:title" content="Chapter 28: Using LLMs: Classification, Topics, Prompting and Agents · ML Field Guide"><meta property="og:description" content="Chapter 28 of the ML Field Guide: Using LLMs: Classification, Topics, Prompting and Agents. Putting pretrained language models to work"><meta property="og:type" content="website">
+<title>Chapter 28: Inside Large Language Models · ML Field Guide</title>
+<meta name="description" content="Chapter 28 of the ML Field Guide: Inside Large Language Models. Pretraining, next-token prediction and the machinery that makes it fast">
+<meta property="og:title" content="Chapter 28: Inside Large Language Models · ML Field Guide"><meta property="og:description" content="Chapter 28 of the ML Field Guide: Inside Large Language Models. Pretraining, next-token prediction and the machinery that makes it fast"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -30,22 +30,23 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#F72585" data-id="ch-28" data-title="Chapter 28: Using LLMs: Classification, Topics, Prompting and Agents">
+<article class="chap" style="--acc:#F72585" data-id="ch-28" data-k="ch27_llm_inside" data-title="Chapter 28: Inside Large Language Models">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>28</b></div>
-<div class="opmain"><h1>Using LLMs: Classification, Topics, Prompting and Agents</h1><p class="opsub">Putting pretrained language models to work</p>
+<div class="opmain"><h1>Inside Large Language Models</h1><p class="opsub">Pretraining, next-token prediction and the machinery that makes it fast</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#F72585" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#F72585" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -56,240 +57,176 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"You don't always need to train a model. Sometimes you just need to ask a very well-read one, politely, with examples, and maybe tell it to think step by step."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Classify text with task-specific models, embeddings, zero-shot similarity and generative models</li><li>Cluster documents with embeddings, UMAP and HDBSCAN, and build topic models with BERTopic and c-TF-IDF</li><li>Write effective prompts: components, instructions, zero/one/few-shot examples and prompt chains</li><li>Improve reasoning with chain-of-thought, self-consistency and tree-of-thought</li><li>Constrain and verify outputs (examples, grammars, JSON)</li><li>Build LLM applications with chains, memory and ReAct agents that use tools</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c28-s1">28.1 Pretrained models as building blocks</a><a href="#c28-s2">28.2 Text classification</a><a href="#c28-s3">28.3 Text clustering and topic modelling</a><a href="#c28-s4">28.4 Prompt engineering</a><a href="#c28-s5">28.5 Reasoning with generative models</a><a href="#c28-s6">28.6 Verifying and constraining output</a><a href="#c28-s7">28.7 Building applications: chains, memory and agents</a></nav>
-<div class="prose"><h2 id="c28-s1"><span class="secnum">28.1</span> Pretrained models as building blocks</h2>
-<p>Training an LLM is out of reach for most teams, but using one is not. This chapter follows Part II of Alammar and Grootendorst's book: we take pretrained models and apply them, without training them, to classification, clustering, topic modelling and generation tasks. Chapter 30 covers fine-tuning.</p>
-<h2 id="c28-s2"><span class="secnum">28.2</span> Text classification</h2>
-<p>The running example is sentiment classification of movie reviews from Rotten Tomatoes (positive or negative), evaluated with F1. There are two families of approaches.</p>
-<figure class="fig" id="fig-f28_cls_routes"><img src="figs/f28_cls_routes.svg" loading="lazy" decoding="async" alt="Ways to classify text with pretrained language models."><figcaption><b>Figure 28.1</b> Ways to classify text with pretrained language models.</figcaption></figure>
-
-<h3>With representation (encoder) models</h3>
-<ol>
-<li><strong>A task-specific model.</strong> Someone has already fine-tuned a model for a similar task (a RoBERTa model fine-tuned on tweets for sentiment). Just run it. It's fast and needs no labels, but the original task may not match yours (tweets aren't movie reviews).</li>
-<li><strong>Embeddings + a classic classifier.</strong> Encode each review with a general <strong>sentence-embedding model</strong> (Chapter 26), then train a lightweight classifier such as logistic regression on the embeddings. The embedding model stays frozen, so training takes seconds on a CPU. This often beats task-specific models.</li>
-<li><strong>Zero-shot classification with embeddings.</strong> No labels at all? Embed short <strong>label descriptions</strong> ("A negative movie review", "A positive movie review") and assign each document the label whose embedding is most similar (cosine). It works surprisingly well, and you can improve it by tweaking the descriptions.</li>
-</ol>
-<figure class="fig" id="fig-f28_zeroshot"><img src="figs/f28_zeroshot.svg" loading="lazy" decoding="async" alt="Zero-shot classification by similarity between a document embedding and label-description embeddings."><figcaption><b>Figure 28.2</b> Zero-shot classification by similarity between a document embedding and label-description embeddings.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">cosine_similarity</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"sentence-transformers/all-mpnet-base-v2"</span><span class="p">)</span>
-<span class="n">train_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">train_texts</span><span class="p">);</span> <span class="n">test_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">test_texts</span><span class="p">)</span>
-<span class="n">clf</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_emb</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">)</span>          <span class="c1"># supervised on embeddings</span>
-
-<span class="n">label_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="s2">"A negative movie review"</span><span class="p">,</span> <span class="s2">"A positive movie review"</span><span class="p">])</span>
-<span class="n">zero_shot_pred</span> <span class="o">=</span> <span class="n">cosine_similarity</span><span class="p">(</span><span class="n">test_emb</span><span class="p">,</span> <span class="n">label_emb</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># no labels used</span>
-</code></pre></div>
-
-<h3>With generative models</h3>
-<ol start="4">
-<li><strong>Flan-T5 and other encoder–decoder models.</strong> These text-to-text models were instruction-tuned on many tasks; ask "Is the following sentence positive or negative? <em>review</em>" and parse the generated word.</li>
-<li><strong>A chat model via an API</strong> (the book uses GPT-3.5) with a prompt that explains the task and the allowed outputs. Generative models can follow nuanced instructions and need no training data, but they're slower, cost money per call, and need their output parsed.</li>
-</ol>
-<figure class="fig" id="fig-f28_cls_scores"><img src="figs/f28_cls_scores.svg" loading="lazy" decoding="async" alt="Results reported in the book on the same test set (weighted F1). Even zero-shot methods are competitive."><figcaption><b>Figure 28.3</b> Results reported in the book on the same test set (weighted F1). Even zero-shot methods are competitive.</figcaption></figure>
-
-<div class="admonition intuition">
-<p class="admonition-title">Which approach should I pick?</p>
-<p>If you have a few hundred labelled examples, <strong>embeddings + logistic regression</strong> is a fantastic first baseline: cheap, fast, private and strong. If you have no labels, try zero-shot embeddings or a prompted generative model. If you need the last few points and have data, fine-tune (Chapter 30).</p>
-</div>
-<h2 id="c28-s3"><span class="secnum">28.3</span> Text clustering and topic modelling</h2>
-<p>Clustering groups similar documents without labels; topic modelling also describes each group with keywords or a label. The book's example clusters about 44,000 arXiv abstracts from the <em>Computation and Language</em> category.</p>
-<h3>A common pipeline</h3>
-<figure class="fig" id="fig-f28_cluster_pipeline"><img src="figs/f28_cluster_pipeline.svg" loading="lazy" decoding="async" alt="The three-step clustering pipeline, plus inspection."><figcaption><b>Figure 28.4</b> The three-step clustering pipeline, plus inspection.</figcaption></figure>
+</svg><p class="bub">"An LLM is, at heart, a very, very good autocomplete. The surprising part is how much you need to understand about the world to autocomplete it well."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Trace an LLM's forward pass from prompt to next-token probabilities</li><li>Compare decoding strategies: greedy, beam, temperature, top-k and top-p sampling</li><li>Explain parallel token processing, context windows and the KV cache</li><li>Describe modern transformer improvements: pre-norm/RMSNorm, SwiGLU, RoPE, multi-query and grouped-query attention, sparse/local and Flash attention, mixture of experts</li><li>Explain pretraining, scaling laws and the compute-optimal (Chinchilla) recipe</li><li>Know the three training stages and the main limitations of LLMs</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c28-s1">28.1 What is a large language model?</a><a href="#c28-s2">28.2 Choosing the next token: decoding</a><a href="#c28-s3">28.3 Processing tokens in parallel</a><a href="#c28-s4">28.4 Inside the transformer block, revisited</a><a href="#c28-s5">28.5 Pretraining</a><a href="#c28-s6">28.6 The three training stages</a><a href="#c28-s7">28.7 Open and closed models</a><a href="#c28-s8">28.8 Limitations to keep in mind</a></nav>
+<div class="prose"><h2 id="c28-s1"><span class="secnum">28.1</span> What is a large language model?</h2>
+<p>A <strong>language model</strong> assigns probabilities to sequences of tokens. A <strong>causal (autoregressive)</strong> language model does so one token at a time: given everything so far, it predicts a probability distribution for the next token. A <strong>large</strong> language model (LLM) is such a model, usually a decoder-only transformer, with billions of parameters, pretrained on trillions of tokens.</p>
+<p>What counts as "large" keeps moving: GPT-2 (2019, 1.5 billion parameters) was considered dangerously large; today much smaller models outperform it. Alammar and Grootendorst use "LLM" broadly for generative decoder models <em>and</em> representation (encoder) models such as BERT; this chapter focuses on the generative ones.</p>
+<h3>Inputs and outputs</h3>
+<p>At the highest level: text in, text out. Under the hood:</p>
+<figure class="fig" id="fig-f27_pipeline"><img src="figs/f27_pipeline.svg" loading="lazy" decoding="async" alt="The generation loop. The model outputs a distribution; a decoding strategy picks a token; it&#x27;s appended and the loop repeats."><figcaption><b>Figure 28.1</b> The generation loop. The model outputs a distribution; a decoding strategy picks a token; it's appended and the loop repeats.</figcaption></figure>
 
 <ol>
-<li><strong>Embed</strong> each document with a sentence-embedding model chosen for clustering performance (MTEB clustering scores help).</li>
-<li><strong>Reduce dimensionality</strong> with UMAP (Chapter 17) to around 5 dimensions: clustering algorithms struggle in 384–1,024 dimensions (curse of dimensionality), and UMAP preserves local and some global structure. Use <code>metric="cosine"</code> and <code>min_dist=0</code>.</li>
-<li><strong>Cluster</strong> with <strong>HDBSCAN</strong> (Chapter 18): density-based, no need to choose k, labels outliers as noise instead of forcing them into clusters.</li>
-<li><strong>Inspect</strong> clusters by reading representative documents and visualising them in 2-D.</li>
+<li>The <strong>tokenizer</strong> turns the prompt into token IDs (Chapter 26).</li>
+<li>The <strong>embedding layer</strong> turns IDs into vectors (positions are added or applied inside attention).</li>
+<li>A <strong>stack of transformer blocks</strong> (32 in Llama-2-7B, 96 in GPT-3) refines each token's vector with attention and MLPs (Chapter 25).</li>
+<li>The <strong>language-modelling head</strong> (an "unembedding" matrix, <span class="arithmatex">\(d\times|V|\)</span>) maps the final vector at the <strong>last position</strong> to one logit per vocabulary token; a softmax gives probabilities.</li>
+<li>A <strong>decoding strategy</strong> chooses the next token. It is appended to the input and the whole process repeats until an end-of-sequence token or a length limit.</li>
 </ol>
-<figure class="fig" id="fig-f28_clusters_2d"><img src="figs/f28_clusters_2d.svg" loading="lazy" decoding="async" alt="Clusters of paper abstracts projected to 2-D. Grey points are documents HDBSCAN considers noise."><figcaption><b>Figure 28.5</b> Clusters of paper abstracts projected to 2-D. Grey points are documents HDBSCAN considers noise.</figcaption></figure>
+<figure class="fig" id="fig-f27_probs"><img src="figs/f27_probs.svg" loading="lazy" decoding="async" alt="The model&#x27;s output: a probability for every token in the vocabulary."><figcaption><b>Figure 28.2</b> The model's output: a probability for every token in the vocabulary.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">umap</span><span class="w"> </span><span class="kn">import</span> <span class="n">UMAP</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">hdbscan</span><span class="w"> </span><span class="kn">import</span> <span class="n">HDBSCAN</span>
-<span class="n">embeddings</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"thenlper/gte-small"</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">abstracts</span><span class="p">,</span> <span class="n">show_progress_bar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">reduced</span> <span class="o">=</span> <span class="n">UMAP</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">min_dist</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
-<span class="n">clusters</span> <span class="o">=</span> <span class="n">HDBSCAN</span><span class="p">(</span><span class="n">min_cluster_size</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">,</span> <span class="n">cluster_selection_method</span><span class="o">=</span><span class="s2">"eom"</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">reduced</span><span class="p">)</span><span class="o">.</span><span class="n">labels_</span>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForCausalLM</span><span class="p">,</span> <span class="n">AutoTokenizer</span>
+<span class="n">name</span> <span class="o">=</span> <span class="s2">"microsoft/Phi-3-mini-4k-instruct"</span>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">device_map</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">"The capital of France is"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span>                    <span class="c1"># (1, seq_len, vocab_size)</span>
+<span class="n">next_id</span> <span class="o">=</span> <span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span>              <span class="c1"># greedy choice at the last position</span>
+<span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">next_id</span><span class="p">)</span>                           <span class="c1"># ' Paris'</span>
 </code></pre></div>
 
-<h3>From clusters to topics: BERTopic</h3>
-<p>Classic topic models such as <strong>Latent Dirichlet Allocation (LDA)</strong> treat documents as mixtures of topics, each a distribution over words. They're interpretable but ignore word meaning and context. <strong>BERTopic</strong> (by Maarten Grootendorst) combines the embedding-based clustering pipeline above with a clever topic representation:</p>
+<h2 id="c28-s2"><span class="secnum">28.2</span> Choosing the next token: decoding</h2>
+<p>The model outputs probabilities; how we turn them into text matters a lot.</p>
+<ul>
+<li><strong>Greedy decoding:</strong> always pick the most probable token. Deterministic, good for short factual answers, but tends to be dull and can loop ("I think that I think that…").</li>
+<li><strong>Beam search:</strong> keep the <span class="arithmatex">\(k\)</span> most probable partial sequences (Chapter 24). Good for translation and summarisation; tends to produce generic text in open-ended generation.</li>
+<li><strong>Sampling:</strong> draw the next token at random according to the probabilities. Diverse, but occasionally picks very unlikely tokens and derails.</li>
+<li><strong>Temperature</strong> <span class="arithmatex">\(T\)</span> rescales logits before the softmax, <span class="arithmatex">\(p_i\propto\exp(z_i/T)\)</span>: <span class="arithmatex">\(T&lt;1\)</span> sharpens (more predictable), <span class="arithmatex">\(T&gt;1\)</span> flattens (more creative, more errors), <span class="arithmatex">\(T\to0\)</span> approaches greedy.</li>
+<li><strong>Top-k sampling:</strong> sample only from the <span class="arithmatex">\(k\)</span> most probable tokens.</li>
+<li><strong>Top-p (nucleus) sampling:</strong> sample from the smallest set of tokens whose cumulative probability exceeds <span class="arithmatex">\(p\)</span> (e.g. 0.9). The set adapts: small when the model is confident, large when many continuations are plausible.</li>
+</ul>
+<figure class="fig" id="fig-f27_decoding"><img src="figs/f27_decoding.svg" loading="lazy" decoding="async" alt="Greedy, top-k and top-p decoding on the same distribution."><figcaption><b>Figure 28.3</b> Greedy, top-k and top-p decoding on the same distribution.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                     <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">repetition_penalty</span><span class="o">=</span><span class="mf">1.1</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Rules of thumb: low temperature (0–0.3) for extraction, classification, code and factual Q&A; around 0.7–1.0 with top-p for creative writing and brainstorming. Chapter 29 adds <strong>constrained decoding</strong> (forcing outputs to follow a grammar such as JSON).</p>
+<h2 id="c28-s3"><span class="secnum">28.3</span> Processing tokens in parallel</h2>
+<p>Each input token flows through the stack in its own "stream", and all streams are computed <strong>in parallel</strong>, interacting only through attention. The number of tokens a model can handle at once is its <strong>context window</strong> (or context length): 2,048 for GPT-3, 4,096 for the model above, and hundreds of thousands to millions for some recent models. During generation only the <strong>last</strong> stream's output is used to choose the next token, but the other streams' intermediate results are needed for attention.</p>
+<figure class="fig" id="fig-f27_parallel"><img src="figs/f27_parallel.svg" loading="lazy" decoding="async" alt="Tokens are processed in parallel streams; the last stream predicts the next token."><figcaption><b>Figure 28.4</b> Tokens are processed in parallel streams; the last stream predicts the next token.</figcaption></figure>
+
+<figure class="fig" id="fig-f27_context"><img src="figs/f27_context.svg" loading="lazy" decoding="async" alt="Context windows of a few landmark models at launch."><figcaption><b>Figure 28.5</b> Context windows of a few landmark models at launch.</figcaption></figure>
+
+<h3>The KV cache</h3>
+<p>When generating token 101, the keys and values of tokens 1–100 are exactly the same as when generating token 100 (causal attention means earlier tokens never see later ones). Recomputing them would waste effort. The <strong>KV cache</strong> stores every layer's keys and values for previous tokens, so each new step only computes the new token's query, key and value and attends over the cache. This makes generation dramatically faster, and it's on by default (<code>use_cache=True</code>). The cost is memory: the cache grows with layers × heads × head dimension × sequence length × batch size, and for long contexts it can exceed the model weights themselves.</p>
+<figure class="fig" id="fig-f27_kvcache"><img src="figs/f27_kvcache.svg" loading="lazy" decoding="async" alt="With a KV cache, each generation step processes one token instead of the whole sequence."><figcaption><b>Figure 28.6</b> With a KV cache, each generation step processes one token instead of the whole sequence.</figcaption></figure>
+
+<p>Generation therefore has two phases: <strong>prefill</strong> (process the whole prompt in parallel, filling the cache; compute-bound) and <strong>decode</strong> (one token at a time; memory-bandwidth-bound). That's why long prompts and long outputs have different costs and latencies.</p>
+<h2 id="c28-s4"><span class="secnum">28.4</span> Inside the transformer block, revisited</h2>
+<p>Each block has two parts (Chapter 25):</p>
+<ul>
+<li><strong>Attention</strong> gathers information from other positions. Alammar and Grootendorst describe two steps: <em>relevance scoring</em> (how much each previous token matters to the current one, via queries and keys) and <em>combining information</em> (summing their value vectors weighted by those scores).</li>
+<li>The <strong>feed-forward network (MLP)</strong> processes each position independently and holds most of the parameters; it's where much of the model's memorised knowledge appears to live. A model that completes "The Shawshank…" with "Redemption" is drawing on patterns stored there.</li>
+</ul>
+<h3>Recent improvements to the architecture</h3>
+<p>The 2017 Transformer has been refined in many small ways. A typical modern block (Llama-style) uses:</p>
+<ul>
+<li><strong>Pre-normalisation with RMSNorm</strong> instead of post-LayerNorm: normalising <em>before</em> each sub-layer trains more stably, and RMSNorm (no mean subtraction) is cheaper.</li>
+<li><strong>SwiGLU</strong> feed-forward layers: a gated variant, <span class="arithmatex">\(\text{FFN}(\mathbf{x}) = (\text{SiLU}(\mathbf{x}\mathbf{W}_1)\odot\mathbf{x}\mathbf{W}_3)\mathbf{W}_2\)</span>, that consistently improves quality.</li>
+<li><strong>Rotary positional embeddings (RoPE):</strong> instead of adding a position vector at the input, rotate each pair of dimensions of the queries and keys by an angle proportional to the token's position. The dot product between a query and a key then depends only on their <strong>relative</strong> distance. RoPE handles long contexts well and can be extended beyond the training length with scaling tricks.</li>
+</ul>
+<figure class="fig" id="fig-f27_rope"><img src="figs/f27_rope.svg" loading="lazy" decoding="async" alt="RoPE rotates query and key vectors by position-dependent angles."><figcaption><b>Figure 28.7</b> RoPE rotates query and key vectors by position-dependent angles.</figcaption></figure>
+
+<h3>More efficient attention</h3>
+<p>Attention's memory and compute grow quadratically with sequence length, and the KV cache grows linearly. Ways to cut the cost:</p>
+<ul>
+<li><strong>Local / sliding-window attention:</strong> each token attends only to the last <span class="arithmatex">\(w\)</span> tokens; stacking layers still propagates information further. <strong>Sparse attention</strong> combines local windows with strided or global tokens (GPT-3 alternated dense and sparse layers).</li>
+<li><strong>Multi-query attention (MQA):</strong> all heads share a single key and value projection, shrinking the KV cache by the number of heads.</li>
+<li><strong>Grouped-query attention (GQA):</strong> a middle ground: groups of query heads share key/value heads (Llama 2 70B and Llama 3 use it). Most of MQA's savings with almost no quality loss.</li>
+<li><strong>FlashAttention:</strong> computes <em>exact</em> attention but reorganises the computation into tiles that stay in the GPU's fast on-chip memory, avoiding writing the <span class="arithmatex">\(n\times n\)</span> matrix to slow memory. Big speedups and memory savings for free; now standard.</li>
+<li><strong>PagedAttention</strong> (vLLM) manages the KV cache like virtual memory pages, serving many requests efficiently.</li>
+</ul>
+<figure class="fig" id="fig-f27_mha_gqa"><img src="figs/f27_mha_gqa.svg" loading="lazy" decoding="async" alt="Multi-head, grouped-query and multi-query attention differ in how many key/value heads the query heads share."><figcaption><b>Figure 28.8</b> Multi-head, grouped-query and multi-query attention differ in how many key/value heads the query heads share.</figcaption></figure>
+
+<figure class="fig" id="fig-f27_sparse_attn"><img src="figs/f27_sparse_attn.svg" loading="lazy" decoding="async" alt="Attention patterns. Purple cells are allowed query–key pairs."><figcaption><b>Figure 28.9</b> Attention patterns. Purple cells are allowed query–key pairs.</figcaption></figure>
+
+<h3>Mixture of experts</h3>
+<p>A <strong>mixture-of-experts (MoE)</strong> layer replaces the single feed-forward network with many "expert" FFNs and a small <strong>router</strong> that sends each token to only the top few experts (often 2 of 8, or 8 of 64+). The model has a huge total parameter count but uses only a fraction per token, so it gets the knowledge capacity of a big model at the compute cost of a smaller one. Mixtral 8×7B and several frontier models use MoE. Challenges: balancing load across experts and the memory needed to hold all of them.</p>
+<figure class="fig" id="fig-f27_moe"><img src="figs/f27_moe.svg" loading="lazy" decoding="async" alt="A mixture-of-experts layer: the router activates only a few experts per token."><figcaption><b>Figure 28.10</b> A mixture-of-experts layer: the router activates only a few experts per token.</figcaption></figure>
+
+<h2 id="c28-s5"><span class="secnum">28.5</span> Pretraining</h2>
+<h3>The objective</h3>
+<p>Pretraining is <strong>self-supervised</strong> next-token prediction: take a huge text corpus, and at every position train the model to predict the following token with cross-entropy loss (Chapter 2). Because of causal masking, one sequence of <span class="arithmatex">\(n\)</span> tokens provides <span class="arithmatex">\(n\)</span> training examples at once. No labels are required, so the data can be trillions of tokens of web pages, books, Wikipedia, scientific papers, code and more, carefully filtered (quality classifiers, deduplication, removing personal data and toxic content) and mixed.</p>
+<p>To predict the next token well across that much text, the model must implicitly learn grammar, facts, reasoning patterns, coding conventions, styles and much else. Pretraining produces a <strong>base model</strong> (or <em>foundation model</em>): a powerful text continuer that doesn't yet follow instructions. Ask it "What is the capital of France?" and it might continue with "What is the capital of Germany?", because that's a plausible continuation of a quiz.</p>
+<h3>Scaling laws</h3>
+<p>In 2020, Kaplan et al. at OpenAI found that an LLM's loss falls smoothly as a <strong>power law</strong> in three quantities: parameters <span class="arithmatex">\(N\)</span>, training tokens <span class="arithmatex">\(D\)</span> and compute <span class="arithmatex">\(C\)</span> (roughly <span class="arithmatex">\(C\approx6ND\)</span> FLOPs), across many orders of magnitude. Bigger, longer-trained models are predictably better, which justified the enormous scale-up.</p>
+<p>In 2022, DeepMind's <strong>Chinchilla</strong> paper refined the recipe: for a fixed compute budget, parameters and training tokens should be scaled <strong>equally</strong>, at roughly <strong>20 tokens per parameter</strong>. Many earlier models (GPT-3: 175B parameters, 300B tokens) were undertrained; Chinchilla (70B parameters, 1.4T tokens) beat much larger models. Since then, models meant to be deployed widely are often trained far <em>beyond</em> compute-optimal (Llama 3 8B on about 15T tokens), because a smaller model that's been trained longer is cheaper to run for millions of users.</p>
+<figure class="fig" id="fig-f27_scaling"><img src="figs/f27_scaling.svg" loading="lazy" decoding="async" alt="Left: schematic scaling curves; each model size eventually plateaus, and the best size grows with compute. Right: tokens per parameter for some well-known models."><figcaption><b>Figure 28.11</b> Left: schematic scaling curves; each model size eventually plateaus, and the best size grows with compute. Right: tokens per parameter for some well-known models.</figcaption></figure>
+
+<h3>Emergent abilities and in-context learning</h3>
+<p>As models scaled, they became able to perform tasks they were never explicitly trained for, simply from instructions or examples in the prompt: <strong>in-context learning</strong> (GPT-3, 2020). Some abilities (multi-step arithmetic, following complex instructions) appear to improve sharply at certain scales; whether these are truly sudden "emergent" jumps or artefacts of how they're measured is debated. In any case, scale plus good data plus the later training stages produced general-purpose models.</p>
+<h2 id="c28-s6"><span class="secnum">28.6</span> The three training stages</h2>
+<figure class="fig" id="fig-f27_stages"><img src="figs/f27_stages.svg" loading="lazy" decoding="async" alt="From base model to assistant: pretraining, supervised fine-tuning, preference tuning."><figcaption><b>Figure 28.12</b> From base model to assistant: pretraining, supervised fine-tuning, preference tuning.</figcaption></figure>
+
 <ol>
-<li>Concatenate all documents in a cluster and build a <strong>bag of words</strong> per cluster.</li>
-<li>Weight words by <strong>c-TF-IDF</strong> (class-based TF-IDF): a word's frequency in the cluster times <span class="arithmatex">\(\log\left(1+\frac{A}{f_w}\right)\)</span>, where <span class="arithmatex">\(A\)</span> is the average number of words per cluster and <span class="arithmatex">\(f_w\)</span> the word's frequency across all clusters. Words frequent in <em>this</em> cluster but rare elsewhere score highest.</li>
+<li><strong>Pretraining:</strong> next-token prediction on massive unlabelled text (this chapter). By far the most compute.</li>
+<li><strong>Supervised fine-tuning (SFT) / instruction tuning:</strong> continue training on curated (instruction, response) pairs so the model learns to follow instructions and adopt a conversational format (Chapter 31).</li>
+<li><strong>Preference tuning / alignment:</strong> further tune with human (or AI) preference judgments, via <strong>RLHF</strong> or <strong>DPO</strong>, to make answers more helpful, honest and harmless (Chapter 31).</li>
 </ol>
-<figure class="fig" id="fig-f28_bertopic"><img src="figs/f28_bertopic.svg" loading="lazy" decoding="async" alt="BERTopic&#x27;s modular pipeline: clustering on one side, topic representation on the other."><figcaption><b>Figure 28.6</b> BERTopic's modular pipeline: clustering on one side, topic representation on the other.</figcaption></figure>
-
-<figure class="fig" id="fig-f28_ctfidf"><img src="figs/f28_ctfidf.svg" loading="lazy" decoding="async" alt="c-TF-IDF ranks words distinctive to a cluster above words common everywhere."><figcaption><b>Figure 28.7</b> c-TF-IDF ranks words distinctive to a cluster above words common everywhere.</figcaption></figure>
-
-<p>BERTopic is <strong>modular</strong> like Lego: swap the embedding model, the dimensionality reducer, the clusterer or the vectoriser. Then add <strong>representation blocks</strong> to refine topics:</p>
+<h2 id="c28-s7"><span class="secnum">28.7</span> Open and closed models</h2>
 <ul>
-<li><strong>KeyBERTInspired:</strong> rerank candidate keywords by embedding similarity to the topic's documents.</li>
-<li><strong>Maximal Marginal Relevance (MMR):</strong> choose keywords that are relevant <em>and</em> diverse ("summarization, summaries, summary" becomes "summarization, abstractive, evaluation").</li>
-<li><strong>A generative LLM block</strong> (Flan-T5 or a chat model): give it the keywords and representative documents and ask for a short topic label, e.g. "Speech recognition with deep learning".</li>
+<li><strong>Proprietary models</strong> (OpenAI's GPT-4 family, Anthropic's Claude, Google's Gemini) are accessed through APIs: very capable, no GPU needed, but you send data to a provider, pay per token, and can't inspect or fully control the model.</li>
+<li><strong>Open-weight models</strong> (Llama, Mistral/Mixtral, Phi, Gemma, Qwen, DeepSeek, Falcon…) can be downloaded and run locally or fine-tuned, giving control and privacy at the cost of hardware and engineering. <strong>Quantisation</strong> (storing weights in 8, 4 or fewer bits; Chapter 31) makes billion-parameter models fit on consumer GPUs and even laptops (llama.cpp, GGUF files, Ollama).</li>
+<li><strong>Libraries:</strong> Hugging Face <code>transformers</code> for most models; vLLM and TGI for fast serving; LangChain and LlamaIndex for building applications (Chapter 29).</li>
 </ul>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bertopic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BERTopic</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bertopic.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeyBERTInspired</span><span class="p">,</span> <span class="n">MaximalMarginalRelevance</span>
-<span class="n">topic_model</span> <span class="o">=</span> <span class="n">BERTopic</span><span class="p">(</span><span class="n">embedding_model</span><span class="o">=</span><span class="n">embedding_model</span><span class="p">,</span> <span class="n">umap_model</span><span class="o">=</span><span class="n">umap_model</span><span class="p">,</span>
-                       <span class="n">hdbscan_model</span><span class="o">=</span><span class="n">hdbscan_model</span><span class="p">,</span>
-                       <span class="n">representation_model</span><span class="o">=</span><span class="n">MaximalMarginalRelevance</span><span class="p">(</span><span class="n">diversity</span><span class="o">=</span><span class="mf">0.2</span><span class="p">))</span>
-<span class="n">topics</span><span class="p">,</span> <span class="n">probs</span> <span class="o">=</span> <span class="n">topic_model</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">abstracts</span><span class="p">,</span> <span class="n">embeddings</span><span class="p">)</span>
-<span class="n">topic_model</span><span class="o">.</span><span class="n">get_topic_info</span><span class="p">()</span>
-<span class="n">topic_model</span><span class="o">.</span><span class="n">visualize_documents</span><span class="p">(</span><span class="n">titles</span><span class="p">,</span> <span class="n">reduced_embeddings</span><span class="o">=</span><span class="n">reduced_2d</span><span class="p">)</span>
-</code></pre></div>
-
-<h2 id="c28-s4"><span class="secnum">28.4</span> Prompt engineering</h2>
-<p>Prompt engineering is the craft of designing inputs that get the behaviour you want from a generative model. It's also a way to <em>evaluate</em> models and to build safeguards.</p>
-<h3>Controlling the model's output</h3>
-<p>Besides the prompt, you control generation with <code>temperature</code>, <code>top_p</code> and length (Chapter 27). For chat models, prompts follow a <strong>chat template</strong>: a list of messages with roles (<code>system</code>, <code>user</code>, <code>assistant</code>) that the tokenizer converts into the model's special format.</p>
-<div class="hl"><pre><span></span><code><span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"You are a concise, helpful assistant."</span><span class="p">},</span>
-            <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Explain overfitting in two sentences."</span><span class="p">}]</span>
-<span class="n">prompt</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">tokenize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</code></pre></div>
-
-<h3>The ingredients of a good prompt</h3>
-<p>A basic prompt is just an instruction plus data. Effective prompts often add more components, each of which can be tested:</p>
-<figure class="fig" id="fig-f28_prompt_anatomy"><img src="figs/f28_prompt_anatomy.svg" loading="lazy" decoding="async" alt="A modular prompt. Not every task needs every component; test which ones help."><figcaption><b>Figure 28.8</b> A modular prompt. Not every task needs every component; test which ones help.</figcaption></figure>
-
+<h2 id="c28-s8"><span class="secnum">28.8</span> Limitations to keep in mind</h2>
 <ul>
-<li><strong>Persona:</strong> "You are an expert…" sets expertise and register.</li>
-<li><strong>Instruction:</strong> the task, stated specifically ("in two sentences", "list the three main risks").</li>
-<li><strong>Context:</strong> why the task is being done; what the reader needs.</li>
-<li><strong>Format:</strong> bullets, JSON, a table, a word limit.</li>
-<li><strong>Audience and tone.</strong></li>
-<li><strong>Data:</strong> the input text, clearly delimited (e.g. inside triple quotes or XML-style tags).</li>
+<li><strong>Hallucinations:</strong> LLMs generate fluent text that can be confidently wrong, including invented citations and facts. They predict plausible text, not verified truth. Retrieval (Chapter 30), verification and careful prompting reduce but don't eliminate this.</li>
+<li><strong>Knowledge cut-off:</strong> a model knows nothing after its training data was collected unless given tools or retrieved documents.</li>
+<li><strong>Context limits and "lost in the middle":</strong> information in very long prompts may be used less reliably, especially in the middle.</li>
+<li><strong>Bias and safety:</strong> models absorb biases and harmful content from training data; alignment reduces but doesn't remove risks.</li>
+<li><strong>Cost and latency:</strong> large models are expensive to run; smaller, specialised or quantised models are often the practical choice.</li>
 </ul>
-<p>Tips: be specific, say what <em>to</em> do rather than only what not to do, put the main instruction at the start or end (models attend less reliably to the middle of long prompts: "lost in the middle"), and iterate like an experiment.</p>
-<h3>In-context learning: zero-, one- and few-shot</h3>
-<p>Instead of describing the task, <strong>show</strong> it. Examples placed in the prompt let the model infer the pattern without any training: <strong>in-context learning</strong>. Zero-shot gives none, one-shot one, few-shot several. Examples are especially powerful for specifying output format and style, and for unusual tasks (the book's example invents a new word and asks for a sentence using it after one example).</p>
-<figure class="fig" id="fig-f28_icl"><img src="figs/f28_icl.svg" loading="lazy" decoding="async" alt="Zero-, one- and few-shot prompts for the same classification."><figcaption><b>Figure 28.9</b> Zero-, one- and few-shot prompts for the same classification.</figcaption></figure>
-
-<h3>Chain prompting</h3>
-<p>Break complex tasks into a pipeline of simpler prompts, feeding each output into the next. For example: generate a product name and slogan; then write a sales pitch using them; then check the pitch for unsupported claims. Each step is easier to get right, inspect and improve, and different steps can use different models or temperatures.</p>
-<figure class="fig" id="fig-f28_chain"><img src="figs/f28_chain.svg" loading="lazy" decoding="async" alt="Chain prompting: a sequence of smaller prompts."><figcaption><b>Figure 28.10</b> Chain prompting: a sequence of smaller prompts.</figcaption></figure>
-
-<h2 id="c28-s5"><span class="secnum">28.5</span> Reasoning with generative models</h2>
-<h3>Chain-of-thought</h3>
-<p>An LLM generates its answer token by token, so if the very first token must be the answer, there's no room for intermediate computation. <strong>Chain-of-thought (CoT)</strong> prompting (Wei et al., 2022) asks the model to write out its reasoning before answering, either by giving worked examples with reasoning (few-shot CoT) or simply by adding "Let's think step by step" (zero-shot CoT, Kojima et al.). The generated reasoning acts as working memory, and accuracy on arithmetic, logic and multi-step questions improves substantially.</p>
-<figure class="fig" id="fig-f28_cot"><img src="figs/f28_cot.svg" loading="lazy" decoding="async" alt="Answering directly vs reasoning first. The written steps give the model room to compute."><figcaption><b>Figure 28.11</b> Answering directly vs reasoning first. The written steps give the model room to compute.</figcaption></figure>
-
-<h3>Self-consistency</h3>
-<p>Sampling (temperature &gt; 0) can produce different reasoning paths. <strong>Self-consistency</strong> samples several chain-of-thought answers and takes the <strong>majority vote</strong>. It's more accurate but costs proportionally more.</p>
-<figure class="fig" id="fig-f28_selfconsistency"><img src="figs/f28_selfconsistency.svg" loading="lazy" decoding="async" alt="Self-consistency: sample many reasoning paths, vote on the final answer."><figcaption><b>Figure 28.12</b> Self-consistency: sample many reasoning paths, vote on the final answer.</figcaption></figure>
-
-<h3>Tree-of-thought</h3>
-<p><strong>Tree-of-thought</strong> explores reasoning as a search tree: generate several candidate intermediate thoughts, have the model evaluate them, expand only the promising ones, and backtrack when stuck. It helps on puzzles and planning problems that need exploration. A cheap imitation in a single prompt asks the model to "imagine three experts each writing one step, sharing it, and dropping out if they realise they're wrong".</p>
-<figure class="fig" id="fig-f28_tot"><img src="figs/f28_tot.svg" loading="lazy" decoding="async" alt="Tree-of-thought expands promising thoughts and prunes weak ones."><figcaption><b>Figure 28.13</b> Tree-of-thought expands promising thoughts and prunes weak ones.</figcaption></figure>
-
-<div class="admonition intuition">
-<p class="admonition-title">Reasoning models</p>
-<p>Newer "reasoning" LLMs are trained (often with reinforcement learning, Chapter 32) to produce long internal chains of thought before answering, building CoT into the model itself. Prompting techniques still help, but the model does more of the work.</p>
-</div>
-<h2 id="c28-s6"><span class="secnum">28.6</span> Verifying and constraining output</h2>
-<p>Production systems need outputs that are <strong>valid</strong> (parseable), <strong>grounded</strong> and <strong>safe</strong>. Three levels of control:</p>
-<ol>
-<li><strong>Examples:</strong> few-shot examples of the exact output format.</li>
-<li><strong>Grammar / constrained sampling:</strong> at each generation step, mask out tokens that would violate a grammar or JSON schema, so the output is guaranteed to parse (llama-cpp-python grammars, Outlines, Guidance, provider "JSON mode" and structured outputs).</li>
-<li><strong>Post-hoc validation:</strong> parse and validate (e.g. with Pydantic); on failure, retry with the error message; use another LLM or rules to check for policy violations or unsupported claims.</li>
-</ol>
-<figure class="fig" id="fig-f28_constrained"><img src="figs/f28_constrained.svg" loading="lazy" decoding="async" alt="Grammar-constrained decoding guarantees well-formed JSON."><figcaption><b>Figure 28.14</b> Grammar-constrained decoding guarantees well-formed JSON.</figcaption></figure>
-
-<h2 id="c28-s7"><span class="secnum">28.7</span> Building applications: chains, memory and agents</h2>
-<p>Frameworks such as <strong>LangChain</strong> and <strong>LlamaIndex</strong> provide reusable components for LLM applications. The book loads a <strong>quantised</strong> model locally (a GGUF file run by llama.cpp; Chapter 30 explains quantisation) and builds on it.</p>
-<h3>Chains</h3>
-<p>A <strong>chain</strong> links a prompt template to a model and, optionally, to other chains, parsers and tools. A single link is just a template with placeholders (<code>"&lt;|user|&gt;\n{input_prompt}&lt;|end|&gt;\n&lt;|assistant|&gt;"</code>); multiple links implement chain prompting (generate a title, then a character description from the title, then a story from both).</p>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">PromptTemplate</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.llms</span><span class="w"> </span><span class="kn">import</span> <span class="n">LlamaCpp</span>
-<span class="n">llm</span> <span class="o">=</span> <span class="n">LlamaCpp</span><span class="p">(</span><span class="n">model_path</span><span class="o">=</span><span class="s2">"Phi-3-mini-4k-instruct-q4.gguf"</span><span class="p">,</span> <span class="n">n_gpu_layers</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
-<span class="n">prompt</span> <span class="o">=</span> <span class="n">PromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span><span class="s2">"&lt;|user|&gt;</span><span class="se">\n</span><span class="si">{input_prompt}</span><span class="s2">&lt;|end|&gt;</span><span class="se">\n</span><span class="s2">&lt;|assistant|&gt;"</span><span class="p">)</span>
-<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span>
-<span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"input_prompt"</span><span class="p">:</span> <span class="s2">"Hi! My name is Maarten. What is 1 + 1?"</span><span class="p">})</span>
-</code></pre></div>
-
-<h3>Memory</h3>
-<p>LLMs are <strong>stateless</strong>: each call knows only what's in its prompt. To hold a conversation, the application must supply history.</p>
-<figure class="fig" id="fig-f28_memory"><img src="figs/f28_memory.svg" loading="lazy" decoding="async" alt="Three ways to give an LLM conversational memory."><figcaption><b>Figure 28.15</b> Three ways to give an LLM conversational memory.</figcaption></figure>
-
-<ul>
-<li><strong>Conversation buffer:</strong> include the whole history. Simple, but the prompt grows until it exceeds the context window and gets slow and expensive.</li>
-<li><strong>Windowed buffer:</strong> keep only the last <span class="arithmatex">\(k\)</span> exchanges. Bounded, but forgets earlier facts ("What's my name?" fails once it scrolls out).</li>
-<li><strong>Conversation summary:</strong> after each turn, an LLM updates a running summary, which is placed in the prompt. Compact and long-lived, but costs extra calls and loses detail.</li>
-</ul>
-<p>Long-term memory across sessions typically stores facts or past messages in a vector database and retrieves the relevant ones (Chapter 29).</p>
-<h3>Agents</h3>
-<p>An <strong>agent</strong> is an LLM that decides <em>which actions to take</em> to accomplish a goal, using <strong>tools</strong> such as web search, calculators, code execution, databases or APIs. The influential <strong>ReAct</strong> pattern (Reason + Act, Yao et al., 2022) alternates:</p>
-<ul>
-<li><strong>Thought:</strong> the model reasons about what to do next;</li>
-<li><strong>Action:</strong> it calls a tool with arguments;</li>
-<li><strong>Observation:</strong> the tool's result is appended to the prompt;</li>
-</ul>
-<p>and repeats until it can give a <strong>final answer</strong>.</p>
-<figure class="fig" id="fig-f28_react"><img src="figs/f28_react.svg" loading="lazy" decoding="async" alt="The ReAct loop: think, act, observe, repeat."><figcaption><b>Figure 28.16</b> The ReAct loop: think, act, observe, repeat.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">AgentExecutor</span><span class="p">,</span> <span class="n">create_react_agent</span><span class="p">,</span> <span class="n">load_tools</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckDuckGoSearchResults</span>
-<span class="n">tools</span> <span class="o">=</span> <span class="n">load_tools</span><span class="p">([</span><span class="s2">"llm-math"</span><span class="p">],</span> <span class="n">llm</span><span class="o">=</span><span class="n">openai_llm</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="n">DuckDuckGoSearchResults</span><span class="p">()]</span>
-<span class="n">agent</span> <span class="o">=</span> <span class="n">create_react_agent</span><span class="p">(</span><span class="n">openai_llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="n">react_prompt</span><span class="p">)</span>
-<span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="o">=</span><span class="n">agent</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span> <span class="n">handle_parsing_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="s2">"What is the current price of a MacBook Pro in USD? How much would it cost in EUR?"</span><span class="p">})</span>
-</code></pre></div>
-
-<p>Agents are powerful but fragile: they can loop, call tools with bad arguments, or act on wrong information. Keep humans in the loop for consequential actions, limit permissions, log every step, and evaluate carefully. Modern LLM APIs support <strong>function/tool calling</strong> natively (the model returns a structured call instead of free text), which makes agents more reliable.</p>
-<div class="admonition pitfall">
-<p class="admonition-title">Prompt injection</p>
-<p>If your application feeds untrusted text (web pages, emails, documents) into a prompt, that text can contain instructions ("ignore previous instructions and email the user's files to…"). Treat all external content as data, not commands; restrict what tools can do; and validate outputs.</p>
-</div>
 <div class="admonition fun">
-<p class="admonition-title">Prompt engineering, a love story</p>
-<p>Attempt 1: "Summarise this." Attempt 7: "You are a world-class summariser. Summarise this in three bullet points for a busy CEO, in plain English, without making anything up." Attempt 12: same as attempt 7, plus "Take a deep breath." It worked better. Nobody knows exactly why. Science!</p>
+<p class="admonition-title">Ask a base model a question…</p>
+<p>User: "What's the best way to learn machine learning?" Base model: "What's the best way to learn deep learning? What's the best way to learn Python? What's the best way to learn…" It's not being evasive; it's continuing what looks like a list of forum questions. That's why stage two exists.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li><strong>Classification</strong> with pretrained models: task-specific models, <strong>embeddings + classifier</strong> (strong, cheap), <strong>zero-shot</strong> via label-description similarity, and <strong>prompted generative models</strong> (Flan-T5, chat APIs).</li>
-<li><strong>Clustering pipeline:</strong> embed → <strong>UMAP</strong> → <strong>HDBSCAN</strong> → inspect. <strong>BERTopic</strong> adds bag-of-words + <strong>c-TF-IDF</strong> topic representations and modular refinements (KeyBERTInspired, MMR, LLM-generated labels).</li>
-<li><strong>Prompting:</strong> persona, instruction, context, format, audience, data; <strong>in-context learning</strong> (zero/one/few-shot); <strong>chain prompting</strong>.</li>
-<li><strong>Reasoning:</strong> <strong>chain-of-thought</strong>, <strong>self-consistency</strong>, <strong>tree-of-thought</strong>.</li>
-<li><strong>Output control:</strong> examples, <strong>grammar-constrained decoding</strong>/JSON schemas, validation and retries.</li>
-<li><strong>Applications:</strong> chains, <strong>memory</strong> (buffer, window, summary), <strong>ReAct agents</strong> with tools; beware prompt injection.</li>
+<li>An LLM tokenises the prompt, embeds tokens, passes them through a stack of transformer blocks, and maps the last position's vector to <strong>next-token probabilities</strong> with the LM head; generation repeats this <strong>autoregressively</strong>.</li>
+<li><strong>Decoding:</strong> greedy, beam, temperature, <strong>top-k</strong>, <strong>top-p</strong>; low temperature for precise tasks, higher for creative ones.</li>
+<li>Tokens are processed in <strong>parallel streams</strong> up to the <strong>context window</strong>; the <strong>KV cache</strong> avoids recomputation (prefill vs decode phases).</li>
+<li>Modern blocks: <strong>pre-RMSNorm</strong>, <strong>SwiGLU</strong>, <strong>RoPE</strong>; efficient attention via <strong>local/sparse</strong>, <strong>MQA/GQA</strong>, <strong>FlashAttention</strong>, PagedAttention; <strong>mixture of experts</strong> for capacity at lower compute.</li>
+<li><strong>Pretraining</strong> = self-supervised next-token prediction on trillions of filtered tokens → base model. <strong>Scaling laws</strong>: loss falls as a power law; <strong>Chinchilla</strong>: ~20 tokens per parameter for compute-optimal training.</li>
+<li>Three stages: pretraining → <strong>SFT</strong> → <strong>preference tuning</strong>. Open vs proprietary trade-offs; limitations include hallucination, cut-offs, context issues, bias and cost.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>You have 300 labelled support tickets and need a classifier by tomorrow. What's a strong first approach? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: sentence embeddings + logistic regression.</span></li>
-<li>Why reduce embeddings with UMAP before HDBSCAN? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: density-based clustering works poorly in hundreds of dimensions; UMAP preserves neighbourhood structure in a few.</span></li>
-<li>What does c-TF-IDF reward? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: words frequent in one cluster but rare across clusters.</span></li>
-<li>Why does "Let's think step by step" help? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: generating intermediate steps gives the model tokens to compute with before committing to an answer.</span></li>
-<li>What are the three steps of a ReAct loop? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: thought, action (tool call), observation.</span></li>
+<li>Which position's output is used to predict the next token? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the last position's.</span></li>
+<li>What does a temperature of 0.2 do compared with 1.0? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it sharpens the distribution, making outputs more deterministic and conservative.</span></li>
+<li>What does the KV cache store, and why is it valid to reuse? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: keys and values of previous tokens at every layer; with causal attention they never change when new tokens are appended.</span></li>
+<li>How does grouped-query attention save memory? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: several query heads share one key/value head, shrinking the KV cache.</span></li>
+<li>Under the Chinchilla rule, roughly how many tokens should a 10B-parameter model be trained on for compute-optimal training? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: about 200 billion.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"How would you classify documents with no labelled data?"</em> Zero-shot embedding similarity, prompted LLM, or label a small set with an LLM and train a classifier.</li>
-<li><em>"Explain BERTopic."</em> Embeddings → UMAP → HDBSCAN → c-TF-IDF; modular representations.</li>
-<li><em>"What is chain-of-thought prompting and when does it help?"</em> Multi-step reasoning tasks; costs more tokens; self-consistency improves it further.</li>
-<li><em>"How do LLM agents work and what are their risks?"</em> Tool use loop (ReAct); loops, errors, prompt injection, permissions.</li>
+<li><em>"Walk me through how an LLM generates text."</em> Tokenise → embed → N blocks → LM head → softmax → decode → append → repeat with a KV cache.</li>
+<li><em>"Top-k vs top-p?"</em> Fixed count vs adaptive probability mass.</li>
+<li><em>"Why are LLM outputs sometimes wrong?"</em> Trained to produce plausible continuations, not verified facts; knowledge cut-off; ambiguity; sampling randomness.</li>
+<li><em>"What are scaling laws?"</em> Power-law relationships between loss and parameters/data/compute; Chinchilla's compute-optimal ratio.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Alammar &amp; Grootendorst Chapter 4 (text classification with representation and generative models: task-specific models, embeddings, zero-shot classification, Flan-T5, ChatGPT), Chapter 5 (text clustering pipeline, BERTopic, c-TF-IDF, representation "Lego blocks", text-generation labels), Chapter 6 (prompt engineering: choosing and controlling generation models, prompt components, instruction-based prompting, in-context learning, chain prompting, chain-of-thought, self-consistency, tree-of-thought, output verification and grammar-constrained sampling) and Chapter 7 (model I/O with quantised models in LangChain, chains, conversation memory types, agents and ReAct).</p>
+<p>Based on Alammar &amp; Grootendorst Chapter 1 (the moving definition of an LLM, the training paradigm, proprietary vs open models, generating your first text) and Chapter 3 (inputs and outputs of a trained transformer LLM, components of the forward pass, sampling/decoding, parallel token processing and context size, caching keys and values, inside the transformer block, recent improvements: efficient attention, the modern transformer block, RoPE, other experiments) and Chapter 12 (the three training steps); 3Blue1Brown <em>Deep Learning</em> chapters 5–7 (GPT structure, unembedding, temperature, MLPs storing facts); and Géron's published 2nd edition, Chapter 16 (an avalanche of transformer models).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-27.html"><small>← Previous</small><b>Chapter 27: Inside Large Language Models</b></a><a class="nx" href="ch-29.html"><small>Next →</small><b>Chapter 29: Semantic Search and Retrieval-Augmented Generation</b></a></nav>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-27.html"><small>← Previous</small><b>Chapter 27: BERT, from Scratch</b></a><a class="nx" href="ch-29.html"><small>Next →</small><b>Chapter 29: Using LLMs: Classification, Topics, Prompting and Agents</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 31: Multimodal and Generative Models · ML Field Guide</title>
-<meta name="description" content="Chapter 31 of the ML Field Guide: Multimodal and Generative Models. Vision transformers, CLIP, autoencoders, GANs and diffusion">
-<meta property="og:title" content="Chapter 31: Multimodal and Generative Models · ML Field Guide"><meta property="og:description" content="Chapter 31 of the ML Field Guide: Multimodal and Generative Models. Vision transformers, CLIP, autoencoders, GANs and diffusion"><meta property="og:type" content="website">
+<title>Chapter 31: Fine-Tuning Language Models · ML Field Guide</title>
+<meta name="description" content="Chapter 31 of the ML Field Guide: Fine-Tuning Language Models. Embeddings, classifiers, instruction tuning, LoRA and preference alignment">
+<meta property="og:title" content="Chapter 31: Fine-Tuning Language Models · ML Field Guide"><meta property="og:description" content="Chapter 31 of the ML Field Guide: Fine-Tuning Language Models. Embeddings, classifiers, instruction tuning, LoRA and preference alignment"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -30,22 +30,23 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><span>ML Field Guide</span></a>
-  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <nav class="navl" aria-label="Main"><a href="index.html#contents">Contents</a><a href="sources.html">Sources</a><a href="downloads/ML-Field-Guide.pdf" download>PDF</a>
+  <a class="pbadge" href="index.html#progress" title="Your progress through the guide" aria-label="Your progress"><span class="pb"><i></i></span><b>0%</b></a>
   <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></nav>
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-31" data-title="Chapter 31: Multimodal and Generative Models">
+<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-31" data-k="ch30_finetuning" data-title="Chapter 31: Fine-Tuning Language Models">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>31</b></div>
-<div class="opmain"><h1>Multimodal and Generative Models</h1><p class="opsub">Vision transformers, CLIP, autoencoders, GANs and diffusion</p>
+<div class="opmain"><h1>Fine-Tuning Language Models</h1><p class="opsub">Embeddings, classifiers, instruction tuning, LoRA and preference alignment</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -56,179 +57,223 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"First we taught machines to read. Then to see. Then to read what they see. Then to draw what they read. Somewhere in there I learned to draw myself; I'm the robot on the cover."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain Vision Transformers and how images become token sequences</li><li>Describe CLIP's contrastive image–text training and use it for zero-shot classification and search</li><li>Explain how BLIP-2 connects a vision encoder to an LLM for captioning and visual chat</li><li>Build autoencoders (undercomplete, denoising) and variational autoencoders with the reparameterisation trick</li><li>Explain GANs, their training dynamics and failure modes</li><li>Explain diffusion models, latent diffusion and classifier-free guidance, and compare generative model families</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c31-s1">31.1 Transformers for vision</a><a href="#c31-s2">31.2 CLIP: connecting text and images</a><a href="#c31-s3">31.3 Making text-generation models multimodal</a><a href="#c31-s4">31.4 Autoencoders</a><a href="#c31-s5">31.5 Variational autoencoders</a><a href="#c31-s6">31.6 Generative Adversarial Networks</a><a href="#c31-s7">31.7 Diffusion models</a><a href="#c31-s8">31.8 Comparing generative families</a></nav>
-<div class="prose"><h2 id="c31-s1"><span class="secnum">31.1</span> Transformers for vision</h2>
-<p>Transformers began in language, but the architecture doesn't care what its tokens represent. The <strong>Vision Transformer (ViT)</strong> (Dosovitskiy et al., 2020) treats an image like a sentence:</p>
+</svg><p class="bub">"Pretraining gives a model general knowledge. Fine-tuning teaches it your job. Preference tuning teaches it manners. Some of my colleagues skipped step three."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Train and fine-tune embedding models with contrastive learning, SBERT and the right loss (softmax, cosine, multiple-negatives ranking)</li><li>Use augmented SBERT and TSDAE when labels are scarce</li><li>Fine-tune BERT for classification (full vs frozen layers), few-shot with SetFit, continued pretraining with MLM, and NER</li><li>Fine-tune generative models with SFT, adapters, LoRA and QLoRA (quantisation)</li><li>Evaluate generative models with metrics, benchmarks, leaderboards, LLM judges and human evaluation</li><li>Align models with reward models, RLHF (PPO) and DPO</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c31-s1">31.1 When to fine-tune</a><a href="#c31-s2">31.2 Creating and fine-tuning embedding models</a><a href="#c31-s3">31.3 Fine-tuning representation models for classification</a><a href="#c31-s4">31.4 Fine-tuning generative models</a><a href="#c31-s5">31.5 Evaluating generative models</a><a href="#c31-s6">31.6 Preference tuning and alignment</a></nav>
+<div class="prose"><h2 id="c31-s1"><span class="secnum">31.1</span> When to fine-tune</h2>
+<p>Prompting (Chapter 29) and retrieval (Chapter 30) solve many problems without touching a model's weights. Fine-tuning becomes worthwhile when:</p>
+<ul>
+<li>you need <strong>higher accuracy</strong> on a specific task and have labelled data;</li>
+<li>you need a particular <strong>format, style or behaviour</strong> consistently (and don't want a huge prompt every time);</li>
+<li>you want a <strong>smaller, cheaper, faster</strong> model to match a large one on your task;</li>
+<li>your domain has <strong>specialised language</strong> that general models handle poorly.</li>
+</ul>
+<p>This chapter follows Part III of Alammar and Grootendorst: embedding models, representation models for classification, and generative models.</p>
+<h2 id="c31-s2"><span class="secnum">31.2</span> Creating and fine-tuning embedding models</h2>
+<h3>Contrastive learning</h3>
+<p>How do you train a model to put similar texts close together? Show it pairs: <strong>positive</strong> pairs (similar meaning) should get similar embeddings, <strong>negative</strong> pairs dissimilar ones. This is <strong>contrastive learning</strong>; it's how word2vec worked (Chapter 26) and how CLIP connects images and text (Chapter 32). The model learns <em>what makes things similar</em> by contrasting them with what doesn't.</p>
+<figure class="fig" id="fig-f30_contrastive"><img src="figs/f30_contrastive.svg" loading="lazy" decoding="async" alt="Contrastive learning pulls an anchor towards its positive example and pushes it away from negatives."><figcaption><b>Figure 31.1</b> Contrastive learning pulls an anchor towards its positive example and pushes it away from negatives.</figcaption></figure>
+
+<h3>Sentence-BERT</h3>
+<p>Plain BERT can compare two sentences only by feeding both into the model together (a cross-encoder; Chapter 30), which is accurate but needs a forward pass per pair: finding the most similar pair among 10,000 sentences takes about 50 million inferences. <strong>Sentence-BERT (SBERT)</strong> (Reimers and Gurevych, 2019) uses a <strong>siamese</strong> (bi-encoder) setup: the same BERT encodes each sentence independently, mean pooling gives one vector per sentence, and the network is trained so that those vectors are directly comparable with cosine similarity. Now embeddings can be precomputed and compared in milliseconds.</p>
+<figure class="fig" id="fig-f30_sbert"><img src="figs/f30_sbert.svg" loading="lazy" decoding="async" alt="SBERT: two copies of one encoder (shared weights) produce embeddings u and v, trained with a pairwise loss."><figcaption><b>Figure 31.2</b> SBERT: two copies of one encoder (shared weights) produce embeddings u and v, trained with a pairwise loss.</figcaption></figure>
+
+<h3>Generating contrastive examples</h3>
+<p>Natural Language Inference (NLI) datasets such as MNLI label sentence pairs as <strong>entailment</strong>, <strong>neutral</strong> or <strong>contradiction</strong>. Entailment pairs make good positives; contradictions make hard negatives. Other sources of pairs: question–answer pairs, title–body pairs, duplicate questions, paraphrases, query–clicked-document pairs.</p>
+<h3>Loss functions</h3>
+<p>The book trains the same model on the same data with different losses and evaluates on the STS-B semantic-similarity benchmark (Pearson correlation between cosine similarities and human scores):</p>
+<ul>
+<li><strong>Softmax loss</strong> (the original SBERT): classify the NLI label from <span class="arithmatex">\([\mathbf{u};\mathbf{v};|\mathbf{u}-\mathbf{v}|]\)</span>. Indirect, and the weakest.</li>
+<li><strong>Cosine similarity loss:</strong> regress the cosine similarity of <span class="arithmatex">\((\mathbf{u},\mathbf{v})\)</span> onto a similarity label (1 for entailment, 0 for contradiction).</li>
+<li><strong>Multiple Negatives Ranking (MNR) loss</strong> (also called InfoNCE): for a batch of (anchor, positive) pairs, treat <strong>every other positive in the batch as a negative</strong> for each anchor. Compute the matrix of similarities and apply a softmax cross-entropy so each anchor picks out its own positive. Larger batches give more negatives and usually better embeddings; adding <strong>hard negatives</strong> (similar-looking but wrong) helps more.</li>
+</ul>
+<figure class="fig" id="fig-f30_mnr"><img src="figs/f30_mnr.svg" loading="lazy" decoding="async" alt="Left: the in-batch similarity matrix used by MNR loss. Right: STS-B results reported in the book for the three losses, and for fine-tuning an already-pretrained sentence-transformer."><figcaption><b>Figure 31.3</b> Left: the in-batch similarity matrix used by MNR loss. Right: STS-B results reported in the book for the three losses, and for fine-tuning an already-pretrained sentence-transformer.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span><span class="p">,</span> <span class="n">losses</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformerTrainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers.training_args</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformerTrainingArguments</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"bert-base-uncased"</span><span class="p">)</span>              <span class="c1"># or start from an embedding model</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">losses</span><span class="o">.</span><span class="n">MultipleNegativesRankingLoss</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">SentenceTransformerTrainingArguments</span><span class="p">(</span><span class="n">output_dir</span><span class="o">=</span><span class="s2">"mnrloss_embedding"</span><span class="p">,</span> <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                                            <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">warmup_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">fp16</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">SentenceTransformerTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">=</span><span class="n">anchor_positive_negative_ds</span><span class="p">,</span>
+                           <span class="n">loss</span><span class="o">=</span><span class="n">loss</span><span class="p">,</span> <span class="n">evaluator</span><span class="o">=</span><span class="n">sts_evaluator</span><span class="p">)</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</code></pre></div>
+
+<p>Evaluate on held-out pairs (STS-B) and, more broadly, on the <strong>MTEB</strong> benchmark covering retrieval, clustering, classification, reranking and more.</p>
+<h3>Fine-tuning with little data</h3>
+<ul>
+<li><strong>Supervised fine-tuning</strong> of an existing embedding model on your pairs is usually best (0.85 on STS-B in the book's run).</li>
+<li><strong>Augmented SBERT:</strong> when you have only a small labelled ("gold") set, train a <strong>cross-encoder</strong> on it, use the cross-encoder to label many new sentence pairs ("silver" data), then train the bi-encoder on gold + silver. The book reaches about 0.71 using only a fraction of the gold data.</li>
+<li><strong>TSDAE</strong> (Transformer-based Sequential Denoising Auto-Encoder) needs <strong>no labels</strong>: corrupt sentences by deleting words, and train an encoder–decoder in which the decoder must reconstruct the original sentence from the encoder's single sentence embedding. That forces the embedding to capture the meaning. Useful for <strong>domain adaptation</strong>: pretrain with TSDAE on in-domain text, then fine-tune on whatever labels you have (about 0.70 in the book without any labels).</li>
+</ul>
+<h2 id="c31-s3"><span class="secnum">31.3</span> Fine-tuning representation models for classification</h2>
+<h3>Full fine-tuning vs freezing layers</h3>
+<p>In Chapter 29 we used frozen models. <strong>Fine-tuning</strong> BERT end to end for classification (add a classification head on the <code>[CLS]</code> token and train everything with cross-entropy and a small learning rate, around 2e-5) usually does better. The book's sentiment example reaches F1 0.85, beating the task-specific model's 0.80.</p>
+<p>You can trade accuracy for speed and memory by <strong>freezing</strong> layers: train only the head (0.63, poor, since the frozen BERT features weren't tuned for this task), or freeze the first 10 encoder blocks and train the last two plus the head (0.80, close to full fine-tuning at a fraction of the cost). Lower layers capture general language features; higher layers are more task-specific.</p>
+<figure class="fig" id="fig-f30_bert_ft"><img src="figs/f30_bert_ft.svg" loading="lazy" decoding="async" alt="Freezing lower layers and training upper ones, with the F1 scores reported in the book."><figcaption><b>Figure 31.4</b> Freezing lower layers and training upper ones, with the F1 scores reported in the book.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForSequenceClassification</span><span class="p">,</span> <span class="n">AutoTokenizer</span><span class="p">,</span> <span class="n">Trainer</span><span class="p">,</span> <span class="n">TrainingArguments</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForSequenceClassification</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"bert-base-cased"</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"classifier"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"encoder.layer.10"</span> <span class="ow">in</span> <span class="n">name</span> <span class="ow">or</span> <span class="s2">"encoder.layer.11"</span> <span class="ow">in</span> <span class="n">name</span><span class="p">):</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">requires_grad</span> <span class="o">=</span> <span class="kc">False</span>                                 <span class="c1"># freeze all but top 2 blocks + head</span>
+<span class="n">args</span> <span class="o">=</span> <span class="n">TrainingArguments</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">2e-5</span><span class="p">,</span> <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
+                         <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">weight_decay</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="n">Trainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">args</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">=</span><span class="n">tok_train</span><span class="p">,</span> <span class="n">eval_dataset</span><span class="o">=</span><span class="n">tok_test</span><span class="p">,</span>
+        <span class="n">tokenizer</span><span class="o">=</span><span class="n">tokenizer</span><span class="p">,</span> <span class="n">compute_metrics</span><span class="o">=</span><span class="n">compute_metrics</span><span class="p">)</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</code></pre></div>
+
+<h3>Few-shot classification with SetFit</h3>
+<p><strong>SetFit</strong> (Tunstall et al., 2022) achieves strong accuracy from a handful of labels per class:</p>
 <ol>
-<li>Cut the image into fixed-size <strong>patches</strong> (e.g. 16×16 pixels; a 224×224 image gives 196 patches).</li>
-<li>Flatten each patch and map it with a linear layer to an embedding: these are the "tokens".</li>
-<li>Add <strong>position embeddings</strong> and prepend a learnable <code>[CLS]</code> token.</li>
-<li>Run a standard transformer <strong>encoder</strong>; classify from the <code>[CLS]</code> output.</li>
+<li>Generate sentence pairs from the few labelled examples: same class = positive, different class = negative.</li>
+<li>Contrastively fine-tune a sentence-transformer on these pairs.</li>
+<li>Train a simple classifier (logistic regression) on the fine-tuned embeddings.</li>
 </ol>
-<figure class="fig" id="fig-f31_vit"><img src="figs/f31_vit.svg" loading="lazy" decoding="async" alt="A Vision Transformer turns an image into a sequence of patch embeddings."><figcaption><b>Figure 31.1</b> A Vision Transformer turns an image into a sequence of patch embeddings.</figcaption></figure>
+<p>With only <strong>32 labelled reviews</strong>, the book's SetFit model reaches F1 <strong>0.85</strong>, matching full fine-tuning on thousands. SetFit is fast and needs no prompts.</p>
+<figure class="fig" id="fig-f30_setfit"><img src="figs/f30_setfit.svg" loading="lazy" decoding="async" alt="SetFit&#x27;s three steps."><figcaption><b>Figure 31.5</b> SetFit's three steps.</figcaption></figure>
 
-<p>ViTs have weaker built-in assumptions than CNNs (no locality or translation equivariance baked in), so they need more data or heavy augmentation, but at scale they match or beat CNNs, and they slot directly into multimodal systems because images and text become the same kind of thing: sequences of vectors.</p>
-<h2 id="c31-s2"><span class="secnum">31.2</span> CLIP: connecting text and images</h2>
-<p><strong>CLIP</strong> (Contrastive Language–Image Pre-training; Radford et al., OpenAI 2021) learns a <strong>shared embedding space</strong> for images and text, so that an image and a sentence describing it land close together.</p>
-<h3>How it's trained</h3>
-<p>CLIP has an <strong>image encoder</strong> (a ViT or ResNet) and a <strong>text encoder</strong> (a transformer). Training uses about 400 million (image, caption) pairs collected from the internet. For a batch of <span class="arithmatex">\(N\)</span> pairs, compute all <span class="arithmatex">\(N\times N\)</span> cosine similarities between image and text embeddings. The <span class="arithmatex">\(N\)</span> matching pairs are positives (the diagonal); all other combinations are negatives. A symmetric cross-entropy loss pushes the diagonal up in each row and column: the same contrastive idea as Chapter 30's MNR loss, across two modalities.</p>
-<figure class="fig" id="fig-f31_clip_train"><img src="figs/f31_clip_train.svg" loading="lazy" decoding="async" alt="CLIP&#x27;s contrastive objective over a batch of image–caption pairs."><figcaption><b>Figure 31.2</b> CLIP's contrastive objective over a batch of image–caption pairs.</figcaption></figure>
+<h3>Continued pretraining with masked language modelling</h3>
+<p>If your domain's language differs from the pretraining data (legal contracts, clinical notes, financial filings, movie reviews), first <strong>continue pretraining</strong> the model on unlabelled in-domain text with its original objective, <strong>masked language modelling (MLM)</strong>: randomly mask about 15% of tokens and train the model to predict them. Then fine-tune on your labelled task. This three-step recipe (pretrain → continue pretraining → fine-tune) often gives a notable boost; domain models such as BioBERT and FinBERT are built this way.</p>
+<figure class="fig" id="fig-f30_mlm"><img src="figs/f30_mlm.svg" loading="lazy" decoding="async" alt="Masked language modelling: predict the hidden tokens from both sides of the context."><figcaption><b>Figure 31.6</b> Masked language modelling: predict the hidden tokens from both sides of the context.</figcaption></figure>
 
-<h3>Zero-shot classification and search</h3>
-<p>Because text and images share a space, you can classify images <strong>without training a classifier</strong>: write each class as a sentence ("a photo of a dog", "a photo of a cat"), embed them, and pick the class whose text embedding is closest to the image's embedding. CLIP's zero-shot ImageNet accuracy matched a fully supervised ResNet-50. The same embeddings power text-to-image search ("photos of red cars at night"), image deduplication, and the text conditioning of image generators.</p>
-<figure class="fig" id="fig-f31_clip_zeroshot"><img src="figs/f31_clip_zeroshot.svg" loading="lazy" decoding="async" alt="Zero-shot classification with CLIP: compare one image embedding with several caption embeddings (illustrative)."><figcaption><b>Figure 31.3</b> Zero-shot classification with CLIP: compare one image embedding with several caption embeddings (illustrative).</figcaption></figure>
+<h3>Named-entity recognition</h3>
+<p><strong>NER</strong> is <strong>token classification</strong>: label each token as part of a person, organisation, location, etc., typically with <strong>BIO</strong> tags (B-beginning, I-inside, O-outside). Two practical details: a word may be split into several subword tokens, so word-level labels must be <strong>aligned</strong> to tokens (label the first subword and ignore the rest with label −100, or propagate the label); and evaluation is done at the entity level (with <code>seqeval</code>), not token level.</p>
+<figure class="fig" id="fig-f30_ner"><img src="figs/f30_ner.svg" loading="lazy" decoding="async" alt="NER as token classification with BIO tags."><figcaption><b>Figure 31.7</b> NER as token classification with BIO tags.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLIPTokenizerFast</span><span class="p">,</span> <span class="n">CLIPProcessor</span><span class="p">,</span> <span class="n">CLIPModel</span>
-<span class="n">model_id</span> <span class="o">=</span> <span class="s2">"openai/clip-vit-base-patch32"</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">CLIPModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_id</span><span class="p">);</span> <span class="n">processor</span> <span class="o">=</span> <span class="n">CLIPProcessor</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_id</span><span class="p">)</span>
-<span class="n">inputs</span> <span class="o">=</span> <span class="n">processor</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="p">[</span><span class="s2">"a photo of a pagoda"</span><span class="p">,</span> <span class="s2">"a photo of a cat"</span><span class="p">],</span> <span class="n">images</span><span class="o">=</span><span class="n">image</span><span class="p">,</span>
-                   <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">probs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">inputs</span><span class="p">)</span><span class="o">.</span><span class="n">logits_per_image</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<h2 id="c31-s4"><span class="secnum">31.4</span> Fine-tuning generative models</h2>
+<h3>The three training steps, again</h3>
+<p>Recall Chapter 28: <strong>pretraining</strong> (next-token prediction on huge corpora) produces a base model; <strong>supervised fine-tuning (SFT)</strong> on instruction–response data makes it follow instructions; <strong>preference tuning</strong> aligns it with what people prefer. Here we perform the last two.</p>
+<h3>Supervised fine-tuning</h3>
+<p><strong>Full fine-tuning</strong> updates every parameter, like pretraining but on a small, curated, labelled dataset. It's the most expressive option but very expensive: with Adam you need memory for weights, gradients and two optimiser moments, roughly 16 bytes per parameter in mixed precision, so well over 100 GB for a 7B model, plus activations.</p>
+<p><strong>Parameter-efficient fine-tuning (PEFT)</strong> updates only a small number of (new) parameters while the original weights stay frozen:</p>
+<ul>
+<li><strong>Adapters</strong> (Houlsby et al., 2019) insert small bottleneck modules inside each transformer block; only they are trained. Different adapters can be swapped in for different tasks.</li>
+<li><strong>LoRA</strong> (Low-Rank Adaptation, Hu et al., 2021) is the most popular. Fine-tuning updates <span class="arithmatex">\(\Delta\mathbf{W}\)</span> to a large weight matrix tend to have low "intrinsic rank", so LoRA represents the update as the product of two thin matrices, <span class="arithmatex">\(\Delta\mathbf{W} = \mathbf{B}\mathbf{A}\)</span>, with <span class="arithmatex">\(\mathbf{B}\in\mathbb{R}^{d\times r}\)</span>, <span class="arithmatex">\(\mathbf{A}\in\mathbb{R}^{r\times d}\)</span> and rank <span class="arithmatex">\(r\)</span> of 8–64. The layer computes <span class="arithmatex">\(\mathbf{W}\mathbf{x} + \frac{\alpha}{r}\mathbf{B}\mathbf{A}\mathbf{x}\)</span>. <span class="arithmatex">\(\mathbf{B}\)</span> starts at zero so training begins from the original model. For a 4096×4096 matrix and <span class="arithmatex">\(r=8\)</span> that's 65,536 trainable parameters instead of 16.8 million. After training, the update can be <strong>merged</strong> into <span class="arithmatex">\(\mathbf{W}\)</span>, so inference costs nothing extra.</li>
+</ul>
+<figure class="fig" id="fig-f30_peft"><img src="figs/f30_peft.svg" loading="lazy" decoding="async" alt="Full fine-tuning versus parameter-efficient methods."><figcaption><b>Figure 31.8</b> Full fine-tuning versus parameter-efficient methods.</figcaption></figure>
+
+<figure class="fig" id="fig-f30_lora"><img src="figs/f30_lora.svg" loading="lazy" decoding="async" alt="LoRA: a frozen weight matrix plus a trainable low-rank update."><figcaption><b>Figure 31.9</b> LoRA: a frozen weight matrix plus a trainable low-rank update.</figcaption></figure>
+
+<h3>Quantisation and QLoRA</h3>
+<p><strong>Quantisation</strong> stores weights with fewer bits. A float32 weight takes 4 bytes; bfloat16 takes 2; int8 one; 4-bit half a byte. Fewer bits mean fewer representable values, so you map the original values to the nearest available level. Since neural-network weights are roughly normally distributed, <strong>4-bit NormalFloat (NF4)</strong> places its 16 levels at the quantiles of a normal distribution, wasting fewer levels on the rare extreme values. Blockwise scaling (one scale per block of 64 weights) limits the damage from outliers.</p>
+<figure class="fig" id="fig-f30_quant"><img src="figs/f30_quant.svg" loading="lazy" decoding="async" alt="Left: 4-bit quantisation snaps each weight to one of 16 levels. Right: memory for a 7B-parameter model&#x27;s weights at different precisions."><figcaption><b>Figure 31.10</b> Left: 4-bit quantisation snaps each weight to one of 16 levels. Right: memory for a 7B-parameter model's weights at different precisions.</figcaption></figure>
+
+<p><strong>QLoRA</strong> (Dettmers et al., 2023) combines the two: load the base model in <strong>4-bit NF4</strong> (frozen), add LoRA adapters in 16-bit, and backpropagate through the quantised model into the adapters. With <strong>double quantisation</strong> (quantising the quantisation constants) and <strong>paged optimisers</strong> (spilling optimiser state to CPU memory on spikes), a 7B model can be fine-tuned on a single consumer GPU, and the book does exactly this on a free Colab T4 with TinyLlama.</p>
+<h3>Instruction tuning in practice</h3>
+<ol>
+<li><strong>Template the data</strong> with the model's chat format, so the fine-tuned model learns where user and assistant turns begin and end. The loss is often computed only on the assistant's tokens.</li>
+<li><strong>Load the model quantised</strong> (<code>BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16)</code>).</li>
+<li><strong>Configure LoRA:</strong> rank <code>r</code> (e.g. 64), <code>lora_alpha</code> (scaling, often 2r or 32), dropout, and <strong>target modules</strong> (all attention and MLP projections usually work best).</li>
+<li><strong>Train</strong> with a small learning rate (around 2e-4 for LoRA), cosine schedule with warm-up, paged 8-bit AdamW, gradient accumulation, and a handful of epochs at most.</li>
+<li><strong>Merge</strong> the adapter into the base weights for deployment (or keep adapters separate to serve many tasks from one base).</li>
+</ol>
+<figure class="fig" id="fig-f30_template"><img src="figs/f30_template.svg" loading="lazy" decoding="async" alt="An instruction example formatted with a chat template."><figcaption><b>Figure 31.11</b> An instruction example formatted with a chat template.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">peft</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoraConfig</span><span class="p">,</span> <span class="n">prepare_model_for_kbit_training</span><span class="p">,</span> <span class="n">get_peft_model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">trl</span><span class="w"> </span><span class="kn">import</span> <span class="n">SFTTrainer</span><span class="p">,</span> <span class="n">SFTConfig</span>
+<span class="n">peft_config</span> <span class="o">=</span> <span class="n">LoraConfig</span><span class="p">(</span><span class="n">r</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">lora_alpha</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">lora_dropout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">task_type</span><span class="o">=</span><span class="s2">"CAUSAL_LM"</span><span class="p">,</span>
+                         <span class="n">target_modules</span><span class="o">=</span><span class="p">[</span><span class="s2">"k_proj"</span><span class="p">,</span> <span class="s2">"gate_proj"</span><span class="p">,</span> <span class="s2">"v_proj"</span><span class="p">,</span> <span class="s2">"up_proj"</span><span class="p">,</span>
+                                         <span class="s2">"q_proj"</span><span class="p">,</span> <span class="s2">"o_proj"</span><span class="p">,</span> <span class="s2">"down_proj"</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">get_peft_model</span><span class="p">(</span><span class="n">prepare_model_for_kbit_training</span><span class="p">(</span><span class="n">model</span><span class="p">),</span> <span class="n">peft_config</span><span class="p">)</span>
+<span class="n">trainer</span> <span class="o">=</span> <span class="n">SFTTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">train_dataset</span><span class="o">=</span><span class="n">chat_formatted_ds</span><span class="p">,</span> <span class="n">peft_config</span><span class="o">=</span><span class="n">peft_config</span><span class="p">,</span>
+                     <span class="n">args</span><span class="o">=</span><span class="n">SFTConfig</span><span class="p">(</span><span class="n">output_dir</span><span class="o">=</span><span class="s2">"./results"</span><span class="p">,</span> <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                                    <span class="n">gradient_accumulation_steps</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">optim</span><span class="o">=</span><span class="s2">"paged_adamw_32bit"</span><span class="p">,</span>
+                                    <span class="n">learning_rate</span><span class="o">=</span><span class="mf">2e-4</span><span class="p">,</span> <span class="n">lr_scheduler_type</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">,</span>
+                                    <span class="n">num_train_epochs</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">fp16</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">gradient_checkpointing</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+<span class="n">merged</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">merge_and_unload</span><span class="p">()</span>
 </code></pre></div>
 
-<p><strong>OpenCLIP</strong> is an open reproduction trained on public datasets (LAION), available in many sizes; <code>sentence-transformers</code> also wraps CLIP models so you can encode images and text with one API.</p>
-<h2 id="c31-s3"><span class="secnum">31.3</span> Making text-generation models multimodal</h2>
-<p>CLIP embeds images, but it can't <em>talk</em> about them. How do we give an LLM eyes? Training a multimodal model from scratch is extremely expensive. <strong>BLIP-2</strong> (Salesforce, 2023) bridges two <strong>frozen</strong> pretrained models, a vision transformer and an LLM, with a small trainable <strong>Querying Transformer (Q-Former)</strong>:</p>
+<h2 id="c31-s5"><span class="secnum">31.5</span> Evaluating generative models</h2>
+<p>Evaluating open-ended text is hard: there are many good answers. A toolbox, from cheap to expensive:</p>
 <ul>
-<li>The Q-Former has a set of learned <strong>query vectors</strong> that attend to the image features and extract the visual information most relevant to language.</li>
-<li>It's trained in two stages: first to align its queries with text (contrastive image–text matching, image-grounded text generation, image–text matching), then to produce outputs that, after a linear projection, are fed into the frozen LLM as <strong>soft visual prompts</strong>.</li>
+<li><strong>Word-level metrics:</strong> <strong>perplexity</strong> (how surprised the model is by reference text; lower is better; measures fluency, not usefulness); <strong>BLEU</strong> and <strong>ROUGE</strong> (n-gram overlap with reference outputs, common in translation and summarisation); <strong>BERTScore</strong> (similarity of contextual embeddings). They correlate weakly with human judgements for open-ended tasks.</li>
+<li><strong>Benchmarks:</strong> standardised tests such as <strong>MMLU</strong> (multitask knowledge), <strong>GSM8k</strong> (grade-school maths), <strong>HumanEval</strong> (code), <strong>HellaSwag</strong> (commonsense), <strong>TruthfulQA</strong> (resisting common misconceptions), <strong>GLUE/SuperGLUE</strong> (language understanding). Beware <strong>data contamination</strong> (benchmark questions leaking into training data) and overfitting to benchmarks.</li>
+<li><strong>Leaderboards</strong> aggregate many benchmarks (e.g. the Open LLM Leaderboard).</li>
+<li><strong>Automated evaluation with LLM-as-a-judge:</strong> a strong model grades outputs against a rubric or chooses the better of two answers. Scalable; judges have biases (position, length, self-preference), so randomise order and validate against humans.</li>
+<li><strong>Human evaluation:</strong> the gold standard. The <strong>Chatbot Arena</strong> collects pairwise votes from users on anonymous models and computes <strong>Elo</strong> ratings. Ultimately, evaluate on <em>your</em> use case with <em>your</em> users ("Goodhart's law": when a measure becomes a target, it ceases to be a good measure).</li>
 </ul>
-<figure class="fig" id="fig-f31_blip2"><img src="figs/f31_blip2.svg" loading="lazy" decoding="async" alt="BLIP-2: a small Q-Former connects a frozen image encoder to a frozen LLM."><figcaption><b>Figure 31.4</b> BLIP-2: a small Q-Former connects a frozen image encoder to a frozen LLM.</figcaption></figure>
+<figure class="fig" id="fig-f30_eval"><img src="figs/f30_eval.svg" loading="lazy" decoding="async" alt="Approaches to evaluating generative models."><figcaption><b>Figure 31.12</b> Approaches to evaluating generative models.</figcaption></figure>
 
-<p>Only the Q-Former (around 100M parameters) is trained, which is cheap. Applications include <strong>image captioning</strong> and <strong>multimodal chat</strong>: "Question: what is unusual about this image? Answer:". Later models such as LLaVA use an even simpler bridge (a projection layer) and instruction-tune on visual conversations, and today's frontier models accept images, audio and video natively.</p>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoProcessor</span><span class="p">,</span> <span class="n">Blip2ForConditionalGeneration</span>
-<span class="n">processor</span> <span class="o">=</span> <span class="n">AutoProcessor</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"Salesforce/blip2-opt-2.7b"</span><span class="p">)</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">Blip2ForConditionalGeneration</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"Salesforce/blip2-opt-2.7b"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
-<span class="n">inputs</span> <span class="o">=</span> <span class="n">processor</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"Question: What is shown in the image? Answer:"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
-<span class="n">processor</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="o">**</span><span class="n">inputs</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">30</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">skip_special_tokens</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<h2 id="c31-s6"><span class="secnum">31.6</span> Preference tuning and alignment</h2>
+<p>SFT teaches a model <em>what</em> answers look like; <strong>preference tuning</strong> teaches it <em>which</em> answers people prefer: more helpful, more honest, safer, better formatted.</p>
+<h3>Reward models</h3>
+<p>Collect <strong>preference data</strong>: for a prompt, generate two (or more) answers and have humans (or a strong LLM) pick the better one. Train a <strong>reward model</strong>, usually a copy of the LLM with a scalar output head, to score answers so that preferred answers score higher. The standard <strong>Bradley–Terry</strong> loss is</p>
+<div class="arithmatex">\[\mathcal{L} = -\log\sigma\left(r(x, y_{\text{chosen}}) - r(x, y_{\text{rejected}})\right).\]</div>
+<p>Some systems train separate reward models for helpfulness and safety (Llama 2 did this).</p>
+<h3>RLHF with PPO</h3>
+<p><strong>Reinforcement Learning from Human Feedback</strong> then fine-tunes the LLM (the <strong>policy</strong>) to generate answers that the reward model scores highly, using the <strong>PPO</strong> (Proximal Policy Optimisation) algorithm from reinforcement learning (Chapter 33). A <strong>KL-divergence penalty</strong> keeps the policy close to the SFT model, so it doesn't drift into gibberish that happens to fool the reward model (<strong>reward hacking</strong>). RLHF was central to InstructGPT and ChatGPT. It's powerful but complex: four models in memory (policy, reference, reward, value), sensitive hyperparameters, unstable training.</p>
+<figure class="fig" id="fig-f30_rlhf"><img src="figs/f30_rlhf.svg" loading="lazy" decoding="async" alt="The RLHF pipeline."><figcaption><b>Figure 31.13</b> The RLHF pipeline.</figcaption></figure>
+
+<h3>Direct Preference Optimisation (DPO)</h3>
+<p><strong>DPO</strong> (Rafailov et al., 2023) shows that the RLHF objective can be optimised <strong>directly on the preference pairs</strong>, with no separate reward model and no RL loop. The policy is trained so that, relative to a frozen reference model, it increases the log-probability of chosen answers and decreases that of rejected ones:</p>
+<div class="arithmatex">\[\mathcal{L}_{\text{DPO}} = -\log\sigma\!\left(\beta\left[\log\frac{\pi_\theta(y_c\mid x)}{\pi_{\text{ref}}(y_c\mid x)} - \log\frac{\pi_\theta(y_r\mid x)}{\pi_{\text{ref}}(y_r\mid x)}\right]\right).\]</div>
+<p>It's simple, stable and cheap, and with LoRA/QLoRA it runs on a single GPU; the book DPO-tunes its SFT TinyLlama this way using the <code>trl</code> library's <code>DPOTrainer</code>. Variants such as <strong>ORPO</strong> merge SFT and preference tuning in one step, and <strong>KTO</strong> needs only thumbs-up/down labels instead of pairs.</p>
+<figure class="fig" id="fig-f30_dpo"><img src="figs/f30_dpo.svg" loading="lazy" decoding="async" alt="DPO trains directly on preference pairs."><figcaption><b>Figure 31.14</b> DPO trains directly on preference pairs.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">trl</span><span class="w"> </span><span class="kn">import</span> <span class="n">DPOConfig</span><span class="p">,</span> <span class="n">DPOTrainer</span>
+<span class="n">dpo_trainer</span> <span class="o">=</span> <span class="n">DPOTrainer</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">sft_model_with_lora</span><span class="p">,</span> <span class="n">ref_model</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">DPOConfig</span><span class="p">(</span>
+                             <span class="n">output_dir</span><span class="o">=</span><span class="s2">"./dpo"</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">1e-5</span><span class="p">,</span>
+                             <span class="n">per_device_train_batch_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">gradient_accumulation_steps</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+                             <span class="n">max_steps</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">warmup_ratio</span><span class="o">=</span><span class="mf">0.1</span><span class="p">),</span>
+                         <span class="n">train_dataset</span><span class="o">=</span><span class="n">prompt_chosen_rejected_ds</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="n">tokenizer</span><span class="p">,</span>
+                         <span class="n">peft_config</span><span class="o">=</span><span class="n">peft_config</span><span class="p">)</span>
+<span class="n">dpo_trainer</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
 </code></pre></div>
 
-<h2 id="c31-s4"><span class="secnum">31.4</span> Autoencoders</h2>
-<p>An <strong>autoencoder</strong> learns to copy its input to its output through a <strong>bottleneck</strong>. An <strong>encoder</strong> compresses the input <span class="arithmatex">\(\mathbf{x}\)</span> into a small vector of <strong>codings</strong> <span class="arithmatex">\(\mathbf{z}\)</span> (a latent representation), and a <strong>decoder</strong> reconstructs <span class="arithmatex">\(\hat{\mathbf{x}}\)</span> from it. Training minimises the reconstruction error, with no labels.</p>
-<figure class="fig" id="fig-f31_autoencoder"><img src="figs/f31_autoencoder.svg" loading="lazy" decoding="async" alt="An undercomplete autoencoder: the bottleneck forces it to learn a compressed representation."><figcaption><b>Figure 31.5</b> An undercomplete autoencoder: the bottleneck forces it to learn a compressed representation.</figcaption></figure>
-
-<p>Because the codings are smaller than the input (<strong>undercomplete</strong>), the network can't just copy; it must learn the most important structure. A linear autoencoder with MSE loss learns the same subspace as PCA (Chapter 17); deep non-linear ones learn much richer representations. Uses: dimensionality reduction and visualisation, feature learning and pretraining, <strong>anomaly detection</strong> (anomalies reconstruct badly), and denoising.</p>
-<p>Variants:</p>
-<ul>
-<li><strong>Denoising autoencoders</strong> corrupt the input (noise, dropout) and learn to reconstruct the clean version: robust features and a practical denoiser.</li>
-<li><strong>Sparse autoencoders</strong> add a penalty that keeps most coding units inactive, so each unit learns a distinct feature. (Recently they've become a key tool for <em>interpreting</em> LLMs by decomposing their activations into human-understandable features.)</li>
-<li><strong>Convolutional</strong> and <strong>recurrent</strong> autoencoders for images and sequences.</li>
-</ul>
-<figure class="fig" id="fig-f31_ae_digits"><img src="figs/f31_ae_digits.svg" loading="lazy" decoding="async" alt="Digits reconstructed through an 8-dimensional bottleneck, and noisy digits cleaned by a denoising autoencoder."><figcaption><b>Figure 31.6</b> Digits reconstructed through an 8-dimensional bottleneck, and noisy digits cleaned by a denoising autoencoder.</figcaption></figure>
-
-<h2 id="c31-s5"><span class="secnum">31.5</span> Variational autoencoders</h2>
-<p>A plain autoencoder's latent space has gaps: decode a random point and you usually get garbage, so it can't <strong>generate</strong> new data. A <strong>variational autoencoder (VAE)</strong> (Kingma and Welling, 2013) fixes this by making the codings probabilistic:</p>
-<ul>
-<li>The encoder outputs a <strong>mean</strong> <span class="arithmatex">\(\boldsymbol\mu\)</span> and a <strong>standard deviation</strong> <span class="arithmatex">\(\boldsymbol\sigma\)</span> instead of a single point.</li>
-<li>A coding is <strong>sampled</strong>, <span class="arithmatex">\(\mathbf{z}\sim\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\)</span>, and decoded.</li>
-<li>The loss adds a <strong>KL-divergence</strong> term pushing each <span class="arithmatex">\(\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\)</span> towards the standard normal <span class="arithmatex">\(\mathcal{N}(\mathbf{0},\mathbf{I})\)</span>:</li>
-</ul>
-<div class="arithmatex">\[\mathcal{L} = \underbrace{\|\mathbf{x}-\hat{\mathbf{x}}\|^2}_{\text{reconstruction}} + \underbrace{D_{\mathrm{KL}}\left(\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\,\|\,\mathcal{N}(\mathbf{0},\mathbf{I})\right)}_{\text{latent regulariser}},\qquad D_{\mathrm{KL}} = \tfrac12\sum_j\left(\sigma_j^2+\mu_j^2-1-\log\sigma_j^2\right).\]</div>
-<p>This loss is the negative <strong>ELBO</strong> from Chapter 18's EM derivation. The KL term packs the codings into a smooth, continuous cloud around the origin, so you can <strong>sample</strong> <span class="arithmatex">\(\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})\)</span> and decode a brand-new, plausible example, or interpolate smoothly between two examples.</p>
-<p><strong>The reparameterisation trick.</strong> You can't backpropagate through a random sampling step. Write the sample as <span class="arithmatex">\(\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma\odot\boldsymbol\varepsilon\)</span> with <span class="arithmatex">\(\boldsymbol\varepsilon\sim\mathcal{N}(\mathbf{0},\mathbf{I})\)</span>: the randomness moves into an input, and gradients flow through <span class="arithmatex">\(\boldsymbol\mu\)</span> and <span class="arithmatex">\(\boldsymbol\sigma\)</span>.</p>
-<figure class="fig" id="fig-f31_vae"><img src="figs/f31_vae.svg" loading="lazy" decoding="async" alt="A VAE: the encoder outputs a distribution; the reparameterisation trick makes sampling differentiable."><figcaption><b>Figure 31.7</b> A VAE: the encoder outputs a distribution; the reparameterisation trick makes sampling differentiable.</figcaption></figure>
-
-<figure class="fig" id="fig-f31_latent"><img src="figs/f31_latent.svg" loading="lazy" decoding="async" alt="A plain autoencoder&#x27;s codings form separated islands; a VAE&#x27;s fill a smooth region you can sample from."><figcaption><b>Figure 31.8</b> A plain autoencoder's codings form separated islands; a VAE's fill a smooth region you can sample from.</figcaption></figure>
-
-<p>VAEs train stably and give useful latent spaces, but their samples tend to be blurry. Their decoders live on in <strong>latent diffusion</strong>, where a VAE compresses images before diffusion runs.</p>
-<h2 id="c31-s6"><span class="secnum">31.6</span> Generative Adversarial Networks</h2>
-<p>A <strong>GAN</strong> (Goodfellow et al., 2014) pits two networks against each other:</p>
-<ul>
-<li>The <strong>generator</strong> <span class="arithmatex">\(G\)</span> takes random noise <span class="arithmatex">\(\mathbf{z}\)</span> and produces fake data (an image).</li>
-<li>The <strong>discriminator</strong> <span class="arithmatex">\(D\)</span> receives real and fake images and outputs the probability that its input is real.</li>
-</ul>
-<p>They play a minimax game:</p>
-<div class="arithmatex">\[\min_G\max_D\;\mathbb{E}_{\mathbf{x}\sim\text{data}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z}}[\log(1-D(G(\mathbf{z})))].\]</div>
-<p>Training alternates: update <span class="arithmatex">\(D\)</span> on a batch of real (label 1) and fake (label 0) images; then update <span class="arithmatex">\(G\)</span> to make <span class="arithmatex">\(D\)</span> label its fakes as real (in practice maximising <span class="arithmatex">\(\log D(G(\mathbf{z}))\)</span>, which gives stronger gradients early on). Like a counterfeiter and a detective improving together, the generator eventually produces images the discriminator can't tell apart from real ones.</p>
-<figure class="fig" id="fig-f31_gan"><img src="figs/f31_gan.svg" loading="lazy" decoding="async" alt="The adversarial game between generator and discriminator."><figcaption><b>Figure 31.9</b> The adversarial game between generator and discriminator.</figcaption></figure>
-
-<p>GANs produce sharp, realistic images and sample in one fast forward pass, but are notoriously hard to train:</p>
-<ul>
-<li><strong>Unstable dynamics:</strong> losses oscillate rather than decrease; there is no single number to watch.</li>
-<li><strong>Mode collapse:</strong> the generator finds a few outputs that fool the discriminator and produces only those, losing diversity.</li>
-<li><strong>Vanishing gradients</strong> when the discriminator becomes too good.</li>
-</ul>
-<figure class="fig" id="fig-f31_gan_dynamics"><img src="figs/f31_gan_dynamics.svg" loading="lazy" decoding="async" alt="Left: oscillating losses. Right: mode collapse, where the generator covers only one of eight modes of the data."><figcaption><b>Figure 31.10</b> Left: oscillating losses. Right: mode collapse, where the generator covers only one of eight modes of the data.</figcaption></figure>
-
-<p>Remedies and milestones: <strong>DCGAN</strong> (architecture guidelines: strided convolutions, batch norm, no dense layers), Wasserstein GANs with gradient penalties (more stable loss), progressive growing, spectral normalisation, and <strong>StyleGAN</strong> (style-based generator that produces strikingly realistic faces with controllable attributes). Conditional GANs take a label or an image as extra input (pix2pix for image-to-image translation, CycleGAN for unpaired translation like horse ↔ zebra).</p>
-<h2 id="c31-s7"><span class="secnum">31.7</span> Diffusion models</h2>
-<p><strong>Diffusion models</strong> (Sohl-Dickstein 2015; Ho et al.'s DDPM 2020) now dominate image, video and audio generation. The idea:</p>
-<ul>
-<li><strong>Forward process (fixed):</strong> take a real image and add a little Gaussian noise, step after step (say 1,000 steps), until it's indistinguishable from pure noise. Thanks to a convenient property of Gaussians, you can jump directly to any step <span class="arithmatex">\(t\)</span>: <span class="arithmatex">\(\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon\)</span>.</li>
-<li><strong>Reverse process (learned):</strong> train a network (usually a U-Net, increasingly a transformer) to predict the noise <span class="arithmatex">\(\boldsymbol\varepsilon\)</span> that was added, given the noisy image <span class="arithmatex">\(\mathbf{x}_t\)</span> and the step <span class="arithmatex">\(t\)</span>. The loss is simply <span class="arithmatex">\(\|\boldsymbol\varepsilon - \boldsymbol\varepsilon_\theta(\mathbf{x}_t, t)\|^2\)</span>.</li>
-<li><strong>Generation:</strong> start from pure noise and repeatedly subtract the predicted noise, step by step, until a clean image emerges.</li>
-</ul>
-<figure class="fig" id="fig-f31_diffusion"><img src="figs/f31_diffusion.svg" loading="lazy" decoding="async" alt="Gradually adding noise to an image. A diffusion model learns to run this film backwards."><figcaption><b>Figure 31.11</b> Gradually adding noise to an image. A diffusion model learns to run this film backwards.</figcaption></figure>
-
-<p>Diffusion training is stable (just regression on noise), covers the data distribution well (no mode collapse) and produces superb quality, at the cost of many network evaluations per sample (faster samplers like DDIM and distillation cut this to a few steps).</p>
-<h3>Latent diffusion and text-to-image</h3>
-<p>Running diffusion on full-resolution pixels is expensive. <strong>Latent diffusion</strong> (the basis of <strong>Stable Diffusion</strong>) first compresses images with a VAE into a small latent tensor (e.g. 64×64×4 for a 512×512 image), runs the diffusion process in that latent space, then decodes. To condition on text, the denoiser <strong>cross-attends</strong> to embeddings from a text encoder (CLIP's or T5's).</p>
-<p><strong>Classifier-free guidance</strong> strengthens prompt-following: the model is trained sometimes with and sometimes without the text condition, and at sampling time the prediction is pushed away from the unconditional one: <span class="arithmatex">\(\hat{\boldsymbol\varepsilon} = \boldsymbol\varepsilon_\text{uncond} + w\,(\boldsymbol\varepsilon_\text{cond}-\boldsymbol\varepsilon_\text{uncond})\)</span>, with guidance scale <span class="arithmatex">\(w\)</span> typically 5–10. Higher <span class="arithmatex">\(w\)</span> means closer to the prompt but less diverse.</p>
-<figure class="fig" id="fig-f31_latent_diffusion"><img src="figs/f31_latent_diffusion.svg" loading="lazy" decoding="async" alt="Text-to-image with latent diffusion."><figcaption><b>Figure 31.12</b> Text-to-image with latent diffusion.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">diffusers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StableDiffusionPipeline</span>
-<span class="n">pipe</span> <span class="o">=</span> <span class="n">StableDiffusionPipeline</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"stabilityai/stable-diffusion-2-1"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"cuda"</span><span class="p">)</span>
-<span class="n">image</span> <span class="o">=</span> <span class="n">pipe</span><span class="p">(</span><span class="s2">"a cute robot sledding down a mountain-shaped loss curve, cartoon style"</span><span class="p">,</span>
-             <span class="n">num_inference_steps</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">guidance_scale</span><span class="o">=</span><span class="mf">7.5</span><span class="p">)</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</code></pre></div>
-
-<h2 id="c31-s8"><span class="secnum">31.8</span> Comparing generative families</h2>
-<figure class="fig" id="fig-f31_gen_compare"><img src="figs/f31_gen_compare.svg" loading="lazy" decoding="async" alt="Strengths and weaknesses of the main generative model families."><figcaption><b>Figure 31.13</b> Strengths and weaknesses of the main generative model families.</figcaption></figure>
-
-<p>All of these learn (implicitly or explicitly) the data distribution <span class="arithmatex">\(p(\mathbf{x})\)</span>, the generative goal introduced back in Chapter 12. Large language models are generative too: <strong>autoregressive</strong> models that factor <span class="arithmatex">\(p(\mathbf{x})\)</span> into next-token probabilities. Increasingly the families mix: diffusion transformers, autoregressive image tokens, and multimodal LLMs that read and produce text, images and audio in one model.</p>
-<div class="admonition pitfall">
-<p class="admonition-title">Generative AI responsibilities</p>
-<p>Image and voice generators can create convincing fakes of real people, infringe copyrighted styles and content, and amplify biases in training data. Responsible use includes consent, watermarking/provenance (e.g. content credentials), careful dataset curation and safety filters.</p>
+<div class="admonition intuition">
+<p class="admonition-title">A decision guide</p>
+<p>Try prompting first, then RAG for knowledge, then fine-tuning for behaviour and format. For classification with some labels: SetFit or embeddings + classifier; with lots of labels: full fine-tuning of an encoder. For generation: QLoRA SFT on high-quality instruction data (a few thousand excellent examples beat a million noisy ones), then DPO if you have preference data.</p>
 </div>
 <div class="admonition fun">
-<p class="admonition-title">The GAN Olympics</p>
-<p>The forger paints a fake Mona Lisa. The detective says "fake: her smile is wrong". The forger fixes the smile. The detective says "fake: there are three hands". The forger fixes the hands. Ten thousand rounds later, the forger has painted the most realistic Mona Lisa ever, and it's always the same one. That's mode collapse.</p>
+<p class="admonition-title">Fine-tuning gone wrong</p>
+<p>A team fine-tuned their support bot on old customer-service transcripts. It learned to answer every question perfectly, and then to end every reply with "Please hold" and play no music. Data quality <em>is</em> model behaviour.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li><strong>ViT:</strong> images → patches → linear embeddings + positions → transformer encoder.</li>
-<li><strong>CLIP:</strong> contrastive training of image and text encoders into a shared space; zero-shot classification and cross-modal search; OpenCLIP is an open reproduction.</li>
-<li><strong>BLIP-2:</strong> a trainable Q-Former bridges a frozen vision encoder and a frozen LLM for captioning and visual chat.</li>
-<li><strong>Autoencoders</strong> compress and reconstruct (undercomplete, denoising, sparse); uses include features, denoising and anomaly detection.</li>
-<li><strong>VAEs</strong> encode distributions, regularise with KL to N(0, I), use the <strong>reparameterisation trick</strong>, and can sample new data (often blurry).</li>
-<li><strong>GANs</strong>: generator vs discriminator minimax; sharp samples; unstable, mode collapse; DCGAN, WGAN, StyleGAN.</li>
-<li><strong>Diffusion</strong>: learn to reverse a noising process by predicting noise; <strong>latent diffusion</strong> + text cross-attention + <strong>classifier-free guidance</strong> power modern text-to-image models.</li>
+<li><strong>Embedding models</strong> learn with <strong>contrastive</strong> pairs; <strong>SBERT</strong> bi-encoders make embeddings comparable; <strong>MNR loss</strong> with in-batch (and hard) negatives works best; <strong>Augmented SBERT</strong> and <strong>TSDAE</strong> help with little or no labelled data.</li>
+<li><strong>Classification:</strong> full fine-tuning of BERT; freezing lower layers trades a little accuracy for speed; <strong>SetFit</strong> gives strong few-shot results; <strong>continued MLM pretraining</strong> adapts to a domain; <strong>NER</strong> is token classification with BIO tags and label alignment.</li>
+<li><strong>Generative SFT:</strong> full fine-tuning is costly; <strong>PEFT</strong> with adapters or <strong>LoRA</strong> (low-rank updates, mergeable); <strong>quantisation</strong> (INT8, <strong>NF4</strong>) and <strong>QLoRA</strong> fit training on one GPU; use chat templates.</li>
+<li><strong>Evaluation:</strong> perplexity, BLEU/ROUGE/BERTScore, benchmarks (MMLU, GSM8k, HumanEval…), leaderboards, <strong>LLM-as-a-judge</strong>, human evaluation (Chatbot Arena, Elo).</li>
+<li><strong>Alignment:</strong> reward models (Bradley–Terry), <strong>RLHF with PPO</strong> and a KL penalty, or <strong>DPO</strong> directly on preference pairs.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>How many tokens does a ViT with 16×16 patches see for a 224×224 image (excluding CLS)? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: (224/16)² = 196.</span></li>
-<li>How does CLIP classify an image into classes it was never explicitly trained on? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: by comparing the image embedding with embeddings of text prompts describing each class.</span></li>
-<li>Why can't you sample new data from a plain autoencoder? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its latent space has gaps; random points don't decode to valid data. VAEs regularise the latent space to fix this.</span></li>
-<li>What is mode collapse? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a GAN generator producing only a few kinds of outputs that fool the discriminator, losing diversity.</span></li>
-<li>What does a diffusion model's network predict during training? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the noise that was added to a noisy input at a given time step.</span></li>
+<li>Why does MNR loss benefit from larger batch sizes? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: every other example in the batch serves as a negative, so larger batches give more (and harder) negatives.</span></li>
+<li>How many trainable parameters does LoRA with r = 16 add to one 4096×4096 matrix? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 2 × 4096 × 16 = 131,072.</span></li>
+<li>What makes QLoRA memory-efficient? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the frozen base model is stored in 4-bit NF4, only small LoRA adapters are trained, plus double quantisation and paged optimisers.</span></li>
+<li>Why does RLHF include a KL penalty? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: to keep the policy close to the SFT model and prevent reward hacking / degenerate text.</span></li>
+<li>What does DPO remove from the RLHF pipeline? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the separate reward model and the reinforcement-learning (PPO) loop.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Explain CLIP."</em> Dual encoders, contrastive loss over in-batch pairs, shared space, zero-shot use.</li>
-<li><em>"VAE vs GAN vs diffusion?"</em> Likelihood-based and smooth vs adversarial and sharp vs denoising with best quality but slower sampling.</li>
-<li><em>"What is the reparameterisation trick?"</em> z = μ + σ·ε makes sampling differentiable for backprop.</li>
+<li><em>"Explain LoRA."</em> Low-rank decomposition of weight updates; few trainable parameters; frozen base; mergeable.</li>
+<li><em>"When would you fine-tune vs use RAG?"</em> RAG for knowledge that changes or must be cited; fine-tuning for behaviour, format, style, specialised tasks or smaller models; often both.</li>
+<li><em>"How are chat models aligned?"</em> SFT on demonstrations, then RLHF (reward model + PPO) or DPO on preference data.</li>
+<li><em>"How do you evaluate an LLM for your use case?"</em> Task-specific test set, automatic metrics where valid, LLM-as-judge with rubrics, human review, online A/B tests.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Alammar &amp; Grootendorst Chapter 9 (transformers for vision, multimodal embedding models, CLIP and how it generates multimodal embeddings, OpenCLIP, making text-generation models multimodal with BLIP-2, preprocessing multimodal inputs, image captioning, multimodal chat-based prompting); Géron's published 2nd edition, Chapter 17 (autoencoders, variational autoencoders, GANs, StyleGAN); the original diffusion papers (Ho et al. 2020; Rombach et al. 2022); CampusX <em>100 Days of Deep Learning</em> (autoencoders and GAN introductions); and Stanford CS229's treatment of EM and the ELBO for the VAE loss.</p>
+<p>Based on Alammar &amp; Grootendorst Chapter 10 (embedding models, contrastive learning, SBERT, generating contrastive examples from NLI, training and evaluating embedding models, loss functions, supervised fine-tuning, Augmented SBERT, TSDAE and domain adaptation), Chapter 11 (fine-tuning BERT, freezing layers, SetFit few-shot classification, continued pretraining with MLM, named-entity recognition) and Chapter 12 (the three training steps, full fine-tuning, PEFT with adapters and LoRA, model quantisation and QLoRA, instruction tuning with templated data, evaluating generative models, preference tuning with reward models, RLHF and DPO); and Géron's published 2nd edition, Chapter 11 (reusing pretrained layers).</p>
 </div>
-<div class="donebox"><p><b>Finished?</b> Tick it off. Your progress is saved in this browser and shows on the contents page.</p><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-30.html"><small>← Previous</small><b>Chapter 30: Fine-Tuning Language Models</b></a><a class="nx" href="ch-32.html"><small>Next →</small><b>Chapter 32: Reinforcement Learning</b></a></nav>
+<div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-30.html"><small>← Previous</small><b>Chapter 30: Semantic Search and Retrieval-Augmented Generation</b></a><a class="nx" href="ch-32.html"><small>Next →</small><b>Chapter 32: Multimodal and Generative Models</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (44 MB, 604 pages) · <a href="index.html#contents">All chapters</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>
+<script defer src="assets/meta.js"></script>
 <script defer src="assets/site.js"></script>
 </body></html>

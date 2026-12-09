@@ -9,7 +9,7 @@ mood: smirk
 
 ## When to fine-tune
 
-Prompting (Chapter 28) and retrieval (Chapter 29) solve many problems without touching a model's weights. Fine-tuning becomes worthwhile when:
+Prompting (Chapter 29) and retrieval (Chapter 30) solve many problems without touching a model's weights. Fine-tuning becomes worthwhile when:
 
 - you need **higher accuracy** on a specific task and have labelled data;
 - you need a particular **format, style or behaviour** consistently (and don't want a huge prompt every time);
@@ -22,13 +22,13 @@ This chapter follows Part III of Alammar and Grootendorst: embedding models, rep
 
 ### Contrastive learning
 
-How do you train a model to put similar texts close together? Show it pairs: **positive** pairs (similar meaning) should get similar embeddings, **negative** pairs dissimilar ones. This is **contrastive learning**; it's how word2vec worked (Chapter 26) and how CLIP connects images and text (Chapter 31). The model learns *what makes things similar* by contrasting them with what doesn't.
+How do you train a model to put similar texts close together? Show it pairs: **positive** pairs (similar meaning) should get similar embeddings, **negative** pairs dissimilar ones. This is **contrastive learning**; it's how word2vec worked (Chapter 26) and how CLIP connects images and text (Chapter 32). The model learns *what makes things similar* by contrasting them with what doesn't.
 
 @fig f30_contrastive | Contrastive learning pulls an anchor towards its positive example and pushes it away from negatives.
 
 ### Sentence-BERT
 
-Plain BERT can compare two sentences only by feeding both into the model together (a cross-encoder; Chapter 29), which is accurate but needs a forward pass per pair: finding the most similar pair among 10,000 sentences takes about 50 million inferences. **Sentence-BERT (SBERT)** (Reimers and Gurevych, 2019) uses a **siamese** (bi-encoder) setup: the same BERT encodes each sentence independently, mean pooling gives one vector per sentence, and the network is trained so that those vectors are directly comparable with cosine similarity. Now embeddings can be precomputed and compared in milliseconds.
+Plain BERT can compare two sentences only by feeding both into the model together (a cross-encoder; Chapter 30), which is accurate but needs a forward pass per pair: finding the most similar pair among 10,000 sentences takes about 50 million inferences. **Sentence-BERT (SBERT)** (Reimers and Gurevych, 2019) uses a **siamese** (bi-encoder) setup: the same BERT encodes each sentence independently, mean pooling gives one vector per sentence, and the network is trained so that those vectors are directly comparable with cosine similarity. Now embeddings can be precomputed and compared in milliseconds.
 
 @fig f30_sbert | SBERT: two copies of one encoder (shared weights) produce embeddings u and v, trained with a pairwise loss.
 
@@ -70,7 +70,7 @@ Evaluate on held-out pairs (STS-B) and, more broadly, on the **MTEB** benchmark 
 
 ### Full fine-tuning vs freezing layers
 
-In Chapter 28 we used frozen models. **Fine-tuning** BERT end to end for classification (add a classification head on the `[CLS]` token and train everything with cross-entropy and a small learning rate, around 2e-5) usually does better. The book's sentiment example reaches F1 0.85, beating the task-specific model's 0.80.
+In Chapter 29 we used frozen models. **Fine-tuning** BERT end to end for classification (add a classification head on the `[CLS]` token and train everything with cross-entropy and a small learning rate, around 2e-5) usually does better. The book's sentiment example reaches F1 0.85, beating the task-specific model's 0.80.
 
 You can trade accuracy for speed and memory by **freezing** layers: train only the head (0.63, poor, since the frozen BERT features weren't tuned for this task), or freeze the first 10 encoder blocks and train the last two plus the head (0.80, close to full fine-tuning at a fraction of the cost). Lower layers capture general language features; higher layers are more task-specific.
 
@@ -116,7 +116,7 @@ If your domain's language differs from the pretraining data (legal contracts, cl
 
 ### The three training steps, again
 
-Recall Chapter 27: **pretraining** (next-token prediction on huge corpora) produces a base model; **supervised fine-tuning (SFT)** on instruction–response data makes it follow instructions; **preference tuning** aligns it with what people prefer. Here we perform the last two.
+Recall Chapter 28: **pretraining** (next-token prediction on huge corpora) produces a base model; **supervised fine-tuning (SFT)** on instruction–response data makes it follow instructions; **preference tuning** aligns it with what people prefer. Here we perform the last two.
 
 ### Supervised fine-tuning
 
@@ -191,7 +191,7 @@ Some systems train separate reward models for helpfulness and safety (Llama 2 di
 
 ### RLHF with PPO
 
-**Reinforcement Learning from Human Feedback** then fine-tunes the LLM (the **policy**) to generate answers that the reward model scores highly, using the **PPO** (Proximal Policy Optimisation) algorithm from reinforcement learning (Chapter 32). A **KL-divergence penalty** keeps the policy close to the SFT model, so it doesn't drift into gibberish that happens to fool the reward model (**reward hacking**). RLHF was central to InstructGPT and ChatGPT. It's powerful but complex: four models in memory (policy, reference, reward, value), sensitive hyperparameters, unstable training.
+**Reinforcement Learning from Human Feedback** then fine-tunes the LLM (the **policy**) to generate answers that the reward model scores highly, using the **PPO** (Proximal Policy Optimisation) algorithm from reinforcement learning (Chapter 33). A **KL-divergence penalty** keeps the policy close to the SFT model, so it doesn't drift into gibberish that happens to fool the reward model (**reward hacking**). RLHF was central to InstructGPT and ChatGPT. It's powerful but complex: four models in memory (policy, reference, reward, value), sensitive hyperparameters, unstable training.
 
 @fig f30_rlhf | The RLHF pipeline.
 

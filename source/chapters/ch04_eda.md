@@ -26,7 +26,7 @@ The right summary and the right plot depend on the kind of variable.
 - **Numerical (quantitative)** variables are numbers where arithmetic makes sense. *Continuous* ones can take any value in a range (height, price, temperature); *discrete* ones are counts (number of children, number of purchases).
 - **Categorical (qualitative)** variables are labels. *Nominal* categories have no order (city, blood group, colour). *Ordinal* categories have a natural order but the gaps aren't meaningful numbers (education level, T-shirt size, star rating).
 - **Date/time** values hide many features (day of week, month, hour, holidays, time since an event).
-- **Text, images and audio** need specialised processing (Chapters 23–31), though simple features such as text length can still be explored with ordinary tools.
+- **Text, images and audio** need specialised processing (Chapters 23–32), though simple features such as text length can still be explored with ordinary tools.
 
 !!! pitfall "Numbers that aren't numerical"
     PIN codes, phone numbers, product IDs and "customer segment 1/2/3" are stored as numbers but are categorical. Taking their mean is meaningless, and feeding them to a linear model as numbers implies that PIN 400050 is "bigger" than 110001. Check what each column *means*, not just its dtype.

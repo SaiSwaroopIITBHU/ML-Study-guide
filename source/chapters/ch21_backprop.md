@@ -166,7 +166,7 @@ Some practical consequences:
 - Gradients **accumulate** in `.grad` until you zero them (hence `optimizer.zero_grad()`).
 - The forward pass must **store intermediate activations** for the backward pass, which is why training uses far more memory than inference. *Gradient checkpointing* trades compute for memory by recomputing some activations during backprop.
 - Use `torch.no_grad()` (or `model.eval()` plus `inference_mode`) at inference to skip graph building.
-- Operations that aren't differentiable (argmax, sampling, rounding) block gradients; tricks such as the straight-through estimator or reparameterisation (Chapter 31) work around them.
+- Operations that aren't differentiable (argmax, sampling, rounding) block gradients; tricks such as the straight-through estimator or reparameterisation (Chapter 32) work around them.
 
 !!! pitfall "Backprop is not the learning algorithm"
     Backpropagation only **computes gradients**. The learning is done by the optimiser (SGD, Adam…) that uses them. People often say "trained with backprop" to mean "trained with gradient descent using gradients computed by backprop".

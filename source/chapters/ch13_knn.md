@@ -17,7 +17,7 @@ mood: happy
 
 @fig f13_vote | The star's prediction depends on k: its three nearest neighbours vote one way, its seven nearest another.
 
-Because all the work happens at prediction time, k-NN is called a **lazy learner**. Despite its simplicity it is a strong baseline, works naturally with any number of classes, makes no assumptions about the shape of the boundary, and is the conceptual core of modern vector search (Chapter 29), where "find the most similar documents" is literally a nearest-neighbour query over embeddings.
+Because all the work happens at prediction time, k-NN is called a **lazy learner**. Despite its simplicity it is a strong baseline, works naturally with any number of classes, makes no assumptions about the shape of the boundary, and is the conceptual core of modern vector search (Chapter 30), where "find the most similar documents" is literally a nearest-neighbour query over embeddings.
 
 ```python
 from sklearn.neighbors import KNeighborsClassifier

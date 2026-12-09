@@ -59,7 +59,7 @@ For thousands of vectors, exact search (compare the query with everything) is fi
 
 - It **always returns something**, even when nothing relevant exists; use a similarity threshold or let the LLM say "I don't know".
 - It can miss **exact matches**: product codes, names, rare jargon, numbers. Keyword search excels at these.
-- A general embedding model may do poorly in a specialised domain (legal, medical, internal jargon); fine-tune it (Chapter 30).
+- A general embedding model may do poorly in a specialised domain (legal, medical, internal jargon); fine-tune it (Chapter 31).
 - Questions and answers are different kinds of text; models trained on question–passage pairs (with "query:"/"passage:" prefixes in some families) work better than generic similarity models.
 
 ## Keyword search and hybrid retrieval
@@ -150,7 +150,7 @@ Naive RAG fails in predictable ways: vague or conversational queries retrieve po
 - **Multi-query RAG:** generate several queries (e.g. one per entity or time period in a comparison) and retrieve for each.
 - **Multi-hop RAG:** retrieve, read, then issue follow-up searches based on what was learned ("Who founded the company that makes X? Where did that person study?").
 - **Query routing:** send questions to the right source (HR wiki vs CRM vs SQL database).
-- **Agentic RAG:** let an agent (Chapter 28) decide when to search, which tool to use, and when it has enough information.
+- **Agentic RAG:** let an agent (Chapter 29) decide when to search, which tool to use, and when it has enough information.
 - **HyDE (hypothetical document embeddings):** have the LLM write a hypothetical answer and search with *its* embedding, which looks more like the target passages than a short question does.
 - **Better indexing:** parent–child chunks (retrieve small chunks, give the LLM their larger parent section), metadata filters, summaries per document, knowledge graphs (GraphRAG).
 

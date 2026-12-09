@@ -118,7 +118,7 @@ Many systems are pipelines (photo → background removal → face detection → 
 - **Iterate fast:** build a quick baseline in days, not weeks, then let error analysis guide you.
 - **Data-centric AI:** for many applications, improving data quality (consistent labelling guidelines, relabelling ambiguous cases, covering rare cases) beats model tweaks.
 - **Data augmentation and synthesis:** transform training examples in label-preserving ways (flips, crops, noise, paraphrases) or generate synthetic data, being careful the synthetic data covers the real variety.
-- **Transfer learning:** start from a pretrained model when you have little data (Chapters 23 and 30).
+- **Transfer learning:** start from a pretrained model when you have little data (Chapters 23 and 31).
 
 ## ML systems in production
 
