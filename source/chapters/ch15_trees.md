@@ -134,7 +134,7 @@ tree_reg = DecisionTreeRegressor(max_depth=3, min_samples_leaf=10, random_state=
 
 ## Weaknesses: orientation and instability
 
-**Axis-aligned splits.** Every split is perpendicular to a feature axis. A boundary that is diagonal in feature space must be approximated by a staircase of many splits, which generalises poorly. Rotating the data (or scaling then applying PCA, Chapter 17) can help when the important directions aren't aligned with the features.
+**Axis-aligned splits.** Every split is perpendicular to a feature axis. A boundary that is diagonal in feature space must be approximated by a staircase of many splits, which generalises poorly. Rotating the data (or scaling then applying PCA, Chapter 18) can help when the important directions aren't aligned with the features.
 
 @fig f15_rotation | The same separable data, original and rotated by 45°. The rotated version needs many splits.
 

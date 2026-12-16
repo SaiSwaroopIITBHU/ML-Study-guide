@@ -32,7 +32,7 @@ Because $\mathbf{h}_{(t)}$ depends on $\mathbf{h}_{(t-1)}$, which depends on $\m
 - **Sequence-to-sequence:** output at every step (predict tomorrow's value at each day; tag each word with its part of speech).
 - **Sequence-to-vector:** read the whole sequence, output only at the end (sentiment of a review; class of a time series).
 - **Vector-to-sequence:** feed one input (an image's feature vector) and generate a sequence (a caption).
-- **Encoder–decoder:** a sequence-to-vector **encoder** compresses the input sentence, then a vector-to-sequence **decoder** generates the output sentence (machine translation). This handles inputs and outputs of different lengths and is the ancestor of the transformer (Chapter 25).
+- **Encoder–decoder:** a sequence-to-vector **encoder** compresses the input sentence, then a vector-to-sequence **decoder** generates the output sentence (machine translation). This handles inputs and outputs of different lengths and is the ancestor of the transformer (Chapter 26).
 
 ## Training: backpropagation through time
 
@@ -144,11 +144,11 @@ Even LSTMs struggle with sequences of thousands of steps. A **1-D convolutional 
 
 ### Turning text into numbers
 
-Text must become numbers. Split it into **tokens** (characters, words or subwords; Chapter 26), map each token to an integer ID, then map each ID to a learned dense vector with an **embedding layer**. Embeddings start random and are trained along with the model, so tokens used in similar contexts end up with similar vectors.
+Text must become numbers. Split it into **tokens** (characters, words or subwords; Chapter 27), map each token to an integer ID, then map each ID to a learned dense vector with an **embedding layer**. Embeddings start random and are trained along with the model, so tokens used in similar contexts end up with similar vectors.
 
 ### Generating text with a character-level RNN
 
-Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The **temperature** $T$ controls randomness: divide the logits by $T$ before the softmax. Low $T$ gives safe, repetitive text; high $T$ gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 28), just with a far better model.
+Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The **temperature** $T$ controls randomness: divide the logits by $T$ before the softmax. Low $T$ gives safe, repetitive text; high $T$ gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 30), just with a far better model.
 
 @fig f24_temperature | The same next-token distribution at three temperatures.
 
@@ -163,7 +163,7 @@ A **stateful RNN** keeps its hidden state between batches (each batch continues 
 
 ### Sentiment analysis
 
-For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use **masking** so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from **pretrained** word embeddings or, better, a pretrained language model (Chapters 26–31) works far better than training from scratch on 25,000 reviews.
+For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use **masking** so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from **pretrained** word embeddings or, better, a pretrained language model (Chapters 27–34) works far better than training from scratch on 25,000 reviews.
 
 ### Encoder–decoder translation
 

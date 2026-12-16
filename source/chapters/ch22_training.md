@@ -14,13 +14,13 @@ Stacking many layers lets a network learn rich features, but it introduces probl
 - **Vanishing and exploding gradients:** gradients shrink or grow exponentially as they flow back through many layers, so early layers learn nothing or training blows up.
 - **Slow training:** millions of parameters and ill-conditioned loss surfaces.
 - **Overfitting:** millions of parameters can memorise the training set.
-- **Not enough labelled data:** addressed by transfer learning and self-supervised pretraining (Chapters 23, 26–31).
+- **Not enough labelled data:** addressed by transfer learning and self-supervised pretraining (Chapters 24, 27–34).
 
 This chapter is the toolkit that makes deep learning work in practice. Most of it was developed between 2010 and 2017 and is now standard in every framework.
 
 ## Vanishing and exploding gradients
 
-Backprop multiplies gradients by each layer's weights and activation derivatives (Chapter 21, equation 2). Multiply many numbers smaller than 1 and you get almost zero; many numbers larger than 1 and you get infinity.
+Backprop multiplies gradients by each layer's weights and activation derivatives (Chapter 22, equation 2). Multiply many numbers smaller than 1 and you get almost zero; many numbers larger than 1 and you get infinity.
 
 The sigmoid makes vanishing gradients almost inevitable: its derivative is at most 0.25, and for large $|z|$ it's nearly 0. In 2010, Xavier Glorot and Yoshua Bengio showed another cause: with the then-popular initialisation (weights from a normal distribution with standard deviation 1), the **variance of activations grows layer after layer**, pushing sigmoids and tanhs into saturation, where gradients die.
 
@@ -50,7 +50,7 @@ torch.nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")         # PyTor
 
 ### Non-saturating activations
 
-The second fix is activations that don't saturate (Chapter 20): ReLU and its relatives. ReLU's weakness is **dying ReLUs**: if a neuron's weights shift so its input is negative for every training example, it outputs 0 and gets zero gradient forever. Leaky ReLU, ELU, SELU, GELU and Swish keep a small gradient for negative inputs. A rough preference order for hidden layers: ReLU for a fast, simple baseline; Swish/GELU for best accuracy in larger models; SELU for plain deep MLPs (with LeCun init and no other normalisation).
+The second fix is activations that don't saturate (Chapter 21): ReLU and its relatives. ReLU's weakness is **dying ReLUs**: if a neuron's weights shift so its input is negative for every training example, it outputs 0 and gets zero gradient forever. Leaky ReLU, ELU, SELU, GELU and Swish keep a small gradient for negative inputs. A rough preference order for hidden layers: ReLU for a fast, simple baseline; Swish/GELU for best accuracy in larger models; SELU for plain deep MLPs (with LeCun init and no other normalisation).
 
 ## Normalisation layers
 
@@ -84,7 +84,7 @@ model = keras.Sequential([
 
 ### Layer normalisation and friends
 
-**Layer normalisation** normalises across the *features of each instance* instead of across the batch. It behaves identically in training and inference, works with any batch size, and suits sequences of varying length, so it's the standard in RNNs and **transformers** (Chapter 25). Modern LLMs often use **RMSNorm**, which skips the mean subtraction and only divides by the root mean square. *Group* and *instance* normalisation are used in vision models with small batches and in style transfer.
+**Layer normalisation** normalises across the *features of each instance* instead of across the batch. It behaves identically in training and inference, works with any batch size, and suits sequences of varying length, so it's the standard in RNNs and **transformers** (Chapter 26). Modern LLMs often use **RMSNorm**, which skips the mean subtraction and only divides by the root mean square. *Group* and *instance* normalisation are used in vision models with small batches and in style transfer.
 
 ## Gradient clipping
 
@@ -264,7 +264,7 @@ scaler.scale(loss).backward(); scaler.step(opt); scaler.update(); opt.zero_grad(
     5. Your 10-class model starts at loss 9.8. What do you suspect? <span class="ans">Answer: a bug: expected ≈ 2.3; check labels, the output layer/loss (e.g. softmax applied twice), or initialisation scale.</span>
 
 !!! interview
-    - *"What is the vanishing gradient problem and how do you fix it?"* Saturating activations and poor init; ReLU, He/Xavier init, BN/LN, residual connections (Chapter 23), LSTMs (Chapter 24).
+    - *"What is the vanishing gradient problem and how do you fix it?"* Saturating activations and poor init; ReLU, He/Xavier init, BN/LN, residual connections (Chapter 24), LSTMs (Chapter 25).
     - *"Batch norm vs layer norm?"* Normalise across the batch vs across features; train/inference difference; LN for sequences and transformers.
     - *"Explain Adam. Why AdamW?"* Moments + bias correction; decoupled weight decay works correctly with adaptive scaling.
     - *"How does dropout regularise?"* Prevents co-adaptation; implicit ensemble of thinned networks.

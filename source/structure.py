@@ -8,7 +8,7 @@ PARTS = [
     ("III", "Supervised Learning",
      "Learning from labelled examples: regression, classification, and the models that win most tabular competitions.",
      ["ch07_linreg", "ch08_gd", "ch09_regularization", "ch10_logreg", "ch11_evaluation",
-      "ch12_generative", "ch13_knn", "ch14_svm", "ch15_trees", "ch16_ensembles"]),
+      "ch12_generative", "ch13_knn", "ch14_svm", "ch15_trees", "ch16_ensembles", "ch16_xgboost"]),
     ("IV", "Unsupervised Learning & Practical ML",
      "Finding structure without labels, and the hard-won advice that separates working systems from notebooks.",
      ["ch17_dimred", "ch18_clustering", "ch19_practice"]),
@@ -16,7 +16,7 @@ PARTS = [
      "From a single neuron to transformers: how neural networks learn, see, remember and pay attention.",
      ["ch20_nn", "ch21_backprop", "ch22_training", "ch23_cnn", "ch24_rnn", "ch25_transformers"]),
     ("VI", "Large Language Models & Beyond",
-     "Tokens, embeddings, BERT, LLM internals, prompting, retrieval, fine-tuning, multimodal and generative models, and reinforcement learning.",
-     ["ch26_tokens", "ch27_bert", "ch27_llm_inside", "ch28_using_llms", "ch29_rag", "ch30_finetuning", "ch31_generative", "ch32_rl"]),
+     "Tokens, embeddings, BERT and GPT from scratch, LLM internals, prompting, search, RAG, fine-tuning, multimodal and generative models, and reinforcement learning.",
+     ["ch26_tokens", "ch27_bert", "ch27_gpt", "ch27_llm_inside", "ch28_using_llms", "ch29_search", "ch29_rag", "ch30_finetuning", "ch31_generative", "ch32_rl"]),
 ]
 APPENDICES = ["appD_python", "appA_cheatsheets", "appB_interview", "appC_glossary"]

@@ -123,7 +123,7 @@
 <p>Latitude and longitude as raw numbers can be learned by trees, but derived features are often much stronger: distance to the city centre, to the nearest metro station or to the coast (use the <strong>haversine</strong> formula for great-circle distance), cluster IDs of locations, or density of shops nearby.</p>
 <h3>Simple text features</h3>
 <p>Before reaching for language models (Part VI), simple features can go a long way: text length, word count, number of capital letters, exclamation marks, presence of keywords, sentiment scores. The classic way to turn text into many numeric features is the <strong>bag of words</strong>: one column per vocabulary word, counting occurrences. <strong>TF-IDF</strong> reweights counts so that words frequent in one document but rare overall get more weight: <span class="arithmatex">\(\text{tfidf}(w,d) = \text{tf}(w,d)\times\log\frac{N}{\text{df}(w)}\)</span>, where <span class="arithmatex">\(N\)</span> is the number of documents and df is the number of documents containing <span class="arithmatex">\(w\)</span>.</p>
-<figure class="fig" id="fig-f06_bow"><img src="figs/f06_bow.svg" loading="lazy" decoding="async" alt="Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 26 shows how embeddings fix this."><figcaption><b>Figure 6.7</b> Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 26 shows how embeddings fix this.</figcaption></figure>
+<figure class="fig" id="fig-f06_bow"><img src="figs/f06_bow.svg" loading="lazy" decoding="async" alt="Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 27 shows how embeddings fix this."><figcaption><b>Figure 6.7</b> Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 27 shows how embeddings fix this.</figcaption></figure>
 
 <div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.feature_extraction.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">CountVectorizer</span><span class="p">,</span> <span class="n">TfidfVectorizer</span>
 <span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">lowercase</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">stop_words</span><span class="o">=</span><span class="s2">"english"</span><span class="p">,</span> <span class="n">ngram_range</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">min_df</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -133,8 +133,8 @@
 <p><strong>Feature extraction</strong> derives a smaller set of informative features from many raw ones.</p>
 <ul>
 <li><strong>Similarity features:</strong> measure how close each instance is to some landmarks. A Gaussian <strong>radial basis function (RBF)</strong> feature <span class="arithmatex">\(\exp(-\gamma\,\|\mathbf{x}-\mathbf{c}\|^2)\)</span> is 1 at the landmark <span class="arithmatex">\(\mathbf{c}\)</span> and decays with distance. Using k-means cluster centres as landmarks gives a compact, non-linear representation (Géron uses exactly this for housing locations).</li>
-<li><strong>PCA</strong> and other dimensionality reduction (Chapter 17) compress correlated features into a few uncorrelated components.</li>
-<li><strong>Embeddings</strong> from neural networks turn text, images, users or products into dense vectors (Chapter 26); you can feed these to any model.</li>
+<li><strong>PCA</strong> and other dimensionality reduction (Chapter 18) compress correlated features into a few uncorrelated components.</li>
+<li><strong>Embeddings</strong> from neural networks turn text, images, users or products into dense vectors (Chapter 27); you can feed these to any model.</li>
 </ul>
 <figure class="fig" id="fig-f06_rbf"><img src="figs/f06_rbf.svg" loading="lazy" decoding="async" alt="An RBF similarity feature centred on age 35. Larger γ makes the bump narrower."><figcaption><b>Figure 6.8</b> An RBF similarity feature centred on age 35. Larger γ makes the bump narrower.</figcaption></figure>
 
@@ -146,7 +146,7 @@
 <p>Why throw features away? Because irrelevant and redundant features:</p>
 <ul>
 <li><strong>increase overfitting</strong> (the model can find spurious patterns in noise columns);</li>
-<li>suffer from the <strong>curse of dimensionality</strong> (in high dimensions data becomes sparse and distances lose meaning; Chapter 17);</li>
+<li>suffer from the <strong>curse of dimensionality</strong> (in high dimensions data becomes sparse and distances lose meaning; Chapter 18);</li>
 <li><strong>slow down</strong> training and inference and cost money to collect and store;</li>
 <li>make models <strong>harder to explain</strong>.</li>
 </ul>
@@ -277,7 +277,7 @@
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

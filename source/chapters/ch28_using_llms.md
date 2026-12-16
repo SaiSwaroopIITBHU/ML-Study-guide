@@ -9,7 +9,7 @@ mood: smirk
 
 ## Pretrained models as building blocks
 
-Training an LLM is out of reach for most teams, but using one is not. This chapter follows Part II of Alammar and Grootendorst's book: we take pretrained models and apply them, without training them, to classification, clustering, topic modelling and generation tasks. Chapter 31 covers fine-tuning.
+Training an LLM is out of reach for most teams, but using one is not. This chapter follows Part II of Alammar and Grootendorst's book: we take pretrained models and apply them, without training them, to classification, clustering, topic modelling and generation tasks. Chapter 34 covers fine-tuning.
 
 ## Text classification
 
@@ -20,7 +20,7 @@ The running example is sentiment classification of movie reviews from Rotten Tom
 ### With representation (encoder) models
 
 1. **A task-specific model.** Someone has already fine-tuned a model for a similar task (a RoBERTa model fine-tuned on tweets for sentiment). Just run it. It's fast and needs no labels, but the original task may not match yours (tweets aren't movie reviews).
-2. **Embeddings + a classic classifier.** Encode each review with a general **sentence-embedding model** (Chapter 26), then train a lightweight classifier such as logistic regression on the embeddings. The embedding model stays frozen, so training takes seconds on a CPU. This often beats task-specific models.
+2. **Embeddings + a classic classifier.** Encode each review with a general **sentence-embedding model** (Chapter 27), then train a lightweight classifier such as logistic regression on the embeddings. The embedding model stays frozen, so training takes seconds on a CPU. This often beats task-specific models.
 3. **Zero-shot classification with embeddings.** No labels at all? Embed short **label descriptions** ("A negative movie review", "A positive movie review") and assign each document the label whose embedding is most similar (cosine). It works surprisingly well, and you can improve it by tweaking the descriptions.
 
 @fig f28_zeroshot | Zero-shot classification by similarity between a document embedding and label-description embeddings.
@@ -46,7 +46,7 @@ zero_shot_pred = cosine_similarity(test_emb, label_emb).argmax(axis=1)   # no la
 @fig f28_cls_scores | Results reported in the book on the same test set (weighted F1). Even zero-shot methods are competitive.
 
 !!! intuition "Which approach should I pick?"
-    If you have a few hundred labelled examples, **embeddings + logistic regression** is a fantastic first baseline: cheap, fast, private and strong. If you have no labels, try zero-shot embeddings or a prompted generative model. If you need the last few points and have data, fine-tune (Chapter 31).
+    If you have a few hundred labelled examples, **embeddings + logistic regression** is a fantastic first baseline: cheap, fast, private and strong. If you have no labels, try zero-shot embeddings or a prompted generative model. If you need the last few points and have data, fine-tune (Chapter 34).
 
 ## Text clustering and topic modelling
 
@@ -57,8 +57,8 @@ Clustering groups similar documents without labels; topic modelling also describ
 @fig f28_cluster_pipeline | The three-step clustering pipeline, plus inspection.
 
 1. **Embed** each document with a sentence-embedding model chosen for clustering performance (MTEB clustering scores help).
-2. **Reduce dimensionality** with UMAP (Chapter 17) to around 5 dimensions: clustering algorithms struggle in 384–1,024 dimensions (curse of dimensionality), and UMAP preserves local and some global structure. Use `metric="cosine"` and `min_dist=0`.
-3. **Cluster** with **HDBSCAN** (Chapter 18): density-based, no need to choose k, labels outliers as noise instead of forcing them into clusters.
+2. **Reduce dimensionality** with UMAP (Chapter 18) to around 5 dimensions: clustering algorithms struggle in 384–1,024 dimensions (curse of dimensionality), and UMAP preserves local and some global structure. Use `metric="cosine"` and `min_dist=0`.
+3. **Cluster** with **HDBSCAN** (Chapter 19): density-based, no need to choose k, labels outliers as noise instead of forcing them into clusters.
 4. **Inspect** clusters by reading representative documents and visualising them in 2-D.
 
 @fig f28_clusters_2d | Clusters of paper abstracts projected to 2-D. Grey points are documents HDBSCAN considers noise.
@@ -105,7 +105,7 @@ Prompt engineering is the craft of designing inputs that get the behaviour you w
 
 ### Controlling the model's output
 
-Besides the prompt, you control generation with `temperature`, `top_p` and length (Chapter 28). For chat models, prompts follow a **chat template**: a list of messages with roles (`system`, `user`, `assistant`) that the tokenizer converts into the model's special format.
+Besides the prompt, you control generation with `temperature`, `top_p` and length (Chapter 30). For chat models, prompts follow a **chat template**: a list of messages with roles (`system`, `user`, `assistant`) that the tokenizer converts into the model's special format.
 
 ```python
 messages = [{"role": "system", "content": "You are a concise, helpful assistant."},
@@ -134,6 +134,28 @@ Instead of describing the task, **show** it. Examples placed in the prompt let t
 
 @fig f28_icl | Zero-, one- and few-shot prompts for the same classification.
 
+#### What prompting is, mathematically
+
+**Prompting** means choosing the conditioning prefix $x_{<t}$ fed to a frozen model so that $p_\theta(\cdot\mid x_{<t})$ puts high probability on the kind of continuation you want, **without changing any parameter** $\theta$. You're picking a point in input space to steer where a fixed function puts its probability mass. Fine-tuning (Chapter 34) is the opposite: it moves $\theta$.
+
+- **Zero-shot:** the prefix is just an instruction, and you sample $y\sim p_\theta(\cdot\mid\text{instruction})$.
+- **Few-shot:** the prefix is $k$ demonstration pairs followed by the query, $x_{<t} = \big(x^{(1)},y^{(1)},\dots,x^{(k)},y^{(k)},x^{(q)}\big)$, and you sample $y^{(q)}\sim p_\theta(\cdot\mid x_{<t})$.
+
+In both cases $\theta$ is identical, for every $k$. All the "learning" in in-context learning happens by conditioning.
+
+#### Why does in-context learning work?
+
+One useful lens (Xie et al., 2021) treats it as **implicit Bayesian inference**. Pretraining text is a mixture of countless latent "tasks" or "concepts" $c$ (translating, listing capitals, writing SQL, rating sentiment…), so a well-trained model approximately computes
+
+$$p_\theta(x_t\mid x_{<t}) \approx \sum_{c} p(x_t\mid x_{<t}, c)\;p(c\mid x_{<t}).$$
+
+Each demonstration in the prompt is evidence about which concept is in play. It sharpens the posterior $p(c\mid x_{<t})$ towards the concept $c^*$ consistent with all the examples. By the time the query arrives, the posterior is concentrated enough on $c^*$ that the model behaves as if it had been fine-tuned for that task, though no weight moved. This also explains the shape of the curve you see in practice: few-shot accuracy usually rises with $k$, with diminishing returns (the posterior is already sharp) and eventually noise from long prompts.
+
+@fig fllm_icl_bayes | In-context learning as Bayesian inference over latent tasks. With no examples the model is unsure which task you mean; each demonstration sharpens its belief until one task dominates.
+
+!!! intuition "Prompting vs fine-tuning, as a trade"
+    Few-shot prompting needs no training and can be changed instantly by editing text, but it spends context-window tokens on **every** call, and its benefit doesn't persist or generalise beyond the examples you included. Fine-tuning bakes the behaviour into $\theta$ once, at the cost of a training run, then costs no extra tokens and can encode far more than a handful of examples. Try prompting first; fine-tune when the prompt gets long, expensive or still isn't reliable (Chapter 34).
+
 ### Chain prompting
 
 Break complex tasks into a pipeline of simpler prompts, feeding each output into the next. For example: generate a product name and slogan; then write a sales pitch using them; then check the pitch for unsupported claims. Each step is easier to get right, inspect and improve, and different steps can use different models or temperatures.
@@ -161,7 +183,7 @@ Sampling (temperature > 0) can produce different reasoning paths. **Self-consist
 @fig f28_tot | Tree-of-thought expands promising thoughts and prunes weak ones.
 
 !!! intuition "Reasoning models"
-    Newer "reasoning" LLMs are trained (often with reinforcement learning, Chapter 33) to produce long internal chains of thought before answering, building CoT into the model itself. Prompting techniques still help, but the model does more of the work.
+    Newer "reasoning" LLMs are trained (often with reinforcement learning, Chapter 36) to produce long internal chains of thought before answering, building CoT into the model itself. Prompting techniques still help, but the model does more of the work.
 
 ## Verifying and constraining output
 
@@ -175,7 +197,7 @@ Production systems need outputs that are **valid** (parseable), **grounded** and
 
 ## Building applications: chains, memory and agents
 
-Frameworks such as **LangChain** and **LlamaIndex** provide reusable components for LLM applications. The book loads a **quantised** model locally (a GGUF file run by llama.cpp; Chapter 31 explains quantisation) and builds on it.
+Frameworks such as **LangChain** and **LlamaIndex** provide reusable components for LLM applications. The book loads a **quantised** model locally (a GGUF file run by llama.cpp; Chapter 34 explains quantisation) and builds on it.
 
 ### Chains
 
@@ -200,7 +222,7 @@ LLMs are **stateless**: each call knows only what's in its prompt. To hold a con
 - **Windowed buffer:** keep only the last $k$ exchanges. Bounded, but forgets earlier facts ("What's my name?" fails once it scrolls out).
 - **Conversation summary:** after each turn, an LLM updates a running summary, which is placed in the prompt. Compact and long-lived, but costs extra calls and loses detail.
 
-Long-term memory across sessions typically stores facts or past messages in a vector database and retrieves the relevant ones (Chapter 30).
+Long-term memory across sessions typically stores facts or past messages in a vector database and retrieves the relevant ones (Chapter 32).
 
 ### Agents
 
@@ -253,4 +275,4 @@ Agents are powerful but fragile: they can loop, call tools with bad arguments, o
     - *"How do LLM agents work and what are their risks?"* Tool use loop (ReAct); loops, errors, prompt injection, permissions.
 
 !!! source
-    Based on Alammar & Grootendorst Chapter 4 (text classification with representation and generative models: task-specific models, embeddings, zero-shot classification, Flan-T5, ChatGPT), Chapter 5 (text clustering pipeline, BERTopic, c-TF-IDF, representation "Lego blocks", text-generation labels), Chapter 6 (prompt engineering: choosing and controlling generation models, prompt components, instruction-based prompting, in-context learning, chain prompting, chain-of-thought, self-consistency, tree-of-thought, output verification and grammar-constrained sampling) and Chapter 7 (model I/O with quantised models in LangChain, chains, conversation memory types, agents and ReAct).
+    Based on Alammar & Grootendorst Chapter 4 (text classification with representation and generative models: task-specific models, embeddings, zero-shot classification, Flan-T5, ChatGPT), Chapter 5 (text clustering pipeline, BERTopic, c-TF-IDF, representation "Lego blocks", text-generation labels), Chapter 6 (prompt engineering: choosing and controlling generation models, prompt components, instruction-based prompting, in-context learning, chain prompting, chain-of-thought, self-consistency, tree-of-thought, output verification and grammar-constrained sampling) and Chapter 7 (model I/O with quantised models in LangChain, chains, conversation memory types, agents and ReAct). The mathematical view of prompting and in-context learning as implicit Bayesian inference (Xie et al., 2021) follows the author's typed notes on LLM fundamentals.

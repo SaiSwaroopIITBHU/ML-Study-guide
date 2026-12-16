@@ -74,7 +74,7 @@
 <li><strong>Numerical (quantitative)</strong> variables are numbers where arithmetic makes sense. <em>Continuous</em> ones can take any value in a range (height, price, temperature); <em>discrete</em> ones are counts (number of children, number of purchases).</li>
 <li><strong>Categorical (qualitative)</strong> variables are labels. <em>Nominal</em> categories have no order (city, blood group, colour). <em>Ordinal</em> categories have a natural order but the gaps aren't meaningful numbers (education level, T-shirt size, star rating).</li>
 <li><strong>Date/time</strong> values hide many features (day of week, month, hour, holidays, time since an event).</li>
-<li><strong>Text, images and audio</strong> need specialised processing (Chapters 23–32), though simple features such as text length can still be explored with ordinary tools.</li>
+<li><strong>Text, images and audio</strong> need specialised processing (Chapters 24–35), though simple features such as text length can still be explored with ordinary tools.</li>
 </ul>
 <div class="admonition pitfall">
 <p class="admonition-title">Numbers that aren't numerical</p>
@@ -181,7 +181,7 @@
 </ul>
 <figure class="fig" id="fig-f04_pairplot"><img src="figs/f04_pairplot.svg" loading="lazy" decoding="async" alt="A pair plot of four measurements of three iris species. Petal length and petal width separate the species almost perfectly; sepal width does not."><figcaption><b>Figure 4.12</b> A pair plot of four measurements of three iris species. Petal length and petal width separate the species almost perfectly; sepal width does not.</figcaption></figure>
 
-<p>For more than a handful of features, use dimensionality reduction (PCA, t-SNE, UMAP; Chapter 17) to project the data to 2-D and colour it by the target.</p>
+<p>For more than a handful of features, use dimensionality reduction (PCA, t-SNE, UMAP; Chapter 18) to project the data to 2-D and colour it by the target.</p>
 <h2 id="c4-s7"><span class="secnum">4.7</span> Time series and dates</h2>
 <p>When rows are ordered in time, always plot the target against time. Look for:</p>
 <ul>
@@ -246,7 +246,7 @@
 <p class="admonition-title">Interview corner</p>
 <ul>
 <li><em>"You get a new dataset. What are the first things you do?"</em> Walk through the ten-question list above, then target analysis and feature–target plots.</li>
-<li><em>"How do you detect outliers?"</em> IQR rule, z-scores (|z| &gt; 3), visual inspection with box plots, and model-based methods such as Isolation Forest (Chapter 18). Then decide whether they are errors or real.</li>
+<li><em>"How do you detect outliers?"</em> IQR rule, z-scores (|z| &gt; 3), visual inspection with box plots, and model-based methods such as Isolation Forest (Chapter 19). Then decide whether they are errors or real.</li>
 </ul>
 </div>
 <div class="admonition source">
@@ -259,7 +259,7 @@
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

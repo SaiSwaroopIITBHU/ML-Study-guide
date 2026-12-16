@@ -26,7 +26,7 @@ ViTs have weaker built-in assumptions than CNNs (no locality or translation equi
 
 ### How it's trained
 
-CLIP has an **image encoder** (a ViT or ResNet) and a **text encoder** (a transformer). Training uses about 400 million (image, caption) pairs collected from the internet. For a batch of $N$ pairs, compute all $N\times N$ cosine similarities between image and text embeddings. The $N$ matching pairs are positives (the diagonal); all other combinations are negatives. A symmetric cross-entropy loss pushes the diagonal up in each row and column: the same contrastive idea as Chapter 31's MNR loss, across two modalities.
+CLIP has an **image encoder** (a ViT or ResNet) and a **text encoder** (a transformer). Training uses about 400 million (image, caption) pairs collected from the internet. For a batch of $N$ pairs, compute all $N\times N$ cosine similarities between image and text embeddings. The $N$ matching pairs are positives (the diagonal); all other combinations are negatives. A symmetric cross-entropy loss pushes the diagonal up in each row and column: the same contrastive idea as Chapter 34's MNR loss, across two modalities.
 
 @fig f31_clip_train | CLIP's contrastive objective over a batch of image–caption pairs.
 
@@ -72,7 +72,7 @@ An **autoencoder** learns to copy its input to its output through a **bottleneck
 
 @fig f31_autoencoder | An undercomplete autoencoder: the bottleneck forces it to learn a compressed representation.
 
-Because the codings are smaller than the input (**undercomplete**), the network can't just copy; it must learn the most important structure. A linear autoencoder with MSE loss learns the same subspace as PCA (Chapter 17); deep non-linear ones learn much richer representations. Uses: dimensionality reduction and visualisation, feature learning and pretraining, **anomaly detection** (anomalies reconstruct badly), and denoising.
+Because the codings are smaller than the input (**undercomplete**), the network can't just copy; it must learn the most important structure. A linear autoencoder with MSE loss learns the same subspace as PCA (Chapter 18); deep non-linear ones learn much richer representations. Uses: dimensionality reduction and visualisation, feature learning and pretraining, **anomaly detection** (anomalies reconstruct badly), and denoising.
 
 Variants:
 
@@ -91,7 +91,7 @@ A plain autoencoder's latent space has gaps: decode a random point and you usual
 - The loss adds a **KL-divergence** term pushing each $\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)$ towards the standard normal $\mathcal{N}(\mathbf{0},\mathbf{I})$:
 $$\mathcal{L} = \underbrace{\|\mathbf{x}-\hat{\mathbf{x}}\|^2}_{\text{reconstruction}} + \underbrace{D_{\mathrm{KL}}\left(\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\,\|\,\mathcal{N}(\mathbf{0},\mathbf{I})\right)}_{\text{latent regulariser}},\qquad D_{\mathrm{KL}} = \tfrac12\sum_j\left(\sigma_j^2+\mu_j^2-1-\log\sigma_j^2\right).$$
 
-This loss is the negative **ELBO** from Chapter 18's EM derivation. The KL term packs the codings into a smooth, continuous cloud around the origin, so you can **sample** $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ and decode a brand-new, plausible example, or interpolate smoothly between two examples.
+This loss is the negative **ELBO** from Chapter 19's EM derivation. The KL term packs the codings into a smooth, continuous cloud around the origin, so you can **sample** $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ and decode a brand-new, plausible example, or interpolate smoothly between two examples.
 
 **The reparameterisation trick.** You can't backpropagate through a random sampling step. Write the sample as $\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma\odot\boldsymbol\varepsilon$ with $\boldsymbol\varepsilon\sim\mathcal{N}(\mathbf{0},\mathbf{I})$: the randomness moves into an input, and gradients flow through $\boldsymbol\mu$ and $\boldsymbol\sigma$.
 

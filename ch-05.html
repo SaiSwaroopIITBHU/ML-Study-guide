@@ -156,7 +156,7 @@
 <li><strong>z-score:</strong> for roughly normal data, flag values with <span class="arithmatex">\(|z| = |x-\mu|/\sigma &gt; 3\)</span>.</li>
 <li><strong>IQR rule:</strong> flag values below <span class="arithmatex">\(Q_1 - 1.5\,\text{IQR}\)</span> or above <span class="arithmatex">\(Q_3 + 1.5\,\text{IQR}\)</span>. Works for skewed data and is what box plots use.</li>
 <li><strong>Percentiles:</strong> flag values below the 1st or above the 99th percentile (thresholds chosen by domain knowledge).</li>
-<li><strong>Model-based:</strong> Isolation Forest, Local Outlier Factor, DBSCAN or Gaussian mixtures for multivariate outliers that look normal on each axis separately (Chapter 18).</li>
+<li><strong>Model-based:</strong> Isolation Forest, Local Outlier Factor, DBSCAN or Gaussian mixtures for multivariate outliers that look normal on each axis separately (Chapter 19).</li>
 </ul>
 <figure class="fig" id="fig-f05_outlier_methods"><img src="figs/f05_outlier_methods.svg" loading="lazy" decoding="async" alt="The z-score rule (left) assumes a bell shape; the IQR rule (right) uses quartiles and works for any shape."><figcaption><b>Figure 5.5</b> The z-score rule (left) assumes a bell shape; the IQR rule (right) uses quartiles and works for any shape.</figcaption></figure>
 
@@ -261,7 +261,7 @@
 <li><strong>Count / frequency encoding:</strong> replace each category with how often it appears. Cheap and works well with trees, but different categories with the same count become indistinguishable.</li>
 <li><strong>Target (mean) encoding:</strong> replace each category with the average target value for that category. Very powerful, but it uses the target, so it can leak and overfit badly. Rare categories give noisy averages, so <strong>smooth</strong> them towards the global mean, <span class="arithmatex">\(\text{enc}(c) = \frac{n_c\,\bar{y}_c + m\,\bar{y}}{n_c + m}\)</span>, and compute encodings <strong>out-of-fold</strong> (each row's encoding uses only other folds). scikit-learn's <code>TargetEncoder</code> does both.</li>
 <li><strong>Hashing:</strong> map categories through a hash function into a fixed number of columns. Handles unlimited, ever-growing vocabularies; collisions add a little noise.</li>
-<li><strong>Embeddings:</strong> let a neural network learn a small dense vector for each category (Chapter 26). Similar categories end up with similar vectors.</li>
+<li><strong>Embeddings:</strong> let a neural network learn a small dense vector for each category (Chapter 27). Similar categories end up with similar vectors.</li>
 </ul>
 <figure class="fig" id="fig-f05_target_enc"><img src="figs/f05_target_enc.svg" loading="lazy" decoding="async" alt="Target encoding. Category C appears once, so its raw mean of 1.00 is unreliable; smoothing shrinks it towards the overall mean."><figcaption><b>Figure 5.11</b> Target encoding. Category C appears once, so its raw mean of 1.00 is unreliable; smoothing shrinks it towards the overall mean.</figcaption></figure>
 
@@ -405,7 +405,7 @@
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

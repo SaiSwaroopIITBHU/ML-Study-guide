@@ -160,7 +160,7 @@ SentenceTransformer("all-mpnet-base-v2").encode(["text one", "text two"])
 
 1. Is the data what you think? Look at raw rows, label distribution, duplicates, leakage.
 2. Is there a simple baseline (mean, majority class, seasonal naive, logistic regression)?
-3. Train vs validation error: bias or variance? (Chapter 19)
+3. Train vs validation error: bias or variance? (Chapter 20)
 4. Neural nets: initial loss ≈ ln K? Can you overfit 10 examples? Learning rate sane? `model.eval()` at test time?
 5. Look at 100 errors and categorise them.
 6. Check preprocessing is identical in training and serving.

@@ -58,7 +58,7 @@
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
 </svg><p class="bub">"One decision tree is a wobbly guess. Five hundred decision trees are a democracy. A thousand boosted trees are a Kaggle leaderboard."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why ensembles work (the wisdom of crowds) and when they help</li><li>Build hard- and soft-voting ensembles</li><li>Use bagging, pasting, out-of-bag evaluation and random subspaces</li><li>Train random forests and extra-trees and read their feature importances</li><li>Explain AdaBoost and gradient boosting step by step, including learning rate and early stopping</li><li>Use XGBoost, LightGBM, CatBoost and stacking, and compare bagging with boosting</li></ul></div>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why ensembles work (the wisdom of crowds) and when they help</li><li>Build hard- and soft-voting ensembles</li><li>Use bagging, pasting, out-of-bag evaluation and random subspaces</li><li>Train random forests and extra-trees, derive why adding trees eventually stops helping, and read their feature importances</li><li>Explain AdaBoost and gradient boosting step by step, including learning rate and early stopping</li><li>Use XGBoost, LightGBM, CatBoost and stacking, and compare bagging with boosting</li></ul></div>
 <div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c16-s1">16.1 The wisdom of the crowd</a><a href="#c16-s2">16.2 Voting classifiers</a><a href="#c16-s3">16.3 Bagging and pasting</a><a href="#c16-s4">16.4 Random forests</a><a href="#c16-s5">16.5 Boosting</a><a href="#c16-s6">16.6 Stacking</a><a href="#c16-s7">16.7 Bagging vs boosting</a></nav>
 <div class="prose"><h2 id="c16-s1"><span class="secnum">16.1</span> The wisdom of the crowd</h2>
 <p>Ask a complex question to thousands of random people and aggregate their answers: the aggregate is often better than an expert's. In the same way, aggregating the predictions of a group of models (an <strong>ensemble</strong>) often beats the best individual model. An ensemble method is how you build and combine them.</p>
@@ -127,11 +127,82 @@
 </code></pre></div>
 
 <p>Key hyperparameters: <code>n_estimators</code> (more is better until it plateaus; costs time), <code>max_features</code> (smaller = more diversity), and the usual tree controls (<code>max_depth</code>, <code>min_samples_leaf</code>, <code>max_leaf_nodes</code>). Random forests are robust, hard to overfit by adding trees, need little tuning, handle mixed feature types and work out of the box. They're a superb first model for any tabular problem.</p>
+<h3>Why more trees stop helping: the variance of a forest</h3>
+<p>"More trees is better until it plateaus" is a claim you can actually derive. Suppose the forest has <span class="arithmatex">\(N\)</span> trees <span class="arithmatex">\(T_1,\dots,T_N\)</span> and predicts their average</p>
+<div class="arithmatex">\[\bar{T} = \frac{1}{N}\sum_{i=1}^{N}T_i.\]</div>
+<p>Make two simple assumptions about the trees' predictions at some input <span class="arithmatex">\(\mathbf{x}\)</span>: each tree has the same variance, <span class="arithmatex">\(\operatorname{Var}(T_i) = \sigma^2\)</span>, and every pair of different trees has the same correlation, <span class="arithmatex">\(\operatorname{Corr}(T_i,T_j)=\rho\)</span> for <span class="arithmatex">\(i\neq j\)</span>, so <span class="arithmatex">\(\operatorname{Cov}(T_i,T_j) = \rho\sigma^2\)</span>.</p>
+<p><strong>Step 1: pull the <span class="arithmatex">\(\frac1N\)</span> out.</strong> Variance scales with the square of a constant:</p>
+<div class="arithmatex">\[\operatorname{Var}(\bar T) = \frac{1}{N^2}\operatorname{Var}\Big(\sum_i T_i\Big).\]</div>
+<p><strong>Step 2: variance of a sum.</strong> It is the sum of the variances plus every pairwise covariance (twice, once for each order):</p>
+<div class="arithmatex">\[\operatorname{Var}\Big(\sum_i T_i\Big) = \sum_i\operatorname{Var}(T_i) + 2\sum_{i&lt;j}\operatorname{Cov}(T_i,T_j).\]</div>
+<p><strong>Step 3: count.</strong> There are <span class="arithmatex">\(N\)</span> variance terms, each <span class="arithmatex">\(\sigma^2\)</span>, and <span class="arithmatex">\(\binom{N}{2} = \frac{N(N-1)}{2}\)</span> pairs, each with covariance <span class="arithmatex">\(\rho\sigma^2\)</span>:</p>
+<div class="arithmatex">\[\operatorname{Var}\Big(\sum_i T_i\Big) = N\sigma^2 + N(N-1)\rho\sigma^2.\]</div>
+<p><strong>Step 4: divide by <span class="arithmatex">\(N^2\)</span> and tidy up.</strong> Write <span class="arithmatex">\(N\sigma^2 + N(N-1)\rho\sigma^2 = N^2\rho\sigma^2 + N(1-\rho)\sigma^2\)</span>, so</p>
+<div class="arithmatex">\[\boxed{\;\operatorname{Var}(\bar T) = \rho\,\sigma^2 + \frac{1-\rho}{N}\,\sigma^2\;}\]</div>
+<p>The formula splits the forest's variance into two parts that behave very differently:</p>
+<ul>
+<li><span class="arithmatex">\(\frac{1-\rho}{N}\sigma^2\)</span> is the part that <strong>averaging removes</strong>. It shrinks like <span class="arithmatex">\(1/N\)</span>, so the first few dozen trees buy a lot and later trees buy less and less.</li>
+<li><span class="arithmatex">\(\rho\sigma^2\)</span> is a <strong>floor</strong> that no number of trees can remove: <span class="arithmatex">\(\lim_{N\to\infty}\operatorname{Var}(\bar T) = \rho\sigma^2\)</span>.</li>
+</ul>
+<p>Two sanity checks. Independent trees (<span class="arithmatex">\(\rho=0\)</span>): the variance is <span class="arithmatex">\(\sigma^2/N\to0\)</span>, the textbook result for averaging independent estimates. Perfectly correlated trees (<span class="arithmatex">\(\rho=1\)</span>): the variance is <span class="arithmatex">\(\sigma^2\)</span> whatever <span class="arithmatex">\(N\)</span> is, because a thousand identical trees are still one tree.</p>
+<p><figure class="fig" id="fig-f16_rf_variance"><img src="figs/f16_rf_variance.svg" loading="lazy" decoding="async" alt="The forest&#x27;s variance against the number of trees, for three correlations (σ² = 1). Every curve drops fast and then flattens onto its floor ρσ². Lowering ρ lowers the floor; adding trees only gets you closer to it."><figcaption><b>Figure 16.7</b> The forest's variance against the number of trees, for three correlations (σ² = 1). Every curve drops fast and then flattens onto its floor ρσ². Lowering ρ lowers the floor; adding trees only gets you closer to it.</figcaption></figure></p>
+<div class="admonition example">
+<p class="admonition-title">Putting numbers in</p>
+<p>Take <span class="arithmatex">\(\sigma^2 = 1\)</span> and <span class="arithmatex">\(\rho = 0.3\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>Trees <span class="arithmatex">\(N\)</span></th>
+<th><span class="arithmatex">\(\rho\sigma^2\)</span></th>
+<th><span class="arithmatex">\(\frac{1-\rho}{N}\sigma^2\)</span></th>
+<th><span class="arithmatex">\(\operatorname{Var}(\bar T)\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.30</td>
+<td>0.70</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.30</td>
+<td>0.07</td>
+<td>0.370</td>
+</tr>
+<tr>
+<td>100</td>
+<td>0.30</td>
+<td>0.007</td>
+<td>0.307</td>
+</tr>
+<tr>
+<td>500</td>
+<td>0.30</td>
+<td>0.0014</td>
+<td>0.301</td>
+</tr>
+</tbody>
+</table>
+<p>Going from 1 to 10 trees cuts the variance by 63%. Going from 100 to 500 trees costs five times the compute and cuts it by another 2%. Halving the correlation to <span class="arithmatex">\(\rho = 0.15\)</span> with 100 trees would give <span class="arithmatex">\(0.15 + 0.0085 = 0.159\)</span>: far better than any number of trees at <span class="arithmatex">\(\rho=0.3\)</span>.</p>
+</div>
+<p><strong>What this means in practice:</strong></p>
+<ul>
+<li><strong>Adding trees helps a lot at first, then hardly at all.</strong> Compute grows linearly with <span class="arithmatex">\(N\)</span>; the gain does not. Pick <span class="arithmatex">\(N\)</span> where the out-of-bag or validation score flattens, not "as many as possible".</li>
+<li><strong>After that, attack <span class="arithmatex">\(\rho\)</span>, not <span class="arithmatex">\(N\)</span>.</strong> The random forest's whole design is a set of tools for lowering the correlation between trees: <strong>bootstrap sampling</strong> (each tree sees different rows), <strong>random feature selection</strong> at every split (<code>max_features</code>; smaller means less correlated trees) and generally <strong>more diverse trees</strong> (extra-trees' random thresholds go further still).</li>
+<li><strong>There is a trade-off.</strong> Making each tree more random usually raises its own variance <span class="arithmatex">\(\sigma^2\)</span> (and a little bias). The best <code>max_features</code> balances a lower <span class="arithmatex">\(\rho\)</span> against a higher <span class="arithmatex">\(\sigma^2\)</span>, which is why it should be <strong>tuned</strong>, not guessed.</li>
+<li><strong>Averaging does nothing for bias.</strong> The average of many biased trees is still biased. Forests reduce variance; boosting (below) is the tool that reduces bias.</li>
+</ul>
+<div class="admonition intuition">
+<p class="admonition-title">Asking friends who read the same newspaper</p>
+<p>Averaging opinions helps only if the opinions differ in their mistakes. Ask ten friends who all read the same wrong news article and you get the same wrong answer, just more confidently. That shared article is <span class="arithmatex">\(\rho\)</span>. A random forest hands each tree a different newspaper (its bootstrap rows) and lets it read only some of the pages (a random subset of features) at each decision.</p>
+</div>
 <h3>Extra-trees</h3>
 <p><strong>Extremely randomised trees</strong> (<code>ExtraTreesClassifier</code>) go further: at each node, instead of searching for the best threshold for each candidate feature, they draw <strong>random thresholds</strong> and pick the best of those. Even more diversity (more bias, less variance), and much faster training because finding the best threshold is the most expensive part of growing a tree. It's hard to know in advance which is better; try both with cross-validation.</p>
 <h3>Feature importance</h3>
 <p>Random forests give a handy measure of feature importance: the average impurity decrease from splits on each feature, weighted by the number of samples at each node and averaged over all trees.</p>
-<figure class="fig" id="fig-f16_rf_importance"><img src="figs/f16_rf_importance.svg" loading="lazy" decoding="async" alt="Pixel importances from a random forest trained on handwritten digits: the centre of the image matters, the borders don&#x27;t."><figcaption><b>Figure 16.7</b> Pixel importances from a random forest trained on handwritten digits: the centre of the image matters, the borders don't.</figcaption></figure>
+<figure class="fig" id="fig-f16_rf_importance"><img src="figs/f16_rf_importance.svg" loading="lazy" decoding="async" alt="Pixel importances from a random forest trained on handwritten digits: the centre of the image matters, the borders don&#x27;t."><figcaption><b>Figure 16.8</b> Pixel importances from a random forest trained on handwritten digits: the centre of the image matters, the borders don't.</figcaption></figure>
 
 <div class="hl"><pre><span></span><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">iris</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">rnd_clf</span><span class="o">.</span><span class="n">feature_importances_</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>   <span class="c1"># petal length 0.44, petal width 0.42, sepal ...</span>
@@ -154,7 +225,7 @@
 4. Boost the misclassified instances: <span class="arithmatex">\(w^{(i)}\leftarrow w^{(i)}\exp(\alpha_j)\)</span> if misclassified, then normalise all weights to sum to 1.
 5. Repeat until the desired number of predictors, or a perfect predictor is found.</p>
 <p>To predict, each predictor votes with weight <span class="arithmatex">\(\alpha_j\)</span> and the class with the largest weighted vote wins.</p>
-<figure class="fig" id="fig-f16_adaboost_steps"><img src="figs/f16_adaboost_steps.svg" loading="lazy" decoding="async" alt="AdaBoost in action. Dot size shows instance weight: points the previous predictors got wrong grow, and the next predictor bends towards them."><figcaption><b>Figure 16.8</b> AdaBoost in action. Dot size shows instance weight: points the previous predictors got wrong grow, and the next predictor bends towards them.</figcaption></figure>
+<figure class="fig" id="fig-f16_adaboost_steps"><img src="figs/f16_adaboost_steps.svg" loading="lazy" decoding="async" alt="AdaBoost in action. Dot size shows instance weight: points the previous predictors got wrong grow, and the next predictor bends towards them."><figcaption><b>Figure 16.9</b> AdaBoost in action. Dot size shows instance weight: points the previous predictors got wrong grow, and the next predictor bends towards them.</figcaption></figure>
 
 <div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">AdaBoostClassifier</span>
 <span class="n">ada_clf</span> <span class="o">=</span> <span class="n">AdaBoostClassifier</span><span class="p">(</span><span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>   <span class="c1"># "decision stumps"</span>
@@ -181,14 +252,14 @@
 <span class="n">y_pred</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_new</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">tree_reg1</span><span class="p">,</span> <span class="n">tree_reg2</span><span class="p">,</span> <span class="n">tree_reg3</span><span class="p">))</span>
 </code></pre></div>
 
-<figure class="fig" id="fig-f16_gb_residuals"><img src="figs/f16_gb_residuals.svg" loading="lazy" decoding="async" alt="Left: each tree is fitted to what&#x27;s left over. Right: the running sum gets steadily closer to the data."><figcaption><b>Figure 16.9</b> Left: each tree is fitted to what's left over. Right: the running sum gets steadily closer to the data.</figcaption></figure>
+<figure class="fig" id="fig-f16_gb_residuals"><img src="figs/f16_gb_residuals.svg" loading="lazy" decoding="async" alt="Left: each tree is fitted to what&#x27;s left over. Right: the running sum gets steadily closer to the data."><figcaption><b>Figure 16.10</b> Left: each tree is fitted to what's left over. Right: the running sum gets steadily closer to the data.</figcaption></figure>
 
 <p><strong>Why "gradient"?</strong> For squared error <span class="arithmatex">\(L = \frac12(y-F(\mathbf{x}))^2\)</span>, the negative gradient with respect to the current prediction <span class="arithmatex">\(F\)</span> is exactly the residual <span class="arithmatex">\(y-F(\mathbf{x})\)</span>. So fitting residuals = taking a gradient-descent step <strong>in function space</strong>. For any differentiable loss (log loss for classification, absolute error, Huber, quantile loss) gradient boosting fits each new tree to the <strong>negative gradient</strong> (the <em>pseudo-residuals</em>) and adds it with a small step size:</p>
 <div class="arithmatex">\[F_{j}(\mathbf{x}) = F_{j-1}(\mathbf{x}) + \eta\,h_j(\mathbf{x}).\]</div>
 <p><strong>Shrinkage.</strong> The learning rate <span class="arithmatex">\(\eta\)</span> scales each tree's contribution. With a low rate (e.g. 0.05–0.1) you need many more trees, but the ensemble usually generalises better. Learning rate and number of trees go hand in hand; tune them together, and find the number of trees with <strong>early stopping</strong>.</p>
-<figure class="fig" id="fig-f16_gb_lr"><img src="figs/f16_gb_lr.svg" loading="lazy" decoding="async" alt="Too few trees with a large learning rate underfit. A small learning rate with many trees fits well."><figcaption><b>Figure 16.10</b> Too few trees with a large learning rate underfit. A small learning rate with many trees fits well.</figcaption></figure>
+<figure class="fig" id="fig-f16_gb_lr"><img src="figs/f16_gb_lr.svg" loading="lazy" decoding="async" alt="Too few trees with a large learning rate underfit. A small learning rate with many trees fits well."><figcaption><b>Figure 16.11</b> Too few trees with a large learning rate underfit. A small learning rate with many trees fits well.</figcaption></figure>
 
-<figure class="fig" id="fig-f16_gb_early"><img src="figs/f16_gb_early.svg" loading="lazy" decoding="async" alt="Validation error during boosting. It bottoms out and then rises slightly as the ensemble starts overfitting; stop at the best point."><figcaption><b>Figure 16.11</b> Validation error during boosting. It bottoms out and then rises slightly as the ensemble starts overfitting; stop at the best point.</figcaption></figure>
+<figure class="fig" id="fig-f16_gb_early"><img src="figs/f16_gb_early.svg" loading="lazy" decoding="async" alt="Validation error during boosting. It bottoms out and then rises slightly as the ensemble starts overfitting; stop at the best point."><figcaption><b>Figure 16.12</b> Validation error during boosting. It bottoms out and then rises slightly as the ensemble starts overfitting; stop at the best point.</figcaption></figure>
 
 <div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">GradientBoostingRegressor</span><span class="p">,</span> <span class="n">HistGradientBoostingClassifier</span>
 <span class="n">gbrt</span> <span class="o">=</span> <span class="n">GradientBoostingRegressor</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">n_estimators</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
@@ -202,13 +273,13 @@
 <h3>XGBoost, LightGBM and CatBoost</h3>
 <p>Three libraries dominate gradient boosting in practice, and they win a large share of tabular-data competitions.</p>
 <ul>
-<li><strong>XGBoost</strong> (Chen and Guestrin, 2016) adds an explicit regularisation term on tree complexity, <span class="arithmatex">\(\Omega(h) = \gamma T + \frac12\lambda\sum_j w_j^2\)</span> (<span class="arithmatex">\(T\)</span> leaves with leaf values <span class="arithmatex">\(w_j\)</span>), and uses a <strong>second-order</strong> Taylor expansion of the loss (gradients <span class="arithmatex">\(g_i\)</span> <em>and</em> Hessians <span class="arithmatex">\(h_i\)</span>). The optimal leaf value and the gain of a split then have closed forms:</li>
+<li><strong>XGBoost</strong> (Chen and Guestrin, 2016) adds an explicit regularisation term on tree complexity, <span class="arithmatex">\(\Omega(h) = \gamma T + \frac12\lambda\sum_j w_j^2\)</span> (<span class="arithmatex">\(T\)</span> leaves with leaf values <span class="arithmatex">\(w_j\)</span>), and uses a <strong>second-order</strong> Taylor expansion of the loss (gradients <span class="arithmatex">\(g_i\)</span> <em>and</em> Hessians <span class="arithmatex">\(h_i\)</span>). The optimal leaf value and the gain of a split then have closed forms (Chapter 17 derives every step and works an example by hand):</li>
 </ul>
 <div class="arithmatex">\[w_j^* = -\frac{G_j}{H_j+\lambda}, \qquad \text{Gain} = \tfrac12\left[\frac{G_L^2}{H_L+\lambda}+\frac{G_R^2}{H_R+\lambda}-\frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right]-\gamma,\]</div>
 <p>where <span class="arithmatex">\(G\)</span> and <span class="arithmatex">\(H\)</span> are sums of gradients and Hessians in each child. It also handles sparse/missing values (learning a default direction), parallelises split finding, and supports column subsampling.
 - <strong>LightGBM</strong> (Microsoft) uses histogram binning and grows trees <strong>leaf-wise</strong> (always splitting the leaf with the largest gain), which converges faster but can overfit small data without <code>num_leaves</code>/<code>min_data_in_leaf</code> limits. It adds tricks such as Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling, making it very fast on large data.
 - <strong>CatBoost</strong> (Yandex) shines with <strong>categorical features</strong>: it uses <em>ordered</em> target statistics (target encoding computed only from preceding rows in a random permutation) to avoid leakage, and <em>ordered boosting</em> to reduce prediction shift. It grows symmetric (oblivious) trees, which are fast at inference and robust with default settings.</p>
-<figure class="fig" id="fig-f16_growth"><img src="figs/f16_growth.svg" loading="lazy" decoding="async" alt="Level-wise versus leaf-wise tree growth."><figcaption><b>Figure 16.12</b> Level-wise versus leaf-wise tree growth.</figcaption></figure>
+<figure class="fig" id="fig-f16_growth"><img src="figs/f16_growth.svg" loading="lazy" decoding="async" alt="Level-wise versus leaf-wise tree growth."><figcaption><b>Figure 16.13</b> Level-wise versus leaf-wise tree growth.</figcaption></figure>
 
 <div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span><span class="o">,</span><span class="w"> </span><span class="nn">lightgbm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lgb</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">catboost</span><span class="w"> </span><span class="kn">import</span> <span class="n">CatBoostClassifier</span>
@@ -231,7 +302,7 @@
 <h2 id="c16-s6"><span class="secnum">16.6</span> Stacking</h2>
 <p><strong>Stacking</strong> (stacked generalisation, David Wolpert 1992) replaces the trivial aggregation of a voting ensemble with a <strong>model that learns how to combine</strong> the base predictions. The base models make predictions; a <strong>blender</strong> (meta-learner) takes those predictions as its input features and outputs the final prediction.</p>
 <p>The blender must be trained on predictions the base models made on data they didn't train on, otherwise it learns to trust overfit models. The standard approach uses <strong>out-of-fold predictions</strong>: run cross-validation on each base model, collect its predictions on each held-out fold, and train the blender on these. Then retrain the base models on all the data. (<strong>Blending</strong> is the simpler variant that uses a single hold-out set.)</p>
-<figure class="fig" id="fig-f16_stacking"><img src="figs/f16_stacking.svg" loading="lazy" decoding="async" alt="Stacking: a meta-learner combines the base models&#x27; out-of-fold predictions."><figcaption><b>Figure 16.13</b> Stacking: a meta-learner combines the base models' out-of-fold predictions.</figcaption></figure>
+<figure class="fig" id="fig-f16_stacking"><img src="figs/f16_stacking.svg" loading="lazy" decoding="async" alt="Stacking: a meta-learner combines the base models&#x27; out-of-fold predictions."><figcaption><b>Figure 16.14</b> Stacking: a meta-learner combines the base models' out-of-fold predictions.</figcaption></figure>
 
 <div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">StackingClassifier</span>
 <span class="n">stacking_clf</span> <span class="o">=</span> <span class="n">StackingClassifier</span><span class="p">(</span>
@@ -242,7 +313,7 @@
 
 <p>Multi-layer stacks are possible but quickly become slow and hard to maintain; the gains over a well-tuned gradient boosting model are usually small.</p>
 <h2 id="c16-s7"><span class="secnum">16.7</span> Bagging vs boosting</h2>
-<figure class="fig" id="fig-f16_bias_variance"><img src="figs/f16_bias_variance.svg" loading="lazy" decoding="async" alt="Bagging averages independent models to reduce variance; boosting builds models sequentially to reduce bias."><figcaption><b>Figure 16.14</b> Bagging averages independent models to reduce variance; boosting builds models sequentially to reduce bias.</figcaption></figure>
+<figure class="fig" id="fig-f16_bias_variance"><img src="figs/f16_bias_variance.svg" loading="lazy" decoding="async" alt="Bagging averages independent models to reduce variance; boosting builds models sequentially to reduce bias."><figcaption><b>Figure 16.15</b> Bagging averages independent models to reduce variance; boosting builds models sequentially to reduce bias.</figcaption></figure>
 
 <table>
 <thead>
@@ -296,6 +367,7 @@
 <li><strong>Voting:</strong> hard (majority) or soft (average probabilities, usually better).</li>
 <li><strong>Bagging</strong> (with replacement) / <strong>pasting</strong> (without); <strong>OOB</strong> evaluation gives a free validation score; <strong>random patches/subspaces</strong> sample features.</li>
 <li><strong>Random forests</strong> = bagged trees + random feature subsets at each split; <strong>extra-trees</strong> use random thresholds; both give feature importances.</li>
+<li>A forest of <span class="arithmatex">\(N\)</span> trees with variance <span class="arithmatex">\(\sigma^2\)</span> and pairwise correlation <span class="arithmatex">\(\rho\)</span> has variance <span class="arithmatex">\(\rho\sigma^2 + \frac{1-\rho}{N}\sigma^2\)</span>: more trees only remove the second term, so beyond a point you lower <span class="arithmatex">\(\rho\)</span> (bootstrap, random features, diversity) instead.</li>
 <li><strong>AdaBoost</strong> reweights misclassified instances; predictors get weight <span class="arithmatex">\(\alpha = \eta\log\frac{1-r}{r}\)</span>.</li>
 <li><strong>Gradient boosting</strong> fits each new tree to the residuals / negative gradient; use <strong>shrinkage</strong> and <strong>early stopping</strong>; <strong>XGBoost, LightGBM, CatBoost</strong> and histogram GBMs are the industrial versions.</li>
 <li><strong>Stacking</strong> trains a meta-model on out-of-fold predictions.</li>
@@ -308,6 +380,7 @@
 <li>What fraction of training instances does each bagged predictor typically not see? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: about 37%.</span></li>
 <li>Your gradient boosting model overfits. Should you raise or lower the learning rate? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: lower it (and use early stopping / fewer trees, shallower trees, subsampling).</span></li>
 <li>Can you speed up AdaBoost training by distributing it across servers? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: not across predictors, since each depends on the previous one; bagging and random forests can be.</span></li>
+<li>A forest's trees have <span class="arithmatex">\(\sigma^2 = 4\)</span> and <span class="arithmatex">\(\rho = 0.25\)</span>. What is its variance with 50 trees, and with infinitely many? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 0.25 × 4 + 0.75 × 4 / 50 = 1.06; the limit is ρσ² = 1.</span></li>
 <li>Why use out-of-fold predictions to train a stacking blender? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: to give it predictions that reflect how base models behave on unseen data, avoiding leakage from overfit base models.</span></li>
 </ol>
 </div>
@@ -316,20 +389,21 @@
 <ul>
 <li><em>"Random forest vs gradient boosting?"</em> Parallel vs sequential; variance vs bias reduction; robustness vs accuracy; tuning effort.</li>
 <li><em>"How does XGBoost differ from classic gradient boosting?"</em> Regularised objective, second-order gradients, sparsity-aware splits, parallel split finding, column subsampling.</li>
+<li><em>"Why doesn't adding more trees keep reducing a random forest's error?"</em> Derive <span class="arithmatex">\(\operatorname{Var}(\bar T)=\rho\sigma^2+\frac{1-\rho}{N}\sigma^2\)</span>; the <span class="arithmatex">\(\rho\sigma^2\)</span> floor remains; reduce correlation with bootstrapping and <code>max_features</code>; averaging doesn't reduce bias.</li>
 <li><em>"What is OOB error?"</em> Validation score computed on the instances each tree didn't see in its bootstrap.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Géron Chapter 7 (voting classifiers, bagging and pasting, out-of-bag evaluation, random patches and subspaces, random forests, extra-trees, feature importance, AdaBoost, gradient boosting, stacking); CampusX <em>100 Days of ML</em> (ensemble learning introduction, voting, bagging, random forest series, AdaBoost step by step, gradient boosting for regression and classification, XGBoost, stacking and blending); and Stanford CS229 Lecture 10 (bagging, random forests, boosting).</p>
+<p>Based on Géron Chapter 7 (voting classifiers, bagging and pasting, out-of-bag evaluation, random patches and subspaces, random forests, extra-trees, feature importance, AdaBoost, gradient boosting, stacking); CampusX <em>100 Days of ML</em> (ensemble learning introduction, voting, bagging, random forest series, AdaBoost step by step, gradient boosting for regression and classification, XGBoost, stacking and blending); and Stanford CS229 Lecture 10 (bagging, random forests, boosting). The derivation of a forest's variance follows the author's handwritten notes.</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-15.html"><small>← Previous</small><b>Chapter 15: Decision Trees</b></a><a class="nx" href="ch-17.html"><small>Next →</small><b>Chapter 17: Dimensionality Reduction</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-15.html"><small>← Previous</small><b>Chapter 15: Decision Trees</b></a><a class="nx" href="ch-17.html"><small>Next →</small><b>Chapter 17: XGBoost, from Scratch</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

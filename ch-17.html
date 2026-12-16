@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 17: Dimensionality Reduction · ML Field Guide</title>
-<meta name="description" content="Chapter 17 of the ML Field Guide: Dimensionality Reduction. Squashing many features into a few, without losing the plot">
-<meta property="og:title" content="Chapter 17: Dimensionality Reduction · ML Field Guide"><meta property="og:description" content="Chapter 17 of the ML Field Guide: Dimensionality Reduction. Squashing many features into a few, without losing the plot"><meta property="og:type" content="website">
+<title>Chapter 17: XGBoost, from Scratch · ML Field Guide</title>
+<meta name="description" content="Chapter 17 of the ML Field Guide: XGBoost, from Scratch. The maths behind the tabular champion, one derivation at a time">
+<meta property="og:title" content="Chapter 17: XGBoost, from Scratch · ML Field Guide"><meta property="og:description" content="Chapter 17 of the ML Field Guide: XGBoost, from Scratch. The maths behind the tabular champion, one derivation at a time"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -36,10 +36,10 @@
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-17" data-k="ch17_dimred" data-title="Chapter 17: Dimensionality Reduction">
-<p class="crumb"><a href="index.html#contents">Contents</a> › Part IV · Unsupervised Learning &amp; Practical ML</p>
+<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-17" data-k="ch16_xgboost" data-title="Chapter 17: XGBoost, from Scratch">
+<p class="crumb"><a href="index.html#contents">Contents</a> › Part III · Supervised Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>17</b></div>
-<div class="opmain"><h1>Dimensionality Reduction</h1><p class="opsub">Squashing many features into a few, without losing the plot</p>
+<div class="opmain"><h1>XGBoost, from Scratch</h1><p class="opsub">The maths behind the tabular champion, one derivation at a time</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
@@ -57,261 +57,518 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"Imagine describing your best friend using 784 numbers. Now do it with 3. That's dimensionality reduction, and somehow it mostly works."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain the curse of dimensionality and why we reduce dimensions</li><li>Distinguish projection from manifold learning</li><li>Derive PCA as variance maximisation and compute it with the SVD</li><li>Choose the number of components, compress and reconstruct data, and use randomised and incremental PCA</li><li>Apply kernel PCA, LLE, Isomap, t-SNE and UMAP, and know when each is appropriate</li><li>Use LDA for supervised projection and ICA to separate mixed signals</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c17-s1">17.1 Why reduce dimensions?</a><a href="#c17-s2">17.2 Two approaches: projection and manifold learning</a><a href="#c17-s3">17.3 Principal Component Analysis (PCA)</a><a href="#c17-s4">17.4 Kernel PCA</a><a href="#c17-s5">17.5 Manifold learning algorithms</a><a href="#c17-s6">17.6 Other techniques worth knowing</a></nav>
-<div class="prose"><h2 id="c17-s1"><span class="secnum">17.1</span> Why reduce dimensions?</h2>
-<p>Many real problems have thousands or millions of features: pixels in an image, words in a vocabulary, genes in a sample, sensors on a machine. That causes three problems:</p>
+</svg><p class="bub">"Gradient boosting asks 'which way is downhill?'. XGBoost also asks 'how curved is the hill?', and then refuses to take any step it can't justify."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain how an XGBoost tree differs from an ordinary decision tree: a similarity score instead of Gini or entropy, and a formula for each leaf's output</li><li>Write down XGBoost's regularised objective and say what T, w, γ and λ do</li><li>Use a second-order Taylor expansion to turn "fit a tree" into a problem with a closed-form answer</li><li>Derive the optimal leaf weight −G/(H+λ), the similarity score and the split gain</li><li>Specialise the formulas to squared error (regression) and log loss (classification)</li><li>Build a tree by hand on a small dataset, then write XGBoost from scratch in NumPy and check it against the real library</li><li>Map every important hyperparameter to the term of the formula it changes</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c17-s1">17.1 Why a whole chapter for one algorithm?</a><a href="#c17-s2">17.2 Boosting is an additive model</a><a href="#c17-s3">17.3 The regularised objective</a><a href="#c17-s4">17.4 The obstacle: you can&#x27;t differentiate a tree</a><a href="#c17-s5">17.5 From rows to leaves</a><a href="#c17-s6">17.6 The optimal leaf weight</a><a href="#c17-s7">17.7 Choosing a split: the gain</a><a href="#c17-s8">17.8 Squared error: residuals appear</a><a href="#c17-s9">17.9 Log loss: classification</a><a href="#c17-s10">17.10 A tree by hand</a><a href="#c17-s11">17.11 How XGBoost finds splits fast</a><a href="#c17-s12">17.12 Every hyperparameter is a term in a formula</a><a href="#c17-s13">17.13 XGBoost from scratch</a></nav>
+<div class="prose"><h2 id="c17-s1"><span class="secnum">17.1</span> Why a whole chapter for one algorithm?</h2>
+<p>Chapter 16 introduced gradient boosting: add small trees one after another, each correcting what the ensemble so far gets wrong. <strong>XGBoost</strong> ("eXtreme Gradient Boosting", Tianqi Chen and Carlos Guestrin, KDD 2016) is the version that took over tabular machine learning. For years it was the most common ingredient in winning Kaggle solutions on structured data, and it (with LightGBM and CatBoost) is still what most banks, insurers and e-commerce companies reach for when the data is a table.</p>
+<p>What makes it special is not a new idea but <strong>doing the maths properly</strong>. Where classic gradient boosting fits each tree to the residuals with an ordinary regression tree, XGBoost writes down one objective (the loss plus a penalty on how complex each tree is) and derives, exactly, how to build the tree that best reduces it. Two practical differences fall out of that derivation:</p>
 <ol>
-<li><strong>Training becomes slow</strong> and memory-hungry.</li>
-<li>Models <strong>overfit</strong> more easily because high-dimensional space is mostly empty.</li>
-<li>You <strong>can't look at</strong> the data: humans see two or three dimensions at most.</li>
+<li><strong>How a node is split.</strong> An ordinary decision tree (Chapter 15) picks the split that most reduces Gini impurity, entropy or mean squared error. An XGBoost tree picks the split that most increases a <strong>similarity score</strong> built from the gradients of the loss.</li>
+<li><strong>What a leaf outputs.</strong> An ordinary regression tree outputs the mean of the targets in the leaf. An XGBoost leaf outputs a regularised value, <span class="arithmatex">\(-\frac{\sum g_i}{\sum h_i + \lambda}\)</span>, which for squared error is "sum of residuals divided by (number of residuals + λ)".</li>
 </ol>
-<p>Dimensionality reduction compresses data to fewer features while keeping as much useful information as possible. It speeds up training, sometimes improves accuracy (by filtering noise), and is the main way to <strong>visualise</strong> high-dimensional data. The cost: some information is always lost, and the new features are harder to interpret. Try training on the original data first; reduce if it's too slow or overfits.</p>
-<h3>The curse of dimensionality</h3>
-<p>High-dimensional spaces behave strangely. Pick a random point in a unit square: there's a 0.4% chance it lies within 0.001 of a border. In a 10,000-dimensional unit hypercube, that probability exceeds 99.999999%: almost every point is near some border. The average distance between two random points in a unit square is about 0.52; in a 1,000,000-dimensional hypercube it's about 408. High-dimensional datasets are therefore extremely <strong>sparse</strong>: training instances are far from each other, and a new instance will likely be far from all of them, so predictions rely on long extrapolations. In theory you could counter this with more data, but the amount needed grows exponentially with the number of dimensions.</p>
-<figure class="fig" id="fig-f17_border"><img src="figs/f17_border.svg" loading="lazy" decoding="async" alt="Two symptoms of the curse: nearly every point lies near the boundary of the hypercube, and typical distances grow like the square root of the dimension."><figcaption><b>Figure 17.1</b> Two symptoms of the curse: nearly every point lies near the boundary of the hypercube, and typical distances grow like the square root of the dimension.</figcaption></figure>
+<figure class="fig" id="fig-fxgb_two_trees"><img src="figs/fxgb_two_trees.svg" loading="lazy" decoding="async" alt="Same shape, different rules. An ordinary decision tree splits on impurity and averages targets in each leaf; an XGBoost tree splits on a gradient-based similarity score and shrinks each leaf&#x27;s output with λ."><figcaption><b>Figure 17.1</b> Same shape, different rules. An ordinary decision tree splits on impurity and averages targets in each leaf; an XGBoost tree splits on a gradient-based similarity score and shrinks each leaf's output with λ.</figcaption></figure>
 
-<h2 id="c17-s2"><span class="secnum">17.2</span> Two approaches: projection and manifold learning</h2>
-<h3>Projection</h3>
-<p>In most real data, instances are not spread uniformly across all dimensions. Many features are nearly constant, and many are strongly correlated. So the data often lies in, or near, a much lower-dimensional <strong>subspace</strong>. Projecting onto that subspace loses little.</p>
-<figure class="fig" id="fig-f17_projection"><img src="figs/f17_projection.svg" loading="lazy" decoding="async" alt="Points in 3-D that lie close to a plane can be projected onto it with little information loss."><figcaption><b>Figure 17.2</b> Points in 3-D that lie close to a plane can be projected onto it with little information loss.</figcaption></figure>
-
-<h3>Manifold learning</h3>
-<p>But the subspace may twist and turn. The classic toy example is the <strong>swiss roll</strong>: a 2-D sheet rolled up in 3-D. Projecting it onto a plane squashes different layers on top of each other; what we really want is to <strong>unroll</strong> it.</p>
-<figure class="fig" id="fig-f17_swiss"><img src="figs/f17_swiss.svg" loading="lazy" decoding="async" alt="A swiss roll. Projection destroys its structure; unrolling preserves it."><figcaption><b>Figure 17.3</b> A swiss roll. Projection destroys its structure; unrolling preserves it.</figcaption></figure>
-
-<p>A <strong>manifold</strong> is a shape that looks locally like a lower-dimensional flat space (a sheet of paper, curved or not, is locally 2-D). The <strong>manifold hypothesis</strong> says that most real high-dimensional datasets lie close to a much lower-dimensional manifold. All 28×28 images of handwritten digits occupy a tiny, structured region of the 784-dimensional pixel space: random pixel noise almost never looks like a digit. Manifold learning algorithms try to model that structure. (A further, softer assumption is that the task becomes simpler in the manifold's coordinates; that's often but not always true.)</p>
-<h2 id="c17-s3"><span class="secnum">17.3</span> Principal Component Analysis (PCA)</h2>
-<p><strong>PCA</strong> is by far the most popular dimensionality-reduction algorithm. It identifies the hyperplane closest to the data and projects the data onto it.</p>
-<h3>Preserving the variance</h3>
-<p>Which hyperplane? The one that <strong>preserves the most variance</strong>, since that loses the least information. Equivalently (and this is a nice theorem), it's the one that minimises the mean squared distance between the original points and their projections.</p>
-<figure class="fig" id="fig-f17_pca_axes"><img src="figs/f17_pca_axes.svg" loading="lazy" decoding="async" alt="Projecting onto c₁ keeps most of the spread; projecting onto c₂ keeps the least. PCA chooses c₁ first."><figcaption><b>Figure 17.4</b> Projecting onto c₁ keeps most of the spread; projecting onto c₂ keeps the least. PCA chooses c₁ first.</figcaption></figure>
-
-<p>PCA finds the axis that accounts for the most variance, the <strong>first principal component (PC1)</strong>. Then it finds the axis orthogonal to the first that accounts for the most remaining variance (<strong>PC2</strong>), and so on: as many axes as there are dimensions. Each PC is a unit vector; its sign is arbitrary (flipping it changes nothing).</p>
-<div class="admonition math">
-<p class="admonition-title">PCA as an eigenvector problem (the CS229 derivation)</p>
-<p>Centre the data so each feature has mean zero. The variance of the data projected onto a unit vector <span class="arithmatex">\(\mathbf{u}\)</span> is</p>
-<div class="arithmatex">\[\frac1m\sum_i(\mathbf{x}^{(i)\top}\mathbf{u})^2 = \mathbf{u}^\top\left(\frac1m\sum_i\mathbf{x}^{(i)}\mathbf{x}^{(i)\top}\right)\mathbf{u} = \mathbf{u}^\top\boldsymbol\Sigma\mathbf{u},\]</div>
-<p>where <span class="arithmatex">\(\boldsymbol\Sigma\)</span> is the covariance matrix. Maximise <span class="arithmatex">\(\mathbf{u}^\top\boldsymbol\Sigma\mathbf{u}\)</span> subject to <span class="arithmatex">\(\mathbf{u}^\top\mathbf{u} = 1\)</span>. With a Lagrange multiplier <span class="arithmatex">\(\lambda\)</span>, setting the gradient of <span class="arithmatex">\(\mathbf{u}^\top\boldsymbol\Sigma\mathbf{u} - \lambda(\mathbf{u}^\top\mathbf{u}-1)\)</span> to zero gives</p>
-<div class="arithmatex">\[\boldsymbol\Sigma\mathbf{u} = \lambda\mathbf{u}.\]</div>
-<p>So <span class="arithmatex">\(\mathbf{u}\)</span> must be an <strong>eigenvector</strong> of the covariance matrix, and the variance it captures is <span class="arithmatex">\(\mathbf{u}^\top\boldsymbol\Sigma\mathbf{u} = \lambda\)</span>, its <strong>eigenvalue</strong>. The best direction is the eigenvector with the largest eigenvalue; the top <span class="arithmatex">\(d\)</span> eigenvectors span the best <span class="arithmatex">\(d\)</span>-dimensional subspace.</p>
-</div>
-<h3>Computing it with the SVD</h3>
-<p>In practice, PCA uses the <strong>singular value decomposition</strong> of the centred data matrix, <span class="arithmatex">\(\mathbf{X} = \mathbf{U}\boldsymbol\Sigma\mathbf{V}^\top\)</span> (here <span class="arithmatex">\(\boldsymbol\Sigma\)</span> is the diagonal matrix of singular values, not the covariance). The columns of <span class="arithmatex">\(\mathbf{V}\)</span> are the principal components, and the squared singular values divided by <span class="arithmatex">\(m\)</span> are the variances along them. To project onto the first <span class="arithmatex">\(d\)</span> components, multiply by the matrix <span class="arithmatex">\(\mathbf{W}_d\)</span> of the first <span class="arithmatex">\(d\)</span> columns of <span class="arithmatex">\(\mathbf{V}\)</span>:</p>
-<div class="arithmatex">\[\mathbf{X}_{d\text{-proj}} = \mathbf{X}\mathbf{W}_d .\]</div>
-<div class="hl"><pre><span></span><code><span class="n">X_centered</span> <span class="o">=</span> <span class="n">X</span> <span class="o">-</span> <span class="n">X</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">U</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">Vt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">svd</span><span class="p">(</span><span class="n">X_centered</span><span class="p">)</span>
-<span class="n">c1</span><span class="p">,</span> <span class="n">c2</span> <span class="o">=</span> <span class="n">Vt</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">Vt</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>                   <span class="c1"># first two principal components</span>
-<span class="n">X2D</span> <span class="o">=</span> <span class="n">X_centered</span> <span class="o">@</span> <span class="n">Vt</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">T</span>             <span class="c1"># project onto them</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">PCA</span>
-<span class="n">pca</span> <span class="o">=</span> <span class="n">PCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">X2D</span> <span class="o">=</span> <span class="n">pca</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>              <span class="c1"># centres automatically</span>
-<span class="n">pca</span><span class="o">.</span><span class="n">components_</span>                         <span class="c1"># rows = principal components</span>
-<span class="n">pca</span><span class="o">.</span><span class="n">explained_variance_ratio_</span>           <span class="c1"># e.g. [0.76, 0.15]</span>
-</code></pre></div>
-
-<div class="admonition pitfall">
-<p class="admonition-title">Centre (and usually scale) first</p>
-<p>PCA assumes centred data (scikit-learn handles it). If features have different units, standardise them too, otherwise the feature with the largest numeric range dominates the first component purely because of its units.</p>
-</div>
-<h3>How many dimensions?</h3>
-<p>The <strong>explained variance ratio</strong> of each component is the fraction of total variance along it. Plot the cumulative sum and keep enough components to reach, say, 95% of the variance, or look for an <strong>elbow</strong> where adding components stops helping. For visualisation, use 2 or 3. If PCA is a preprocessing step, treat the number of components as a hyperparameter and tune it with the downstream model.</p>
-<figure class="fig" id="fig-f17_explained"><img src="figs/f17_explained.svg" loading="lazy" decoding="async" alt="Left: variance per component. Right: cumulative variance; about 28 of the 64 dimensions keep 95% of the digits&#x27; variance."><figcaption><b>Figure 17.5</b> Left: variance per component. Right: cumulative variance; about 28 of the 64 dimensions keep 95% of the digits' variance.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="n">pca</span> <span class="o">=</span> <span class="n">PCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mf">0.95</span><span class="p">)</span>            <span class="c1"># keep 95% of the variance</span>
-<span class="n">X_reduced</span> <span class="o">=</span> <span class="n">pca</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
-<span class="n">pca</span><span class="o">.</span><span class="n">n_components_</span>                       <span class="c1"># number chosen</span>
-</code></pre></div>
-
-<h3>PCA for compression</h3>
-<p>After reduction, you can map back with the <strong>inverse transform</strong>, <span class="arithmatex">\(\mathbf{X}_{\text{recovered}} = \mathbf{X}_{d\text{-proj}}\mathbf{W}_d^\top\)</span> (plus the mean). The result isn't identical, since information was lost, but often close. The mean squared difference is the <strong>reconstruction error</strong>. On MNIST, keeping 95% of the variance shrinks 784 features to about 150 (under 20% of the size) with barely visible degradation, which can dramatically speed up a downstream classifier.</p>
-<figure class="fig" id="fig-f17_reconstruct"><img src="figs/f17_reconstruct.svg" loading="lazy" decoding="async" alt="Digits reconstructed from fewer and fewer principal components. Even 10 of 64 keep them recognisable."><figcaption><b>Figure 17.6</b> Digits reconstructed from fewer and fewer principal components. Even 10 of 64 keep them recognisable.</figcaption></figure>
-
-<h3>Randomised and incremental PCA</h3>
-<ul>
-<li><strong>Randomised PCA</strong> (<code>svd_solver="randomized"</code>) uses a stochastic algorithm to approximate the first <span class="arithmatex">\(d\)</span> components in about <span class="arithmatex">\(O(m\,d^2)+O(d^3)\)</span> instead of <span class="arithmatex">\(O(m\,n^2)+O(n^3)\)</span>: much faster when <span class="arithmatex">\(d \ll n\)</span>. scikit-learn picks it automatically for large data.</li>
-<li><strong>Incremental PCA</strong> processes the data in mini-batches (<code>partial_fit</code>), so it works for datasets that don't fit in memory, and online.</li>
-</ul>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">IncrementalPCA</span>
-<span class="n">inc_pca</span> <span class="o">=</span> <span class="n">IncrementalPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">154</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">X_batch</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">array_split</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="mi">100</span><span class="p">):</span>
-    <span class="n">inc_pca</span><span class="o">.</span><span class="n">partial_fit</span><span class="p">(</span><span class="n">X_batch</span><span class="p">)</span>
-</code></pre></div>
-
-<h2 id="c17-s4"><span class="secnum">17.4</span> Kernel PCA</h2>
-<p>The kernel trick from Chapter 14 also works for PCA. <strong>Kernel PCA (kPCA)</strong> performs PCA in an implicit high-dimensional feature space, which corresponds to a <strong>non-linear</strong> projection in the original space. It's good at preserving clusters after projection and sometimes at unrolling manifolds.</p>
-<figure class="fig" id="fig-f17_kpca"><img src="figs/f17_kpca.svg" loading="lazy" decoding="async" alt="The swiss roll reduced to 2-D by kernel PCA with three kernels."><figcaption><b>Figure 17.7</b> The swiss roll reduced to 2-D by kernel PCA with three kernels.</figcaption></figure>
-
-<p>kPCA is unsupervised, so there's no obvious score to tune the kernel and its hyperparameters. Two options: tune them as part of a supervised pipeline (grid search over the full pipeline, judging by the final classifier's accuracy), or choose the kernel that minimises the <strong>pre-image</strong> reconstruction error.</p>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.decomposition</span><span class="w"> </span><span class="kn">import</span> <span class="n">KernelPCA</span>
-<span class="n">rbf_pca</span> <span class="o">=</span> <span class="n">KernelPCA</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"rbf"</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">fit_inverse_transform</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</code></pre></div>
-
-<h2 id="c17-s5"><span class="secnum">17.5</span> Manifold learning algorithms</h2>
-<h3>LLE</h3>
-<p><strong>Locally Linear Embedding</strong> (Roweis and Saul, 2000) doesn't rely on projections. For each instance it finds its <span class="arithmatex">\(k\)</span> nearest neighbours and computes the weights <span class="arithmatex">\(w_{ij}\)</span> that best reconstruct the instance as a linear combination of them. Then it searches for low-dimensional points that <strong>preserve those local relationships</strong> as well as possible. LLE is great at unrolling twisted manifolds when noise is low, but scales poorly to very large datasets (roughly <span class="arithmatex">\(O(m^2)\)</span> in its last step).</p>
-<h3>Isomap and MDS</h3>
-<p><strong>Multidimensional scaling (MDS)</strong> keeps pairwise distances between instances. <strong>Isomap</strong> builds a nearest-neighbour graph and preserves <strong>geodesic</strong> distances (the shortest path <em>along the graph</em>, i.e. along the manifold) instead of straight-line ones.</p>
-<figure class="fig" id="fig-f17_lle_isomap"><img src="figs/f17_lle_isomap.svg" loading="lazy" decoding="async" alt="LLE and Isomap both unroll the swiss roll."><figcaption><b>Figure 17.8</b> LLE and Isomap both unroll the swiss roll.</figcaption></figure>
-
-<h3>t-SNE</h3>
-<p><strong>t-distributed Stochastic Neighbour Embedding</strong> (van der Maaten and Hinton, 2008) is the go-to method for <strong>visualising clusters</strong> in high-dimensional data. The idea:</p>
-<ol>
-<li>In the original space, turn distances into probabilities <span class="arithmatex">\(p_{ij}\)</span> that points <span class="arithmatex">\(i\)</span> and <span class="arithmatex">\(j\)</span> are neighbours, using Gaussians whose widths adapt to local density. The <strong>perplexity</strong> hyperparameter (typically 5–50) roughly sets how many neighbours each point considers.</li>
-<li>In the 2-D map, define similar probabilities <span class="arithmatex">\(q_{ij}\)</span>, but with a heavy-tailed Student-t distribution, which lets dissimilar points sit far apart and avoids crowding everything into the centre.</li>
-<li>Move the map points by gradient descent to minimise the KL divergence <span class="arithmatex">\(D_{\mathrm{KL}}(P\,\|\,Q)\)</span>, which heavily penalises putting real neighbours far apart.</li>
-</ol>
-<figure class="fig" id="fig-f17_tsne_idea"><img src="figs/f17_tsne_idea.svg" loading="lazy" decoding="async" alt="The t-SNE recipe."><figcaption><b>Figure 17.9</b> The t-SNE recipe.</figcaption></figure>
-
-<figure class="fig" id="fig-f17_pca_tsne"><img src="figs/f17_pca_tsne.svg" loading="lazy" decoding="async" alt="The digits dataset in 2-D. PCA (linear) shows overlapping blobs; t-SNE separates the ten digits into distinct islands."><figcaption><b>Figure 17.10</b> The digits dataset in 2-D. PCA (linear) shows overlapping blobs; t-SNE separates the ten digits into distinct islands.</figcaption></figure>
-
-<div class="admonition pitfall">
-<p class="admonition-title">How not to read a t-SNE plot</p>
-<p>t-SNE preserves <strong>local neighbourhoods</strong>, not global geometry. Cluster sizes, distances between clusters and empty space between them are largely meaningless; results change with perplexity and random seed; and t-SNE has no <code>transform</code> for new points. Use it to explore and to show that groups exist, not to measure anything.</p>
-</div>
-<h3>UMAP</h3>
-<p><strong>UMAP</strong> (Uniform Manifold Approximation and Projection, McInnes et al. 2018) builds a fuzzy nearest-neighbour graph in high dimensions and optimises a low-dimensional layout with a similar graph. Compared with t-SNE it is much faster, scales to millions of points, tends to preserve more global structure, and <em>can</em> transform new data, so it's also used as a preprocessing step (for instance, before clustering document embeddings in BERTopic, Chapter 29).</p>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.manifold</span><span class="w"> </span><span class="kn">import</span> <span class="n">TSNE</span>
-<span class="n">X_2d</span> <span class="o">=</span> <span class="n">TSNE</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">perplexity</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="s2">"pca"</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">umap</span>
-<span class="n">X_5d</span> <span class="o">=</span> <span class="n">umap</span><span class="o">.</span><span class="n">UMAP</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">n_neighbors</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">min_dist</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
-</code></pre></div>
-
-<h2 id="c17-s6"><span class="secnum">17.6</span> Other techniques worth knowing</h2>
-<h3>Linear Discriminant Analysis (supervised)</h3>
-<p>LDA (Chapter 12) is a classifier, but during training it learns the projection axes that <strong>best separate the classes</strong>: maximise between-class variance relative to within-class variance. Projecting onto them (at most <span class="arithmatex">\(K-1\)</span> axes) is a supervised alternative to PCA, useful before another classifier or for visualisation. PCA ignores labels, so it may keep the directions of greatest spread even when they're useless for classification.</p>
-<figure class="fig" id="fig-f17_lda_vs_pca"><img src="figs/f17_lda_vs_pca.svg" loading="lazy" decoding="async" alt="PCA picks the long horizontal axis, where the classes overlap completely. LDA picks the vertical axis, where they separate."><figcaption><b>Figure 17.11</b> PCA picks the long horizontal axis, where the classes overlap completely. LDA picks the vertical axis, where they separate.</figcaption></figure>
-
-<h3>Independent Component Analysis</h3>
-<p>CS229 introduces the <strong>cocktail-party problem</strong>: <span class="arithmatex">\(n\)</span> microphones each record a different mixture of <span class="arithmatex">\(n\)</span> people speaking at once. Can you recover each voice? <strong>ICA</strong> assumes the observed signals are linear mixtures <span class="arithmatex">\(\mathbf{x} = \mathbf{A}\mathbf{s}\)</span> of <strong>independent, non-Gaussian</strong> sources, and finds an unmixing matrix <span class="arithmatex">\(\mathbf{W} = \mathbf{A}^{-1}\)</span> that makes the recovered components as statistically independent as possible. (Gaussian sources can't be unmixed: any rotation of them looks the same.) Whereas PCA finds uncorrelated directions of maximal variance, ICA finds independent sources. Uses include separating EEG signals, removing artefacts, and finance.</p>
-<figure class="fig" id="fig-f17_ica"><img src="figs/f17_ica.svg" loading="lazy" decoding="async" alt="Two source signals, mixed into two &quot;microphone&quot; recordings, then recovered by ICA (up to sign and scale)."><figcaption><b>Figure 17.12</b> Two source signals, mixed into two "microphone" recordings, then recovered by ICA (up to sign and scale).</figcaption></figure>
-
-<h3>Random projections</h3>
-<p>The <strong>Johnson–Lindenstrauss lemma</strong> says that projecting high-dimensional data onto a <em>random</em> lower-dimensional subspace preserves pairwise distances quite well, and gives the number of dimensions needed for a chosen tolerance (it depends on the number of instances, not on the original dimension). Random projection is extremely fast and needs no training: <code>GaussianRandomProjection</code> or <code>SparseRandomProjection</code>.</p>
-<h3>Factor analysis and others</h3>
-<p><strong>Factor analysis</strong> (also in CS229) models data as generated from a few latent Gaussian factors plus feature-specific noise, fitted with EM; useful when you have few examples and many dimensions. <strong>Non-negative matrix factorisation (NMF)</strong> finds parts-based, non-negative components (topics in text, parts of faces). <strong>Autoencoders</strong> (Chapter 32) learn non-linear reductions with neural networks.</p>
+<p>The rest of this chapter derives both formulas from scratch, the way the original paper does, then uses them by hand and in code.</p>
+<h2 id="c17-s2"><span class="secnum">17.2</span> Boosting is an additive model</h2>
+<p>Every boosting method builds its prediction as a <strong>sum of functions</strong>. With <span class="arithmatex">\(K\)</span> trees <span class="arithmatex">\(f_1,\dots,f_K\)</span>,</p>
+<div class="arithmatex">\[\hat{y}_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i),\]</div>
+<p>where each <span class="arithmatex">\(f_k\)</span> is a regression tree: it sends <span class="arithmatex">\(\mathbf{x}_i\)</span> down to one leaf and returns that leaf's number. The first "tree" is usually just a constant starting guess (the mean of the targets for regression).</p>
+<p>Take a tiny placement dataset: predict a student's package (in lakh per annum) from CGPA and IQ.</p>
 <table>
 <thead>
 <tr>
-<th>Method</th>
-<th>Linear?</th>
-<th>Supervised?</th>
-<th>Transforms new data?</th>
-<th>Best for</th>
+<th>CGPA</th>
+<th>IQ</th>
+<th>Package (LPA)</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>PCA</td>
-<td>yes</td>
-<td>no</td>
-<td>yes</td>
-<td>general compression, preprocessing, denoising</td>
+<td>6.5</td>
+<td>71</td>
+<td>13</td>
 </tr>
 <tr>
-<td>Kernel PCA</td>
-<td>no</td>
-<td>no</td>
-<td>yes</td>
-<td>non-linear structure, moderate data size</td>
+<td>5.0</td>
+<td>91</td>
+<td>10</td>
 </tr>
 <tr>
-<td>LDA</td>
-<td>yes</td>
-<td>yes</td>
-<td>yes</td>
-<td>class separation before classification</td>
-</tr>
-<tr>
-<td>ICA</td>
-<td>yes</td>
-<td>no</td>
-<td>yes</td>
-<td>separating mixed independent signals</td>
-</tr>
-<tr>
-<td>Random projection</td>
-<td>yes</td>
-<td>no</td>
-<td>yes</td>
-<td>very high dimensions, speed</td>
-</tr>
-<tr>
-<td>LLE / Isomap</td>
-<td>no</td>
-<td>no</td>
-<td>approx.</td>
-<td>unrolling smooth manifolds</td>
-</tr>
-<tr>
-<td>t-SNE</td>
-<td>no</td>
-<td>no</td>
-<td>no</td>
-<td>visualising clusters</td>
-</tr>
-<tr>
-<td>UMAP</td>
-<td>no</td>
-<td>no</td>
-<td>yes</td>
-<td>visualisation and preprocessing at scale</td>
-</tr>
-<tr>
-<td>Autoencoder</td>
-<td>no</td>
-<td>no</td>
-<td>yes</td>
-<td>complex data (images, text)</td>
+<td>9.1</td>
+<td>120</td>
+<td>16</td>
 </tr>
 </tbody>
 </table>
+<p>Model 1 is a constant, say 13. Model 2 is a small tree that splits on CGPA and IQ and outputs a correction in each leaf. The prediction for any student is model 1 + model 2 (+ model 3 + …). Training means choosing, at each stage, the tree whose leaf values reduce the remaining error <span class="arithmatex">\(y_i - \hat{y}_i\)</span> the most.</p>
+<figure class="fig" id="fig-fxgb_additive"><img src="figs/fxgb_additive.svg" loading="lazy" decoding="async" alt="Boosting adds trees. Each new tree outputs a small correction per leaf; the prediction is the running sum."><figcaption><b>Figure 17.2</b> Boosting adds trees. Each new tree outputs a small correction per leaf; the prediction is the running sum.</figcaption></figure>
+
+<p>Plain gradient boosting is flexible: it works with any differentiable loss. XGBoost keeps that flexibility and adds one thing: a <strong>regularisation term</strong> that charges each tree for its complexity.</p>
+<h2 id="c17-s3"><span class="secnum">17.3</span> The regularised objective</h2>
+<p>XGBoost minimises</p>
+<div class="arithmatex">\[\mathcal{L} = \sum_{i=1}^{n} l\big(y_i, \hat{y}_i\big) + \sum_{k=1}^{K}\Omega(f_k),\qquad \Omega(f) = \gamma T + \tfrac12\lambda\lVert\mathbf{w}\rVert^2 = \gamma T + \tfrac12\lambda\sum_{j=1}^{T} w_j^2.\]</div>
+<ul>
+<li><span class="arithmatex">\(l\)</span> is any differentiable loss: squared error for regression, log loss for classification, and so on.</li>
+<li><span class="arithmatex">\(T\)</span> is the <strong>number of leaves</strong> in a tree. <span class="arithmatex">\(\gamma T\)</span> charges a fixed price <span class="arithmatex">\(\gamma\)</span> for every leaf, so a split must earn more than <span class="arithmatex">\(\gamma\)</span> to be worth making.</li>
+<li><span class="arithmatex">\(w_j\)</span> is the <strong>output (weight) of leaf <span class="arithmatex">\(j\)</span></strong>. <span class="arithmatex">\(\frac12\lambda\sum_j w_j^2\)</span> is an L2 penalty, exactly like ridge regression (Chapter 9): it pulls leaf outputs towards zero, so no single tree can make a big, overconfident correction.</li>
+<li><span class="arithmatex">\(\gamma\)</span> and <span class="arithmatex">\(\lambda\)</span> are hyperparameters (<code>gamma</code> and <code>reg_lambda</code> in the library).</li>
+</ul>
+<h3>Adding one tree at a time</h3>
+<p>We can't optimise all <span class="arithmatex">\(K\)</span> trees at once (the space of trees is enormous and discrete). Boosting does it greedily. After <span class="arithmatex">\(t-1\)</span> rounds the prediction is <span class="arithmatex">\(\hat{y}_i^{(t-1)}\)</span>, and those trees are frozen. Round <span class="arithmatex">\(t\)</span> adds one new tree <span class="arithmatex">\(f_t\)</span>:</p>
+<div class="arithmatex">\[\hat{y}_i^{(t)} = \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i).\]</div>
+<p>So the objective at round <span class="arithmatex">\(t\)</span> only has one unknown, <span class="arithmatex">\(f_t\)</span>:</p>
+<div class="arithmatex">\[\boxed{\;\mathcal{L}^{(t)} = \sum_{i=1}^{n} l\Big(y_i,\; \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)\Big) + \Omega(f_t)\;}\]</div>
+<p>Why only <span class="arithmatex">\(\Omega(f_t)\)</span>, and not <span class="arithmatex">\(\Omega(f_1)+\dots+\Omega(f_t)\)</span>? Because the earlier trees were already chosen (and already paid their penalty) in earlier rounds. Their penalties are constants now, and constants don't change where the minimum is. This boxed equation is equation (2) of the XGBoost paper.</p>
+<div class="admonition intuition">
+<p class="admonition-title">The whole chapter in one sentence</p>
+<p>Everything that follows is just: <em>find the tree <span class="arithmatex">\(f_t\)</span> that minimises this boxed equation.</em> The trouble is that <span class="arithmatex">\(f_t\)</span> is a tree, not a number, so we can't just differentiate and set to zero. The next three sections turn it into something we can.</p>
+</div>
+<h2 id="c17-s4"><span class="secnum">17.4</span> The obstacle: you can't differentiate a tree</h2>
+<p>For linear regression the loss is a smooth bowl in the weights, so gradient descent (Chapter 8) slides to the bottom. A tree is a <strong>step function</strong>: its prediction jumps at every threshold. As a function of "which tree", the loss isn't smooth or even continuous, so there is no gradient with respect to the tree's structure.</p>
+<figure class="fig" id="fig-fxgb_smooth_vs_steps"><img src="figs/fxgb_smooth_vs_steps.svg" loading="lazy" decoding="async" alt="A linear model&#x27;s prediction (and loss) changes smoothly with its parameters. A tree&#x27;s prediction is piecewise constant: the loss as a function of the tree is not differentiable everywhere."><figcaption><b>Figure 17.3</b> A linear model's prediction (and loss) changes smoothly with its parameters. A tree's prediction is piecewise constant: the loss as a function of the tree is not differentiable everywhere.</figcaption></figure>
+
+<p>The way out is to <strong>replace the loss with a simpler function that's close to it and differentiable everywhere</strong>, then optimise that. The simpler function is a Taylor polynomial.</p>
+<h3>A quick revisit of Taylor series</h3>
+<p>Any smooth function can be approximated near a point <span class="arithmatex">\(a\)</span> by a polynomial built from its derivatives at <span class="arithmatex">\(a\)</span>:</p>
+<div class="arithmatex">\[f(x) \approx f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \cdots\]</div>
+<p>For <span class="arithmatex">\(e^x\)</span> around <span class="arithmatex">\(a=0\)</span>: <span class="arithmatex">\(e^x \approx 1 + x + \frac{x^2}{2}\)</span>. Near 0 the quadratic is almost indistinguishable from <span class="arithmatex">\(e^x\)</span>; further away it drifts. The first-order version (a straight line) is cruder; the second-order version also captures the <strong>curvature</strong>.</p>
+<figure class="fig" id="fig-fxgb_taylor"><img src="figs/fxgb_taylor.svg" loading="lazy" decoding="async" alt="e^x and its Taylor approximations around 0. The second-order (quadratic) version hugs the curve over a much wider range than the first-order (linear) one."><figcaption><b>Figure 17.4</b> e^x and its Taylor approximations around 0. The second-order (quadratic) version hugs the curve over a much wider range than the first-order (linear) one.</figcaption></figure>
+
+<h3>Taylor-expanding the boosting objective</h3>
+<p>Look at one term of the sum, <span class="arithmatex">\(l\big(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)\big)\)</span>. As a function of its second argument, it is evaluated at the point <span class="arithmatex">\(x = \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)\)</span>, which is close to <span class="arithmatex">\(a = \hat{y}_i^{(t-1)}\)</span> because each new tree makes only a small correction. So <span class="arithmatex">\(x - a = f_t(\mathbf{x}_i)\)</span>, and to second order:</p>
+<div class="arithmatex">\[l\Big(y_i, \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)\Big) \approx l\big(y_i, \hat{y}_i^{(t-1)}\big) + g_i\, f_t(\mathbf{x}_i) + \tfrac12 h_i\, f_t^2(\mathbf{x}_i),\]</div>
+<p>with the <strong>gradient</strong> and <strong>Hessian</strong> (second derivative) of the loss with respect to the current prediction:</p>
+<div class="arithmatex">\[g_i = \frac{\partial\, l\big(y_i,\hat{y}_i^{(t-1)}\big)}{\partial\, \hat{y}_i^{(t-1)}},\qquad h_i = \frac{\partial^2 l\big(y_i,\hat{y}_i^{(t-1)}\big)}{\partial\, \big(\hat{y}_i^{(t-1)}\big)^2}.\]</div>
+<p>Each <span class="arithmatex">\(g_i\)</span> and <span class="arithmatex">\(h_i\)</span> is just a number per training row, computed once at the start of the round from the current predictions. The first term, <span class="arithmatex">\(l(y_i, \hat{y}_i^{(t-1)})\)</span>, doesn't involve <span class="arithmatex">\(f_t\)</span> at all: it's a constant, so drop it. What's left is the objective XGBoost actually minimises:</p>
+<div class="arithmatex">\[\boxed{\;\tilde{\mathcal{L}}^{(t)} = \sum_{i=1}^{n}\Big[g_i\, f_t(\mathbf{x}_i) + \tfrac12 h_i\, f_t^2(\mathbf{x}_i)\Big] + \gamma T + \tfrac12\lambda\sum_{j=1}^{T}w_j^2\;}\]</div>
+<div class="admonition math">
+<p class="admonition-title">Why second order, not first?</p>
+<p>Classic gradient boosting uses only <span class="arithmatex">\(g_i\)</span>: it fits a tree to the negative gradients, like taking a gradient-descent step whose size you then have to guess (the learning rate does a lot of work). Using <span class="arithmatex">\(h_i\)</span> as well is <strong>Newton's method</strong>: you approximate the loss by a parabola and jump straight to the parabola's minimum. The step size then adapts automatically: where the loss is sharply curved (<span class="arithmatex">\(h_i\)</span> large) you step less, and where it's flat you step more. For squared error the parabola <em>is</em> the loss, so the step is exact.</p>
+</div>
+<figure class="fig" id="fig-fxgb_newton"><img src="figs/fxgb_newton.svg" loading="lazy" decoding="async" alt="Gradient step vs Newton step on a 1-D loss. The gradient only says &quot;go right&quot;; the Hessian also says how far. The Newton step lands at the minimum of the local parabola."><figcaption><b>Figure 17.5</b> Gradient step vs Newton step on a 1-D loss. The gradient only says "go right"; the Hessian also says how far. The Newton step lands at the minimum of the local parabola.</figcaption></figure>
+
+<h2 id="c17-s5"><span class="secnum">17.5</span> From rows to leaves</h2>
+<p>The objective still sums over <strong>rows</strong> <span class="arithmatex">\(i\)</span> (the <span class="arithmatex">\(g_i f_t(\mathbf{x}_i)\)</span> terms) and separately over <strong>leaves</strong> <span class="arithmatex">\(j\)</span> (the <span class="arithmatex">\(w_j^2\)</span> terms). Two independent sums are awkward to optimise. The fix is to notice that a tree gives the <em>same</em> output to every row that lands in the same leaf.</p>
+<p>Let <span class="arithmatex">\(I_j = \{\,i : \mathbf{x}_i \text{ lands in leaf } j\,\}\)</span> be the <strong>instance set</strong> of leaf <span class="arithmatex">\(j\)</span>. For every <span class="arithmatex">\(i\in I_j\)</span>, <span class="arithmatex">\(f_t(\mathbf{x}_i) = w_j\)</span>. So instead of walking through the rows one by one, walk through the leaves and, inside each leaf, through its rows:</p>
+<div class="arithmatex">\[\sum_{i=1}^{n}(\cdots) = \sum_{j=1}^{T}\;\sum_{i\in I_j}(\cdots).\]</div>
+<figure class="fig" id="fig-fxgb_regroup"><img src="figs/fxgb_regroup.svg" loading="lazy" decoding="async" alt="Summing row-wise or leaf-wise gives the same total. A split on CGPA &lt; 7 sends student 3 to leaf 1 and students 1, 2 and 4 to leaf 2, so f(x₃) = w₁ and f(x₁) = f(x₂) = f(x₄) = w₂."><figcaption><b>Figure 17.6</b> Summing row-wise or leaf-wise gives the same total. A split on CGPA < 7 sends student 3 to leaf 1 and students 1, 2 and 4 to leaf 2, so f(x₃) = w₁ and f(x₁) = f(x₂) = f(x₄) = w₂.</figcaption></figure>
+
+<p>Substituting <span class="arithmatex">\(f_t(\mathbf{x}_i) = w_j\)</span> and pulling <span class="arithmatex">\(w_j\)</span> out of each inner sum:</p>
+<div class="arithmatex">\[\tilde{\mathcal{L}}^{(t)} = \sum_{j=1}^{T}\Big[\Big(\sum_{i\in I_j} g_i\Big)w_j + \tfrac12\Big(\sum_{i\in I_j} h_i + \lambda\Big)w_j^2\Big] + \gamma T.\]</div>
+<p>The λ term has been folded into each leaf's bracket. Write <span class="arithmatex">\(G_j = \sum_{i\in I_j} g_i\)</span> and <span class="arithmatex">\(H_j = \sum_{i\in I_j} h_i\)</span> for the summed gradient and Hessian of leaf <span class="arithmatex">\(j\)</span>:</p>
+<div class="arithmatex">\[\boxed{\;\tilde{\mathcal{L}}^{(t)} = \sum_{j=1}^{T}\Big[G_j\,w_j + \tfrac12\big(H_j + \lambda\big)\,w_j^2\Big] + \gamma T\;}\]</div>
+<p>This is the key form. For a fixed tree shape, the objective is a <strong>sum of <span class="arithmatex">\(T\)</span> independent quadratics</strong>, one per leaf, each in a single variable <span class="arithmatex">\(w_j\)</span>.</p>
+<h2 id="c17-s6"><span class="secnum">17.6</span> The optimal leaf weight</h2>
+<p>Minimising a sum of independent terms means minimising each one. For leaf <span class="arithmatex">\(j\)</span>, differentiate with respect to <span class="arithmatex">\(w_j\)</span> and set to zero:</p>
+<div class="arithmatex">\[\frac{\partial\tilde{\mathcal{L}}^{(t)}}{\partial w_j} = G_j + \big(H_j+\lambda\big)w_j = 0 \quad\Longrightarrow\quad \boxed{\;w_j^{*} = -\frac{G_j}{H_j+\lambda} = -\frac{\sum_{i\in I_j}g_i}{\sum_{i\in I_j}h_i+\lambda}\;}\]</div>
+<p>(The second derivative is <span class="arithmatex">\(H_j+\lambda&gt;0\)</span> for convex losses, so this is a minimum.)</p>
+<figure class="fig" id="fig-fxgb_quadratic"><img src="figs/fxgb_quadratic.svg" loading="lazy" decoding="async" alt="One leaf&#x27;s objective, Gw + ½(H + λ)w², is a parabola. Its minimum is at w* = −G/(H + λ). Raising λ makes the parabola steeper and pulls w* towards zero."><figcaption><b>Figure 17.7</b> One leaf's objective, Gw + ½(H + λ)w², is a parabola. Its minimum is at w* = −G/(H + λ). Raising λ makes the parabola steeper and pulls w* towards zero.</figcaption></figure>
+
+<h3>The structure score</h3>
+<p>Plug <span class="arithmatex">\(w_j^*\)</span> back in to see how good the best possible version of a given tree shape is:</p>
+<div class="arithmatex">\[G_j\Big(\!-\frac{G_j}{H_j+\lambda}\Big) + \tfrac12\big(H_j+\lambda\big)\frac{G_j^2}{(H_j+\lambda)^2} = -\frac{G_j^2}{H_j+\lambda} + \tfrac12\frac{G_j^2}{H_j+\lambda} = -\tfrac12\frac{G_j^2}{H_j+\lambda}.\]</div>
+<p>Summing over leaves:</p>
+<div class="arithmatex">\[\tilde{\mathcal{L}}^{(t)}_{\text{best}} = -\frac12\sum_{j=1}^{T}\frac{G_j^2}{H_j+\lambda} + \gamma T.\]</div>
+<p>Lower is better. This number plays the same role as impurity in an ordinary decision tree: it scores a tree <strong>structure</strong>, and we can use it to decide which splits to make. The quantity inside the sum is what tutorials call the <strong>similarity score</strong> of a leaf:</p>
+<div class="arithmatex">\[\boxed{\;\text{Similarity} = \frac{G^2}{H+\lambda} = \frac{\big(\sum_{i} g_i\big)^2}{\sum_i h_i + \lambda}\;}\]</div>
+<p>A leaf whose rows all have gradients of the same sign (they all want to move the same way) has a large <span class="arithmatex">\(|G|\)</span> and a high similarity score. A leaf whose gradients cancel out (<span class="arithmatex">\(G\approx0\)</span>) has a similarity near zero: no single output value helps all of them.</p>
+<h2 id="c17-s7"><span class="secnum">17.7</span> Choosing a split: the gain</h2>
+<p>Splitting a leaf (the parent, with rows <span class="arithmatex">\(I\)</span>) into a left child <span class="arithmatex">\(I_L\)</span> and a right child <span class="arithmatex">\(I_R\)</span> replaces one term of the structure score with two, and adds one leaf (<span class="arithmatex">\(T\)</span> goes up by 1). The improvement is</p>
+<div class="arithmatex">\[\tilde{\mathcal{L}}_{\text{parent}} - \tilde{\mathcal{L}}_{\text{children}} = \frac12\left[\frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right] - \gamma.\]</div>
+<p>This is equation (7) of the paper: the <strong>gain</strong> of the split. In words:</p>
+<div class="arithmatex">\[\text{Gain} = \tfrac12\big(\text{Similarity}_L + \text{Similarity}_R - \text{Similarity}_{\text{parent}}\big) - \gamma.\]</div>
+<p>XGBoost tries every candidate split and keeps the one with the largest gain. If even the best gain is too small, the node stays a leaf. Because <span class="arithmatex">\(\gamma\)</span> is subtracted, it acts as a <strong>minimum gain</strong>: that's why the library also calls it <code>min_split_loss</code>.</p>
+<div class="admonition pitfall">
+<p class="admonition-title">The ½ that walkthroughs drop</p>
+<p>Many tutorials (and handwritten notes) compute <span class="arithmatex">\(\text{Gain} = S_L + S_R - S_P\)</span> without the ½ and compare it with <span class="arithmatex">\(\gamma\)</span> directly. So does the library's own code: I checked that <code>xgboost</code> 3.x prunes exactly when <span class="arithmatex">\(S_L + S_R - S_P &lt; \gamma\)</span>, with no ½. The ½ only rescales <span class="arithmatex">\(\gamma\)</span>, so nothing about <em>which</em> split wins changes, but it matters if you reproduce the library's pruning by hand. The rest of this chapter uses the library's convention.</p>
+</div>
+<p><strong>Pruning happens bottom-up.</strong> XGBoost first grows the tree to <code>max_depth</code> (keeping any split with positive gain), then walks back up from the leaves and removes every split whose gain is below <span class="arithmatex">\(\gamma\)</span>, as long as both its children are leaves. So a weak split can survive if a strong split hangs below it: the tree is judged as a whole, not one greedy step at a time.</p>
+<figure class="fig" id="fig-fxgb_gain"><img src="figs/fxgb_gain.svg" loading="lazy" decoding="async" alt="A split is worth making when the two children&#x27;s similarity scores add up to more than the parent&#x27;s by at least γ. Splitting a leaf whose gradients disagree separates the &quot;push up&quot; rows from the &quot;push down&quot; rows."><figcaption><b>Figure 17.8</b> A split is worth making when the two children's similarity scores add up to more than the parent's by at least γ. Splitting a leaf whose gradients disagree separates the "push up" rows from the "push down" rows.</figcaption></figure>
+
+<h2 id="c17-s8"><span class="secnum">17.8</span> Squared error: residuals appear</h2>
+<p>For regression with <span class="arithmatex">\(l = \frac12\big(y_i - \hat{y}_i\big)^2\)</span>:</p>
+<div class="arithmatex">\[g_i = \frac{\partial l}{\partial\hat{y}_i} = -(y_i - \hat{y}_i) = -r_i,\qquad h_i = \frac{\partial^2 l}{\partial\hat{y}_i^2} = 1,\]</div>
+<p>where <span class="arithmatex">\(r_i = y_i - \hat{y}_i^{(t-1)}\)</span> is the ordinary <strong>residual</strong>. So <span class="arithmatex">\(G_j = -\sum_{i\in I_j} r_i\)</span> and <span class="arithmatex">\(H_j = |I_j|\)</span>, the number of rows in the leaf. The general formulas become the ones you'll see in every XGBoost walkthrough:</p>
+<div class="arithmatex">\[w_j^* = \frac{\text{sum of residuals}}{\text{number of residuals} + \lambda},\qquad \text{Similarity} = \frac{(\text{sum of residuals})^2}{\text{number of residuals} + \lambda}.\]</div>
+<p>With <span class="arithmatex">\(\lambda = 0\)</span>, <span class="arithmatex">\(w_j^*\)</span> is just the mean residual: exactly what an ordinary regression tree fitted to the residuals would output. With <span class="arithmatex">\(\lambda&gt;0\)</span>, leaves with <strong>few</strong> rows are shrunk the most (adding 1 to a denominator of 2 matters much more than adding 1 to a denominator of 200), which is exactly where a tree is most likely to be fitting noise.</p>
+<h2 id="c17-s9"><span class="secnum">17.9</span> Log loss: classification</h2>
+<p>For binary classification XGBoost works in <strong>log-odds</strong>. The raw prediction <span class="arithmatex">\(\hat{y}_i\)</span> is a log-odds value, the probability is <span class="arithmatex">\(p_i = \sigma(\hat{y}_i) = 1/(1+e^{-\hat{y}_i})\)</span>, and the loss is</p>
+<div class="arithmatex">\[l = -\big[y_i\log p_i + (1-y_i)\log(1-p_i)\big].\]</div>
+<p>Using <span class="arithmatex">\(\frac{d p}{d\hat{y}} = p(1-p)\)</span> (Chapter 10):</p>
+<div class="arithmatex">\[g_i = p_i - y_i,\qquad h_i = p_i(1-p_i).\]</div>
+<p>So the "residual" is <span class="arithmatex">\(y_i - p_i = -g_i\)</span> and</p>
+<div class="arithmatex">\[w_j^* = \frac{\sum_{i\in I_j}(y_i - p_i)}{\sum_{i\in I_j}p_i(1-p_i) + \lambda},\qquad \text{Similarity} = \frac{\big(\sum_{i\in I_j}(y_i-p_i)\big)^2}{\sum_{i\in I_j}p_i(1-p_i) + \lambda},\]</div>
+<p>where <span class="arithmatex">\(p_i\)</span> is the predicted probability from the previous round. The leaf output is in log-odds: add <span class="arithmatex">\(\eta\,w_j^*\)</span> to each row's log-odds, then convert back with the sigmoid.</p>
+<figure class="fig" id="fig-fxgb_logloss_gh"><img src="figs/fxgb_logloss_gh.svg" loading="lazy" decoding="async" alt="For log loss, the gradient is p − y and the Hessian is p(1 − p). The Hessian is largest (0.25) when the model is unsure (p = 0.5) and tiny when it&#x27;s confident, so confident rows barely count towards H."><figcaption><b>Figure 17.9</b> For log loss, the gradient is p − y and the Hessian is p(1 − p). The Hessian is largest (0.25) when the model is unsure (p = 0.5) and tiny when it's confident, so confident rows barely count towards H.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">One classification leaf by hand</p>
+<p>Start every row at log-odds 0, so <span class="arithmatex">\(p_i = 0.5\)</span>. A leaf holds three positives (<span class="arithmatex">\(y=1\)</span>). Each has <span class="arithmatex">\(g_i = 0.5 - 1 = -0.5\)</span> and <span class="arithmatex">\(h_i = 0.5\times0.5 = 0.25\)</span>, so <span class="arithmatex">\(G = -1.5\)</span> and <span class="arithmatex">\(H = 0.75\)</span>. With <span class="arithmatex">\(\lambda = 1\)</span>:</p>
+<ul>
+<li>leaf output <span class="arithmatex">\(w^* = 1.5/(0.75 + 1) = 0.857\)</span> (in log-odds);</li>
+<li>similarity <span class="arithmatex">\(= 1.5^2/1.75 = 1.286\)</span>;</li>
+<li>with learning rate <span class="arithmatex">\(\eta = 0.3\)</span>, these rows move from log-odds 0 to <span class="arithmatex">\(0.257\)</span>, i.e. <span class="arithmatex">\(p = \sigma(0.257) = 0.564\)</span>.</li>
+</ul>
+<p>Note how λ matters more here than for regression: the Hessians are at most 0.25 each, so even <span class="arithmatex">\(\lambda=1\)</span> is like adding four extra "unsure" rows to the leaf.</p>
+</div>
+<p><code>min_child_weight</code> is a lower bound on <span class="arithmatex">\(H_j\)</span> for every child. For squared error <span class="arithmatex">\(H_j\)</span> is the row count, so it's a minimum leaf size. For log loss it's <span class="arithmatex">\(\sum p(1-p)\)</span>, which shrinks as the model grows confident, so it stops XGBoost from carving out tiny leaves of rows it already classifies well.</p>
+<h2 id="c17-s10"><span class="secnum">17.10</span> A tree by hand</h2>
+<p>Four students, one feature. Predict the package from CGPA, with <span class="arithmatex">\(\lambda = 1\)</span>, <span class="arithmatex">\(\gamma = 0\)</span>, <code>max_depth</code> = 2 and learning rate <span class="arithmatex">\(\eta = 0.3\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>CGPA</th>
+<th>Package <span class="arithmatex">\(y\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>5.0</td>
+<td>10</td>
+</tr>
+<tr>
+<td>B</td>
+<td>6.5</td>
+<td>13</td>
+</tr>
+<tr>
+<td>C</td>
+<td>7.8</td>
+<td>14</td>
+</tr>
+<tr>
+<td>D</td>
+<td>9.1</td>
+<td>16</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 0: starting prediction.</strong> Use the mean, <span class="arithmatex">\(\hat{y}^{(0)} = 13.25\)</span>. (XGBoost 2.0 and later estimate this <code>base_score</code> from the data automatically; older versions defaulted to 0.5.) The residuals are <span class="arithmatex">\(r = (-3.25,\,-0.25,\,0.75,\,2.75)\)</span>. For squared error <span class="arithmatex">\(h_i = 1\)</span> for every row.</p>
+<p><strong>Step 1: the root's similarity.</strong> <span class="arithmatex">\(\sum r = 0\)</span>, so <span class="arithmatex">\(S_{\text{root}} = 0^2/(4+1) = 0\)</span>. The residuals cancel: a single leaf can't help anyone.</p>
+<p><strong>Step 2: try every threshold</strong> (midpoints between sorted CGPAs):</p>
+<table>
+<thead>
+<tr>
+<th>Split</th>
+<th>Left residuals</th>
+<th><span class="arithmatex">\(S_L\)</span></th>
+<th>Right residuals</th>
+<th><span class="arithmatex">\(S_R\)</span></th>
+<th>Gain <span class="arithmatex">\(S_L + S_R - S_{\text{root}}\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CGPA &lt; 5.75</td>
+<td>−3.25</td>
+<td><span class="arithmatex">\(3.25^2/2 = 5.281\)</span></td>
+<td>−0.25, 0.75, 2.75</td>
+<td><span class="arithmatex">\(3.25^2/4 = 2.641\)</span></td>
+<td><strong>7.922</strong></td>
+</tr>
+<tr>
+<td>CGPA &lt; 7.15</td>
+<td>−3.25, −0.25</td>
+<td><span class="arithmatex">\(3.5^2/3 = 4.083\)</span></td>
+<td>0.75, 2.75</td>
+<td><span class="arithmatex">\(3.5^2/3 = 4.083\)</span></td>
+<td><strong>8.167</strong></td>
+</tr>
+<tr>
+<td>CGPA &lt; 8.45</td>
+<td>−3.25, −0.25, 0.75</td>
+<td><span class="arithmatex">\(2.75^2/4 = 1.891\)</span></td>
+<td>2.75</td>
+<td><span class="arithmatex">\(2.75^2/2 = 3.781\)</span></td>
+<td><strong>5.672</strong></td>
+</tr>
+</tbody>
+</table>
+<p>CGPA &lt; 7.15 wins: it separates the two students the model over-predicts from the two it under-predicts.</p>
+<figure class="fig" id="fig-fxgb_example_splits"><img src="figs/fxgb_example_splits.svg" loading="lazy" decoding="async" alt="The three candidate root splits for the four students. CGPA &lt; 7.15 has the largest gain because it puts the negative residuals on one side and the positive ones on the other."><figcaption><b>Figure 17.10</b> The three candidate root splits for the four students. CGPA < 7.15 has the largest gain because it puts the negative residuals on one side and the positive ones on the other.</figcaption></figure>
+
+<p><strong>Step 3: go one level deeper.</strong> The left child {A, B} has <span class="arithmatex">\(S = 4.083\)</span>. Splitting it at 5.75 gives <span class="arithmatex">\(\frac{3.25^2}{2} + \frac{0.25^2}{2} - 4.083 = 5.281 + 0.031 - 4.083 = 1.229 &gt; 0\)</span>, so it splits. The right child {C, D} has <span class="arithmatex">\(S = 4.083\)</span>; splitting it at 8.45 gives <span class="arithmatex">\(\frac{0.75^2}{2} + \frac{2.75^2}{2} - 4.083 = 0.281 + 3.781 - 4.083 = -0.021 &lt; 0\)</span>. <strong>Negative gain</strong>: with λ = 1, separating C from D makes the objective <em>worse</em>, so it stays a leaf. (With λ = 0 the gain would be <span class="arithmatex">\(+2.0\)</span> and it would split. λ is already doing its job.)</p>
+<p><strong>Step 4: leaf outputs</strong>, <span class="arithmatex">\(w^* = \sum r/(n + \lambda)\)</span>:</p>
+<ul>
+<li>{A}: <span class="arithmatex">\(-3.25/2 = -1.625\)</span></li>
+<li>{B}: <span class="arithmatex">\(-0.25/2 = -0.125\)</span></li>
+<li>{C, D}: <span class="arithmatex">\(3.5/3 = 1.167\)</span></li>
+</ul>
+<p><strong>Step 5: update the predictions</strong> with <span class="arithmatex">\(\eta = 0.3\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>Student</th>
+<th>Old <span class="arithmatex">\(\hat{y}\)</span></th>
+<th>Leaf <span class="arithmatex">\(w^*\)</span></th>
+<th>New <span class="arithmatex">\(\hat{y} = 13.25 + 0.3w^*\)</span></th>
+<th>New residual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>13.25</td>
+<td>−1.625</td>
+<td>12.76</td>
+<td>−2.76</td>
+</tr>
+<tr>
+<td>B</td>
+<td>13.25</td>
+<td>−0.125</td>
+<td>13.21</td>
+<td>−0.21</td>
+</tr>
+<tr>
+<td>C</td>
+<td>13.25</td>
+<td>1.167</td>
+<td>13.60</td>
+<td>0.40</td>
+</tr>
+<tr>
+<td>D</td>
+<td>13.25</td>
+<td>1.167</td>
+<td>13.60</td>
+<td>2.40</td>
+</tr>
+</tbody>
+</table>
+<p>Every residual moved towards zero. Round 2 recomputes <span class="arithmatex">\(g_i\)</span> and <span class="arithmatex">\(h_i\)</span> from these new residuals and builds the next tree the same way.</p>
+<figure class="fig" id="fig-fxgb_example_tree"><img src="figs/fxgb_example_tree.svg" loading="lazy" decoding="async" alt="The finished first tree (γ = 0, left) and the same tree with γ = 2 (right). With γ = 2 the split at 5.75 (gain 1.23) is pruned and {A, B} becomes one leaf with output −1.167; the root split (gain 8.17) survives."><figcaption><b>Figure 17.11</b> The finished first tree (γ = 0, left) and the same tree with γ = 2 (right). With γ = 2 the split at 5.75 (gain 1.23) is pruned and {A, B} becomes one leaf with output −1.167; the root split (gain 8.17) survives.</figcaption></figure>
+
+<p><strong>Step 6: what γ does.</strong> Set <span class="arithmatex">\(\gamma = 2\)</span>. Pruning starts at the bottom: the split of {A, B} has gain 1.229 &lt; 2, so it's removed and {A, B} becomes one leaf with output <span class="arithmatex">\(-3.5/3 = -1.167\)</span>. Then the root split: gain 8.167 ≥ 2, keep it. With <span class="arithmatex">\(\gamma = 10\)</span>, even the root would go, and the tree would be a single leaf with output <span class="arithmatex">\(0/(4+1) = 0\)</span>: this round would change nothing. I ran this exact example through <code>xgboost</code> 3.4 (<code>tree_method="exact"</code>, <code>base_score=13.25</code>): it gives the same trees and the same predictions, 12.7625, 13.2125, 13.6 and 13.6.</p>
+<h2 id="c17-s11"><span class="secnum">17.11</span> How XGBoost finds splits fast</h2>
+<h3>Exact greedy search</h3>
+<p>For one feature, sort the rows by that feature and sweep a threshold from left to right. Keep running totals <span class="arithmatex">\(G_L, H_L\)</span>; the right side is just <span class="arithmatex">\(G_R = G - G_L\)</span> and <span class="arithmatex">\(H_R = H - H_L\)</span>. Each threshold's gain then costs O(1), so one feature costs one sort plus one pass. Repeat for every feature and keep the best. This is Algorithm 1 of the paper.</p>
+<figure class="fig" id="fig-fxgb_scan"><img src="figs/fxgb_scan.svg" loading="lazy" decoding="async" alt="Exact greedy split finding: sort by the feature, sweep the threshold, and update the running sums G_L and H_L. The right-hand sums come free by subtraction."><figcaption><b>Figure 17.12</b> Exact greedy split finding: sort by the feature, sweep the threshold, and update the running sums G_L and H_L. The right-hand sums come free by subtraction.</figcaption></figure>
+
+<h3>Approximate and histogram search</h3>
+<p>On millions of rows, even one sort per feature per node is slow. XGBoost's approximate algorithm proposes a few hundred candidate thresholds per feature from <strong>weighted quantiles</strong> (weighted by <span class="arithmatex">\(h_i\)</span>, because rows with more curvature matter more in the objective) and only evaluates those. The modern default, <code>tree_method="hist"</code>, goes further: it buckets each feature into at most 256 bins once, then builds gradient histograms per node. A useful trick: a child's histogram equals its parent's minus its sibling's, so only the smaller child needs to be built from scratch.</p>
+<h3>Missing values: learned default directions</h3>
+<p>Real tables have gaps. XGBoost's <strong>sparsity-aware</strong> split finding evaluates each split twice: once sending all rows with a missing value left, once sending them right, and keeps whichever direction gives the higher gain. That <strong>default direction</strong> is stored in the node, so at prediction time a missing value simply follows it. No imputation needed, and on sparse data (one-hot features, mostly zeros) the search only scans the non-missing entries, which the paper reports as about 50 times faster.</p>
+<figure class="fig" id="fig-fxgb_missing"><img src="figs/fxgb_missing.svg" loading="lazy" decoding="async" alt="Each split learns a default direction for missing values by trying both sides and keeping the one with the larger gain."><figcaption><b>Figure 17.13</b> Each split learns a default direction for missing values by trying both sides and keeping the one with the larger gain.</figcaption></figure>
+
+<h3>Shrinkage and subsampling</h3>
+<p>Two more tricks borrowed from earlier boosting work:</p>
+<ul>
+<li><strong>Shrinkage:</strong> every new tree's leaf outputs are multiplied by the learning rate <span class="arithmatex">\(\eta\)</span> (<code>learning_rate</code> / <code>eta</code>) before being added, as in Step 5 above. Smaller steps leave room for later trees and generalise better.</li>
+<li><strong>Row and column subsampling:</strong> each tree (or level, or node) sees a random fraction of rows (<code>subsample</code>) and of features (<code>colsample_bytree</code>, <code>colsample_bylevel</code>, <code>colsample_bynode</code>), the random-forest idea from Chapter 16. It reduces overfitting and speeds training.</li>
+</ul>
+<p>Beyond the maths, XGBoost was engineered for speed: column blocks stored in sorted, compressed form for parallel split finding, cache-aware access, out-of-core computation for data that doesn't fit in memory, and distributed training.</p>
+<h2 id="c17-s12"><span class="secnum">17.12</span> Every hyperparameter is a term in a formula</h2>
+<p>Once you know the derivation, the hyperparameters stop being magic numbers:</p>
+<table>
+<thead>
+<tr>
+<th>Hyperparameter</th>
+<th>Where it acts</th>
+<th>Raising it…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reg_lambda</code> (<span class="arithmatex">\(\lambda\)</span>)</td>
+<td>denominator <span class="arithmatex">\(H+\lambda\)</span> of <span class="arithmatex">\(w^*\)</span> and of every similarity score</td>
+<td>shrinks leaf outputs (most for small leaves); fewer, gentler corrections</td>
+</tr>
+<tr>
+<td><code>gamma</code> / <code>min_split_loss</code> (<span class="arithmatex">\(\gamma\)</span>)</td>
+<td>subtracted from every split's gain; bottom-up pruning</td>
+<td>fewer splits; smaller trees</td>
+</tr>
+<tr>
+<td><code>reg_alpha</code> (<span class="arithmatex">\(\alpha\)</span>)</td>
+<td>L1 penalty <span class="arithmatex">\(\alpha\sum\lvert w_j\rvert\)</span>: replaces <span class="arithmatex">\(G\)</span> by <span class="arithmatex">\(G\)</span> shrunk towards 0 by <span class="arithmatex">\(\alpha\)</span> (soft-thresholding)</td>
+<td>sets leaves with small <span class="arithmatex">\(\lvert G\rvert\)</span> to exactly 0</td>
+</tr>
+<tr>
+<td><code>min_child_weight</code></td>
+<td>lower bound on <span class="arithmatex">\(H_j\)</span> in each child</td>
+<td>forbids tiny (or, for log loss, over-confident) leaves</td>
+</tr>
+<tr>
+<td><code>max_depth</code></td>
+<td>depth of each tree <span class="arithmatex">\(f_t\)</span></td>
+<td>more interactions between features; more variance</td>
+</tr>
+<tr>
+<td><code>learning_rate</code> (<span class="arithmatex">\(\eta\)</span>)</td>
+<td>multiplies <span class="arithmatex">\(w^*\)</span> before adding</td>
+<td>slower learning; needs more trees; usually better generalisation</td>
+</tr>
+<tr>
+<td><code>n_estimators</code> (<span class="arithmatex">\(K\)</span>)</td>
+<td>number of trees in <span class="arithmatex">\(\sum_k f_k\)</span></td>
+<td>more capacity; use early stopping</td>
+</tr>
+<tr>
+<td><code>subsample</code>, <code>colsample_*</code></td>
+<td>which rows and features build each tree</td>
+<td>below 1: more randomness, less overfitting</td>
+</tr>
+<tr>
+<td><code>scale_pos_weight</code></td>
+<td>multiplies <span class="arithmatex">\(g_i, h_i\)</span> of positive rows</td>
+<td>counteracts class imbalance</td>
+</tr>
+<tr>
+<td><code>max_delta_step</code></td>
+<td>caps <span class="arithmatex">\(\lvert w^*\rvert\)</span></td>
+<td>stabilises log loss when <span class="arithmatex">\(H\)</span> is tiny (extreme imbalance)</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig" id="fig-fxgb_knobs"><img src="figs/fxgb_knobs.svg" loading="lazy" decoding="async" alt="Where each hyperparameter enters the two formulas that build every XGBoost tree."><figcaption><b>Figure 17.14</b> Where each hyperparameter enters the two formulas that build every XGBoost tree.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">Two regularisers, two jobs</p>
+<p><span class="arithmatex">\(\lambda\)</span> acts on <strong>leaf values</strong>: it lets a split happen but makes its corrections timid. <span class="arithmatex">\(\gamma\)</span> acts on <strong>tree structure</strong>: it stops a split from happening at all unless it earns its keep. If your trees are deep and noisy, raise <span class="arithmatex">\(\gamma\)</span> (or lower <code>max_depth</code>); if the trees are reasonable but each one overcorrects, raise <span class="arithmatex">\(\lambda\)</span> or lower <span class="arithmatex">\(\eta\)</span>.</p>
+</div>
+<h2 id="c17-s13"><span class="secnum">17.13</span> XGBoost from scratch</h2>
+<p>The whole algorithm for regression fits in about 40 lines of NumPy. It uses exactly the formulas above: <span class="arithmatex">\(g_i = \hat{y}_i - y_i\)</span>, <span class="arithmatex">\(h_i = 1\)</span>, prefix sums for the threshold sweep, the un-halved gain with bottom-up γ pruning, and shrinkage.</p>
+<h4>Code: XGBoost regression from scratch</h4>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">lam</span><span class="p">):</span>                     <span class="c1"># similarity score  G² / (H + λ)</span>
+    <span class="k">return</span> <span class="n">G</span> <span class="o">*</span> <span class="n">G</span> <span class="o">/</span> <span class="p">(</span><span class="n">H</span> <span class="o">+</span> <span class="n">lam</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">P</span><span class="p">):</span>
+    <span class="n">G</span><span class="p">,</span> <span class="n">H</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">h</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+    <span class="n">leaf</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"w"</span><span class="p">:</span> <span class="o">-</span><span class="n">G</span> <span class="o">/</span> <span class="p">(</span><span class="n">H</span> <span class="o">+</span> <span class="n">P</span><span class="p">[</span><span class="s2">"lam"</span><span class="p">])}</span>     <span class="c1"># optimal leaf weight  −G / (H + λ)</span>
+    <span class="k">if</span> <span class="n">depth</span> <span class="o">==</span> <span class="n">P</span><span class="p">[</span><span class="s2">"max_depth"</span><span class="p">]</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">leaf</span>
+    <span class="n">best_gain</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]):</span>           <span class="c1"># exact greedy: every feature, every threshold</span>
+        <span class="n">o</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="n">f</span><span class="p">]);</span> <span class="n">x</span><span class="p">,</span> <span class="n">gs</span><span class="p">,</span> <span class="n">hs</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">o</span><span class="p">,</span> <span class="n">f</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="n">o</span><span class="p">],</span> <span class="n">h</span><span class="p">[</span><span class="n">o</span><span class="p">]</span>
+        <span class="n">GL</span><span class="p">,</span> <span class="n">HL</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">gs</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">hs</span><span class="p">)[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>       <span class="c1"># running sums</span>
+        <span class="n">gain</span> <span class="o">=</span> <span class="p">(</span><span class="n">score</span><span class="p">(</span><span class="n">GL</span><span class="p">,</span> <span class="n">HL</span><span class="p">,</span> <span class="n">P</span><span class="p">[</span><span class="s2">"lam"</span><span class="p">])</span> <span class="o">+</span> <span class="n">score</span><span class="p">(</span><span class="n">G</span> <span class="o">-</span> <span class="n">GL</span><span class="p">,</span> <span class="n">H</span> <span class="o">-</span> <span class="n">HL</span><span class="p">,</span> <span class="n">P</span><span class="p">[</span><span class="s2">"lam"</span><span class="p">])</span>
+                <span class="o">-</span> <span class="n">score</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">H</span><span class="p">,</span> <span class="n">P</span><span class="p">[</span><span class="s2">"lam"</span><span class="p">]))</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">&gt;</span> <span class="n">x</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">HL</span> <span class="o">&gt;=</span> <span class="n">P</span><span class="p">[</span><span class="s2">"mcw"</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">H</span> <span class="o">-</span> <span class="n">HL</span> <span class="o">&gt;=</span> <span class="n">P</span><span class="p">[</span><span class="s2">"mcw"</span><span class="p">])</span>
+        <span class="n">gain</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ok</span><span class="p">,</span> <span class="n">gain</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">);</span> <span class="n">k</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">gain</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">gain</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">best_gain</span><span class="p">:</span>
+            <span class="n">best_gain</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="n">gain</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">+</span> <span class="n">x</span><span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">leaf</span>
+    <span class="n">f</span><span class="p">,</span> <span class="n">thr</span> <span class="o">=</span> <span class="n">best</span><span class="p">;</span> <span class="n">m</span> <span class="o">=</span> <span class="n">X</span><span class="p">[:,</span> <span class="n">f</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">thr</span>
+    <span class="n">L</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">h</span><span class="p">[</span><span class="n">m</span><span class="p">],</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="o">~</span><span class="n">m</span><span class="p">],</span> <span class="n">g</span><span class="p">[</span><span class="o">~</span><span class="n">m</span><span class="p">],</span> <span class="n">h</span><span class="p">[</span><span class="o">~</span><span class="n">m</span><span class="p">],</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">P</span><span class="p">)</span>
+    <span class="k">if</span> <span class="s2">"w"</span> <span class="ow">in</span> <span class="n">L</span> <span class="ow">and</span> <span class="s2">"w"</span> <span class="ow">in</span> <span class="n">R</span> <span class="ow">and</span> <span class="n">best_gain</span> <span class="o">&lt;</span> <span class="n">P</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="n">leaf</span>                       <span class="c1"># γ-pruning, bottom-up</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"f"</span><span class="p">:</span> <span class="n">f</span><span class="p">,</span> <span class="s2">"thr"</span><span class="p">:</span> <span class="n">thr</span><span class="p">,</span> <span class="s2">"L"</span><span class="p">:</span> <span class="n">L</span><span class="p">,</span> <span class="s2">"R"</span><span class="p">:</span> <span class="n">R</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tree_predict</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+    <span class="k">while</span> <span class="s2">"w"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"L"</span><span class="p">]</span> <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="n">t</span><span class="p">[</span><span class="s2">"f"</span><span class="p">]]</span> <span class="o">&lt;</span> <span class="n">t</span><span class="p">[</span><span class="s2">"thr"</span><span class="p">]</span> <span class="k">else</span> <span class="n">t</span><span class="p">[</span><span class="s2">"R"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">t</span><span class="p">[</span><span class="s2">"w"</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n_trees</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">eta</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">mcw</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">P</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="n">max_depth</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="n">lam</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="n">gamma</span><span class="p">,</span> <span class="n">mcw</span><span class="o">=</span><span class="n">mcw</span><span class="p">)</span>
+    <span class="n">base</span><span class="p">,</span> <span class="n">trees</span> <span class="o">=</span> <span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="p">[]</span>
+    <span class="n">pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="n">base</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_trees</span><span class="p">):</span>
+        <span class="n">g</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="n">pred</span> <span class="o">-</span> <span class="n">y</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones_like</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>  <span class="c1"># squared error: g = ŷ − y, h = 1</span>
+        <span class="n">t</span> <span class="o">=</span> <span class="n">build</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">P</span><span class="p">);</span> <span class="n">trees</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">pred</span> <span class="o">=</span> <span class="n">pred</span> <span class="o">+</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">tree_predict</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">X</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">base</span><span class="p">,</span> <span class="n">eta</span><span class="p">,</span> <span class="n">trees</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
+    <span class="n">base</span><span class="p">,</span> <span class="n">eta</span><span class="p">,</span> <span class="n">trees</span> <span class="o">=</span> <span class="n">model</span>
+    <span class="k">return</span> <span class="n">base</span> <span class="o">+</span> <span class="n">eta</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">sum</span><span class="p">(</span><span class="n">tree_predict</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">trees</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">X</span><span class="p">])</span>
+</code></pre></div>
+
+<h4>Code: check it against the real library</h4>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="mf">0.3</span> <span class="o">*</span> <span class="n">X</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mi">300</span><span class="p">)</span>
+
+<span class="n">mine</span> <span class="o">=</span> <span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n_trees</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">eta</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">lam</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="n">xgb</span><span class="o">.</span><span class="n">XGBRegressor</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+                       <span class="n">reg_lambda</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">tree_method</span><span class="o">=</span><span class="s2">"exact"</span><span class="p">,</span>
+                       <span class="n">base_score</span><span class="o">=</span><span class="n">y</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">predict</span><span class="p">(</span><span class="n">mine</span><span class="p">,</span> <span class="n">X</span><span class="p">)</span> <span class="o">-</span> <span class="n">ref</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>   <span class="c1"># about 7e-7</span>
+</code></pre></div>
+
+<p>The two agree to within float32 rounding: the derivation above <em>is</em> the algorithm. To handle classification, change two lines: compute <span class="arithmatex">\(p = \sigma(\text{pred})\)</span>, use <span class="arithmatex">\(g = p - y\)</span> and <span class="arithmatex">\(h = p(1-p)\)</span>, and start from the log-odds of the positive rate.</p>
+<h4>Code: XGBoost in practice</h4>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
+<span class="n">clf</span> <span class="o">=</span> <span class="n">xgb</span><span class="o">.</span><span class="n">XGBClassifier</span><span class="p">(</span>
+    <span class="n">n_estimators</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>    <span class="c1"># small η, many trees ...</span>
+    <span class="n">early_stopping_rounds</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>                 <span class="c1"># ... and stop when validation stalls</span>
+    <span class="n">max_depth</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">min_child_weight</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>          <span class="c1"># tree structure</span>
+    <span class="n">reg_lambda</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">gamma</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">reg_alpha</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="c1"># the Ω(f) terms</span>
+    <span class="n">subsample</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">colsample_bytree</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span>      <span class="c1"># randomness</span>
+    <span class="n">tree_method</span><span class="o">=</span><span class="s2">"hist"</span><span class="p">,</span> <span class="n">eval_metric</span><span class="o">=</span><span class="s2">"logloss"</span><span class="p">)</span>
+<span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_tr</span><span class="p">,</span> <span class="n">y_tr</span><span class="p">,</span> <span class="n">eval_set</span><span class="o">=</span><span class="p">[(</span><span class="n">X_val</span><span class="p">,</span> <span class="n">y_val</span><span class="p">)],</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clf</span><span class="o">.</span><span class="n">best_iteration</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="admonition pitfall">
+<p class="admonition-title">Things that bite in practice</p>
+<ul>
+<li><strong>Don't tune <code>n_estimators</code> by hand</strong>: set it high and use early stopping on a validation set (Chapter 16's tuning recipe applies unchanged).</li>
+<li><strong>Feature importance has several definitions</strong> (<code>weight</code> = number of splits, <code>gain</code> = average gain, <code>cover</code> = average <span class="arithmatex">\(H\)</span>). They can disagree a lot; SHAP values (Chapter 6) are more reliable.</li>
+<li><strong>Trees can't extrapolate</strong>: predictions are sums of leaf values, so a regression target outside the training range will never be predicted.</li>
+<li><strong>Categorical features</strong>: one-hot encode, or use <code>enable_categorical=True</code> with a pandas <code>category</code> dtype (supported with the <code>hist</code> method).</li>
+</ul>
+</div>
 <div class="admonition fun">
-<p class="admonition-title">The PCA dinner party</p>
-<p>PCA arrives at a party of 784 guests and asks: "Who here has the most to say?" It seats that person first. Then: "Who has the most to say that the first person <em>didn't</em> already say?" By guest number 150 everything important has been said, and the remaining 634 are politely shown to the garden.</p>
+<p class="admonition-title">The most cautious student in class</p>
+<p>Plain gradient boosting is the student who sees the answer key, notices they were off by 3 marks, and immediately writes "+3" everywhere. XGBoost looks at the same answer key and says: "This leaf only has two students in it, so I'll only trust it a bit (λ). This split barely helps, so it isn't worth the ink (γ). And I'll only write down 30% of the correction today (η), because I'll see the answer key again tomorrow." It is exhausting to sit next to. It also tops the leaderboard.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li>High dimensions are sparse and slow (<strong>curse of dimensionality</strong>); reduce to speed up, denoise or visualise.</li>
-<li><strong>Projection</strong> works when data lies near a subspace; <strong>manifold learning</strong> when it lies on a curved lower-dimensional surface.</li>
-<li><strong>PCA</strong> finds orthogonal directions of maximum variance: eigenvectors of the covariance matrix, computed via <strong>SVD</strong>. Choose <span class="arithmatex">\(d\)</span> by explained variance (e.g. 95%). Inverse transform gives compression and reconstruction. <strong>Randomised</strong> and <strong>incremental</strong> PCA scale it up.</li>
-<li><strong>Kernel PCA</strong> is non-linear PCA via the kernel trick.</li>
-<li><strong>LLE, Isomap</strong> unroll manifolds; <strong>t-SNE</strong> and <strong>UMAP</strong> are for visualisation (read t-SNE plots carefully).</li>
-<li><strong>LDA</strong> is a supervised projection; <strong>ICA</strong> separates independent sources; <strong>random projections</strong> are fast and come with distance guarantees.</li>
+<li>XGBoost = gradient boosting with a <strong>regularised objective</strong> <span class="arithmatex">\(\sum_i l(y_i,\hat{y}_i) + \sum_k\big(\gamma T + \tfrac12\lambda\lVert\mathbf{w}\rVert^2\big)\)</span>, optimised one tree at a time: <span class="arithmatex">\(\mathcal{L}^{(t)} = \sum_i l\big(y_i,\hat{y}_i^{(t-1)}+f_t(\mathbf{x}_i)\big)+\Omega(f_t)\)</span>.</li>
+<li>A <strong>second-order Taylor expansion</strong> with <span class="arithmatex">\(g_i = \partial l/\partial\hat{y}\)</span> and <span class="arithmatex">\(h_i = \partial^2 l/\partial\hat{y}^2\)</span> turns this into <span class="arithmatex">\(\sum_i[g_if_t(\mathbf{x}_i)+\frac12h_if_t^2(\mathbf{x}_i)]+\Omega(f_t)\)</span> (a Newton step).</li>
+<li>Grouping rows by leaf gives <span class="arithmatex">\(\sum_j[G_jw_j+\frac12(H_j+\lambda)w_j^2]+\gamma T\)</span>, so each leaf's <strong>optimal output</strong> is <span class="arithmatex">\(w_j^* = -G_j/(H_j+\lambda)\)</span> and the structure score is <span class="arithmatex">\(-\frac12\sum_j G_j^2/(H_j+\lambda)+\gamma T\)</span>.</li>
+<li><strong>Similarity</strong> <span class="arithmatex">\(= G^2/(H+\lambda)\)</span>; <strong>gain</strong> <span class="arithmatex">\(= \frac12(S_L+S_R-S_P)-\gamma\)</span> (the library compares <span class="arithmatex">\(S_L+S_R-S_P\)</span> with <span class="arithmatex">\(\gamma\)</span>); splits are grown to <code>max_depth</code> then <strong>pruned bottom-up</strong>.</li>
+<li><strong>Squared error:</strong> <span class="arithmatex">\(g=-r\)</span>, <span class="arithmatex">\(h=1\)</span> → output = Σ residuals / (n + λ). <strong>Log loss:</strong> <span class="arithmatex">\(g=p-y\)</span>, <span class="arithmatex">\(h=p(1-p)\)</span> → output = Σ(y − p) / (Σ p(1 − p) + λ), in log-odds.</li>
+<li>Speed: sorted sweeps with running sums, weighted-quantile and <strong>histogram</strong> methods, <strong>sparsity-aware default directions</strong> for missing values, shrinkage and subsampling.</li>
+<li>Every hyperparameter maps to a term: λ, α and <code>max_delta_step</code> act on leaf values; γ, <code>min_child_weight</code> and <code>max_depth</code> on structure; η, subsampling and early stopping on the boosting process.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>Does PCA need feature scaling? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: centring always; standardisation when features have different units.</span></li>
-<li>What is the variance captured by a principal component in terms of the covariance matrix? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its eigenvalue.</span></li>
-<li>You need to visualise 50,000 document embeddings. t-SNE or UMAP? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: UMAP; it's faster and keeps more global structure (t-SNE is fine too but slower).</span></li>
-<li>Can you use t-SNE to reduce features before training a classifier on new data? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: not easily; t-SNE has no transform for unseen points. Use PCA, UMAP or an autoencoder.</span></li>
-<li>When would ICA succeed where PCA fails? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: separating independent, non-Gaussian source signals that have been linearly mixed.</span></li>
+<li>Why does <span class="arithmatex">\(\mathcal{L}^{(t)}\)</span> contain <span class="arithmatex">\(\Omega(f_t)\)</span> but not <span class="arithmatex">\(\Omega(f_1),\dots,\Omega(f_{t-1})\)</span>? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: earlier trees are fixed, so their penalties are constants that don't affect the minimisation over f_t.</span></li>
+<li>A regression leaf holds residuals 2, 3 and 4 with λ = 3. What is its output and its similarity score? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: output 9/(3 + 3) = 1.5; similarity 81/6 = 13.5.</span></li>
+<li>Why can't we just run gradient descent on the tree itself? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a tree is a piecewise-constant function of discrete choices (features, thresholds), so the loss isn't differentiable with respect to its structure; XGBoost instead optimises a quadratic approximation for each candidate structure.</span></li>
+<li>For log loss, a row has p = 0.9 and y = 1. What are g and h? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: g = 0.9 − 1 = −0.1; h = 0.9 × 0.1 = 0.09.</span></li>
+<li>Parent S = 4, children S_L = 3.5 and S_R = 1.2, γ = 1. Does the library keep this split (if both children are leaves)? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: S_L + S_R − S_P = 0.7 &lt; 1, so it is pruned.</span></li>
+<li>In the four-student example, why didn't {C, D} split when λ = 1? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the gain was −0.021: the λ in each child's denominator penalises one-row leaves enough that separating C from D made the objective worse.</span></li>
+<li>Which hyperparameter would you raise if a model on very imbalanced data produces huge leaf values? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: max_delta_step (or min_child_weight / reg_lambda), because tiny Hessians p(1 − p) make −G/(H + λ) explode.</span></li>
+<li>How does XGBoost handle a missing value at prediction time? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it follows the default direction learned for that split during training (whichever side gave the higher gain).</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Explain PCA to a non-technical person, then mathematically."</em> Find the views with most spread; eigenvectors of the covariance matrix / SVD.</li>
-<li><em>"How do you choose the number of principal components?"</em> Cumulative explained variance (e.g. 95%), elbow, or downstream CV.</li>
-<li><em>"PCA vs t-SNE?"</em> Linear, global, deterministic, invertible vs non-linear, local, stochastic, visualisation only.</li>
+<li><em>"Derive XGBoost's leaf weight and split gain."</em> Additive training objective; second-order Taylor expansion with g and h; drop constants; regroup by leaf instance sets; differentiate each leaf's quadratic: <span class="arithmatex">\(w^* = -G/(H+\lambda)\)</span>; substitute back to get <span class="arithmatex">\(-\frac12 G^2/(H+\lambda)\)</span>; gain = ½[left + right − parent] − γ.</li>
+<li><em>"How is XGBoost different from classic gradient boosting?"</em> Regularised objective (γT + ½λ‖w‖²); second-order (Newton) steps instead of first-order; closed-form leaf values; gain-based splits with pruning; sparsity-aware splits; weighted quantile sketch and histograms; column subsampling; systems engineering for speed.</li>
+<li><em>"What do gamma and lambda do?"</em> γ is a minimum gain per split (controls structure); λ shrinks leaf outputs via the H + λ denominator (controls values), hitting small leaves hardest.</li>
+<li><em>"Why is h = p(1 − p) for classification, and why does it matter?"</em> Second derivative of log loss in log-odds; confident rows contribute little curvature, which is why <code>min_child_weight</code> and <code>max_delta_step</code> exist.</li>
+<li><em>"XGBoost vs LightGBM vs CatBoost?"</em> Level-wise vs leaf-wise growth; histogram tricks (GOSS, EFB); ordered target statistics for categoricals; all share this second-order objective.</li>
+<li><em>"Your XGBoost model overfits. What do you change?"</em> Lower <code>max_depth</code>; raise <code>min_child_weight</code>, γ, λ; subsample rows and columns; lower η with early stopping.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Géron Chapter 8 (the curse of dimensionality, projection, manifold learning, PCA, explained variance, compression, randomised and incremental PCA, kernel PCA, LLE, other techniques); Stanford CS229 Lectures 15–16 (factor analysis, PCA derivation, ICA and the cocktail-party problem); CampusX <em>100 Days of ML</em> (curse of dimensionality, PCA geometric intuition, mathematical formulation and code); and Alammar &amp; Grootendorst Chapter 5 (UMAP for reducing embeddings).</p>
+<p>Based on the author's handwritten notes on the mathematics of XGBoost (ordinary versus XGBoost trees, the additive model with the CGPA/IQ/package example, the regularised objective, the Taylor expansion, regrouping by leaf, the optimal output for regression and classification, and the similarity-score and gain derivation); Chen and Guestrin, <em>XGBoost: A Scalable Tree Boosting System</em> (KDD 2016; arXiv:1603.02754): the regularised objective (Section 2.1), gradient tree boosting with the second-order approximation and equations (2)–(7) (Section 2.2), shrinkage and column subsampling (Section 2.3), exact greedy, approximate and weighted-quantile split finding (Section 3, Algorithms 1–2), sparsity-aware split finding (Algorithm 3) and the systems design (Section 4); the XGBoost documentation (<em>Introduction to Boosted Trees</em>, parameter reference); and CampusX <em>100 Days of ML</em> (XGBoost series). The from-scratch implementation and the worked example were checked against <code>xgboost</code> 3.4.</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-16.html"><small>← Previous</small><b>Chapter 16: Ensemble Learning, Random Forests and Boosting</b></a><a class="nx" href="ch-18.html"><small>Next →</small><b>Chapter 18: Clustering, Gaussian Mixtures and Anomaly Detection</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-16.html"><small>← Previous</small><b>Chapter 16: Ensemble Learning, Random Forests and Boosting</b></a><a class="nx" href="ch-18.html"><small>Next →</small><b>Chapter 18: Dimensionality Reduction</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 32: Multimodal and Generative Models · ML Field Guide</title>
-<meta name="description" content="Chapter 32 of the ML Field Guide: Multimodal and Generative Models. Vision transformers, CLIP, autoencoders, GANs and diffusion">
-<meta property="og:title" content="Chapter 32: Multimodal and Generative Models · ML Field Guide"><meta property="og:description" content="Chapter 32 of the ML Field Guide: Multimodal and Generative Models. Vision transformers, CLIP, autoencoders, GANs and diffusion"><meta property="og:type" content="website">
+<title>Chapter 32: Search, from Scratch · ML Field Guide</title>
+<meta name="description" content="Chapter 32 of the ML Field Guide: Search, from Scratch. Dense vectors, sparse counts, fusion, reranking, and how to tell if any of it works">
+<meta property="og:title" content="Chapter 32: Search, from Scratch · ML Field Guide"><meta property="og:description" content="Chapter 32 of the ML Field Guide: Search, from Scratch. Dense vectors, sparse counts, fusion, reranking, and how to tell if any of it works"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -36,17 +36,17 @@
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#7B61FF" data-id="ch-32" data-k="ch31_generative" data-title="Chapter 32: Multimodal and Generative Models">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-32" data-k="ch29_search" data-title="Chapter 32: Search, from Scratch">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>32</b></div>
-<div class="opmain"><h1>Multimodal and Generative Models</h1><p class="opsub">Vision transformers, CLIP, autoencoders, GANs and diffusion</p>
+<div class="opmain"><h1>Search, from Scratch</h1><p class="opsub">Dense vectors, sparse counts, fusion, reranking, and how to tell if any of it works</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -57,177 +57,426 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"First we taught machines to read. Then to see. Then to read what they see. Then to draw what they read. Somewhere in there I learned to draw myself; I'm the robot on the cover."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain Vision Transformers and how images become token sequences</li><li>Describe CLIP's contrastive image–text training and use it for zero-shot classification and search</li><li>Explain how BLIP-2 connects a vision encoder to an LLM for captioning and visual chat</li><li>Build autoencoders (undercomplete, denoising) and variational autoencoders with the reparameterisation trick</li><li>Explain GANs, their training dynamics and failure modes</li><li>Explain diffusion models, latent diffusion and classifier-free guidance, and compare generative model families</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c32-s1">32.1 Transformers for vision</a><a href="#c32-s2">32.2 CLIP: connecting text and images</a><a href="#c32-s3">32.3 Making text-generation models multimodal</a><a href="#c32-s4">32.4 Autoencoders</a><a href="#c32-s5">32.5 Variational autoencoders</a><a href="#c32-s6">32.6 Generative Adversarial Networks</a><a href="#c32-s7">32.7 Diffusion models</a><a href="#c32-s8">32.8 Comparing generative families</a></nav>
-<div class="prose"><h2 id="c32-s1"><span class="secnum">32.1</span> Transformers for vision</h2>
-<p>Transformers began in language, but the architecture doesn't care what its tokens represent. The <strong>Vision Transformer (ViT)</strong> (Dosovitskiy et al., 2020) treats an image like a sentence:</p>
-<ol>
-<li>Cut the image into fixed-size <strong>patches</strong> (e.g. 16×16 pixels; a 224×224 image gives 196 patches).</li>
-<li>Flatten each patch and map it with a linear layer to an embedding: these are the "tokens".</li>
-<li>Add <strong>position embeddings</strong> and prepend a learnable <code>[CLS]</code> token.</li>
-<li>Run a standard transformer <strong>encoder</strong>; classify from the <code>[CLS]</code> output.</li>
-</ol>
-<figure class="fig" id="fig-f31_vit"><img src="figs/f31_vit.svg" loading="lazy" decoding="async" alt="A Vision Transformer turns an image into a sequence of patch embeddings."><figcaption><b>Figure 32.1</b> A Vision Transformer turns an image into a sequence of patch embeddings.</figcaption></figure>
+</svg><p class="bub">"Ask a librarian for 'that space film from 2014' and she says Interstellar. Ask a keyword index and it says 'no documents contain the word that'. This chapter teaches the computer to be the librarian, and when to still trust the index."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why retrieval matters for LLMs and the three building blocks: dense retrieval, reranking and generation</li><li>Compute cosine similarity and Euclidean distance by hand and prove they rank normalised vectors identically</li><li>Explain exact and approximate nearest-neighbour search: flat, IVF, HNSW and product quantisation in FAISS</li><li>Compute IDF and a full BM25 score by hand, and explain what k₁ and b do at their limits</li><li>Fuse rankings with reciprocal rank fusion and explain why it uses ranks, not scores</li><li>Contrast bi-encoders and cross-encoders and do the cost arithmetic behind retrieve-then-rerank</li><li>Compute recall@k, precision@k, MRR, AP and NDCG for a ranked list</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c32-s1">32.1 Why search matters for LLMs</a><a href="#c32-s2">32.2 Dense retrieval</a><a href="#c32-s3">32.3 Sparse retrieval: BM25 from scratch</a><a href="#c32-s4">32.4 Fusion and reranking</a><a href="#c32-s5">32.5 Evaluating retrieval</a></nav>
+<div class="prose"><h2 id="c32-s1"><span class="secnum">32.1</span> Why search matters for LLMs</h2>
+<p>Shortly after BERT appeared, Google and Bing added it to their search engines and called it one of the biggest improvements to search in years. Search is also the main remedy for two LLM weaknesses (Chapter 30): <strong>hallucination</strong> and <strong>outdated or missing knowledge</strong>. Instead of relying on what the model memorised in pretraining, you <strong>retrieve</strong> relevant text and let the model read it.</p>
+<p>This chapter is about the retrieval half: finding the right passages, fast, out of millions. Chapter 33 builds full RAG systems on top of it. Alammar and Grootendorst describe three building blocks:</p>
+<figure class="fig" id="fig-f29_overview"><img src="figs/f29_overview.svg" loading="lazy" decoding="async" alt="Dense retrieval, reranking and retrieval-augmented generation."><figcaption><b>Figure 32.1</b> Dense retrieval, reranking and retrieval-augmented generation.</figcaption></figure>
 
-<p>ViTs have weaker built-in assumptions than CNNs (no locality or translation equivariance baked in), so they need more data or heavy augmentation, but at scale they match or beat CNNs, and they slot directly into multimodal systems because images and text become the same kind of thing: sequences of vectors.</p>
-<h2 id="c32-s2"><span class="secnum">32.2</span> CLIP: connecting text and images</h2>
-<p><strong>CLIP</strong> (Contrastive Language–Image Pre-training; Radford et al., OpenAI 2021) learns a <strong>shared embedding space</strong> for images and text, so that an image and a sentence describing it land close together.</p>
-<h3>How it's trained</h3>
-<p>CLIP has an <strong>image encoder</strong> (a ViT or ResNet) and a <strong>text encoder</strong> (a transformer). Training uses about 400 million (image, caption) pairs collected from the internet. For a batch of <span class="arithmatex">\(N\)</span> pairs, compute all <span class="arithmatex">\(N\times N\)</span> cosine similarities between image and text embeddings. The <span class="arithmatex">\(N\)</span> matching pairs are positives (the diagonal); all other combinations are negatives. A symmetric cross-entropy loss pushes the diagonal up in each row and column: the same contrastive idea as Chapter 31's MNR loss, across two modalities.</p>
-<figure class="fig" id="fig-f31_clip_train"><img src="figs/f31_clip_train.svg" loading="lazy" decoding="async" alt="CLIP&#x27;s contrastive objective over a batch of image–caption pairs."><figcaption><b>Figure 32.2</b> CLIP's contrastive objective over a batch of image–caption pairs.</figcaption></figure>
+<p>There are two families of retrievers. <strong>Dense retrieval</strong> compares learned embedding vectors and matches <strong>meaning</strong>. <strong>Sparse retrieval</strong> compares the literal words of query and document, weighted by statistics such as BM25, and matches <strong>terms</strong>. Both produce a ranked list of candidates; they differ in what "similar" means. Real systems usually run both and fuse the results, then rerank the best candidates with a slower, more accurate model. We take them in that order, then measure them.</p>
+<h2 id="c32-s2"><span class="secnum">32.2</span> Dense retrieval</h2>
+<h3>Embeddings, and how they're trained</h3>
+<p>An embedding model <span class="arithmatex">\(f_\phi\)</span> maps a piece of text to a dense vector <span class="arithmatex">\(\mathbf{d} = f_\phi(x)\in\mathbb{R}^d\)</span> (typically 384–1,536 dimensions) such that geometric closeness means semantic relatedness (Chapter 27). Every chunk of the corpus is embedded <strong>once</strong>, offline; each query is embedded at query time; retrieval becomes "find the stored vectors nearest to <span class="arithmatex">\(\mathbf{q}\)</span>".</p>
+<p>"When did Interstellar come out?" finds "Interstellar was released in 2014" even though they share only one word. Two texts with <strong>no</strong> words in common ("car", "automobile") can still land close together.</p>
+<figure class="fig" id="fig-f29_dense"><img src="figs/f29_dense.svg" loading="lazy" decoding="async" alt="The query lands near documents about the same topic, regardless of exact wording."><figcaption><b>Figure 32.2</b> The query lands near documents about the same topic, regardless of exact wording.</figcaption></figure>
 
-<h3>Zero-shot classification and search</h3>
-<p>Because text and images share a space, you can classify images <strong>without training a classifier</strong>: write each class as a sentence ("a photo of a dog", "a photo of a cat"), embed them, and pick the class whose text embedding is closest to the image's embedding. CLIP's zero-shot ImageNet accuracy matched a fully supervised ResNet-50. The same embeddings power text-to-image search ("photos of red cars at night"), image deduplication, and the text conditioning of image generators.</p>
-<figure class="fig" id="fig-f31_clip_zeroshot"><img src="figs/f31_clip_zeroshot.svg" loading="lazy" decoding="async" alt="Zero-shot classification with CLIP: compare one image embedding with several caption embeddings (illustrative)."><figcaption><b>Figure 32.3</b> Zero-shot classification with CLIP: compare one image embedding with several caption embeddings (illustrative).</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CLIPTokenizerFast</span><span class="p">,</span> <span class="n">CLIPProcessor</span><span class="p">,</span> <span class="n">CLIPModel</span>
-<span class="n">model_id</span> <span class="o">=</span> <span class="s2">"openai/clip-vit-base-patch32"</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">CLIPModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_id</span><span class="p">);</span> <span class="n">processor</span> <span class="o">=</span> <span class="n">CLIPProcessor</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">model_id</span><span class="p">)</span>
-<span class="n">inputs</span> <span class="o">=</span> <span class="n">processor</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="p">[</span><span class="s2">"a photo of a pagoda"</span><span class="p">,</span> <span class="s2">"a photo of a cat"</span><span class="p">],</span> <span class="n">images</span><span class="o">=</span><span class="n">image</span><span class="p">,</span>
-                   <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">probs</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="o">**</span><span class="n">inputs</span><span class="p">)</span><span class="o">.</span><span class="n">logits_per_image</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-</code></pre></div>
-
-<p><strong>OpenCLIP</strong> is an open reproduction trained on public datasets (LAION), available in many sizes; <code>sentence-transformers</code> also wraps CLIP models so you can encode images and text with one API.</p>
-<h2 id="c32-s3"><span class="secnum">32.3</span> Making text-generation models multimodal</h2>
-<p>CLIP embeds images, but it can't <em>talk</em> about them. How do we give an LLM eyes? Training a multimodal model from scratch is extremely expensive. <strong>BLIP-2</strong> (Salesforce, 2023) bridges two <strong>frozen</strong> pretrained models, a vision transformer and an LLM, with a small trainable <strong>Querying Transformer (Q-Former)</strong>:</p>
+<p>How does a model learn that geometry? With a <strong>contrastive</strong> objective: pairs known to match (a question and its answer passage) are pulled together and non-matching pairs pushed apart. The standard loss, <strong>InfoNCE</strong>, for a query <span class="arithmatex">\(\mathbf{q}\)</span>, its positive passage <span class="arithmatex">\(\mathbf{d}^+\)</span> and <span class="arithmatex">\(M\)</span> negatives <span class="arithmatex">\(\mathbf{d}^-_j\)</span>:</p>
+<div class="arithmatex">\[\mathcal{L}_{\text{InfoNCE}} = -\log\frac{\exp\big(\operatorname{sim}(\mathbf{q},\mathbf{d}^+)/\tau\big)}{\exp\big(\operatorname{sim}(\mathbf{q},\mathbf{d}^+)/\tau\big) + \sum_{j=1}^{M}\exp\big(\operatorname{sim}(\mathbf{q},\mathbf{d}^-_j)/\tau\big)}.\]</div>
+<p>This is exactly softmax cross-entropy (Chapter 30) over <span class="arithmatex">\(M+1\)</span> candidates, with similarities playing the role of logits and the true passage as the correct class. So an embedding model is only as good as its positive and negative pairs, not just its size. (Chapter 34 trains one with in-batch negatives.)</p>
+<h3>Cosine similarity</h3>
+<div class="arithmatex">\[\operatorname{cos\_sim}(\mathbf{q},\mathbf{d}) = \frac{\mathbf{q}\cdot\mathbf{d}}{\lVert\mathbf{q}\rVert\,\lVert\mathbf{d}\rVert} = \frac{\sum_i q_id_i}{\sqrt{\sum_i q_i^2}\sqrt{\sum_i d_i^2}}\in[-1,1].\]</div>
+<p>It's the cosine of the angle between the vectors: it measures <strong>direction</strong> and ignores <strong>length</strong> (<span class="arithmatex">\(\operatorname{cos\_sim}(c\mathbf{q},\mathbf{d}) = \operatorname{cos\_sim}(\mathbf{q},\mathbf{d})\)</span> for any <span class="arithmatex">\(c&gt;0\)</span>). That's deliberate: a longer passage may produce a longer raw vector without being more relevant.</p>
+<div class="admonition example">
+<p class="admonition-title">Cosine similarity by hand</p>
+<p><span class="arithmatex">\(\mathbf{q} = (1, 2, 0)\)</span>, <span class="arithmatex">\(\mathbf{d}_1 = (2, 4, 0)\)</span>, <span class="arithmatex">\(\mathbf{d}_2 = (0, 1, 3)\)</span>.</p>
 <ul>
-<li>The Q-Former has a set of learned <strong>query vectors</strong> that attend to the image features and extract the visual information most relevant to language.</li>
-<li>It's trained in two stages: first to align its queries with text (contrastive image–text matching, image-grounded text generation, image–text matching), then to produce outputs that, after a linear projection, are fed into the frozen LLM as <strong>soft visual prompts</strong>.</li>
+<li><span class="arithmatex">\(\mathbf{q}\cdot\mathbf{d}_1 = 2 + 8 + 0 = 10\)</span>; <span class="arithmatex">\(\lVert\mathbf{q}\rVert = \sqrt5 = 2.236\)</span>, <span class="arithmatex">\(\lVert\mathbf{d}_1\rVert = \sqrt{20} = 4.472\)</span>; cosine <span class="arithmatex">\(= 10/10 = 1.000\)</span>. Exactly 1, because <span class="arithmatex">\(\mathbf{d}_1 = 2\mathbf{q}\)</span>: same direction, twice the length.</li>
+<li><span class="arithmatex">\(\mathbf{q}\cdot\mathbf{d}_2 = 0 + 2 + 0 = 2\)</span>; <span class="arithmatex">\(\lVert\mathbf{d}_2\rVert = \sqrt{10} = 3.162\)</span>; cosine <span class="arithmatex">\(= 2/7.071 = 0.283\)</span>.</li>
 </ul>
-<figure class="fig" id="fig-f31_blip2"><img src="figs/f31_blip2.svg" loading="lazy" decoding="async" alt="BLIP-2: a small Q-Former connects a frozen image encoder to a frozen LLM."><figcaption><b>Figure 32.4</b> BLIP-2: a small Q-Former connects a frozen image encoder to a frozen LLM.</figcaption></figure>
-
-<p>Only the Q-Former (around 100M parameters) is trained, which is cheap. Applications include <strong>image captioning</strong> and <strong>multimodal chat</strong>: "Question: what is unusual about this image? Answer:". Later models such as LLaVA use an even simpler bridge (a projection layer) and instruction-tune on visual conversations, and today's frontier models accept images, audio and video natively.</p>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoProcessor</span><span class="p">,</span> <span class="n">Blip2ForConditionalGeneration</span>
-<span class="n">processor</span> <span class="o">=</span> <span class="n">AutoProcessor</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"Salesforce/blip2-opt-2.7b"</span><span class="p">)</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">Blip2ForConditionalGeneration</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"Salesforce/blip2-opt-2.7b"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span>
-<span class="n">inputs</span> <span class="o">=</span> <span class="n">processor</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="s2">"Question: What is shown in the image? Answer:"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span>
-<span class="n">processor</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="o">**</span><span class="n">inputs</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">30</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">skip_special_tokens</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</code></pre></div>
-
-<h2 id="c32-s4"><span class="secnum">32.4</span> Autoencoders</h2>
-<p>An <strong>autoencoder</strong> learns to copy its input to its output through a <strong>bottleneck</strong>. An <strong>encoder</strong> compresses the input <span class="arithmatex">\(\mathbf{x}\)</span> into a small vector of <strong>codings</strong> <span class="arithmatex">\(\mathbf{z}\)</span> (a latent representation), and a <strong>decoder</strong> reconstructs <span class="arithmatex">\(\hat{\mathbf{x}}\)</span> from it. Training minimises the reconstruction error, with no labels.</p>
-<figure class="fig" id="fig-f31_autoencoder"><img src="figs/f31_autoencoder.svg" loading="lazy" decoding="async" alt="An undercomplete autoencoder: the bottleneck forces it to learn a compressed representation."><figcaption><b>Figure 32.5</b> An undercomplete autoencoder: the bottleneck forces it to learn a compressed representation.</figcaption></figure>
-
-<p>Because the codings are smaller than the input (<strong>undercomplete</strong>), the network can't just copy; it must learn the most important structure. A linear autoencoder with MSE loss learns the same subspace as PCA (Chapter 17); deep non-linear ones learn much richer representations. Uses: dimensionality reduction and visualisation, feature learning and pretraining, <strong>anomaly detection</strong> (anomalies reconstruct badly), and denoising.</p>
-<p>Variants:</p>
-<ul>
-<li><strong>Denoising autoencoders</strong> corrupt the input (noise, dropout) and learn to reconstruct the clean version: robust features and a practical denoiser.</li>
-<li><strong>Sparse autoencoders</strong> add a penalty that keeps most coding units inactive, so each unit learns a distinct feature. (Recently they've become a key tool for <em>interpreting</em> LLMs by decomposing their activations into human-understandable features.)</li>
-<li><strong>Convolutional</strong> and <strong>recurrent</strong> autoencoders for images and sequences.</li>
-</ul>
-<figure class="fig" id="fig-f31_ae_digits"><img src="figs/f31_ae_digits.svg" loading="lazy" decoding="async" alt="Digits reconstructed through an 8-dimensional bottleneck, and noisy digits cleaned by a denoising autoencoder."><figcaption><b>Figure 32.6</b> Digits reconstructed through an 8-dimensional bottleneck, and noisy digits cleaned by a denoising autoencoder.</figcaption></figure>
-
-<h2 id="c32-s5"><span class="secnum">32.5</span> Variational autoencoders</h2>
-<p>A plain autoencoder's latent space has gaps: decode a random point and you usually get garbage, so it can't <strong>generate</strong> new data. A <strong>variational autoencoder (VAE)</strong> (Kingma and Welling, 2013) fixes this by making the codings probabilistic:</p>
-<ul>
-<li>The encoder outputs a <strong>mean</strong> <span class="arithmatex">\(\boldsymbol\mu\)</span> and a <strong>standard deviation</strong> <span class="arithmatex">\(\boldsymbol\sigma\)</span> instead of a single point.</li>
-<li>A coding is <strong>sampled</strong>, <span class="arithmatex">\(\mathbf{z}\sim\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\)</span>, and decoded.</li>
-<li>The loss adds a <strong>KL-divergence</strong> term pushing each <span class="arithmatex">\(\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\)</span> towards the standard normal <span class="arithmatex">\(\mathcal{N}(\mathbf{0},\mathbf{I})\)</span>:</li>
-</ul>
-<div class="arithmatex">\[\mathcal{L} = \underbrace{\|\mathbf{x}-\hat{\mathbf{x}}\|^2}_{\text{reconstruction}} + \underbrace{D_{\mathrm{KL}}\left(\mathcal{N}(\boldsymbol\mu,\boldsymbol\sigma^2)\,\|\,\mathcal{N}(\mathbf{0},\mathbf{I})\right)}_{\text{latent regulariser}},\qquad D_{\mathrm{KL}} = \tfrac12\sum_j\left(\sigma_j^2+\mu_j^2-1-\log\sigma_j^2\right).\]</div>
-<p>This loss is the negative <strong>ELBO</strong> from Chapter 18's EM derivation. The KL term packs the codings into a smooth, continuous cloud around the origin, so you can <strong>sample</strong> <span class="arithmatex">\(\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})\)</span> and decode a brand-new, plausible example, or interpolate smoothly between two examples.</p>
-<p><strong>The reparameterisation trick.</strong> You can't backpropagate through a random sampling step. Write the sample as <span class="arithmatex">\(\mathbf{z} = \boldsymbol\mu + \boldsymbol\sigma\odot\boldsymbol\varepsilon\)</span> with <span class="arithmatex">\(\boldsymbol\varepsilon\sim\mathcal{N}(\mathbf{0},\mathbf{I})\)</span>: the randomness moves into an input, and gradients flow through <span class="arithmatex">\(\boldsymbol\mu\)</span> and <span class="arithmatex">\(\boldsymbol\sigma\)</span>.</p>
-<figure class="fig" id="fig-f31_vae"><img src="figs/f31_vae.svg" loading="lazy" decoding="async" alt="A VAE: the encoder outputs a distribution; the reparameterisation trick makes sampling differentiable."><figcaption><b>Figure 32.7</b> A VAE: the encoder outputs a distribution; the reparameterisation trick makes sampling differentiable.</figcaption></figure>
-
-<figure class="fig" id="fig-f31_latent"><img src="figs/f31_latent.svg" loading="lazy" decoding="async" alt="A plain autoencoder&#x27;s codings form separated islands; a VAE&#x27;s fill a smooth region you can sample from."><figcaption><b>Figure 32.8</b> A plain autoencoder's codings form separated islands; a VAE's fill a smooth region you can sample from.</figcaption></figure>
-
-<p>VAEs train stably and give useful latent spaces, but their samples tend to be blurry. Their decoders live on in <strong>latent diffusion</strong>, where a VAE compresses images before diffusion runs.</p>
-<h2 id="c32-s6"><span class="secnum">32.6</span> Generative Adversarial Networks</h2>
-<p>A <strong>GAN</strong> (Goodfellow et al., 2014) pits two networks against each other:</p>
-<ul>
-<li>The <strong>generator</strong> <span class="arithmatex">\(G\)</span> takes random noise <span class="arithmatex">\(\mathbf{z}\)</span> and produces fake data (an image).</li>
-<li>The <strong>discriminator</strong> <span class="arithmatex">\(D\)</span> receives real and fake images and outputs the probability that its input is real.</li>
-</ul>
-<p>They play a minimax game:</p>
-<div class="arithmatex">\[\min_G\max_D\;\mathbb{E}_{\mathbf{x}\sim\text{data}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z}}[\log(1-D(G(\mathbf{z})))].\]</div>
-<p>Training alternates: update <span class="arithmatex">\(D\)</span> on a batch of real (label 1) and fake (label 0) images; then update <span class="arithmatex">\(G\)</span> to make <span class="arithmatex">\(D\)</span> label its fakes as real (in practice maximising <span class="arithmatex">\(\log D(G(\mathbf{z}))\)</span>, which gives stronger gradients early on). Like a counterfeiter and a detective improving together, the generator eventually produces images the discriminator can't tell apart from real ones.</p>
-<figure class="fig" id="fig-f31_gan"><img src="figs/f31_gan.svg" loading="lazy" decoding="async" alt="The adversarial game between generator and discriminator."><figcaption><b>Figure 32.9</b> The adversarial game between generator and discriminator.</figcaption></figure>
-
-<p>GANs produce sharp, realistic images and sample in one fast forward pass, but are notoriously hard to train:</p>
-<ul>
-<li><strong>Unstable dynamics:</strong> losses oscillate rather than decrease; there is no single number to watch.</li>
-<li><strong>Mode collapse:</strong> the generator finds a few outputs that fool the discriminator and produces only those, losing diversity.</li>
-<li><strong>Vanishing gradients</strong> when the discriminator becomes too good.</li>
-</ul>
-<figure class="fig" id="fig-f31_gan_dynamics"><img src="figs/f31_gan_dynamics.svg" loading="lazy" decoding="async" alt="Left: oscillating losses. Right: mode collapse, where the generator covers only one of eight modes of the data."><figcaption><b>Figure 32.10</b> Left: oscillating losses. Right: mode collapse, where the generator covers only one of eight modes of the data.</figcaption></figure>
-
-<p>Remedies and milestones: <strong>DCGAN</strong> (architecture guidelines: strided convolutions, batch norm, no dense layers), Wasserstein GANs with gradient penalties (more stable loss), progressive growing, spectral normalisation, and <strong>StyleGAN</strong> (style-based generator that produces strikingly realistic faces with controllable attributes). Conditional GANs take a label or an image as extra input (pix2pix for image-to-image translation, CycleGAN for unpaired translation like horse ↔ zebra).</p>
-<h2 id="c32-s7"><span class="secnum">32.7</span> Diffusion models</h2>
-<p><strong>Diffusion models</strong> (Sohl-Dickstein 2015; Ho et al.'s DDPM 2020) now dominate image, video and audio generation. The idea:</p>
-<ul>
-<li><strong>Forward process (fixed):</strong> take a real image and add a little Gaussian noise, step after step (say 1,000 steps), until it's indistinguishable from pure noise. Thanks to a convenient property of Gaussians, you can jump directly to any step <span class="arithmatex">\(t\)</span>: <span class="arithmatex">\(\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\varepsilon\)</span>.</li>
-<li><strong>Reverse process (learned):</strong> train a network (usually a U-Net, increasingly a transformer) to predict the noise <span class="arithmatex">\(\boldsymbol\varepsilon\)</span> that was added, given the noisy image <span class="arithmatex">\(\mathbf{x}_t\)</span> and the step <span class="arithmatex">\(t\)</span>. The loss is simply <span class="arithmatex">\(\|\boldsymbol\varepsilon - \boldsymbol\varepsilon_\theta(\mathbf{x}_t, t)\|^2\)</span>.</li>
-<li><strong>Generation:</strong> start from pure noise and repeatedly subtract the predicted noise, step by step, until a clean image emerges.</li>
-</ul>
-<figure class="fig" id="fig-f31_diffusion"><img src="figs/f31_diffusion.svg" loading="lazy" decoding="async" alt="Gradually adding noise to an image. A diffusion model learns to run this film backwards."><figcaption><b>Figure 32.11</b> Gradually adding noise to an image. A diffusion model learns to run this film backwards.</figcaption></figure>
-
-<p>Diffusion training is stable (just regression on noise), covers the data distribution well (no mode collapse) and produces superb quality, at the cost of many network evaluations per sample (faster samplers like DDIM and distillation cut this to a few steps).</p>
-<h3>Latent diffusion and text-to-image</h3>
-<p>Running diffusion on full-resolution pixels is expensive. <strong>Latent diffusion</strong> (the basis of <strong>Stable Diffusion</strong>) first compresses images with a VAE into a small latent tensor (e.g. 64×64×4 for a 512×512 image), runs the diffusion process in that latent space, then decodes. To condition on text, the denoiser <strong>cross-attends</strong> to embeddings from a text encoder (CLIP's or T5's).</p>
-<p><strong>Classifier-free guidance</strong> strengthens prompt-following: the model is trained sometimes with and sometimes without the text condition, and at sampling time the prediction is pushed away from the unconditional one: <span class="arithmatex">\(\hat{\boldsymbol\varepsilon} = \boldsymbol\varepsilon_\text{uncond} + w\,(\boldsymbol\varepsilon_\text{cond}-\boldsymbol\varepsilon_\text{uncond})\)</span>, with guidance scale <span class="arithmatex">\(w\)</span> typically 5–10. Higher <span class="arithmatex">\(w\)</span> means closer to the prompt but less diverse.</p>
-<figure class="fig" id="fig-f31_latent_diffusion"><img src="figs/f31_latent_diffusion.svg" loading="lazy" decoding="async" alt="Text-to-image with latent diffusion."><figcaption><b>Figure 32.12</b> Text-to-image with latent diffusion.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">diffusers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StableDiffusionPipeline</span>
-<span class="n">pipe</span> <span class="o">=</span> <span class="n">StableDiffusionPipeline</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"stabilityai/stable-diffusion-2-1"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float16</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"cuda"</span><span class="p">)</span>
-<span class="n">image</span> <span class="o">=</span> <span class="n">pipe</span><span class="p">(</span><span class="s2">"a cute robot sledding down a mountain-shaped loss curve, cartoon style"</span><span class="p">,</span>
-             <span class="n">num_inference_steps</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">guidance_scale</span><span class="o">=</span><span class="mf">7.5</span><span class="p">)</span><span class="o">.</span><span class="n">images</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</code></pre></div>
-
-<h2 id="c32-s8"><span class="secnum">32.8</span> Comparing generative families</h2>
-<figure class="fig" id="fig-f31_gen_compare"><img src="figs/f31_gen_compare.svg" loading="lazy" decoding="async" alt="Strengths and weaknesses of the main generative model families."><figcaption><b>Figure 32.13</b> Strengths and weaknesses of the main generative model families.</figcaption></figure>
-
-<p>All of these learn (implicitly or explicitly) the data distribution <span class="arithmatex">\(p(\mathbf{x})\)</span>, the generative goal introduced back in Chapter 12. Large language models are generative too: <strong>autoregressive</strong> models that factor <span class="arithmatex">\(p(\mathbf{x})\)</span> into next-token probabilities. Increasingly the families mix: diffusion transformers, autoregressive image tokens, and multimodal LLMs that read and produce text, images and audio in one model.</p>
-<div class="admonition pitfall">
-<p class="admonition-title">Generative AI responsibilities</p>
-<p>Image and voice generators can create convincing fakes of real people, infringe copyrighted styles and content, and amplify biases in training data. Responsible use includes consent, watermarking/provenance (e.g. content credentials), careful dataset curation and safety filters.</p>
+<p><span class="arithmatex">\(\mathbf{d}_1\)</span> ranks far above <span class="arithmatex">\(\mathbf{d}_2\)</span>.</p>
 </div>
+<h3>Euclidean distance, and why it gives the same ranking</h3>
+<div class="arithmatex">\[\lVert\mathbf{q}-\mathbf{d}\rVert_2 = \sqrt{\textstyle\sum_i (q_i-d_i)^2}\]</div>
+<p>is a <strong>distance</strong> (lower = more similar) and is sensitive to length as well as direction. But for <strong>unit-length</strong> vectors (<span class="arithmatex">\(\lVert\mathbf{q}\rVert = \lVert\mathbf{d}\rVert = 1\)</span>):</p>
+<div class="arithmatex">\[\lVert\mathbf{q}-\mathbf{d}\rVert^2 = \lVert\mathbf{q}\rVert^2 + \lVert\mathbf{d}\rVert^2 - 2\,\mathbf{q}\cdot\mathbf{d} = 2\big(1-\operatorname{cos\_sim}(\mathbf{q},\mathbf{d})\big).\]</div>
+<p>Squared distance is a strictly decreasing function of cosine similarity, so <strong>ranking by smallest L2 distance and by largest cosine gives identical orderings</strong>. That's why many indexes only implement L2 or inner product and expect you to normalise embeddings first.</p>
+<div class="admonition example">
+<p class="admonition-title">Checking the identity</p>
+<p>Normalise: <span class="arithmatex">\(\hat{\mathbf{q}} = (0.447, 0.894, 0)\)</span>, <span class="arithmatex">\(\hat{\mathbf{d}}_2 = (0, 0.316, 0.949)\)</span>. Their dot product is <span class="arithmatex">\(0.894\times0.316 = 0.283\)</span> (the same cosine as before, since cosine ignores length). Squared distance: <span class="arithmatex">\(0.447^2 + (0.894-0.316)^2 + 0.949^2 = 0.200 + 0.334 + 0.901 = 1.435\)</span>. And <span class="arithmatex">\(2(1-0.283) = 1.434\)</span>. ✓ (up to rounding)</p>
+</div>
+<figure class="fig" id="fig-fsearch_cosine_l2"><img src="figs/fsearch_cosine_l2.svg" loading="lazy" decoding="async" alt="Left: cosine looks only at the angle, so a vector and its double score 1. Right: on the unit circle, a smaller angle always means a shorter chord, so L2 distance and cosine rank neighbours identically."><figcaption><b>Figure 32.3</b> Left: cosine looks only at the angle, so a vector and its double score 1. Right: on the unit circle, a smaller angle always means a shorter chord, so L2 distance and cosine rank neighbours identically.</figcaption></figure>
+
+<h3>Top-k retrieval</h3>
+<p>Given a similarity <span class="arithmatex">\(\operatorname{sim}\)</span> and indexed vectors <span class="arithmatex">\(\mathbf{d}_1,\dots,\mathbf{d}_N\)</span>, top-k retrieval returns the indices of the <span class="arithmatex">\(k\)</span> highest scores:</p>
+<div class="arithmatex">\[\operatorname{TopK}(\mathbf{q},k) = \operatorname*{arg\,max}^{(k)}_{i\in\{1..N\}}\operatorname{sim}(\mathbf{q},\mathbf{d}_i).\]</div>
+<div class="admonition example">
+<p class="admonition-title">Top-2 out of four</p>
+<p><span class="arithmatex">\(\mathbf{q} = (1, 0, 1)\)</span> and <span class="arithmatex">\(\mathbf{d}_1 = (1,0,1)\)</span>, <span class="arithmatex">\(\mathbf{d}_2 = (0,1,0)\)</span>, <span class="arithmatex">\(\mathbf{d}_3 = (1,1,1)\)</span>, <span class="arithmatex">\(\mathbf{d}_4 = (-1,0,-1)\)</span>. Cosines: <span class="arithmatex">\(1.000\)</span>, <span class="arithmatex">\(0.000\)</span>, <span class="arithmatex">\(2/(\sqrt2\sqrt3) = 0.816\)</span>, <span class="arithmatex">\(-1.000\)</span>. Ranking <span class="arithmatex">\(\mathbf{d}_1 &gt; \mathbf{d}_3 &gt; \mathbf{d}_2 &gt; \mathbf{d}_4\)</span>, so <span class="arithmatex">\(\operatorname{TopK}(\mathbf{q},2) = \{\mathbf{d}_1,\mathbf{d}_3\}\)</span>. Note <span class="arithmatex">\(\mathbf{d}_4\)</span>: the same pattern as <span class="arithmatex">\(\mathbf{d}_1\)</span> with flipped sign scores the <strong>minimum</strong>, −1. Opposite direction is penalised as strongly as identical direction is rewarded.</p>
+</div>
+<h3>Exact search</h3>
+<p><strong>Exact (flat, brute-force) search</strong> compares <span class="arithmatex">\(\mathbf{q}\)</span> with every stored vector: <span class="arithmatex">\(O(N\cdot d)\)</span> per query (FAISS's <code>IndexFlatL2</code> / <code>IndexFlatIP</code>). It always finds the true top-k, and with batched matrix multiplication on a GPU it's fast enough up to a few hundred thousand vectors. But its cost is linear in <span class="arithmatex">\(N\)</span>: double the corpus, double the latency. At millions or billions of vectors you need something cleverer.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">faiss</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"BAAI/bge-small-en-v1.5"</span><span class="p">)</span>
+<span class="n">chunk_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>          <span class="c1"># (n_chunks, 384)</span>
+<span class="n">index</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">IndexFlatIP</span><span class="p">(</span><span class="n">chunk_emb</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span> <span class="n">index</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">chunk_emb</span><span class="p">)</span>   <span class="c1"># inner product = cosine</span>
+<span class="n">q</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="s2">"When did Interstellar come out?"</span><span class="p">],</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">scores</span><span class="p">,</span> <span class="n">ids</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="p">[</span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+</code></pre></div>
+
+<h3>Approximate nearest-neighbour search</h3>
+<p><strong>ANN search</strong> trades a small, controllable amount of accuracy (occasionally missing a true neighbour) for a big speed-up, by searching only a well-chosen subset of the vectors. <strong>FAISS</strong> (Facebook AI Similarity Search) is the library that implements the main index types, exact and approximate, on CPU and GPU, from thousands to billions of vectors. It isn't a similarity measure; it's the engine that makes searching under one fast.</p>
+<p><strong>IVF (inverted file index).</strong> Cluster the vectors with k-means into <span class="arithmatex">\(n_{\text{list}}\)</span> cells, each with a centroid, and file every vector under its nearest centroid (an <em>inverted list</em>, like a book index). At query time compare <span class="arithmatex">\(\mathbf{q}\)</span> with the centroids (cheap, <span class="arithmatex">\(O(n_{\text{list}}\cdot d)\)</span>), then search exhaustively only inside the <span class="arithmatex">\(n_{\text{probe}}\)</span> nearest cells. The cost drops from <span class="arithmatex">\(O(N d)\)</span> to roughly</p>
+<div class="arithmatex">\[O\Big(n_{\text{list}}\,d + \frac{n_{\text{probe}}}{n_{\text{list}}}\,N\,d\Big).\]</div>
+<p><span class="arithmatex">\(n_{\text{probe}}\)</span> is the accuracy/speed knob: search more cells, find more true neighbours, take longer.</p>
+<figure class="fig" id="fig-fsearch_ivf"><img src="figs/fsearch_ivf.svg" loading="lazy" decoding="async" alt="IVF: the space is split into cells around k-means centroids. A query visits only its nprobe nearest cells (here 2), so a neighbour just over a cell boundary can be missed."><figcaption><b>Figure 32.4</b> IVF: the space is split into cells around k-means centroids. A query visits only its nprobe nearest cells (here 2), so a neighbour just over a cell boundary can be missed.</figcaption></figure>
+
+<p><strong>HNSW (hierarchical navigable small-world graph).</strong> Link every vector to a few of its near neighbours, in several layers: the top layers are sparse "highways" with long jumps, the bottom layer is dense and local. A query enters at the top, greedily walks to whichever neighbour is closest to <span class="arithmatex">\(\mathbf{q}\)</span> until no neighbour is closer, drops a layer, and repeats. Expected cost is close to <span class="arithmatex">\(O(d\log N)\)</span>, far better scaling than IVF, at the price of more memory (all those edges) and slower index building. Its knob is the search breadth (<code>efSearch</code>).</p>
+<figure class="fig" id="fig-fsearch_hnsw"><img src="figs/fsearch_hnsw.svg" loading="lazy" decoding="async" alt="HNSW: start at the sparse top layer, make big greedy jumps towards the query, then descend and refine in denser layers."><figcaption><b>Figure 32.5</b> HNSW: start at the sparse top layer, make big greedy jumps towards the query, then descend and refine in denser layers.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>IVF</th>
+<th>HNSW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Structure</td>
+<td>flat clusters (inverted lists)</td>
+<td>multi-layer proximity graph</td>
+</tr>
+<tr>
+<td>Query cost</td>
+<td><span class="arithmatex">\(\approx O(n_{\text{list}} + \frac{n_{\text{probe}}}{n_{\text{list}}}N)\)</span></td>
+<td><span class="arithmatex">\(\approx O(\log N)\)</span></td>
+</tr>
+<tr>
+<td>Knob</td>
+<td><code>nprobe</code></td>
+<td><code>efSearch</code></td>
+</tr>
+<tr>
+<td>Memory overhead</td>
+<td>low (centroids + assignments)</td>
+<td>higher (graph edges)</td>
+</tr>
+<tr>
+<td>Updates</td>
+<td>easy incremental inserts</td>
+<td>harder to insert and delete</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Product quantisation (PQ)</strong> compresses the stored vectors themselves: split each vector into sub-vectors and replace each sub-vector by the ID of its nearest entry in a small learned codebook. Memory drops dramatically (often combined as <strong>IVF-PQ</strong>) at some further cost in accuracy. It's the same idea as 4-bit weight quantisation in QLoRA (Chapter 34), applied to embeddings instead of weights.</p>
+<p><strong>Choosing an index:</strong> flat for small corpora where exactness matters; IVF for a good balance at moderate to large scale; HNSW when latency is what binds and memory is affordable; add PQ when raw vector storage is the bottleneck (hundreds of millions of vectors). <strong>Vector databases</strong> (Weaviate, Pinecone, Qdrant, Milvus, Chroma, pgvector) wrap an ANN index with persistence, metadata filtering ("only documents tagged <code>department=legal</code>"), updates and horizontal scaling.</p>
+<h3>Caveats of dense retrieval</h3>
+<ul>
+<li>It <strong>always returns something</strong>, even when nothing relevant exists; use a similarity threshold or let the LLM say "I don't know".</li>
+<li>It can miss <strong>exact matches</strong>: product codes, names, rare jargon, numbers. Keyword search excels at these.</li>
+<li>A general embedding model may do poorly in a specialised domain (legal, medical, internal jargon); fine-tune it (Chapter 34).</li>
+<li>Questions and answers are different kinds of text; models trained on question–passage pairs (with "query:"/"passage:" prefixes in some families) work better than generic similarity models.</li>
+</ul>
+<h2 id="c32-s3"><span class="secnum">32.3</span> Sparse retrieval: BM25 from scratch</h2>
+<p>Sparse retrieval represents texts as huge, mostly-zero vectors of term counts and scores lexical overlap. <strong>BM25</strong> ("best matching", Okapi BM25) is the classic ranking function behind Elasticsearch, OpenSearch and Lucene. Build it in three pieces.</p>
+<h3>Term frequency</h3>
+<div class="arithmatex">\[\operatorname{tf}(t,d) = \text{number of times term } t \text{ occurs in document } d.\]</div>
+<p>A document that mentions a query term more often is more likely to be about it. But raw counts are a poor signal on their own: they don't <strong>saturate</strong> (100 mentions isn't 100 times "more about" the term than one), and they ignore <strong>length</strong> (a long document racks up counts of almost any word).</p>
+<h3>Inverse document frequency</h3>
+<p>In a corpus of <span class="arithmatex">\(N\)</span> documents where <span class="arithmatex">\(n_t\)</span> contain term <span class="arithmatex">\(t\)</span>, BM25 uses</p>
+<div class="arithmatex">\[\operatorname{idf}(t) = \ln\!\Big(\frac{N - n_t + 0.5}{n_t + 0.5} + 1\Big).\]</div>
+<p>Matching a <strong>rare</strong> term is strong evidence; matching a common one is almost none. As <span class="arithmatex">\(n_t\to N\)</span>, <span class="arithmatex">\(\operatorname{idf}\to\ln1 = 0\)</span>. (It's the same intuition as surprisal in information theory: a rare event carries more information when observed.)</p>
+<div class="admonition example">
+<p class="admonition-title">IDF of a common and a rare word</p>
+<p><span class="arithmatex">\(N = 1{,}000\)</span>. "the" appears in 950 documents, "photosynthesis" in 12.</p>
+<ul>
+<li><span class="arithmatex">\(\operatorname{idf}(\text{the}) = \ln\big(\frac{50.5}{950.5} + 1\big) = \ln 1.0531 = 0.052\)</span></li>
+<li><span class="arithmatex">\(\operatorname{idf}(\text{photosynthesis}) = \ln\big(\frac{988.5}{12.5} + 1\big) = \ln 80.08 = 4.383\)</span></li>
+</ul>
+<p>Matching "photosynthesis" is worth about 85 times as much as matching "the".</p>
+</div>
+<h3>Saturation and length normalisation</h3>
+<p>BM25 replaces the raw count by</p>
+<div class="arithmatex">\[\frac{\operatorname{tf}(t,d)\,(k_1+1)}{\operatorname{tf}(t,d) + k_1\Big(1-b+b\,\frac{|d|}{\text{avgdl}}\Big)},\]</div>
+<p>where <span class="arithmatex">\(|d|\)</span> is the document's length and avgdl the corpus average. Two effects in one expression:</p>
+<ul>
+<li><strong>Saturation:</strong> as <span class="arithmatex">\(\operatorname{tf}\to\infty\)</span> the fraction approaches <span class="arithmatex">\(k_1+1\)</span>, a ceiling, like a sigmoid flattening out. Extra repetitions add less and less.</li>
+<li><strong>Length normalisation:</strong> a document longer than average inflates the denominator and so shrinks the score; a shorter one gets a boost.</li>
+</ul>
+<h3>The BM25 formula</h3>
+<div class="arithmatex">\[\boxed{\;\operatorname{BM25}(Q,d) = \sum_{t\in Q}\operatorname{idf}(t)\cdot\frac{\operatorname{tf}(t,d)\,(k_1+1)}{\operatorname{tf}(t,d) + k_1\Big(1-b+b\,\frac{|d|}{\text{avgdl}}\Big)}\;}\]</div>
+<p>For each query term in the document: its global rarity (IDF) times a saturating, length-corrected measure of how strongly it appears here; summed over terms. A document scores highest when it contains many of the query's <strong>rare</strong> terms, each reasonably often relative to its own length.</p>
+<p><strong>The two knobs, at their limits:</strong></p>
+<ul>
+<li><strong><span class="arithmatex">\(k_1\)</span></strong> (typically 1.2–2.0) controls how fast saturation kicks in. At <span class="arithmatex">\(k_1 = 0\)</span> the term part becomes <span class="arithmatex">\(\operatorname{tf}/\operatorname{tf} = 1\)</span> for any <span class="arithmatex">\(\operatorname{tf}&gt;0\)</span>: pure presence or absence. As <span class="arithmatex">\(k_1\to\infty\)</span> it approaches raw, unsaturated term frequency.</li>
+<li><strong><span class="arithmatex">\(b\)</span></strong> (typically 0.75) sets the strength of length normalisation. At <span class="arithmatex">\(b = 0\)</span> the length term is exactly 1: length is ignored. At <span class="arithmatex">\(b = 1\)</span> it's exactly <span class="arithmatex">\(|d|/\text{avgdl}\)</span>: a document twice the average length has the length part of its denominator doubled.</li>
+</ul>
+<figure class="fig" id="fig-f29_bm25"><img src="figs/f29_bm25.svg" loading="lazy" decoding="async" alt="BM25&#x27;s two key ideas: saturating term frequency and inverse document frequency."><figcaption><b>Figure 32.6</b> BM25's two key ideas: saturating term frequency and inverse document frequency.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">A full BM25 score by hand</p>
+<p>Corpus: <span class="arithmatex">\(N = 1{,}000\)</span>, avgdl <span class="arithmatex">\(= 100\)</span>. Query {"neural", "network"}. Document <span class="arithmatex">\(d\)</span>: <span class="arithmatex">\(|d| = 150\)</span>, <span class="arithmatex">\(\operatorname{tf}(\text{neural}) = 4\)</span>, <span class="arithmatex">\(\operatorname{tf}(\text{network}) = 2\)</span>. "neural" occurs in 40 documents, "network" in 100. Use <span class="arithmatex">\(k_1 = 1.5\)</span>, <span class="arithmatex">\(b = 0.75\)</span>.</p>
+<ol>
+<li><strong>IDF:</strong> <span class="arithmatex">\(\operatorname{idf}(\text{neural}) = \ln\big(\frac{960.5}{40.5}+1\big) = \ln 24.716 = 3.208\)</span>; <span class="arithmatex">\(\operatorname{idf}(\text{network}) = \ln\big(\frac{900.5}{100.5}+1\big) = \ln 9.960 = 2.298\)</span>.</li>
+<li><strong>Length factor:</strong> <span class="arithmatex">\(1 - 0.75 + 0.75\times\frac{150}{100} = 1.375\)</span>, so <span class="arithmatex">\(k_1\times1.375 = 2.0625\)</span>.</li>
+<li><strong>"neural":</strong> <span class="arithmatex">\(\frac{4\times2.5}{4+2.0625} = \frac{10}{6.0625} = 1.650\)</span>.</li>
+<li><strong>"network":</strong> <span class="arithmatex">\(\frac{2\times2.5}{2+2.0625} = \frac{5}{4.0625} = 1.231\)</span>.</li>
+<li><strong>Total:</strong> <span class="arithmatex">\(3.208\times1.650 + 2.298\times1.231 = 5.293 + 2.829 = \mathbf{8.122}\)</span>.</li>
+</ol>
+<p>That one number is compared with every other document's BM25 score for the same query to produce the sparse ranking.</p>
+</div>
+<figure class="fig" id="fig-fsearch_bm25_parts"><img src="figs/fsearch_bm25_parts.svg" loading="lazy" decoding="async" alt="Where the 8.122 comes from: each query term contributes IDF × saturated, length-normalised TF."><figcaption><b>Figure 32.7</b> Where the 8.122 comes from: each query term contributes IDF × saturated, length-normalised TF.</figcaption></figure>
+
+<h3>Sparse vs dense</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sparse (BM25)</th>
+<th>Dense (embeddings)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Representation</td>
+<td>high-dimensional, mostly-zero term vectors</td>
+<td>low-dimensional (384–1,536), dense</td>
+</tr>
+<tr>
+<td>Matches on</td>
+<td>exact lexical overlap</td>
+<td>learned semantic similarity</td>
+</tr>
+<tr>
+<td>Training needed</td>
+<td>none (a formula)</td>
+<td>yes (a trained encoder)</td>
+</tr>
+<tr>
+<td>Synonyms, paraphrase</td>
+<td>poorly</td>
+<td>well</td>
+</tr>
+<tr>
+<td>Rare terms, IDs, codes</td>
+<td>well</td>
+<td>often poorly (out of distribution)</td>
+</tr>
+<tr>
+<td>Interpretability</td>
+<td>high (per-term contributions)</td>
+<td>low (opaque geometry)</td>
+</tr>
+<tr>
+<td>New domains</td>
+<td>robust</td>
+<td>can degrade if unlike the training data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>BM25 wins</strong> on exact terminology: proper nouns, product codes, legal citations, error messages, rare jargon. It needs no training, so it's robust when a dense model trained on web text meets legal or biomedical text, and it's easy to debug because the score is a transparent sum.</p>
+<p><strong>Dense retrieval wins</strong> when query and answer share few words but mean the same thing: paraphrases, synonyms, and the classic mismatch of a <em>question</em> ("How do I reset my password?") against a <em>statement</em> ("To change your password, navigate to…"). With multilingual models it even works across languages, which BM25 can't do at all.</p>
+<p>Their failures are largely <strong>complementary</strong>, which is the case for running both.</p>
+<h2 id="c32-s4"><span class="secnum">32.4</span> Fusion and reranking</h2>
+<h3>Hybrid retrieval</h3>
+<p><strong>Hybrid retrieval</strong> runs a dense and a sparse retriever on the same query and combines the two ranked lists. One way is score interpolation, <span class="arithmatex">\(\lambda\,s_{\text{dense}} + (1-\lambda)\,s_{\text{sparse}}\)</span>, after normalising both. It works, but it's fiddly: BM25 scores are unbounded and depend on corpus statistics, cosine similarities live in <span class="arithmatex">\([-1,1]\)</span>, and a normalisation that suits one query may not suit the next.</p>
+<h3>Reciprocal rank fusion</h3>
+<p><strong>RRF</strong> sidesteps scores entirely and fuses <strong>ranks</strong>:</p>
+<div class="arithmatex">\[\boxed{\;\operatorname{RRF}(d) = \sum_{\text{lists }\ell}\frac{1}{k + \operatorname{rank}_\ell(d)}\;}\]</div>
+<p>where <span class="arithmatex">\(\operatorname{rank}_\ell(d)\)</span> is <span class="arithmatex">\(d\)</span>'s 1-based position in list <span class="arithmatex">\(\ell\)</span> (a list where <span class="arithmatex">\(d\)</span> doesn't appear contributes nothing) and <span class="arithmatex">\(k\)</span> is a smoothing constant, conventionally <strong>60</strong>. Ranks are always comparable integers, whichever method or score scale produced them, so RRF can fuse any number of lists with no calibration.</p>
+<p><strong>What <span class="arithmatex">\(k\)</span> does.</strong> Without it, rank 1 contributes <span class="arithmatex">\(1/1\)</span> and rank 2 contributes <span class="arithmatex">\(1/2\)</span>: a 2× gap, so one method's top slot would dominate. With <span class="arithmatex">\(k = 60\)</span>, ranks 1 and 2 contribute <span class="arithmatex">\(1/61 = 0.0164\)</span> and <span class="arithmatex">\(1/62 = 0.0161\)</span>, a gap of under 2%. And since <span class="arithmatex">\(\frac{d}{d\,\text{rank}}\frac{1}{k+\text{rank}} = -\frac{1}{(k+\text{rank})^2}\)</span>, the difference between neighbouring ranks shrinks quadratically: RRF cares whether a document is 1st or 3rd, and barely whether it's 50th or 52nd.</p>
+<div class="admonition example">
+<p class="admonition-title">Fusing two rankings by hand</p>
+<p>Dense ranks four chunks [C, A, D, B]; BM25 ranks them [A, B, C, D]. With <span class="arithmatex">\(k = 60\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>Chunk</th>
+<th>dense rank</th>
+<th>BM25 rank</th>
+<th>RRF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>2</td>
+<td>1</td>
+<td><span class="arithmatex">\(\frac1{62}+\frac1{61} = 0.03252\)</span></td>
+</tr>
+<tr>
+<td>B</td>
+<td>4</td>
+<td>2</td>
+<td><span class="arithmatex">\(\frac1{64}+\frac1{62} = 0.03176\)</span></td>
+</tr>
+<tr>
+<td>C</td>
+<td>1</td>
+<td>3</td>
+<td><span class="arithmatex">\(\frac1{61}+\frac1{63} = 0.03226\)</span></td>
+</tr>
+<tr>
+<td>D</td>
+<td>3</td>
+<td>4</td>
+<td><span class="arithmatex">\(\frac1{63}+\frac1{64} = 0.03150\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Fused: <strong>A &gt; C &gt; B &gt; D</strong>. A (2nd and 1st) beats C (1st and 3rd): RRF rewards being consistently good across methods over being top in one and mediocre in the other.</p>
+</div>
+<figure class="fig" id="fig-f29_rrf"><img src="figs/f29_rrf.svg" loading="lazy" decoding="async" alt="Reciprocal rank fusion rewards documents ranked well by either method, and best by both."><figcaption><b>Figure 32.8</b> Reciprocal rank fusion rewards documents ranked well by either method, and best by both.</figcaption></figure>
+
+<figure class="fig" id="fig-fsearch_rrf_curve"><img src="figs/fsearch_rrf_curve.svg" loading="lazy" decoding="async" alt="How much a single list contributes at each rank, with and without the smoothing constant. With k = 60 the top ranks no longer dominate, and deep ranks barely differ."><figcaption><b>Figure 32.9</b> How much a single list contributes at each rank, with and without the smoothing constant. With k = 60 the top ranks no longer dominate, and deep ranks barely differ.</figcaption></figure>
+
+<h3>Bi-encoders and cross-encoders</h3>
+<p>Every dense retriever above is a <strong>bi-encoder</strong>: query and document are encoded <strong>independently</strong> and compared afterwards,</p>
+<div class="arithmatex">\[\operatorname{sim}_{\text{bi}}(q,d) = f_\phi(q)\cdot f_\phi(d).\]</div>
+<p>Because <span class="arithmatex">\(f_\phi(d)\)</span> doesn't depend on the query, every document can be embedded once, offline, and indexed. At query time only <span class="arithmatex">\(f_\phi(q)\)</span> is new. That's what makes bi-encoders scale.</p>
+<p>A <strong>cross-encoder</strong> concatenates query and candidate, <code>[CLS] query [SEP] document [SEP]</code>, and runs them <strong>together</strong> through one transformer with full bidirectional attention (Chapter 28), outputting one relevance score:</p>
+<div class="arithmatex">\[\operatorname{sim}_{\text{cross}}(q,d) = g_\psi\big(\operatorname{encode}(q\oplus d)\big)\in\mathbb{R}.\]</div>
+<p>Every query token can attend to every document token, so it can catch fine-grained interactions, such as a word in the document negating a word in the query, that a bi-encoder structurally can't, because the bi-encoder has squeezed each side into one vector before comparing.</p>
+<figure class="fig" id="fig-f29_bi_cross"><img src="figs/f29_bi_cross.svg" loading="lazy" decoding="async" alt="Bi-encoders embed separately and compare; cross-encoders read query and document together."><figcaption><b>Figure 32.10</b> Bi-encoders embed separately and compare; cross-encoders read query and document together.</figcaption></figure>
+
+<h3>Retrieve, then rerank</h3>
+<p>A cross-encoder can't precompute anything about a document, so scoring a corpus means one full transformer pass <strong>per document, per query</strong>. The fix is two stages: a cheap first stage (BM25, dense or hybrid) retrieves a candidate pool of, say, 50–100; a <strong>reranker</strong> (cross-encoder) rescores just those; the best few go on to the LLM.</p>
+<figure class="fig" id="fig-f29_rerank_pipeline"><img src="figs/f29_rerank_pipeline.svg" loading="lazy" decoding="async" alt="Retrieve broadly and cheaply, then rerank precisely."><figcaption><b>Figure 32.11</b> Retrieve broadly and cheaply, then rerank precisely.</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>First-stage retrieval</th>
+<th>Reranking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>bi-encoder and/or BM25</td>
+<td>cross-encoder</td>
+</tr>
+<tr>
+<td>Searches</td>
+<td>the whole corpus (<span class="arithmatex">\(N\)</span>, maybe millions)</td>
+<td>a small pool (~50–100)</td>
+</tr>
+<tr>
+<td>Cost per query</td>
+<td><span class="arithmatex">\(O(N)\)</span>, or <span class="arithmatex">\(O(\log N)\)</span> with ANN</td>
+<td><span class="arithmatex">\(O(\text{pool})\)</span> joint forward passes</td>
+</tr>
+<tr>
+<td>Precomputable</td>
+<td>yes: index built offline</td>
+<td>no: query and document encoded together</td>
+</tr>
+<tr>
+<td>Optimises</td>
+<td><strong>recall</strong> over a huge space</td>
+<td><strong>precision</strong> at the top</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The cost arithmetic.</strong> With corpus size <span class="arithmatex">\(N\)</span>, pool size <span class="arithmatex">\(M\ll N\)</span> and <span class="arithmatex">\(T_{\text{enc}}\)</span> the cost of one transformer pass:</p>
+<div class="arithmatex">\[\text{cross-encoder only: } N\cdot T_{\text{enc}},\qquad \text{retrieve + rerank: } \underbrace{O(\log N)\text{ or }O(N/n_{\text{list}})}_{\text{cheap ANN}} + M\cdot T_{\text{enc}}.\]</div>
+<p>For <span class="arithmatex">\(N = 10^7\)</span> and <span class="arithmatex">\(M = 100\)</span>: ten million transformer passes per query versus one hundred, a <span class="arithmatex">\(10^5\)</span>-fold cut in the expensive work, at the small, well-tolerated risk that the true best document wasn't in the pool. That's why essentially every production retrieval system is multi-stage. Adding a reranker is often the cheapest big improvement to an existing search system.</p>
+<figure class="fig" id="fig-fsearch_cost"><img src="figs/fsearch_cost.svg" loading="lazy" decoding="async" alt="Expensive transformer passes per query, log scale: running a cross-encoder over the whole corpus versus reranking a pool of 100."><figcaption><b>Figure 32.12</b> Expensive transformer passes per query, log scale: running a cross-encoder over the whole corpus versus reranking a pool of 100.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrossEncoder</span>
+<span class="n">reranker</span> <span class="o">=</span> <span class="n">CrossEncoder</span><span class="p">(</span><span class="s2">"cross-encoder/ms-marco-MiniLM-L-6-v2"</span><span class="p">)</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="p">[(</span><span class="n">query</span><span class="p">,</span> <span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">reranker</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span>
+<span class="n">best</span> <span class="o">=</span> <span class="p">[</span><span class="n">pairs</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">order</span><span class="p">[:</span><span class="mi">3</span><span class="p">]]</span>
+</code></pre></div>
+
+<h2 id="c32-s5"><span class="secnum">32.5</span> Evaluating retrieval</h2>
+<p>You need a <strong>test set</strong> of queries with known relevant documents (human-labelled, or generated synthetically with an LLM and checked). Let <span class="arithmatex">\(\text{Rel}\)</span> be the truly relevant set for a query and <span class="arithmatex">\(\text{Ret}_{1:k}\)</span> the top <span class="arithmatex">\(k\)</span> retrieved.</p>
+<p><strong>Recall@k:</strong> of everything relevant, how much did we find?</p>
+<div class="arithmatex">\[\text{Recall@}k = \frac{|\text{Rel}\cap\text{Ret}_{1:k}|}{|\text{Rel}|}.\]</div>
+<p>It puts a hard <strong>ceiling</strong> on the whole system: a generator can't use a passage it never received.</p>
+<p><strong>Precision@k:</strong> of what we returned, how much was relevant?</p>
+<div class="arithmatex">\[\text{Precision@}k = \frac{|\text{Rel}\cap\text{Ret}_{1:k}|}{k}.\]</div>
+<p>They pull in opposite directions as <span class="arithmatex">\(k\)</span> grows: recall@k can only stay the same or rise (a bigger set can't lose hits), while precision@k usually falls, because later slots fill with weaker candidates.</p>
+<div class="admonition example">
+<p class="admonition-title">Recall and precision</p>
+<p><span class="arithmatex">\(\text{Rel} = \{d_2, d_5, d_9\}\)</span>; the top 5 are <span class="arithmatex">\([d_2, d_1, d_7, d_9, d_3]\)</span>. Hits: <span class="arithmatex">\(\{d_2, d_9\}\)</span>.</p>
+<ul>
+<li>Recall@5 <span class="arithmatex">\(= 2/3 = 0.667\)</span>. <span class="arithmatex">\(d_5\)</span> was never retrieved, so no generator can ever use it.</li>
+<li>Precision@5 <span class="arithmatex">\(= 2/5 = 0.400\)</span>.</li>
+<li>At <span class="arithmatex">\(k = 2\)</span> (<span class="arithmatex">\([d_2, d_1]\)</span>): precision <span class="arithmatex">\(1/2 = 0.500\)</span> (higher), recall <span class="arithmatex">\(1/3 = 0.333\)</span> (lower).</li>
+</ul>
+</div>
+<figure class="fig" id="fig-fsearch_pr_k"><img src="figs/fsearch_pr_k.svg" loading="lazy" decoding="async" alt="Precision@k and recall@k for the example as k grows: recall can only climb, precision tends to fall."><figcaption><b>Figure 32.13</b> Precision@k and recall@k for the example as k grows: recall can only climb, precision tends to fall.</figcaption></figure>
+
+<p><strong>Mean reciprocal rank (MRR):</strong> for each query, <span class="arithmatex">\(1/\text{rank}\)</span> of the <strong>first</strong> relevant result (0 if none), averaged over queries:</p>
+<div class="arithmatex">\[\text{MRR} = \frac1{|Q|}\sum_{q\in Q}\frac1{\operatorname{rank}_1(q)}.\]</div>
+<p>Right for factoid questions with one best source; blind to everything after the first hit. Example: first hits at ranks 1, 4 and none: <span class="arithmatex">\(\text{MRR} = (1 + 0.25 + 0)/3 = 0.417\)</span>.</p>
+<p><strong>Average precision (AP)</strong> averages the precision at each rank where a relevant document appears; <strong>MAP</strong> averages AP over queries. It rewards ranking <em>all</em> the relevant documents high.</p>
+<figure class="fig" id="fig-f29_metrics"><img src="figs/f29_metrics.svg" loading="lazy" decoding="async" alt="Retrieval metrics computed for one query&#x27;s results."><figcaption><b>Figure 32.14</b> Retrieval metrics computed for one query's results.</figcaption></figure>
+
+<p><strong>NDCG (normalised discounted cumulative gain)</strong> handles <strong>graded</strong> relevance (very relevant &gt; somewhat relevant) and cares about position:</p>
+<div class="arithmatex">\[\text{DCG@}k = \sum_{i=1}^{k}\frac{2^{\text{rel}_i}-1}{\log_2(i+1)},\qquad \text{NDCG@}k = \frac{\text{DCG@}k}{\text{IDCG@}k}\in[0,1],\]</div>
+<p>where IDCG is the DCG of the ideal ordering. The <strong>gain</strong> <span class="arithmatex">\(2^{\text{rel}}-1\)</span> grows exponentially (grade 3 is worth 7, grade 1 is worth 1); the <strong>discount</strong> <span class="arithmatex">\(\log_2(i+1)\)</span> grows slowly with rank (1 at rank 1, 3.46 at rank 10); and dividing by the ideal makes queries with different numbers of relevant documents comparable.</p>
+<div class="admonition example">
+<p class="admonition-title">NDCG@4 by hand</p>
+<p>Retrieved relevance grades at ranks 1–4: <span class="arithmatex">\((3, 0, 1, 2)\)</span>.</p>
+<ul>
+<li>DCG <span class="arithmatex">\(= \frac{7}{1} + \frac{0}{1.585} + \frac{1}{2} + \frac{3}{2.322} = 7 + 0 + 0.5 + 1.292 = 8.792\)</span>.</li>
+<li>Ideal order <span class="arithmatex">\((3, 2, 1, 0)\)</span>: IDCG <span class="arithmatex">\(= 7 + \frac{3}{1.585} + 0.5 + 0 = 9.393\)</span>.</li>
+<li>NDCG@4 <span class="arithmatex">\(= 8.792/9.393 = \mathbf{0.936}\)</span>.</li>
+</ul>
+<p>The ranking scores 93.6% of the best possible. The whole gap comes from the grade-2 document sitting at rank 4 instead of rank 2, a small displacement the discount penalises mildly.</p>
+</div>
+<figure class="fig" id="fig-fsearch_ndcg"><img src="figs/fsearch_ndcg.svg" loading="lazy" decoding="async" alt="NDCG for the example: each document&#x27;s gain divided by its position discount, actual order versus the ideal order."><figcaption><b>Figure 32.15</b> NDCG for the example: each document's gain divided by its position discount, actual order versus the ideal order.</figcaption></figure>
+
 <div class="admonition fun">
-<p class="admonition-title">The GAN Olympics</p>
-<p>The forger paints a fake Mona Lisa. The detective says "fake: her smile is wrong". The forger fixes the smile. The detective says "fake: there are three hands". The forger fixes the hands. Ten thousand rounds later, the forger has painted the most realistic Mona Lisa ever, and it's always the same one. That's mode collapse.</p>
+<p class="admonition-title">The two librarians</p>
+<p>Librarian BM25 has read nothing but remembers every word on every page. Ask for "ISO-27001 clause 5.3" and she's there in a second; ask for "that thing about who's in charge of security" and she shrugs. Librarian Dense has read everything once and remembers the gist; she nails the vague question and hands you clause 5.2 for the precise one. The cross-encoder is the senior librarian who reads every candidate carefully. She's brilliant, so you only ever give her the top fifty.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li><strong>ViT:</strong> images → patches → linear embeddings + positions → transformer encoder.</li>
-<li><strong>CLIP:</strong> contrastive training of image and text encoders into a shared space; zero-shot classification and cross-modal search; OpenCLIP is an open reproduction.</li>
-<li><strong>BLIP-2:</strong> a trainable Q-Former bridges a frozen vision encoder and a frozen LLM for captioning and visual chat.</li>
-<li><strong>Autoencoders</strong> compress and reconstruct (undercomplete, denoising, sparse); uses include features, denoising and anomaly detection.</li>
-<li><strong>VAEs</strong> encode distributions, regularise with KL to N(0, I), use the <strong>reparameterisation trick</strong>, and can sample new data (often blurry).</li>
-<li><strong>GANs</strong>: generator vs discriminator minimax; sharp samples; unstable, mode collapse; DCGAN, WGAN, StyleGAN.</li>
-<li><strong>Diffusion</strong>: learn to reverse a noising process by predicting noise; <strong>latent diffusion</strong> + text cross-attention + <strong>classifier-free guidance</strong> power modern text-to-image models.</li>
+<li>Retrieval grounds LLMs; the stack is <strong>retrieve → (fuse) → rerank → generate</strong> (Chapter 33).</li>
+<li><strong>Dense:</strong> contrastively trained embeddings (InfoNCE = softmax cross-entropy over candidates); <strong>cosine</strong> ignores length; for unit vectors <span class="arithmatex">\(\lVert\mathbf{q}-\mathbf{d}\rVert^2 = 2(1-\cos)\)</span>, so L2 and cosine rank identically.</li>
+<li><strong>Search:</strong> exact flat search is <span class="arithmatex">\(O(Nd)\)</span>; <strong>IVF</strong> (<span class="arithmatex">\(n_{\text{list}}\)</span> cells, search <span class="arithmatex">\(n_{\text{probe}}\)</span>), <strong>HNSW</strong> (layered graph, ~<span class="arithmatex">\(O(\log N)\)</span>), <strong>PQ</strong> (compressed vectors); FAISS implements them; vector DBs add persistence and filters.</li>
+<li><strong>BM25</strong> <span class="arithmatex">\(= \sum_t \operatorname{idf}(t)\cdot\frac{\operatorname{tf}(k_1+1)}{\operatorname{tf}+k_1(1-b+b|d|/\text{avgdl})}\)</span>; <span class="arithmatex">\(k_1\)</span> = saturation speed (0 → binary), <span class="arithmatex">\(b\)</span> = length normalisation (0 → none). Strong on rare terms and IDs; dense is strong on paraphrase.</li>
+<li><strong>RRF</strong> <span class="arithmatex">\(=\sum_\ell 1/(k+\operatorname{rank}_\ell)\)</span> with <span class="arithmatex">\(k = 60\)</span>: fuses ranks, no score calibration, rewards consistency.</li>
+<li><strong>Bi-encoders</strong> precompute document vectors (scalable); <strong>cross-encoders</strong> encode pairs jointly (accurate, <span class="arithmatex">\(N\cdot T_{\text{enc}}\)</span>); retrieve-then-rerank cuts expensive passes from <span class="arithmatex">\(N\)</span> to <span class="arithmatex">\(M\)</span>.</li>
+<li><strong>Metrics:</strong> recall@k (a ceiling for RAG), precision@k, MRR (first hit), AP/MAP, NDCG (graded, position-discounted, normalised).</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>How many tokens does a ViT with 16×16 patches see for a 224×224 image (excluding CLS)? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: (224/16)² = 196.</span></li>
-<li>How does CLIP classify an image into classes it was never explicitly trained on? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: by comparing the image embedding with embeddings of text prompts describing each class.</span></li>
-<li>Why can't you sample new data from a plain autoencoder? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its latent space has gaps; random points don't decode to valid data. VAEs regularise the latent space to fix this.</span></li>
-<li>What is mode collapse? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: a GAN generator producing only a few kinds of outputs that fool the discriminator, losing diversity.</span></li>
-<li>What does a diffusion model's network predict during training? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the noise that was added to a noisy input at a given time step.</span></li>
+<li>For unit vectors with cosine similarity 0.8, what is the squared Euclidean distance? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 2(1 − 0.8) = 0.4.</span></li>
+<li>What happens to BM25's term part when k₁ = 0, and when b = 0? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: k₁ = 0 makes it 1 for any tf &gt; 0 (pure presence); b = 0 removes document length from the formula.</span></li>
+<li>A user searches for an exact part number and dense retrieval fails. What would you add? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: keyword search (BM25) in a hybrid setup, fused with RRF.</span></li>
+<li>Why does RRF use ranks instead of the retrievers' scores? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: BM25 scores and cosine similarities are on incomparable scales; ranks are always comparable, so no calibration is needed.</span></li>
+<li>Document X is ranked 3rd by one retriever and absent from the other. Document Y is 10th in both. Which wins under RRF (k = 60)? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: X: 1/63 = 0.0159; Y: 2/70 = 0.0286. Y wins.</span></li>
+<li>Why not use a cross-encoder for the first retrieval stage? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it needs a forward pass per (query, document) pair and can't precompute anything, far too slow over millions of documents.</span></li>
+<li>Results for a query: relevant at ranks 2 and 4 (2 relevant docs total). Compute MRR and AP. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: RR = 1/2; AP = (1/2 + 2/4)/2 = 0.5.</span></li>
+<li>Grades at ranks 1–3 are (0, 2, 1). Compute NDCG@3. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: DCG = 0 + 3/1.585 + 1/2 = 2.393; IDCG (2, 1, 0) = 3 + 1/1.585 = 3.631; NDCG = 0.659.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Explain CLIP."</em> Dual encoders, contrastive loss over in-batch pairs, shared space, zero-shot use.</li>
-<li><em>"VAE vs GAN vs diffusion?"</em> Likelihood-based and smooth vs adversarial and sharp vs denoising with best quality but slower sampling.</li>
-<li><em>"What is the reparameterisation trick?"</em> z = μ + σ·ε makes sampling differentiable for backprop.</li>
+<li><em>"Cosine or dot product or L2?"</em> Cosine ignores length; on normalised vectors all three give the same ranking (<span class="arithmatex">\(\lVert\mathbf{q}-\mathbf{d}\rVert^2 = 2 - 2\cos\)</span>); use what the embedding model was trained with.</li>
+<li><em>"How does FAISS search a billion vectors?"</em> ANN indexes: IVF with nprobe, HNSW graphs, PQ compression (IVF-PQ); trade recall for speed and memory; GPUs.</li>
+<li><em>"Explain BM25."</em> IDF × saturating, length-normalised TF; k₁ and b and their limits; why it beats embeddings on rare terms.</li>
+<li><em>"How would you combine keyword and vector search?"</em> Hybrid retrieval with RRF (k = 60) or normalised score interpolation; why rank fusion avoids calibration.</li>
+<li><em>"Bi-encoder vs cross-encoder?"</em> Separate vs joint encoding; precomputable vs not; recall vs precision; two-stage pipelines and the N vs M cost arithmetic.</li>
+<li><em>"Which retrieval metrics would you report?"</em> Recall@k (ceiling for RAG), precision@k, MRR for single-answer queries, NDCG for graded relevance.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Alammar &amp; Grootendorst Chapter 9 (transformers for vision, multimodal embedding models, CLIP and how it generates multimodal embeddings, OpenCLIP, making text-generation models multimodal with BLIP-2, preprocessing multimodal inputs, image captioning, multimodal chat-based prompting); Géron's published 2nd edition, Chapter 17 (autoencoders, variational autoencoders, GANs, StyleGAN); the original diffusion papers (Ho et al. 2020; Rombach et al. 2022); CampusX <em>100 Days of Deep Learning</em> (autoencoders and GAN introductions); and Stanford CS229's treatment of EM and the ELBO for the VAE loss.</p>
+<p>Based on the author's typed notes on retrieval (dense retrieval and InfoNCE, cosine similarity and Euclidean distance with the normalisation identity, FAISS, exact and approximate search with IVF, HNSW and PQ, top-k retrieval, BM25 with TF, IDF, saturation, length normalisation and a worked score, k₁ and b, sparse vs dense, RRF with a worked fusion, bi-encoders, cross-encoders, retrieve-then-rerank and its cost arithmetic, recall@k, precision@k, MRR and NDCG with worked examples); Alammar &amp; Grootendorst Chapter 8 (dense retrieval, nearest-neighbour search and vector databases, reranking with cross-encoders, retrieval evaluation including MAP) and Chapter 2 (embeddings); Robertson and Zaragoza (2009) on BM25; Cormack, Clarke and Büttcher (2009) on reciprocal rank fusion; Malkov and Yashunin (2018) on HNSW; Jégou, Douze and Schmid (2011) on product quantisation; Johnson, Douze and Jégou (2019) on FAISS; Järvelin and Kekäläinen (2002) on NDCG.</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-31.html"><small>← Previous</small><b>Chapter 31: Fine-Tuning Language Models</b></a><a class="nx" href="ch-33.html"><small>Next →</small><b>Chapter 33: Reinforcement Learning</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-31.html"><small>← Previous</small><b>Chapter 31: Using LLMs: Classification, Topics, Prompting and Agents</b></a><a class="nx" href="ch-33.html"><small>Next →</small><b>Chapter 33: RAG Systems, Agents and Evaluation</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

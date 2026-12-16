@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 29: Using LLMs: Classification, Topics, Prompting and Agents · ML Field Guide</title>
-<meta name="description" content="Chapter 29 of the ML Field Guide: Using LLMs: Classification, Topics, Prompting and Agents. Putting pretrained language models to work">
-<meta property="og:title" content="Chapter 29: Using LLMs: Classification, Topics, Prompting and Agents · ML Field Guide"><meta property="og:description" content="Chapter 29 of the ML Field Guide: Using LLMs: Classification, Topics, Prompting and Agents. Putting pretrained language models to work"><meta property="og:type" content="website">
+<title>Chapter 29: GPT, from Scratch · ML Field Guide</title>
+<meta name="description" content="Chapter 29 of the ML Field Guide: GPT, from Scratch. The decoder that only ever looks back">
+<meta property="og:title" content="Chapter 29: GPT, from Scratch · ML Field Guide"><meta property="og:description" content="Chapter 29 of the ML Field Guide: GPT, from Scratch. The decoder that only ever looks back"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -36,17 +36,17 @@
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#4EA8DE" data-id="ch-29" data-k="ch28_using_llms" data-title="Chapter 29: Using LLMs: Classification, Topics, Prompting and Agents">
+<article class="chap" style="--acc:#4EA8DE" data-id="ch-29" data-k="ch27_gpt" data-title="Chapter 29: GPT, from Scratch">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>29</b></div>
-<div class="opmain"><h1>Using LLMs: Classification, Topics, Prompting and Agents</h1><p class="opsub">Putting pretrained language models to work</p>
+<div class="opmain"><h1>GPT, from Scratch</h1><p class="opsub">The decoder that only ever looks back</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="48" r="8" fill="#fff"/><path d="M67 48 h16" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="47" cy="49" r="4" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><path d="M46 70 Q62 76 76 64" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#4EA8DE" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -57,238 +57,388 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"You don't always need to train a model. Sometimes you just need to ask a very well-read one, politely, with examples, and maybe tell it to think step by step."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Classify text with task-specific models, embeddings, zero-shot similarity and generative models</li><li>Cluster documents with embeddings, UMAP and HDBSCAN, and build topic models with BERTopic and c-TF-IDF</li><li>Write effective prompts: components, instructions, zero/one/few-shot examples and prompt chains</li><li>Improve reasoning with chain-of-thought, self-consistency and tree-of-thought</li><li>Constrain and verify outputs (examples, grammars, JSON)</li><li>Build LLM applications with chains, memory and ReAct agents that use tools</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c29-s1">29.1 Pretrained models as building blocks</a><a href="#c29-s2">29.2 Text classification</a><a href="#c29-s3">29.3 Text clustering and topic modelling</a><a href="#c29-s4">29.4 Prompt engineering</a><a href="#c29-s5">29.5 Reasoning with generative models</a><a href="#c29-s6">29.6 Verifying and constraining output</a><a href="#c29-s7">29.7 Building applications: chains, memory and agents</a></nav>
-<div class="prose"><h2 id="c29-s1"><span class="secnum">29.1</span> Pretrained models as building blocks</h2>
-<p>Training an LLM is out of reach for most teams, but using one is not. This chapter follows Part II of Alammar and Grootendorst's book: we take pretrained models and apply them, without training them, to classification, clustering, topic modelling and generation tasks. Chapter 31 covers fine-tuning.</p>
-<h2 id="c29-s2"><span class="secnum">29.2</span> Text classification</h2>
-<p>The running example is sentiment classification of movie reviews from Rotten Tomatoes (positive or negative), evaluated with F1. There are two families of approaches.</p>
-<figure class="fig" id="fig-f28_cls_routes"><img src="figs/f28_cls_routes.svg" loading="lazy" decoding="async" alt="Ways to classify text with pretrained language models."><figcaption><b>Figure 29.1</b> Ways to classify text with pretrained language models.</figcaption></figure>
-
-<h3>With representation (encoder) models</h3>
-<ol>
-<li><strong>A task-specific model.</strong> Someone has already fine-tuned a model for a similar task (a RoBERTa model fine-tuned on tweets for sentiment). Just run it. It's fast and needs no labels, but the original task may not match yours (tweets aren't movie reviews).</li>
-<li><strong>Embeddings + a classic classifier.</strong> Encode each review with a general <strong>sentence-embedding model</strong> (Chapter 26), then train a lightweight classifier such as logistic regression on the embeddings. The embedding model stays frozen, so training takes seconds on a CPU. This often beats task-specific models.</li>
-<li><strong>Zero-shot classification with embeddings.</strong> No labels at all? Embed short <strong>label descriptions</strong> ("A negative movie review", "A positive movie review") and assign each document the label whose embedding is most similar (cosine). It works surprisingly well, and you can improve it by tweaking the descriptions.</li>
-</ol>
-<figure class="fig" id="fig-f28_zeroshot"><img src="figs/f28_zeroshot.svg" loading="lazy" decoding="async" alt="Zero-shot classification by similarity between a document embedding and label-description embeddings."><figcaption><b>Figure 29.2</b> Zero-shot classification by similarity between a document embedding and label-description embeddings.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics.pairwise</span><span class="w"> </span><span class="kn">import</span> <span class="n">cosine_similarity</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"sentence-transformers/all-mpnet-base-v2"</span><span class="p">)</span>
-<span class="n">train_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">train_texts</span><span class="p">);</span> <span class="n">test_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">test_texts</span><span class="p">)</span>
-<span class="n">clf</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_emb</span><span class="p">,</span> <span class="n">train_labels</span><span class="p">)</span>          <span class="c1"># supervised on embeddings</span>
-
-<span class="n">label_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="s2">"A negative movie review"</span><span class="p">,</span> <span class="s2">"A positive movie review"</span><span class="p">])</span>
-<span class="n">zero_shot_pred</span> <span class="o">=</span> <span class="n">cosine_similarity</span><span class="p">(</span><span class="n">test_emb</span><span class="p">,</span> <span class="n">label_emb</span><span class="p">)</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># no labels used</span>
-</code></pre></div>
-
-<h3>With generative models</h3>
-<ol start="4">
-<li><strong>Flan-T5 and other encoder–decoder models.</strong> These text-to-text models were instruction-tuned on many tasks; ask "Is the following sentence positive or negative? <em>review</em>" and parse the generated word.</li>
-<li><strong>A chat model via an API</strong> (the book uses GPT-3.5) with a prompt that explains the task and the allowed outputs. Generative models can follow nuanced instructions and need no training data, but they're slower, cost money per call, and need their output parsed.</li>
-</ol>
-<figure class="fig" id="fig-f28_cls_scores"><img src="figs/f28_cls_scores.svg" loading="lazy" decoding="async" alt="Results reported in the book on the same test set (weighted F1). Even zero-shot methods are competitive."><figcaption><b>Figure 29.3</b> Results reported in the book on the same test set (weighted F1). Even zero-shot methods are competitive.</figcaption></figure>
-
-<div class="admonition intuition">
-<p class="admonition-title">Which approach should I pick?</p>
-<p>If you have a few hundred labelled examples, <strong>embeddings + logistic regression</strong> is a fantastic first baseline: cheap, fast, private and strong. If you have no labels, try zero-shot embeddings or a prompted generative model. If you need the last few points and have data, fine-tune (Chapter 31).</p>
-</div>
-<h2 id="c29-s3"><span class="secnum">29.3</span> Text clustering and topic modelling</h2>
-<p>Clustering groups similar documents without labels; topic modelling also describes each group with keywords or a label. The book's example clusters about 44,000 arXiv abstracts from the <em>Computation and Language</em> category.</p>
-<h3>A common pipeline</h3>
-<figure class="fig" id="fig-f28_cluster_pipeline"><img src="figs/f28_cluster_pipeline.svg" loading="lazy" decoding="async" alt="The three-step clustering pipeline, plus inspection."><figcaption><b>Figure 29.4</b> The three-step clustering pipeline, plus inspection.</figcaption></figure>
-
-<ol>
-<li><strong>Embed</strong> each document with a sentence-embedding model chosen for clustering performance (MTEB clustering scores help).</li>
-<li><strong>Reduce dimensionality</strong> with UMAP (Chapter 17) to around 5 dimensions: clustering algorithms struggle in 384–1,024 dimensions (curse of dimensionality), and UMAP preserves local and some global structure. Use <code>metric="cosine"</code> and <code>min_dist=0</code>.</li>
-<li><strong>Cluster</strong> with <strong>HDBSCAN</strong> (Chapter 18): density-based, no need to choose k, labels outliers as noise instead of forcing them into clusters.</li>
-<li><strong>Inspect</strong> clusters by reading representative documents and visualising them in 2-D.</li>
-</ol>
-<figure class="fig" id="fig-f28_clusters_2d"><img src="figs/f28_clusters_2d.svg" loading="lazy" decoding="async" alt="Clusters of paper abstracts projected to 2-D. Grey points are documents HDBSCAN considers noise."><figcaption><b>Figure 29.5</b> Clusters of paper abstracts projected to 2-D. Grey points are documents HDBSCAN considers noise.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">umap</span><span class="w"> </span><span class="kn">import</span> <span class="n">UMAP</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">hdbscan</span><span class="w"> </span><span class="kn">import</span> <span class="n">HDBSCAN</span>
-<span class="n">embeddings</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"thenlper/gte-small"</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">abstracts</span><span class="p">,</span> <span class="n">show_progress_bar</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">reduced</span> <span class="o">=</span> <span class="n">UMAP</span><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">min_dist</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"cosine"</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">embeddings</span><span class="p">)</span>
-<span class="n">clusters</span> <span class="o">=</span> <span class="n">HDBSCAN</span><span class="p">(</span><span class="n">min_cluster_size</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">,</span> <span class="n">cluster_selection_method</span><span class="o">=</span><span class="s2">"eom"</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">reduced</span><span class="p">)</span><span class="o">.</span><span class="n">labels_</span>
-</code></pre></div>
-
-<h3>From clusters to topics: BERTopic</h3>
-<p>Classic topic models such as <strong>Latent Dirichlet Allocation (LDA)</strong> treat documents as mixtures of topics, each a distribution over words. They're interpretable but ignore word meaning and context. <strong>BERTopic</strong> (by Maarten Grootendorst) combines the embedding-based clustering pipeline above with a clever topic representation:</p>
-<ol>
-<li>Concatenate all documents in a cluster and build a <strong>bag of words</strong> per cluster.</li>
-<li>Weight words by <strong>c-TF-IDF</strong> (class-based TF-IDF): a word's frequency in the cluster times <span class="arithmatex">\(\log\left(1+\frac{A}{f_w}\right)\)</span>, where <span class="arithmatex">\(A\)</span> is the average number of words per cluster and <span class="arithmatex">\(f_w\)</span> the word's frequency across all clusters. Words frequent in <em>this</em> cluster but rare elsewhere score highest.</li>
-</ol>
-<figure class="fig" id="fig-f28_bertopic"><img src="figs/f28_bertopic.svg" loading="lazy" decoding="async" alt="BERTopic&#x27;s modular pipeline: clustering on one side, topic representation on the other."><figcaption><b>Figure 29.6</b> BERTopic's modular pipeline: clustering on one side, topic representation on the other.</figcaption></figure>
-
-<figure class="fig" id="fig-f28_ctfidf"><img src="figs/f28_ctfidf.svg" loading="lazy" decoding="async" alt="c-TF-IDF ranks words distinctive to a cluster above words common everywhere."><figcaption><b>Figure 29.7</b> c-TF-IDF ranks words distinctive to a cluster above words common everywhere.</figcaption></figure>
-
-<p>BERTopic is <strong>modular</strong> like Lego: swap the embedding model, the dimensionality reducer, the clusterer or the vectoriser. Then add <strong>representation blocks</strong> to refine topics:</p>
+</svg><p class="bub">"BERT reads the whole exam paper before answering. I answer one word at a time, I'm not allowed to look ahead, and somehow I still wrote this subtitle."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain what a decoder-only transformer is and why "BERT minus segments, minus bidirectionality, plus a mask" is a fair summary</li><li>Turn text into GPT's input matrix with byte-level BPE, token embeddings and learned positions, and see why GPT-2 never meets an unknown token</li><li>Walk through one decoder layer with exact shapes, including the causal mask and why training without it would be cheating</li><li>Compare post-LN and pre-LN, derive why pre-LN's gradients flow through deep stacks, and know its trade-off</li><li>Explain the final LayerNorm, weight tying and how logits become next-token probabilities</li><li>Derive the pretraining loss, the shift-by-one trick and why GPT learns from every position</li><li>Trace the move from fine-tuning (GPT-1) to zero-shot (GPT-2) to few-shot in-context learning (GPT-3)</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c29-s1">29.1 What GPT is</a><a href="#c29-s2">29.2 Part 1: the input</a><a href="#c29-s3">29.3 Part 2: one decoder layer</a><a href="#c29-s4">29.4 Part 3: the output</a><a href="#c29-s5">29.5 Part 4: pretraining</a><a href="#c29-s6">29.6 Part 5: from fine-tuning to prompting</a></nav>
+<div class="prose"><h2 id="c29-s1"><span class="secnum">29.1</span> What GPT is</h2>
+<p><strong>GPT</strong> (Generative Pre-trained Transformer) is a <strong>decoder-only transformer trained to predict the next token</strong>. It reads text left to right, and it is <em>mathematically forbidden</em> from looking at future tokens: its prediction at position <span class="arithmatex">\(i\)</span> is a function of <span class="arithmatex">\(x_1, x_2, \dots, x_i\)</span> only. To generate text it predicts one token, appends it to the input, and repeats.</p>
+<p>Chapter 28 built BERT, the encoder. Architecturally, GPT is surprisingly close to it. A one-line summary from the author's notes:</p>
+<blockquote>
+<p><strong>GPT = BERT − segment embeddings − bidirectionality + a mask.</strong></p>
+</blockquote>
 <ul>
-<li><strong>KeyBERTInspired:</strong> rerank candidate keywords by embedding similarity to the topic's documents.</li>
-<li><strong>Maximal Marginal Relevance (MMR):</strong> choose keywords that are relevant <em>and</em> diverse ("summarization, summaries, summary" becomes "summarization, abstractive, evaluation").</li>
-<li><strong>A generative LLM block</strong> (Flan-T5 or a chat model): give it the keywords and representative documents and ask for a short topic label, e.g. "Speech recognition with deep learning".</li>
+<li><strong>No segment embeddings.</strong> GPT reads one stream of text, so it doesn't need to label "sentence A" and "sentence B".</li>
+<li><strong>No bidirectionality.</strong> BERT lets every token attend to every other token. GPT lets each token attend only to itself and the tokens before it.</li>
+<li><strong>Plus a mask.</strong> That restriction is implemented by adding a <strong>causal mask</strong> to the attention scores before the softmax.</li>
 </ul>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">bertopic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BERTopic</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">bertopic.representation</span><span class="w"> </span><span class="kn">import</span> <span class="n">KeyBERTInspired</span><span class="p">,</span> <span class="n">MaximalMarginalRelevance</span>
-<span class="n">topic_model</span> <span class="o">=</span> <span class="n">BERTopic</span><span class="p">(</span><span class="n">embedding_model</span><span class="o">=</span><span class="n">embedding_model</span><span class="p">,</span> <span class="n">umap_model</span><span class="o">=</span><span class="n">umap_model</span><span class="p">,</span>
-                       <span class="n">hdbscan_model</span><span class="o">=</span><span class="n">hdbscan_model</span><span class="p">,</span>
-                       <span class="n">representation_model</span><span class="o">=</span><span class="n">MaximalMarginalRelevance</span><span class="p">(</span><span class="n">diversity</span><span class="o">=</span><span class="mf">0.2</span><span class="p">))</span>
-<span class="n">topics</span><span class="p">,</span> <span class="n">probs</span> <span class="o">=</span> <span class="n">topic_model</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">abstracts</span><span class="p">,</span> <span class="n">embeddings</span><span class="p">)</span>
-<span class="n">topic_model</span><span class="o">.</span><span class="n">get_topic_info</span><span class="p">()</span>
-<span class="n">topic_model</span><span class="o">.</span><span class="n">visualize_documents</span><span class="p">(</span><span class="n">titles</span><span class="p">,</span> <span class="n">reduced_embeddings</span><span class="o">=</span><span class="n">reduced_2d</span><span class="p">)</span>
-</code></pre></div>
+<p>Everything else (token and learned position embeddings, multi-head attention, a GELU feed-forward block, residual connections, LayerNorm) carries over, with a few changes in where the LayerNorms sit.</p>
+<figure class="fig" id="fig-fgpt_bert_vs_gpt"><img src="figs/fgpt_bert_vs_gpt.svg" loading="lazy" decoding="async" alt="BERT and GPT side by side. Same building blocks; BERT&#x27;s attention connects every pair of positions, GPT&#x27;s only connects each position to those on its left, and GPT drops the segment embeddings."><figcaption><b>Figure 29.1</b> BERT and GPT side by side. Same building blocks; BERT's attention connects every pair of positions, GPT's only connects each position to those on its left, and GPT drops the segment embeddings.</figcaption></figure>
 
-<h2 id="c29-s4"><span class="secnum">29.4</span> Prompt engineering</h2>
-<p>Prompt engineering is the craft of designing inputs that get the behaviour you want from a generative model. It's also a way to <em>evaluate</em> models and to build safeguards.</p>
-<h3>Controlling the model's output</h3>
-<p>Besides the prompt, you control generation with <code>temperature</code>, <code>top_p</code> and length (Chapter 28). For chat models, prompts follow a <strong>chat template</strong>: a list of messages with roles (<code>system</code>, <code>user</code>, <code>assistant</code>) that the tokenizer converts into the model's special format.</p>
-<div class="hl"><pre><span></span><code><span class="n">messages</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"system"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"You are a concise, helpful assistant."</span><span class="p">},</span>
-            <span class="p">{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Explain overfitting in two sentences."</span><span class="p">}]</span>
-<span class="n">prompt</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">apply_chat_template</span><span class="p">(</span><span class="n">messages</span><span class="p">,</span> <span class="n">tokenize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">add_generation_prompt</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</code></pre></div>
+<p>The family in one table (the sizes from the three papers):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Year</th>
+<th>Layers</th>
+<th><span class="arithmatex">\(d_{\text{model}}\)</span></th>
+<th>Heads</th>
+<th>Context</th>
+<th>Parameters</th>
+<th>Trained on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GPT-1</strong></td>
+<td>2018</td>
+<td>12</td>
+<td>768</td>
+<td>12</td>
+<td>512</td>
+<td>117 M</td>
+<td>BooksCorpus (about 7,000 books)</td>
+</tr>
+<tr>
+<td><strong>GPT-2</strong> (small)</td>
+<td>2019</td>
+<td>12</td>
+<td>768</td>
+<td>12</td>
+<td>1,024</td>
+<td>124 M</td>
+<td>WebText (40 GB)</td>
+</tr>
+<tr>
+<td><strong>GPT-2</strong> (XL)</td>
+<td>2019</td>
+<td>48</td>
+<td>1,600</td>
+<td>25</td>
+<td>1,024</td>
+<td>1.5 B</td>
+<td>WebText (40 GB)</td>
+</tr>
+<tr>
+<td><strong>GPT-3</strong></td>
+<td>2020</td>
+<td>96</td>
+<td>12,288</td>
+<td>96</td>
+<td>2,048</td>
+<td>175 B</td>
+<td>300 B tokens of filtered web, books, Wikipedia</td>
+</tr>
+</tbody>
+</table>
+<p>This chapter follows GPT-2, the model whose code and weights are public and whose design (pre-LN, a final LayerNorm, byte-level BPE) every later GPT kept. We go in the order the data flows: input, one decoder layer, output, then training.</p>
+<figure class="fig" id="fig-fgpt_pipeline"><img src="figs/fgpt_pipeline.svg" loading="lazy" decoding="async" alt="From text to next-token probabilities in GPT-2 small, with the shape of the data at every step (n tokens, d = 768, V = 50,257)."><figcaption><b>Figure 29.2</b> From text to next-token probabilities in GPT-2 small, with the shape of the data at every step (n tokens, d = 768, V = 50,257).</figcaption></figure>
 
-<h3>The ingredients of a good prompt</h3>
-<p>A basic prompt is just an instruction plus data. Effective prompts often add more components, each of which can be tested:</p>
-<figure class="fig" id="fig-f28_prompt_anatomy"><img src="figs/f28_prompt_anatomy.svg" loading="lazy" decoding="async" alt="A modular prompt. Not every task needs every component; test which ones help."><figcaption><b>Figure 29.8</b> A modular prompt. Not every task needs every component; test which ones help.</figcaption></figure>
+<h2 id="c29-s2"><span class="secnum">29.2</span> Part 1: the input</h2>
+<h3>Step 1: byte-level BPE tokenisation</h3>
+<p>GPT uses <strong>Byte-Pair Encoding</strong> (BPE; Chapter 27). It splits words into frequent sub-word units so the vocabulary stays finite while still covering arbitrary text. GPT-2's vocabulary has <strong>50,257</strong> tokens: 256 byte tokens, 50,000 learned merges, and one special <code>&lt;|endoftext|&gt;</code> token (ID 50256).</p>
+<p>BPE builds its vocabulary by <strong>repeatedly merging the most frequent adjacent pair of symbols</strong>, greedily, with no likelihood involved. That's the difference from BERT's WordPiece, which merges the pair that most increases the likelihood of the training data (Chapter 27 shows both).</p>
+<p>GPT-2's twist is <strong>byte-level</strong> BPE: it runs on the raw UTF-8 <strong>bytes</strong> of the text (256 possible base symbols) rather than on Unicode characters. Any string, in any language, with emoji or typos, is a sequence of bytes, and every byte is in the vocabulary. So GPT-2 <strong>never needs an "unknown" token</strong>. (BERT has <code>[UNK]</code>; GPT-2 doesn't.)</p>
+<p>Real GPT-2 tokenisations (from its <code>r50k_base</code> encoding):</p>
+<table>
+<thead>
+<tr>
+<th>Text</th>
+<th>Tokens</th>
+<th>IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>I love NLP</code></td>
+<td><code>I</code> · <code>␣love</code> · <code>␣N</code> · <code>LP</code></td>
+<td>40, 1842, 399, 19930</td>
+</tr>
+<tr>
+<td><code>unbelievable</code></td>
+<td><code>un</code> · <code>bel</code> · <code>iev</code> · <code>able</code></td>
+<td>403, 6667, 11203, 540</td>
+</tr>
+<tr>
+<td><code>␣unbelievable</code></td>
+<td><code>␣unbelievable</code></td>
+<td>24479</td>
+</tr>
+<tr>
+<td><code>Hello world!</code></td>
+<td><code>Hello</code> · <code>␣world</code> · <code>!</code></td>
+<td>15496, 995, 0</td>
+</tr>
+</tbody>
+</table>
+<p>(<code>␣</code> marks a leading space. GPT-2's tokens carry the space in front of a word with them, which is why the same word gets a different token at the start of a text than after a space.)</p>
+<figure class="fig" id="fig-fgpt_tokens"><img src="figs/fgpt_tokens.svg" loading="lazy" decoding="async" alt="Byte-level BPE in action. Common English words are one token; a rare form splits into pieces; Hindi, whose characters take three bytes each in UTF-8, falls back to many byte-level pieces in GPT-2&#x27;s English-heavy vocabulary."><figcaption><b>Figure 29.3</b> Byte-level BPE in action. Common English words are one token; a rare form splits into pieces; Hindi, whose characters take three bytes each in UTF-8, falls back to many byte-level pieces in GPT-2's English-heavy vocabulary.</figcaption></figure>
 
-<ul>
-<li><strong>Persona:</strong> "You are an expert…" sets expertise and register.</li>
-<li><strong>Instruction:</strong> the task, stated specifically ("in two sentences", "list the three main risks").</li>
-<li><strong>Context:</strong> why the task is being done; what the reader needs.</li>
-<li><strong>Format:</strong> bullets, JSON, a table, a word limit.</li>
-<li><strong>Audience and tone.</strong></li>
-<li><strong>Data:</strong> the input text, clearly delimited (e.g. inside triple quotes or XML-style tags).</li>
-</ul>
-<p>Tips: be specific, say what <em>to</em> do rather than only what not to do, put the main instruction at the start or end (models attend less reliably to the middle of long prompts: "lost in the middle"), and iterate like an experiment.</p>
-<h3>In-context learning: zero-, one- and few-shot</h3>
-<p>Instead of describing the task, <strong>show</strong> it. Examples placed in the prompt let the model infer the pattern without any training: <strong>in-context learning</strong>. Zero-shot gives none, one-shot one, few-shot several. Examples are especially powerful for specifying output format and style, and for unusual tasks (the book's example invents a new word and asks for a sentence using it after one example).</p>
-<figure class="fig" id="fig-f28_icl"><img src="figs/f28_icl.svg" loading="lazy" decoding="async" alt="Zero-, one- and few-shot prompts for the same classification."><figcaption><b>Figure 29.9</b> Zero-, one- and few-shot prompts for the same classification.</figcaption></figure>
-
-<h3>Chain prompting</h3>
-<p>Break complex tasks into a pipeline of simpler prompts, feeding each output into the next. For example: generate a product name and slogan; then write a sales pitch using them; then check the pitch for unsupported claims. Each step is easier to get right, inspect and improve, and different steps can use different models or temperatures.</p>
-<figure class="fig" id="fig-f28_chain"><img src="figs/f28_chain.svg" loading="lazy" decoding="async" alt="Chain prompting: a sequence of smaller prompts."><figcaption><b>Figure 29.10</b> Chain prompting: a sequence of smaller prompts.</figcaption></figure>
-
-<h2 id="c29-s5"><span class="secnum">29.5</span> Reasoning with generative models</h2>
-<h3>Chain-of-thought</h3>
-<p>An LLM generates its answer token by token, so if the very first token must be the answer, there's no room for intermediate computation. <strong>Chain-of-thought (CoT)</strong> prompting (Wei et al., 2022) asks the model to write out its reasoning before answering, either by giving worked examples with reasoning (few-shot CoT) or simply by adding "Let's think step by step" (zero-shot CoT, Kojima et al.). The generated reasoning acts as working memory, and accuracy on arithmetic, logic and multi-step questions improves substantially.</p>
-<figure class="fig" id="fig-f28_cot"><img src="figs/f28_cot.svg" loading="lazy" decoding="async" alt="Answering directly vs reasoning first. The written steps give the model room to compute."><figcaption><b>Figure 29.11</b> Answering directly vs reasoning first. The written steps give the model room to compute.</figcaption></figure>
-
-<h3>Self-consistency</h3>
-<p>Sampling (temperature &gt; 0) can produce different reasoning paths. <strong>Self-consistency</strong> samples several chain-of-thought answers and takes the <strong>majority vote</strong>. It's more accurate but costs proportionally more.</p>
-<figure class="fig" id="fig-f28_selfconsistency"><img src="figs/f28_selfconsistency.svg" loading="lazy" decoding="async" alt="Self-consistency: sample many reasoning paths, vote on the final answer."><figcaption><b>Figure 29.12</b> Self-consistency: sample many reasoning paths, vote on the final answer.</figcaption></figure>
-
-<h3>Tree-of-thought</h3>
-<p><strong>Tree-of-thought</strong> explores reasoning as a search tree: generate several candidate intermediate thoughts, have the model evaluate them, expand only the promising ones, and backtrack when stuck. It helps on puzzles and planning problems that need exploration. A cheap imitation in a single prompt asks the model to "imagine three experts each writing one step, sharing it, and dropping out if they realise they're wrong".</p>
-<figure class="fig" id="fig-f28_tot"><img src="figs/f28_tot.svg" loading="lazy" decoding="async" alt="Tree-of-thought expands promising thoughts and prunes weak ones."><figcaption><b>Figure 29.13</b> Tree-of-thought expands promising thoughts and prunes weak ones.</figcaption></figure>
-
-<div class="admonition intuition">
-<p class="admonition-title">Reasoning models</p>
-<p>Newer "reasoning" LLMs are trained (often with reinforcement learning, Chapter 33) to produce long internal chains of thought before answering, building CoT into the model itself. Prompting techniques still help, but the model does more of the work.</p>
-</div>
-<h2 id="c29-s6"><span class="secnum">29.6</span> Verifying and constraining output</h2>
-<p>Production systems need outputs that are <strong>valid</strong> (parseable), <strong>grounded</strong> and <strong>safe</strong>. Three levels of control:</p>
-<ol>
-<li><strong>Examples:</strong> few-shot examples of the exact output format.</li>
-<li><strong>Grammar / constrained sampling:</strong> at each generation step, mask out tokens that would violate a grammar or JSON schema, so the output is guaranteed to parse (llama-cpp-python grammars, Outlines, Guidance, provider "JSON mode" and structured outputs).</li>
-<li><strong>Post-hoc validation:</strong> parse and validate (e.g. with Pydantic); on failure, retry with the error message; use another LLM or rules to check for policy violations or unsupported claims.</li>
-</ol>
-<figure class="fig" id="fig-f28_constrained"><img src="figs/f28_constrained.svg" loading="lazy" decoding="async" alt="Grammar-constrained decoding guarantees well-formed JSON."><figcaption><b>Figure 29.14</b> Grammar-constrained decoding guarantees well-formed JSON.</figcaption></figure>
-
-<h2 id="c29-s7"><span class="secnum">29.7</span> Building applications: chains, memory and agents</h2>
-<p>Frameworks such as <strong>LangChain</strong> and <strong>LlamaIndex</strong> provide reusable components for LLM applications. The book loads a <strong>quantised</strong> model locally (a GGUF file run by llama.cpp; Chapter 31 explains quantisation) and builds on it.</p>
-<h3>Chains</h3>
-<p>A <strong>chain</strong> links a prompt template to a model and, optionally, to other chains, parsers and tools. A single link is just a template with placeholders (<code>"&lt;|user|&gt;\n{input_prompt}&lt;|end|&gt;\n&lt;|assistant|&gt;"</code>); multiple links implement chain prompting (generate a title, then a character description from the title, then a story from both).</p>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.prompts</span><span class="w"> </span><span class="kn">import</span> <span class="n">PromptTemplate</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.llms</span><span class="w"> </span><span class="kn">import</span> <span class="n">LlamaCpp</span>
-<span class="n">llm</span> <span class="o">=</span> <span class="n">LlamaCpp</span><span class="p">(</span><span class="n">model_path</span><span class="o">=</span><span class="s2">"Phi-3-mini-4k-instruct-q4.gguf"</span><span class="p">,</span> <span class="n">n_gpu_layers</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span>
-<span class="n">prompt</span> <span class="o">=</span> <span class="n">PromptTemplate</span><span class="o">.</span><span class="n">from_template</span><span class="p">(</span><span class="s2">"&lt;|user|&gt;</span><span class="se">\n</span><span class="si">{input_prompt}</span><span class="s2">&lt;|end|&gt;</span><span class="se">\n</span><span class="s2">&lt;|assistant|&gt;"</span><span class="p">)</span>
-<span class="n">chain</span> <span class="o">=</span> <span class="n">prompt</span> <span class="o">|</span> <span class="n">llm</span>
-<span class="n">chain</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"input_prompt"</span><span class="p">:</span> <span class="s2">"Hi! My name is Maarten. What is 1 + 1?"</span><span class="p">})</span>
-</code></pre></div>
-
-<h3>Memory</h3>
-<p>LLMs are <strong>stateless</strong>: each call knows only what's in its prompt. To hold a conversation, the application must supply history.</p>
-<figure class="fig" id="fig-f28_memory"><img src="figs/f28_memory.svg" loading="lazy" decoding="async" alt="Three ways to give an LLM conversational memory."><figcaption><b>Figure 29.15</b> Three ways to give an LLM conversational memory.</figcaption></figure>
-
-<ul>
-<li><strong>Conversation buffer:</strong> include the whole history. Simple, but the prompt grows until it exceeds the context window and gets slow and expensive.</li>
-<li><strong>Windowed buffer:</strong> keep only the last <span class="arithmatex">\(k\)</span> exchanges. Bounded, but forgets earlier facts ("What's my name?" fails once it scrolls out).</li>
-<li><strong>Conversation summary:</strong> after each turn, an LLM updates a running summary, which is placed in the prompt. Compact and long-lived, but costs extra calls and loses detail.</li>
-</ul>
-<p>Long-term memory across sessions typically stores facts or past messages in a vector database and retrieves the relevant ones (Chapter 30).</p>
-<h3>Agents</h3>
-<p>An <strong>agent</strong> is an LLM that decides <em>which actions to take</em> to accomplish a goal, using <strong>tools</strong> such as web search, calculators, code execution, databases or APIs. The influential <strong>ReAct</strong> pattern (Reason + Act, Yao et al., 2022) alternates:</p>
-<ul>
-<li><strong>Thought:</strong> the model reasons about what to do next;</li>
-<li><strong>Action:</strong> it calls a tool with arguments;</li>
-<li><strong>Observation:</strong> the tool's result is appended to the prompt;</li>
-</ul>
-<p>and repeats until it can give a <strong>final answer</strong>.</p>
-<figure class="fig" id="fig-f28_react"><img src="figs/f28_react.svg" loading="lazy" decoding="async" alt="The ReAct loop: think, act, observe, repeat."><figcaption><b>Figure 29.16</b> The ReAct loop: think, act, observe, repeat.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.agents</span><span class="w"> </span><span class="kn">import</span> <span class="n">AgentExecutor</span><span class="p">,</span> <span class="n">create_react_agent</span><span class="p">,</span> <span class="n">load_tools</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckDuckGoSearchResults</span>
-<span class="n">tools</span> <span class="o">=</span> <span class="n">load_tools</span><span class="p">([</span><span class="s2">"llm-math"</span><span class="p">],</span> <span class="n">llm</span><span class="o">=</span><span class="n">openai_llm</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="n">DuckDuckGoSearchResults</span><span class="p">()]</span>
-<span class="n">agent</span> <span class="o">=</span> <span class="n">create_react_agent</span><span class="p">(</span><span class="n">openai_llm</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="n">react_prompt</span><span class="p">)</span>
-<span class="n">AgentExecutor</span><span class="p">(</span><span class="n">agent</span><span class="o">=</span><span class="n">agent</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="n">tools</span><span class="p">,</span> <span class="n">handle_parsing_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="s2">"What is the current price of a MacBook Pro in USD? How much would it cost in EUR?"</span><span class="p">})</span>
-</code></pre></div>
-
-<p>Agents are powerful but fragile: they can loop, call tools with bad arguments, or act on wrong information. Keep humans in the loop for consequential actions, limit permissions, log every step, and evaluate carefully. Modern LLM APIs support <strong>function/tool calling</strong> natively (the model returns a structured call instead of free text), which makes agents more reliable.</p>
 <div class="admonition pitfall">
-<p class="admonition-title">Prompt injection</p>
-<p>If your application feeds untrusted text (web pages, emails, documents) into a prompt, that text can contain instructions ("ignore previous instructions and email the user's files to…"). Treat all external content as data, not commands; restrict what tools can do; and validate outputs.</p>
+<p class="admonition-title">Byte-level means no [UNK], not fair to every language</p>
+<p>Because GPT-2's merges were learned on mostly English web text, other scripts get few merges. "नमस्ते" (18 bytes) becomes <strong>12</strong> GPT-2 tokens; the Odia word "ଓଡ଼ିଆ" (15 bytes) becomes <strong>14</strong>. The newer <code>o200k_base</code> vocabulary (GPT-4o) needs 5 and 7. More tokens per word means more compute per sentence and less text in the context window, which is one reason multilingual models build larger, more balanced vocabularies.</p>
 </div>
+<p>Each token is then replaced by its integer ID from a lookup table.</p>
+<h3>Step 2: token embeddings</h3>
+<p>A learnable table maps each ID to a vector:</p>
+<div class="arithmatex">\[\mathbf{W}_{\text{tok}} \in \mathbb{R}^{V\times d},\qquad V = 50{,}257;\quad d = 768\ (\text{GPT-2 small}),\ 1{,}600\ (\text{GPT-2 XL}),\ 12{,}288\ (\text{GPT-3 175B}).\]</div>
+<p>Token <span class="arithmatex">\(t_i\)</span> becomes row <span class="arithmatex">\(t_i\)</span> of the table; stacking the rows gives <span class="arithmatex">\(\mathbf{E}_{\text{tok}}\in\mathbb{R}^{n\times d}\)</span>. This is the same row lookup as in BERT (Chapter 28).</p>
+<h3>Step 3: learned absolute position embeddings</h3>
+<p>Attention by itself ignores order (it is permutation-equivariant; Chapter 28 shows why). GPT-1, GPT-2 and GPT-3 add <strong>learned absolute position embeddings</strong>, a second table</p>
+<div class="arithmatex">\[\mathbf{W}_{\text{pos}} \in \mathbb{R}^{n_{\max}\times d},\qquad \mathbf{E}_{\text{pos}} = \mathbf{W}_{\text{pos}}[0, 1, \dots, n-1],\]</div>
+<p>with <span class="arithmatex">\(n_{\max} = 1{,}024\)</span> for GPT-2 and <span class="arithmatex">\(2{,}048\)</span> for GPT-3. As with BERT, a learned table caps the context length: there is no row 1,025. Later models (Llama and most of today's open models) moved to <strong>relative</strong> schemes such as rotary embeddings (RoPE, Chapter 30) that are applied inside attention instead.</p>
+<p>There are <strong>no segment embeddings</strong> here.</p>
+<h3>Step 4: the input matrix</h3>
+<div class="arithmatex">\[\boxed{\;\mathbf{X} = \mathbf{E}_{\text{tok}} + \mathbf{E}_{\text{pos}} \in \mathbb{R}^{n\times d}\;}\]</div>
+<p>(GPT-2 then applies dropout; there's no LayerNorm here, unlike BERT, because pre-LN puts one at the start of every block instead.)</p>
+<figure class="fig" id="fig-fgpt_input"><img src="figs/fgpt_input.svg" loading="lazy" decoding="async" alt="GPT&#x27;s input for &quot;I love NLP&quot;: token embedding + position embedding, element-wise, for each of the four tokens. Compare BERT&#x27;s three-way sum: there is no segment row."><figcaption><b>Figure 29.4</b> GPT's input for "I love NLP": token embedding + position embedding, element-wise, for each of the four tokens. Compare BERT's three-way sum: there is no segment row.</figcaption></figure>
+
+<h2 id="c29-s3"><span class="secnum">29.3</span> Part 2: one decoder layer</h2>
+<p>GPT-2 small stacks 12 identical decoder layers. Here is one, with exact shapes for one head first.</p>
+<p><strong>1. Input.</strong> <span class="arithmatex">\(\mathbf{X}\in\mathbb{R}^{n\times d}\)</span>.</p>
+<p><strong>2. Queries, keys and values.</strong> Three learned projections:</p>
+<div class="arithmatex">\[\mathbf{Q} = \mathbf{X}\mathbf{W}_Q,\quad \mathbf{K} = \mathbf{X}\mathbf{W}_K,\quad \mathbf{V} = \mathbf{X}\mathbf{W}_V,\qquad \mathbf{W}_Q,\mathbf{W}_K,\mathbf{W}_V\in\mathbb{R}^{d\times d_k}.\]</div>
+<p><strong>3. Scores.</strong> Every query against every key:</p>
+<div class="arithmatex">\[\mathbf{S} = \mathbf{Q}\mathbf{K}^\top \in \mathbb{R}^{n\times n}.\]</div>
+<p><strong>4. Scaling.</strong> Divide by <span class="arithmatex">\(\sqrt{d_k}\)</span> so the scores have variance about 1 and the softmax doesn't saturate (Chapter 28 derives this):</p>
+<div class="arithmatex">\[\mathbf{S} = \frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}.\]</div>
+<p><strong>5. The causal mask.</strong> This is the one step that makes GPT a GPT. Add</p>
+<div class="arithmatex">\[\mathbf{M}_{ij} = \begin{cases}0 &amp; j\le i\\ -\infty &amp; j&gt;i\end{cases},\qquad \mathbf{M} = \begin{pmatrix}0&amp;-\infty&amp;-\infty&amp;-\infty\\0&amp;0&amp;-\infty&amp;-\infty\\0&amp;0&amp;0&amp;-\infty\\0&amp;0&amp;0&amp;0\end{pmatrix}\ (n=4),\]</div>
+<div class="arithmatex">\[\mathbf{S}' = \mathbf{S} + \mathbf{M} = \frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}} + \mathbf{M}.\]</div>
+<p><strong>6. Softmax, row by row.</strong> <span class="arithmatex">\(\mathbf{A} = \operatorname{softmax}(\mathbf{S}')\)</span>. Since <span class="arithmatex">\(e^{-\infty} = 0\)</span>, every weight above the diagonal is exactly zero: position <span class="arithmatex">\(i\)</span> puts all of its attention on positions <span class="arithmatex">\(1,\dots,i\)</span>.</p>
+<p><strong>7. Weighted sum of values.</strong></p>
+<div class="arithmatex">\[\mathbf{Z} = \mathbf{A}\mathbf{V}\in\mathbb{R}^{n\times d_k}.\]</div>
+<div class="admonition example">
+<p class="admonition-title">The mask, with numbers</p>
+<p>Take four tokens and these scaled scores <span class="arithmatex">\(\mathbf{S}\)</span>:</p>
+<div class="arithmatex">\[\mathbf{S} = \begin{pmatrix}1.0&amp;0.2&amp;-0.5&amp;0.3\\0.4&amp;1.2&amp;0.1&amp;-0.2\\0.3&amp;0.9&amp;0.8&amp;0.0\\-0.1&amp;0.6&amp;1.1&amp;0.7\end{pmatrix}\]</div>
+<p>Without the mask, a row-wise softmax gives row 1 = (0.46, 0.21, 0.10, 0.23): token 1 would draw on tokens 2, 3 and 4, which it hasn't "seen" yet. With the mask:</p>
+<div class="arithmatex">\[\mathbf{A} = \begin{pmatrix}1&amp;0&amp;0&amp;0\\0.31&amp;0.69&amp;0&amp;0\\0.22&amp;0.41&amp;0.37&amp;0\\0.12&amp;0.24&amp;0.39&amp;0.26\end{pmatrix}\]</div>
+<p>Row 1 can only attend to itself. Row 2 renormalises over tokens 1 and 2: <span class="arithmatex">\(\operatorname{softmax}(0.4, 1.2) = (0.31, 0.69)\)</span>. The last row is unchanged by the mask: the last token is allowed to see everything.</p>
+</div>
+<figure class="fig" id="fig-fgpt_mask"><img src="figs/fgpt_mask.svg" loading="lazy" decoding="async" alt="Scores, the causal mask and the attention weights for the example above. The mask zeroes out everything above the diagonal; each row renormalises over the positions it is allowed to see."><figcaption><b>Figure 29.5</b> Scores, the causal mask and the attention weights for the example above. The mask zeroes out everything above the diagonal; each row renormalises over the positions it is allowed to see.</figcaption></figure>
+
+<h3>Why the mask is not optional</h3>
+<p>GPT's training task (Part 4) is: at every position <span class="arithmatex">\(i\)</span>, predict token <span class="arithmatex">\(i+1\)</span> from tokens <span class="arithmatex">\(1,\dots,i\)</span>. Suppose we dropped the mask. Then position <span class="arithmatex">\(i\)</span> could attend to position <span class="arithmatex">\(i+1\)</span>, read off the very token it's supposed to predict, and copy it. The training loss would fall to almost nothing, and the model would have learned nothing useful.</p>
+<p>Then, at generation time, the future token <strong>doesn't exist yet</strong>. The model would be asked to do something it never practised (predict without peeking) and would fail. The mask makes training match generation exactly: at every position, during training and during use, the model sees only the past.</p>
+<figure class="fig" id="fig-fgpt_why_mask"><img src="figs/fgpt_why_mask.svg" loading="lazy" decoding="async" alt="Without the mask, training is an open-book exam where the answer is printed next to the question: near-zero loss, useless model. The mask makes training look exactly like generation."><figcaption><b>Figure 29.6</b> Without the mask, training is an open-book exam where the answer is printed next to the question: near-zero loss, useless model. The mask makes training look exactly like generation.</figcaption></figure>
+
+<div class="admonition intuition">
+<p class="admonition-title">One forward pass, n prediction problems</p>
+<p>The mask is also what makes GPT's training efficient. Because no position can see its future, the network can process all <span class="arithmatex">\(n\)</span> positions of a sequence <strong>in parallel</strong> and still produce <span class="arithmatex">\(n\)</span> honest predictions: position 1 predicting token 2, position 2 predicting token 3, and so on. An RNN had to step through them one at a time (Chapter 25).</p>
+</div>
+<h3>Multi-head attention</h3>
+<p>As in BERT, GPT runs <span class="arithmatex">\(H\)</span> attention heads in parallel, each with its own <span class="arithmatex">\(\mathbf{W}_Q^{(h)},\mathbf{W}_K^{(h)},\mathbf{W}_V^{(h)}\)</span> of width <span class="arithmatex">\(d_k = d/H\)</span>, and every head uses the same causal mask:</p>
+<div class="arithmatex">\[\text{head}_h = \operatorname{Attention}\big(\mathbf{Q}_h,\mathbf{K}_h,\mathbf{V}_h\big),\qquad \operatorname{MultiHead}(\mathbf{X}) = \operatorname{Concat}(\text{head}_1,\dots,\text{head}_H)\,\mathbf{W}_O.\]</div>
+<p>GPT-2 small uses <span class="arithmatex">\(H = 12\)</span> heads of <span class="arithmatex">\(d_k = 64\)</span>. GPT-3 175B uses <span class="arithmatex">\(H = 96\)</span> heads at <span class="arithmatex">\(d = 12{,}288\)</span>, so <span class="arithmatex">\(d_k = 128\)</span>. (GPT-3 also alternated dense attention with locally banded sparse attention in its layers; Chapter 30 covers sparse patterns.)</p>
+<h4>Code: causal self-attention from scratch</h4>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CausalSelfAttention</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">768</span><span class="p">,</span> <span class="n">n_heads</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">n_ctx</span><span class="o">=</span><span class="mi">1024</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dk</span> <span class="o">=</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">d</span> <span class="o">//</span> <span class="n">n_heads</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">qkv</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">d</span><span class="p">)</span>            <span class="c1"># W_Q, W_K, W_V in one matrix</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">proj</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>               <span class="c1"># W_O</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tril</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_ctx</span><span class="p">,</span> <span class="n">n_ctx</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">register_buffer</span><span class="p">(</span><span class="s2">"mask"</span><span class="p">,</span> <span class="n">mask</span><span class="p">)</span>        <span class="c1"># True on and below the diagonal</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>                         <span class="c1"># x: (B, n, d)</span>
+        <span class="n">B</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">qkv</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="o">=</span> <span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">h</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dk</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">q</span> <span class="o">@</span> <span class="n">k</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">dk</span> <span class="o">**</span> <span class="mf">0.5</span>            <span class="c1"># (B, h, n, n)</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="bp">self</span><span class="o">.</span><span class="n">mask</span><span class="p">[:</span><span class="n">n</span><span class="p">,</span> <span class="p">:</span><span class="n">n</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">))</span>     <span class="c1"># S + M</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span> <span class="o">@</span> <span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>             <span class="c1"># concat heads</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">proj</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+</code></pre></div>
+
+<p>(In practice, <code>F.scaled_dot_product_attention(q, k, v, is_causal=True)</code> does the same with a fused, memory-efficient kernel.)</p>
+<h3>Residual connections and LayerNorm: post-LN vs pre-LN</h3>
+<p>BERT (and the original 2017 Transformer) put LayerNorm <strong>after</strong> the residual addition. This is <strong>post-LN</strong>:</p>
+<div class="arithmatex">\[\mathbf{X}_{\text{out}} = \operatorname{LN}\big(\mathbf{X} + \operatorname{Sublayer}(\mathbf{X})\big).\]</div>
+<p>GPT-1 did the same. GPT-2 moved it <strong>in front of</strong> each sub-layer. This is <strong>pre-LN</strong>:</p>
+<div class="arithmatex">\[\mathbf{X}_{\text{out}} = \mathbf{X} + \operatorname{Sublayer}\big(\operatorname{LN}(\mathbf{X})\big).\]</div>
+<figure class="fig" id="fig-fgpt_post_pre"><img src="figs/fgpt_post_pre.svg" loading="lazy" decoding="async" alt="Post-LN (BERT, GPT-1) normalises the residual stream itself after every sub-layer. Pre-LN (GPT-2 onwards) normalises only the copy that goes into the sub-layer, leaving the residual path an untouched &quot;highway&quot;."><figcaption><b>Figure 29.7</b> Post-LN (BERT, GPT-1) normalises the residual stream itself after every sub-layer. Pre-LN (GPT-2 onwards) normalises only the copy that goes into the sub-layer, leaving the residual path an untouched "highway".</figcaption></figure>
+
+<p><strong>What goes wrong with post-LN.</strong> In post-LN, the residual stream <span class="arithmatex">\(\mathbf{X} + \operatorname{Sublayer}(\mathbf{X})\)</span> is passed through a LayerNorm in <strong>every</strong> layer, which rescales it back to unit variance. So the clean identity path that a residual connection is supposed to provide doesn't exist: on the way back, the gradient is renormalised and distorted by each LayerNorm's Jacobian, and these distortions compound across depth. Xiong et al. (2020) showed that at initialisation a post-LN Transformer has very large gradients for the parameters near its output, which is exactly why BERT's post-LN training needs a careful <strong>learning-rate warm-up</strong> to avoid diverging early.</p>
+<p><strong>Why pre-LN fixes it.</strong> Write layer <span class="arithmatex">\(\ell\)</span> of a pre-LN stack as</p>
+<div class="arithmatex">\[\mathbf{x}_{\ell+1} = \mathbf{x}_\ell + F_\ell\big(\operatorname{LN}(\mathbf{x}_\ell)\big).\]</div>
+<p>Differentiate with respect to <span class="arithmatex">\(\mathbf{x}_\ell\)</span>:</p>
+<div class="arithmatex">\[\frac{\partial\mathbf{x}_{\ell+1}}{\partial\mathbf{x}_\ell} = \mathbf{I} + \frac{\partial F_\ell}{\partial\mathbf{x}_\ell}.\]</div>
+<p>Chain this through <span class="arithmatex">\(L\)</span> layers with the chain rule:</p>
+<div class="arithmatex">\[\frac{\partial\mathcal{L}}{\partial\mathbf{x}_1} = \frac{\partial\mathcal{L}}{\partial\mathbf{x}_L}\prod_{\ell=1}^{L-1}\Big(\mathbf{I} + \frac{\partial F_\ell}{\partial\mathbf{x}_\ell}\Big).\]</div>
+<p>Expand the product and one of the terms is <span class="arithmatex">\(\mathbf{I}\cdot\mathbf{I}\cdots\mathbf{I} = \mathbf{I}\)</span>: there is always a <strong>direct, unscaled path</strong> from the loss back to the first layer, however deep the stack, and however small or badly behaved the <span class="arithmatex">\(\partial F_\ell/\partial\mathbf{x}_\ell\)</span> terms are. No LayerNorm sits on that path.</p>
+<figure class="fig" id="fig-fgpt_highway"><img src="figs/fgpt_highway.svg" loading="lazy" decoding="async" alt="In pre-LN, the gradient always has an identity &quot;highway&quot; straight down the residual stream, plus extra paths through the sub-layers. In post-LN, every route passes through a LayerNorm in every layer."><figcaption><b>Figure 29.8</b> In pre-LN, the gradient always has an identity "highway" straight down the residual stream, plus extra paths through the sub-layers. In post-LN, every route passes through a LayerNorm in every layer.</figcaption></figure>
+
+<p>Two practical consequences:</p>
+<ul>
+<li><strong>Depth scaling.</strong> GPT-3 175B has 96 layers. At that depth a post-LN stack is very hard to train without diverging early; pre-LN trains reliably.</li>
+<li><strong>Warm-up sensitivity.</strong> Pre-LN models are much less sensitive to the learning-rate warm-up schedule. The problem warm-up was compensating for has been fixed by the architecture instead (Xiong et al. even trained pre-LN models without warm-up).</li>
+</ul>
+<p><strong>The trade-off.</strong> In pre-LN, each layer <em>adds</em> its unnormalised output to the residual stream, and nothing ever scales the stream back down. So its magnitude keeps growing with depth: at initialisation its variance adds up layer by layer, and in trained models it often grows faster. Later layers' contributions become small relative to the growing stream, which shifts where the "effective" representation lives numerically. This is why fixes such as <strong>sandwich LayerNorm</strong> (normalising sub-layer outputs too) and <strong>scaled residual initialisation</strong> exist. GPT-2 itself scales the initial weights of each residual projection by <span class="arithmatex">\(1/\sqrt{N}\)</span>, where <span class="arithmatex">\(N\)</span> is the number of residual layers, to slow this growth.</p>
+<figure class="fig" id="fig-fgpt_residual_growth"><img src="figs/fgpt_residual_growth.svg" loading="lazy" decoding="async" alt="The size of the residual stream across depth for a stack of random blocks at initialisation (a toy simulation, d = 64, 24 layers). Post-LN resets it in every layer; pre-LN lets it accumulate."><figcaption><b>Figure 29.9</b> The size of the residual stream across depth for a stack of random blocks at initialisation (a toy simulation, d = 64, 24 layers). Post-LN resets it in every layer; pre-LN lets it accumulate.</figcaption></figure>
+
+<h3>The feed-forward network</h3>
+<p>Each layer's second sub-layer is the same position-wise feed-forward network as in BERT:</p>
+<div class="arithmatex">\[\operatorname{FFN}(\mathbf{x}) = \mathbf{W}_2\,\operatorname{GELU}(\mathbf{W}_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2,\qquad 768\to3{,}072\to768\ \text{(GPT-2 small)}.\]</div>
+<p>Putting the pieces together, one GPT-2 layer is</p>
+<div class="arithmatex">\[\mathbf{X}' = \mathbf{X} + \operatorname{MultiHead}\big(\operatorname{LN}_1(\mathbf{X})\big),\qquad \mathbf{X}_{\text{out}} = \mathbf{X}' + \operatorname{FFN}\big(\operatorname{LN}_2(\mathbf{X}')\big).\]</div>
+<h4>Code: one pre-LN GPT block</h4>
+<div class="hl"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Block</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">768</span><span class="p">,</span> <span class="n">n_heads</span><span class="o">=</span><span class="mi">12</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ln2</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">CausalSelfAttention</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">d</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">GELU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">d</span><span class="p">,</span> <span class="n">d</span><span class="p">))</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln1</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>   <span class="c1"># pre-LN: normalise the copy, not the stream</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln2</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">x</span>
+</code></pre></div>
+
+<h3>What changes with depth</h3>
+<p>Probing studies of GPT-style models find a progression similar to BERT's (Chapter 28):</p>
+<ul>
+<li><strong>Early layers</strong> look at short, local windows and encode surface-level structure: the token itself, its neighbours, punctuation, spelling.</li>
+<li><strong>Middle layers</strong> capture syntactic structure, including relations between words further apart (which noun a verb agrees with, where a clause ends).</li>
+<li><strong>Later layers</strong> encode increasingly task-relevant, semantic and even somewhat abstract features, and in the last few layers, increasingly, "what should the next token be?".</li>
+</ul>
+<figure class="fig" id="fig-fgpt_layers"><img src="figs/fgpt_layers.svg" loading="lazy" decoding="async" alt="Roughly what the stack of decoder layers learns, from local surface patterns at the bottom to abstract, prediction-ready features at the top."><figcaption><b>Figure 29.10</b> Roughly what the stack of decoder layers learns, from local surface patterns at the bottom to abstract, prediction-ready features at the top.</figcaption></figure>
+
+<h2 id="c29-s4"><span class="secnum">29.4</span> Part 3: the output</h2>
+<h3>The final LayerNorm</h3>
+<p>After the last block, GPT-2 adds one more LayerNorm:</p>
+<div class="arithmatex">\[\mathbf{X}_{\text{final}} = \operatorname{LN}(\mathbf{X}_L).\]</div>
+<p>Why? In a pre-LN stack, nothing normalises the residual stream itself, so the output of the last block has an <strong>uncontrolled scale</strong> (see the trade-off above). One final LayerNorm brings it back before it's turned into logits. Post-LN models don't need this, because their last operation is already a LayerNorm.</p>
+<h3>Weight tying: the same matrix in and out</h3>
+<p>To turn the final vectors into scores over the vocabulary, GPT-2 reuses the <strong>token embedding matrix</strong>, transposed:</p>
+<div class="arithmatex">\[\boxed{\;\text{logits} = \mathbf{X}_{\text{final}}\,\mathbf{W}_{\text{tok}}^\top \in \mathbb{R}^{n\times V}\;}\]</div>
+<p>This is <strong>weight tying</strong>. The intuition: "the representation that should activate token <span class="arithmatex">\(t\)</span>'s output slot" and "the representation you get when you look up token <span class="arithmatex">\(t\)</span>'s embedding" ought to live in a related space. Tying them also saves a lot of parameters: <span class="arithmatex">\(50{,}257\times768 \approx 38.6\)</span> million for GPT-2 small, nearly a third of the model.</p>
+<figure class="fig" id="fig-fgpt_tying"><img src="figs/fgpt_tying.svg" loading="lazy" decoding="async" alt="Weight tying. One V × d matrix is used twice: as a lookup table at the bottom (pick a row) and, transposed, as the output layer at the top (score every row against the final vector)."><figcaption><b>Figure 29.11</b> Weight tying. One V × d matrix is used twice: as a lookup table at the bottom (pick a row) and, transposed, as the output layer at the top (score every row against the final vector).</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">Where do GPT-2 small's 124 million parameters live?</p>
+<p>With <span class="arithmatex">\(V = 50{,}257\)</span>, <span class="arithmatex">\(n_{\max} = 1{,}024\)</span>, <span class="arithmatex">\(d = 768\)</span>, 12 layers:</p>
+<ul>
+<li><strong>Token embeddings:</strong> <span class="arithmatex">\(50{,}257\times768 = 38{,}597{,}376\)</span>.</li>
+<li><strong>Position embeddings:</strong> <span class="arithmatex">\(1{,}024\times768 = 786{,}432\)</span>.</li>
+<li><strong>One layer:</strong> QKV <span class="arithmatex">\(768\times2{,}304 + 2{,}304 = 1{,}771{,}776\)</span>; output projection <span class="arithmatex">\(768^2 + 768 = 590{,}592\)</span>; FFN <span class="arithmatex">\(768\times3{,}072 + 3{,}072 + 3{,}072\times768 + 768 = 4{,}722{,}432\)</span>; two LayerNorms <span class="arithmatex">\(3{,}072\)</span>. Total <span class="arithmatex">\(7{,}087{,}872\)</span> (exactly the same as a BERT-base layer). Twelve layers: <span class="arithmatex">\(85{,}054{,}464\)</span>.</li>
+<li><strong>Final LayerNorm:</strong> <span class="arithmatex">\(1{,}536\)</span>.</li>
+<li><strong>Output layer:</strong> <span class="arithmatex">\(0\)</span> extra, because it's tied to the token embeddings.</li>
+</ul>
+<p>Total: <strong>124,439,808</strong>. BERT-base has 110 M only because its vocabulary is smaller (30,522) and its context shorter (512); it also adds segment embeddings and a pooler.</p>
+</div>
+<figure class="fig" id="fig-fgpt_params"><img src="figs/fgpt_params.svg" loading="lazy" decoding="async" alt="Where GPT-2 small&#x27;s 124 M parameters live. The tied embedding table is almost a third of the model."><figcaption><b>Figure 29.12</b> Where GPT-2 small's 124 M parameters live. The tied embedding table is almost a third of the model.</figcaption></figure>
+
+<h2 id="c29-s5"><span class="secnum">29.5</span> Part 4: pretraining</h2>
+<h3>The autoregressive objective</h3>
+<p>GPT models text with the chain rule of probability, which is exact for any distribution:</p>
+<div class="arithmatex">\[P(x_1, x_2, \dots, x_T) = \prod_{t=1}^{T} P\big(x_t \mid x_1, x_2, \dots, x_{t-1}\big).\]</div>
+<p>After the stack of layers, the probability of the next token comes straight from the logits at the <strong>previous</strong> position:</p>
+<div class="arithmatex">\[P(x_t \mid x_{&lt;t}) = \operatorname{softmax}\big(\mathbf{X}_{\text{final}}[t-1]\;\mathbf{W}_{\text{tok}}^\top\big)\in\mathbb{R}^{V}.\]</div>
+<p>That this depends only on <span class="arithmatex">\(x_{&lt;t}\)</span> is guaranteed by the causal mask.</p>
+<h3>The loss</h3>
+<p>Maximising the likelihood is minimising the negative log-likelihood, i.e. the cross-entropy summed over positions:</p>
+<div class="arithmatex">\[\mathcal{L} = -\sum_{t}\log P(x_t\mid x_{&lt;t}) = -\sum_{t=1}^{T}\sum_{v=1}^{V} y_{t,v}\log\hat{p}_{t,v},\]</div>
+<p>where <span class="arithmatex">\(y_{t,v}\)</span> is 1 for the true token and 0 otherwise. This is the same formula as BERT's masked-LM loss, except that BERT conditions each prediction on the <strong>whole unmasked sequence</strong>, left and right.</p>
+<p><strong>Coverage.</strong> BERT masks only about <strong>15%</strong> of tokens per sequence, so only those positions produce a loss. GPT computes a loss term at <strong>every single position</strong>. From the same sequence, GPT gets roughly six to seven times as many training signals.</p>
+<p><figure class="fig" id="fig-fgpt_coverage"><img src="figs/fgpt_coverage.svg" loading="lazy" decoding="async" alt="Which positions produce a training signal. BERT predicts only the ~15% of tokens it masked; GPT predicts every next token."><figcaption><b>Figure 29.13</b> Which positions produce a training signal. BERT predicts only the ~15% of tokens it masked; GPT predicts every next token.</figcaption></figure></p>
+<h3>The shift-by-one trick</h3>
+<p>How do you train all those predictions in one pass? Feed the sequence in and compare each output with the <strong>next</strong> token:</p>
+<ul>
+<li><strong>Input:</strong> <span class="arithmatex">\(x_1, x_2, \dots, x_{T-1}\)</span></li>
+<li><strong>Target:</strong> <span class="arithmatex">\(x_2, x_3, \dots, x_T\)</span></li>
+</ul>
+<p>Position <span class="arithmatex">\(t\)</span>'s output logits are trained to predict <span class="arithmatex">\(x_{t+1}\)</span>. This single shifted copy is how the chain-rule factorisation gets trained in <strong>one forward and one backward pass per sequence</strong>, with no input masking required (the causal mask inside attention does all the work).</p>
+<figure class="fig" id="fig-fgpt_shift"><img src="figs/fgpt_shift.svg" loading="lazy" decoding="async" alt="The shift-by-one trick: the targets are the inputs moved one place to the left, and every position contributes one cross-entropy term."><figcaption><b>Figure 29.14</b> The shift-by-one trick: the targets are the inputs moved one place to the left, and every position contributes one cross-entropy term.</figcaption></figure>
+
+<h4>Code: the training step</h4>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">lm_loss</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>                  <span class="c1"># ids: (B, T) token IDs</span>
+    <span class="n">inputs</span><span class="p">,</span> <span class="n">targets</span> <span class="o">=</span> <span class="n">ids</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">ids</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span>    <span class="c1"># shift by one</span>
+    <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">inputs</span><span class="p">)</span>                        <span class="c1"># (B, T-1, V)</span>
+    <span class="k">return</span> <span class="n">F</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">logits</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)),</span>
+                           <span class="n">targets</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>   <span class="c1"># mean over every position</span>
+</code></pre></div>
+
+<p>Documents in the training stream are separated by <code>&lt;|endoftext|&gt;</code> (ID 50256), so the model also learns where a text ends.</p>
+<h4>Code: GPT-2 with Hugging Face</h4>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">GPT2LMHeadModel</span><span class="p">,</span> <span class="n">GPT2TokenizerFast</span>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">GPT2TokenizerFast</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"gpt2"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">GPT2LMHeadModel</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="s2">"gpt2"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">lm_head</span><span class="o">.</span><span class="n">weight</span> <span class="ow">is</span> <span class="n">model</span><span class="o">.</span><span class="n">transformer</span><span class="o">.</span><span class="n">wte</span><span class="o">.</span><span class="n">weight</span><span class="p">)</span>  <span class="c1"># True: weights are tied</span>
+
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">"Machine learning is"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">ids</span><span class="p">)</span>          <span class="c1"># HF shifts the labels by one internally</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">loss</span><span class="p">)</span>                       <span class="c1"># mean cross-entropy over positions</span>
+<span class="n">gen</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">gen</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+</code></pre></div>
+
+<h2 id="c29-s6"><span class="secnum">29.6</span> Part 5: from fine-tuning to prompting</h2>
+<p>How you <em>use</em> a pretrained GPT changed completely over three papers, and this is where GPT and BERT diverge most.</p>
+<ul>
+<li><strong>BERT</strong> always adds a <strong>task-specific head</strong> (a small output layer on <code>[CLS]</code> or on each token) and fine-tunes.</li>
+<li><strong>GPT-1 (2018)</strong> also fine-tuned, but kept the architecture unchanged: each task's input was turned into one token sequence with special delimiters (for entailment, premise <code>$</code> hypothesis; for multiple choice, one sequence per answer), a linear layer read the last position, and the language-modelling loss was kept as an auxiliary loss during fine-tuning.</li>
+<li><strong>GPT-2 (2019)</strong>: <strong>zero-shot task transfer</strong>. Its paper ("Language Models are Unsupervised Multitask Learners") showed that a big enough language model trained on diverse web text can do tasks with <strong>no fine-tuning at all</strong>, just by phrasing the task as text to continue. Appending "TL;DR:" to an article makes it summarise; "english sentence = french sentence" pairs make it translate. It worked well enough to make the point.</li>
+<li><strong>GPT-3 (2020)</strong>: <strong>in-context (few-shot) learning</strong>. Its paper ("Language Models are Few-Shot Learners") conditioned the model on a handful of input/output examples <strong>in the prompt itself</strong>, with no gradient updates, and showed this improves steadily with model size, sometimes matching fine-tuned systems.</li>
+</ul>
+<figure class="fig" id="fig-fgpt_paradigms"><img src="figs/fgpt_paradigms.svg" loading="lazy" decoding="async" alt="Three ways to use a pretrained GPT. GPT-1 fine-tuned the weights; GPT-2 showed zero-shot transfer from a prompt; GPT-3 learned tasks from a few examples in the prompt, with the weights frozen."><figcaption><b>Figure 29.15</b> Three ways to use a pretrained GPT. GPT-1 fine-tuned the weights; GPT-2 showed zero-shot transfer from a prompt; GPT-3 learned tasks from a few examples in the prompt, with the weights frozen.</figcaption></figure>
+
+<p>The weights never change in zero- and few-shot use: all the "learning" happens by conditioning. Chapter 31 looks at <em>why</em> that works and how to prompt well, and Chapter 34 at the instruction tuning and preference tuning that turned GPT-3 into ChatGPT.</p>
 <div class="admonition fun">
-<p class="admonition-title">Prompt engineering, a love story</p>
-<p>Attempt 1: "Summarise this." Attempt 7: "You are a world-class summariser. Summarise this in three bullet points for a busy CEO, in plain English, without making anything up." Attempt 12: same as attempt 7, plus "Take a deep breath." It worked better. Nobody knows exactly why. Science!</p>
+<p class="admonition-title">GPT's exam technique</p>
+<p>BERT reads the whole question paper, then fills in the blanks. GPT gets the paper one word at a time, under a strict invigilator (the causal mask) who covers everything it hasn't written yet. It's never allowed to go back and fix anything. Remarkably, if you train it on enough of the internet, it learns to answer questions nobody ever set, and occasionally to cite papers nobody ever wrote (Chapter 30 explains why).</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li><strong>Classification</strong> with pretrained models: task-specific models, <strong>embeddings + classifier</strong> (strong, cheap), <strong>zero-shot</strong> via label-description similarity, and <strong>prompted generative models</strong> (Flan-T5, chat APIs).</li>
-<li><strong>Clustering pipeline:</strong> embed → <strong>UMAP</strong> → <strong>HDBSCAN</strong> → inspect. <strong>BERTopic</strong> adds bag-of-words + <strong>c-TF-IDF</strong> topic representations and modular refinements (KeyBERTInspired, MMR, LLM-generated labels).</li>
-<li><strong>Prompting:</strong> persona, instruction, context, format, audience, data; <strong>in-context learning</strong> (zero/one/few-shot); <strong>chain prompting</strong>.</li>
-<li><strong>Reasoning:</strong> <strong>chain-of-thought</strong>, <strong>self-consistency</strong>, <strong>tree-of-thought</strong>.</li>
-<li><strong>Output control:</strong> examples, <strong>grammar-constrained decoding</strong>/JSON schemas, validation and retries.</li>
-<li><strong>Applications:</strong> chains, <strong>memory</strong> (buffer, window, summary), <strong>ReAct agents</strong> with tools; beware prompt injection.</li>
+<li><strong>GPT</strong> is a <strong>decoder-only</strong> transformer trained to predict the next token; position <span class="arithmatex">\(i\)</span> sees only <span class="arithmatex">\(x_1,\dots,x_i\)</span>. GPT = BERT − segment embeddings − bidirectionality + a causal mask.</li>
+<li><strong>Input:</strong> <strong>byte-level BPE</strong> (GPT-2: 50,257 tokens, never an unknown token, but many tokens for non-English scripts); <span class="arithmatex">\(\mathbf{X} = \mathbf{E}_{\text{tok}} + \mathbf{E}_{\text{pos}}\)</span> with <strong>learned absolute positions</strong> (<span class="arithmatex">\(n_{\max}\)</span> = 1,024 for GPT-2, 2,048 for GPT-3); no segment embeddings.</li>
+<li><strong>Attention:</strong> <span class="arithmatex">\(\operatorname{softmax}\big(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k} + \mathbf{M}\big)\mathbf{V}\)</span> with <span class="arithmatex">\(\mathbf{M}_{ij} = -\infty\)</span> for <span class="arithmatex">\(j&gt;i\)</span>. Without the mask, training would let each position copy its target: near-zero loss, failure at generation.</li>
+<li><strong>Pre-LN</strong> (GPT-2 onwards): <span class="arithmatex">\(\mathbf{x}_{\ell+1} = \mathbf{x}_\ell + F(\operatorname{LN}(\mathbf{x}_\ell))\)</span> gives <span class="arithmatex">\(\partial\mathcal{L}/\partial\mathbf{x}_1 = \partial\mathcal{L}/\partial\mathbf{x}_L\prod(\mathbf{I}+\partial F_\ell/\partial\mathbf{x}_\ell)\)</span>, an identity gradient path; trains deep stacks (GPT-3: 96 layers) with little warm-up sensitivity. Trade-off: the residual stream grows with depth (hence scaled init, sandwich LN).</li>
+<li><strong>FFN</strong> with GELU as in BERT; a <strong>final LayerNorm</strong>; <strong>weight-tied</strong> output: logits <span class="arithmatex">\(= \mathbf{X}_{\text{final}}\mathbf{W}_{\text{tok}}^\top\)</span>. GPT-2 small: 124,439,808 parameters.</li>
+<li><strong>Pretraining:</strong> <span class="arithmatex">\(P(x_1..x_T) = \prod_t P(x_t\mid x_{&lt;t})\)</span>; cross-entropy at <strong>every</strong> position (vs BERT's ~15%), trained with the <strong>shift-by-one</strong> trick in one pass.</li>
+<li><strong>Use:</strong> GPT-1 fine-tuned; GPT-2 showed zero-shot transfer; GPT-3 showed few-shot in-context learning with frozen weights.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>You have 300 labelled support tickets and need a classifier by tomorrow. What's a strong first approach? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: sentence embeddings + logistic regression.</span></li>
-<li>Why reduce embeddings with UMAP before HDBSCAN? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: density-based clustering works poorly in hundreds of dimensions; UMAP preserves neighbourhood structure in a few.</span></li>
-<li>What does c-TF-IDF reward? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: words frequent in one cluster but rare across clusters.</span></li>
-<li>Why does "Let's think step by step" help? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: generating intermediate steps gives the model tokens to compute with before committing to an answer.</span></li>
-<li>What are the three steps of a ReAct loop? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: thought, action (tool call), observation.</span></li>
+<li>What three changes turn BERT's architecture into GPT's? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: drop segment embeddings, drop bidirectional attention, add a causal mask (GPT-2 also moves to pre-LN and adds a final LayerNorm).</span></li>
+<li>Why does GPT-2 never produce an unknown token? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: byte-level BPE starts from all 256 byte values, so any UTF-8 string can be written with vocabulary entries.</span></li>
+<li>In the mask example, why is the last row of A the same with and without the mask? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the last position may attend to every position, so no entries in its row are masked.</span></li>
+<li>What would happen if you trained GPT without the causal mask? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: each position could read the token it must predict, so training loss would collapse while the model learned nothing usable at generation time, when the future isn't available.</span></li>
+<li>Write ∂x_{ℓ+1}/∂x_ℓ for a pre-LN layer and explain what the I buys you. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: I + ∂F/∂x_ℓ; the identity gives an unscaled gradient path from the loss to every layer.</span></li>
+<li>Why does GPT-2 need a final LayerNorm when BERT doesn't? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: pre-LN never normalises the residual stream itself, so its scale after the last block is uncontrolled; BERT's post-LN already ends each layer with a LayerNorm.</span></li>
+<li>How many parameters does weight tying save in GPT-2 small? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 50,257 × 768 ≈ 38.6 million.</span></li>
+<li>A 1,000-token sequence: about how many loss terms does BERT get, and how many does GPT get? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: BERT about 150 (15%); GPT 999 (every position except the first has a target).</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"How would you classify documents with no labelled data?"</em> Zero-shot embedding similarity, prompted LLM, or label a small set with an LLM and train a classifier.</li>
-<li><em>"Explain BERTopic."</em> Embeddings → UMAP → HDBSCAN → c-TF-IDF; modular representations.</li>
-<li><em>"What is chain-of-thought prompting and when does it help?"</em> Multi-step reasoning tasks; costs more tokens; self-consistency improves it further.</li>
-<li><em>"How do LLM agents work and what are their risks?"</em> Tool use loop (ReAct); loops, errors, prompt injection, permissions.</li>
+<li><em>"Walk me through a GPT forward pass."</em> BPE → token + learned position embeddings → N pre-LN blocks (causal multi-head attention, GELU FFN, residuals) → final LN → logits via the tied embedding matrix → softmax → sample → append → repeat.</li>
+<li><em>"Why the causal mask, and how is it implemented?"</em> Train/inference consistency and no target leakage; add −∞ above the diagonal before the softmax; enables parallel training over all positions.</li>
+<li><em>"Pre-LN vs post-LN?"</em> Where LN sits; pre-LN keeps an identity gradient path (<span class="arithmatex">\(\prod(\mathbf{I}+\partial F/\partial\mathbf{x})\)</span>), trains deep models with less warm-up; post-LN can have slightly better final quality but is unstable at depth; pre-LN's residual stream grows, so add a final LN and scale residual init.</li>
+<li><em>"BERT vs GPT?"</em> Encoder vs decoder; bidirectional vs causal; MLM (15%) vs next-token (100% of positions); segment embeddings vs none; post-LN vs pre-LN; task heads vs prompting.</li>
+<li><em>"What is weight tying and why use it?"</em> Output layer = embedding matrixᵀ; shared input/output token space; saves V × d parameters.</li>
+<li><em>"Zero-shot vs few-shot vs fine-tuning?"</em> Instruction only vs examples in the prompt (weights frozen) vs gradient updates on task data.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Alammar &amp; Grootendorst Chapter 4 (text classification with representation and generative models: task-specific models, embeddings, zero-shot classification, Flan-T5, ChatGPT), Chapter 5 (text clustering pipeline, BERTopic, c-TF-IDF, representation "Lego blocks", text-generation labels), Chapter 6 (prompt engineering: choosing and controlling generation models, prompt components, instruction-based prompting, in-context learning, chain prompting, chain-of-thought, self-consistency, tree-of-thought, output verification and grammar-constrained sampling) and Chapter 7 (model I/O with quantised models in LangChain, chains, conversation memory types, agents and ReAct).</p>
+<p>Based on the author's handwritten GPT notes (decoder-only definition; "BERT minus segment embeddings, minus bidirectionality, plus a mask"; byte-level BPE and the GPT-2/GPT-3 sizes; the input matrix; the decoder layer step by step and the reason for the causal mask; post-LN vs pre-LN with the gradient-product argument, depth scaling, warm-up sensitivity and the residual-growth trade-off; the FFN; what layers learn; final LayerNorm; weight tying; the autoregressive objective and cross-entropy; coverage vs BERT; the shift-by-one trick; zero-shot and few-shot use). Also Radford et al., <em>Improving Language Understanding by Generative Pre-Training</em> (2018: GPT-1 architecture, task-specific input transformations, auxiliary LM loss); Radford et al., <em>Language Models are Unsupervised Multitask Learners</em> (2019: GPT-2 sizes, byte-level BPE, pre-LN, final LayerNorm, 1/√N residual initialisation, zero-shot results); Brown et al., <em>Language Models are Few-Shot Learners</em> (2020: GPT-3 sizes, alternating sparse attention, in-context learning); Xiong et al., <em>On Layer Normalization in the Transformer Architecture</em> (ICML 2020: gradients of post-LN vs pre-LN, warm-up); Press and Wolf (2017) on tying input and output embeddings; Alammar &amp; Grootendorst Chapters 2 and 3 (tokenisers, the forward pass of a generative LLM). Token IDs are from GPT-2's <code>r50k_base</code> encoding.</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-28.html"><small>← Previous</small><b>Chapter 28: Inside Large Language Models</b></a><a class="nx" href="ch-30.html"><small>Next →</small><b>Chapter 30: Semantic Search and Retrieval-Augmented Generation</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-28.html"><small>← Previous</small><b>Chapter 28: BERT, from Scratch</b></a><a class="nx" href="ch-30.html"><small>Next →</small><b>Chapter 30: Inside Large Language Models</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

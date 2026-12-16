@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 30: Semantic Search and Retrieval-Augmented Generation · ML Field Guide</title>
-<meta name="description" content="Chapter 30 of the ML Field Guide: Semantic Search and Retrieval-Augmented Generation. Give the model the right page before it answers">
-<meta property="og:title" content="Chapter 30: Semantic Search and Retrieval-Augmented Generation · ML Field Guide"><meta property="og:description" content="Chapter 30 of the ML Field Guide: Semantic Search and Retrieval-Augmented Generation. Give the model the right page before it answers"><meta property="og:type" content="website">
+<title>Chapter 30: Inside Large Language Models · ML Field Guide</title>
+<meta name="description" content="Chapter 30 of the ML Field Guide: Inside Large Language Models. Pretraining, next-token prediction and the machinery that makes it fast">
+<meta property="og:title" content="Chapter 30: Inside Large Language Models · ML Field Guide"><meta property="og:description" content="Chapter 30 of the ML Field Guide: Inside Large Language Models. Pretraining, next-token prediction and the machinery that makes it fast"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -36,17 +36,17 @@
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#FF6B6B" data-id="ch-30" data-k="ch29_rag" data-title="Chapter 30: Semantic Search and Retrieval-Augmented Generation">
+<article class="chap" style="--acc:#FF6B6B" data-id="ch-30" data-k="ch27_llm_inside" data-title="Chapter 30: Inside Large Language Models">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>30</b></div>
-<div class="opmain"><h1>Semantic Search and Retrieval-Augmented Generation</h1><p class="opsub">Give the model the right page before it answers</p>
+<div class="opmain"><h1>Inside Large Language Models</h1><p class="opsub">Pretraining, next-token prediction and the machinery that makes it fast</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#FF6B6B" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -57,189 +57,320 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"An LLM without retrieval is like a brilliant student taking a closed-book exam on a book they skimmed two years ago. RAG lets them bring the book."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Build dense retrieval: chunking, embedding, vector indexes and nearest-neighbour search</li><li>Combine keyword (BM25) and dense search with rank fusion</li><li>Explain bi-encoders vs cross-encoders and use rerankers</li><li>Evaluate retrieval with precision@k, recall@k, MRR, MAP and nDCG</li><li>Build a RAG pipeline with grounded, cited answers using API or local models</li><li>Apply advanced RAG patterns and evaluate RAG systems for faithfulness and relevance</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c30-s1">30.1 Why search matters for LLMs</a><a href="#c30-s2">30.2 Dense retrieval</a><a href="#c30-s3">30.3 Keyword search and hybrid retrieval</a><a href="#c30-s4">30.4 Reranking</a><a href="#c30-s5">30.5 Evaluating retrieval</a><a href="#c30-s6">30.6 Retrieval-Augmented Generation (RAG)</a></nav>
-<div class="prose"><h2 id="c30-s1"><span class="secnum">30.1</span> Why search matters for LLMs</h2>
-<p>Shortly after BERT appeared, Google and Bing added it to their search engines and called it among the biggest improvements in search in years. Search is also the main remedy for two LLM weaknesses: <strong>hallucination</strong> and <strong>outdated or missing knowledge</strong>. Instead of relying on what the model memorised during pretraining, you retrieve relevant documents and let the model answer from them.</p>
-<p>Alammar and Grootendorst describe three building blocks:</p>
-<figure class="fig" id="fig-f29_overview"><img src="figs/f29_overview.svg" loading="lazy" decoding="async" alt="Dense retrieval, reranking and retrieval-augmented generation."><figcaption><b>Figure 30.1</b> Dense retrieval, reranking and retrieval-augmented generation.</figcaption></figure>
+</svg><p class="bub">"An LLM is, at heart, a very, very good autocomplete. The surprising part is how much you need to understand about the world to autocomplete it well."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Trace an LLM's forward pass from prompt to next-token probabilities</li><li>Compute logits, a numerically stable softmax and the effect of temperature by hand</li><li>Derive the cross-entropy loss from maximum likelihood, its gradient p − e_y and perplexity</li><li>Compare decoding strategies: greedy, beam, temperature, top-k and top-p sampling, with worked examples</li><li>Explain the four structural reasons LLMs hallucinate</li><li>Explain parallel token processing, context windows and the KV cache</li><li>Describe modern transformer improvements: pre-norm/RMSNorm, SwiGLU, RoPE, multi-query and grouped-query attention, sparse/local and Flash attention, mixture of experts</li><li>Explain pretraining, scaling laws and the compute-optimal (Chinchilla) recipe</li><li>Know the three training stages and the main limitations of LLMs</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c30-s1">30.1 What is a large language model?</a><a href="#c30-s2">30.2 Choosing the next token: decoding</a><a href="#c30-s3">30.3 Processing tokens in parallel</a><a href="#c30-s4">30.4 Inside the transformer block, revisited</a><a href="#c30-s5">30.5 Pretraining</a><a href="#c30-s6">30.6 The three training stages</a><a href="#c30-s7">30.7 Open and closed models</a><a href="#c30-s8">30.8 Limitations to keep in mind</a><a href="#c30-s9">30.9 Why LLMs hallucinate</a></nav>
+<div class="prose"><h2 id="c30-s1"><span class="secnum">30.1</span> What is a large language model?</h2>
+<p>A <strong>language model</strong> assigns probabilities to sequences of tokens. A <strong>causal (autoregressive)</strong> language model does so one token at a time: given everything so far, it predicts a probability distribution for the next token. A <strong>large</strong> language model (LLM) is such a model, usually a decoder-only transformer, with billions of parameters, pretrained on trillions of tokens.</p>
+<p>What counts as "large" keeps moving: GPT-2 (2019, 1.5 billion parameters) was considered dangerously large; today much smaller models outperform it. Alammar and Grootendorst use "LLM" broadly for generative decoder models <em>and</em> representation (encoder) models such as BERT; this chapter focuses on the generative ones.</p>
+<h3>Inputs and outputs</h3>
+<p>At the highest level: text in, text out. Under the hood:</p>
+<figure class="fig" id="fig-f27_pipeline"><img src="figs/f27_pipeline.svg" loading="lazy" decoding="async" alt="The generation loop. The model outputs a distribution; a decoding strategy picks a token; it&#x27;s appended and the loop repeats."><figcaption><b>Figure 30.1</b> The generation loop. The model outputs a distribution; a decoding strategy picks a token; it's appended and the loop repeats.</figcaption></figure>
 
-<h2 id="c30-s2"><span class="secnum">30.2</span> Dense retrieval</h2>
-<p><strong>Dense retrieval</strong> embeds the query and every document into the same vector space (with a sentence-embedding model; Chapter 26), and returns the documents closest to the query. Unlike keyword search, it matches <strong>meaning</strong>: "When did Interstellar come out?" finds "Interstellar was released in 2014" even though they share only one word.</p>
-<figure class="fig" id="fig-f29_dense"><img src="figs/f29_dense.svg" loading="lazy" decoding="async" alt="The query lands near documents about the same topic, regardless of exact wording."><figcaption><b>Figure 30.2</b> The query lands near documents about the same topic, regardless of exact wording.</figcaption></figure>
-
-<h3>The pipeline</h3>
 <ol>
-<li><strong>Chunk</strong> the documents.</li>
-<li><strong>Embed</strong> each chunk.</li>
-<li><strong>Index</strong> the vectors in a nearest-neighbour index (a vector database).</li>
-<li>At query time, <strong>embed the query</strong> and <strong>search</strong> for the top-k nearest chunks.</li>
+<li>The <strong>tokenizer</strong> turns the prompt into token IDs (Chapter 27).</li>
+<li>The <strong>embedding layer</strong> turns IDs into vectors (positions are added or applied inside attention).</li>
+<li>A <strong>stack of transformer blocks</strong> (32 in Llama-2-7B, 96 in GPT-3) refines each token's vector with attention and MLPs (Chapter 26).</li>
+<li>The <strong>language-modelling head</strong> (an "unembedding" matrix, <span class="arithmatex">\(d\times|V|\)</span>) maps the final vector at the <strong>last position</strong> to one logit per vocabulary token; a softmax gives probabilities.</li>
+<li>A <strong>decoding strategy</strong> chooses the next token. It is appended to the input and the whole process repeats until an end-of-sequence token or a length limit.</li>
 </ol>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">SentenceTransformer</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">faiss</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">SentenceTransformer</span><span class="p">(</span><span class="s2">"BAAI/bge-small-en-v1.5"</span><span class="p">)</span>
-<span class="n">chunk_emb</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>          <span class="c1"># (n_chunks, 384)</span>
-<span class="n">index</span> <span class="o">=</span> <span class="n">faiss</span><span class="o">.</span><span class="n">IndexFlatIP</span><span class="p">(</span><span class="n">chunk_emb</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]);</span> <span class="n">index</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">chunk_emb</span><span class="p">)</span>   <span class="c1"># inner product = cosine</span>
-<span class="n">q</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">encode</span><span class="p">([</span><span class="s2">"When did Interstellar come out?"</span><span class="p">],</span> <span class="n">normalize_embeddings</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">scores</span><span class="p">,</span> <span class="n">ids</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-<span class="p">[</span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+<figure class="fig" id="fig-f27_probs"><img src="figs/f27_probs.svg" loading="lazy" decoding="async" alt="The model&#x27;s output: a probability for every token in the vocabulary."><figcaption><b>Figure 30.2</b> The model's output: a probability for every token in the vocabulary.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">AutoModelForCausalLM</span><span class="p">,</span> <span class="n">AutoTokenizer</span>
+<span class="n">name</span> <span class="o">=</span> <span class="s2">"microsoft/Phi-3-mini-4k-instruct"</span>
+<span class="n">tok</span> <span class="o">=</span> <span class="n">AutoTokenizer</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">AutoModelForCausalLM</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">device_map</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span> <span class="n">torch_dtype</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">)</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">tok</span><span class="p">(</span><span class="s2">"The capital of France is"</span><span class="p">,</span> <span class="n">return_tensors</span><span class="o">=</span><span class="s2">"pt"</span><span class="p">)</span><span class="o">.</span><span class="n">input_ids</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="o">.</span><span class="n">logits</span>                    <span class="c1"># (1, seq_len, vocab_size)</span>
+<span class="n">next_id</span> <span class="o">=</span> <span class="n">logits</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span>              <span class="c1"># greedy choice at the last position</span>
+<span class="n">tok</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">next_id</span><span class="p">)</span>                           <span class="c1"># ' Paris'</span>
 </code></pre></div>
 
-<h3>Chunking long documents</h3>
-<p>Embedding models have input limits (often 512 tokens) and one vector can't faithfully summarise a whole book. So documents are split into <strong>chunks</strong>:</p>
+<h3>The one equation behind everything</h3>
+<p>A language model assigns a probability to every sequence of tokens, <span class="arithmatex">\(p_\theta(x_1,\dots,x_T)\)</span>. No model could store that as a table: with a vocabulary of <span class="arithmatex">\(V\)</span> tokens there are <span class="arithmatex">\(V^T\)</span> possible sequences. The <strong>chain rule of probability</strong>, which is exact for any distribution, factorises it into next-token predictions:</p>
+<div class="arithmatex">\[p_\theta(x_1,\dots,x_T) = \prod_{t=1}^{T} p_\theta\big(x_t \mid x_1,\dots,x_{t-1}\big),\qquad \log p_\theta(x_{1:T}) = \sum_{t=1}^{T}\log p_\theta(x_t\mid x_{&lt;t}).\]</div>
+<p>So "model all of language" reduces to "model the next token given a prefix", and maximising the likelihood of a corpus <em>is</em> maximising next-token accuracy at every position simultaneously. A sequence of length <span class="arithmatex">\(T\)</span> gives <span class="arithmatex">\(T\)</span> prediction problems for free, with no human labels. Everything in this chapter (logits, softmax, the loss, decoding, hallucination) is a statement about that one conditional distribution <span class="arithmatex">\(p_\theta(x_t\mid x_{&lt;t})\)</span>. Chapter 29 shows how GPT computes it with a causal mask.</p>
+<h3>From hidden state to probabilities: logits and softmax</h3>
+<p>Let <span class="arithmatex">\(\mathbf{h}_t\in\mathbb{R}^d\)</span> be the final hidden vector at position <span class="arithmatex">\(t\)</span> (after the last block and final LayerNorm). The <strong>logits</strong> are</p>
+<div class="arithmatex">\[\mathbf{z}_t = \mathbf{W}_U\mathbf{h}_t + \mathbf{b}_U\in\mathbb{R}^V,\]</div>
+<p>where <span class="arithmatex">\(\mathbf{W}_U\in\mathbb{R}^{V\times d}\)</span> is the <strong>unembedding</strong> matrix (often tied to the token embeddings, Chapter 29). Logits are unbounded real numbers, one per vocabulary token; they are not probabilities. The <strong>softmax</strong> turns them into a distribution:</p>
+<div class="arithmatex">\[\operatorname{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{V}e^{z_j}}.\]</div>
+<p>Every output is positive and they sum to 1. Softmax is also <strong>shift-invariant</strong>: adding the same constant <span class="arithmatex">\(c\)</span> to every logit changes nothing, because <span class="arithmatex">\(e^{c}\)</span> cancels top and bottom. That's not a curiosity, it's how every library computes it safely. <span class="arithmatex">\(e^{1000}\)</span> overflows to infinity in floating point, so implementations subtract the largest logit first:</p>
+<div class="arithmatex">\[\operatorname{softmax}(\mathbf{z})_i = \frac{e^{z_i - z_{\max}}}{\sum_j e^{z_j - z_{\max}}}.\]</div>
+<p>Now every exponent is <span class="arithmatex">\(\le 0\)</span>, every term lies in <span class="arithmatex">\((0,1]\)</span>, and overflow is impossible.</p>
+<h3>Temperature</h3>
+<p><strong>Temperature</strong> <span class="arithmatex">\(\tau&gt;0\)</span> divides the logits before the softmax:</p>
+<div class="arithmatex">\[p_i(\tau) = \frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}.\]</div>
+<p>As <span class="arithmatex">\(\tau\to0^+\)</span> the largest logit dominates exponentially and the distribution collapses onto the argmax (greedy decoding). As <span class="arithmatex">\(\tau\to\infty\)</span> every <span class="arithmatex">\(z_i/\tau\to0\)</span>, every <span class="arithmatex">\(e^0=1\)</span>, and the distribution becomes uniform. <span class="arithmatex">\(\tau&lt;1\)</span> sharpens, <span class="arithmatex">\(\tau&gt;1\)</span> flattens, <span class="arithmatex">\(\tau = 1\)</span> is the model's raw distribution.</p>
+<div class="admonition example">
+<p class="admonition-title">Temperature on a four-token vocabulary</p>
+<p>Logits over {cat, dog, car, cup}: <span class="arithmatex">\(\mathbf{z} = (2.0,\ 1.0,\ 0.1,\ -1.0)\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(\tau\)</span></th>
+<th>scaled logits</th>
+<th>probabilities (cat, dog, car, cup)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>2.0, 1.0, 0.1, −1.0</td>
+<td><strong>0.638</strong>, 0.235, 0.095, 0.032</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>4.0, 2.0, 0.2, −2.0</td>
+<td><strong>0.862</strong>, 0.117, 0.019, 0.002</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>1.0, 0.5, 0.05, −0.5</td>
+<td><strong>0.451</strong>, 0.274, 0.174, 0.101</td>
+</tr>
+</tbody>
+</table>
+<p>(At <span class="arithmatex">\(\tau=1\)</span>: <span class="arithmatex">\(e^{2}=7.389\)</span>, <span class="arithmatex">\(e^{1}=2.718\)</span>, <span class="arithmatex">\(e^{0.1}=1.105\)</span>, <span class="arithmatex">\(e^{-1}=0.368\)</span>, sum 11.580.) "cat" goes from 0.638 to 0.862 when sharpened and to 0.451 when flattened, but the <strong>ranking never changes</strong>: dividing every logit by the same positive number preserves their order. Temperature can't fix a model that ranks the wrong token first; it only changes how confidently it commits to its own ranking.</p>
+</div>
+<figure class="fig" id="fig-fllm_temperature"><img src="figs/fllm_temperature.svg" loading="lazy" decoding="async" alt="The same logits at three temperatures. Low temperature piles probability onto the top token; high temperature spreads it out. The order of the bars never changes."><figcaption><b>Figure 30.3</b> The same logits at three temperatures. Low temperature piles probability onto the top token; high temperature spreads it out. The order of the bars never changes.</figcaption></figure>
+
+<h3>The loss: cross-entropy, from maximum likelihood</h3>
+<p>For one prediction with true next token <span class="arithmatex">\(y\)</span> and predicted distribution <span class="arithmatex">\(\mathbf{p} = \operatorname{softmax}(\mathbf{z})\)</span>, the <strong>cross-entropy loss</strong> is</p>
+<div class="arithmatex">\[\mathcal{L}_{\text{CE}} = -\log p_y = -z_y + \log\sum_j e^{z_j}.\]</div>
+<p>This isn't an arbitrary choice. Treat the training data as <span class="arithmatex">\(N\)</span> independent (prefix, next-token) pairs. Maximising their likelihood <span class="arithmatex">\(\prod_n p_\theta(y^{(n)}\mid x^{(n)})\)</span> is the same as maximising its log, which is the same as minimising <span class="arithmatex">\(-\frac1N\sum_n\log p_\theta(y^{(n)}\mid x^{(n)})\)</span>: the average cross-entropy. <strong>Training with cross-entropy is maximum-likelihood estimation.</strong></p>
+<p>Two related quantities:</p>
 <ul>
-<li>one vector per document (fine for short texts like tweets or product titles);</li>
-<li><strong>fixed-size</strong> chunks (e.g. 256–512 tokens);</li>
-<li><strong>overlapping</strong> chunks, so a sentence near a boundary appears with its context;</li>
-<li><strong>semantic</strong> chunks along sentence, paragraph or section boundaries;</li>
-<li>adding context to each chunk (the document title, section heading or a short summary) often helps a lot.</li>
+<li>With a one-hot target, cross-entropy equals the <strong>KL divergence</strong> <span class="arithmatex">\(D_{\text{KL}}(\mathbf{e}_y\,\Vert\,\mathbf{p})\)</span> (the target's own entropy is 0), so minimising it pushes <span class="arithmatex">\(\mathbf{p}\)</span> towards putting all its mass on <span class="arithmatex">\(y\)</span>.</li>
+<li><strong>Perplexity</strong> is the exponentiated average loss, <span class="arithmatex">\(\text{PPL} = \exp\big(\frac1T\sum_t\mathcal{L}^{(t)}_{\text{CE}}\big)\)</span>: the effective number of equally likely choices the model is torn between at each step. A perplexity of 20 means "as uncertain as picking uniformly from 20 tokens".</li>
 </ul>
-<figure class="fig" id="fig-f29_chunking"><img src="figs/f29_chunking.svg" loading="lazy" decoding="async" alt="Chunking strategies. Chunk size and overlap are hyperparameters worth tuning."><figcaption><b>Figure 30.3</b> Chunking strategies. Chunk size and overlap are hyperparameters worth tuning.</figcaption></figure>
-
-<h3>Nearest-neighbour search at scale</h3>
-<p>For thousands of vectors, exact search (compare the query with everything) is fine. For millions, use <strong>approximate nearest neighbour</strong> (ANN) indexes (Chapter 13): HNSW graphs, inverted-file (IVF) indexes with product quantisation (PQ) in FAISS, ScaNN, Annoy. <strong>Vector databases</strong> (Weaviate, Pinecone, Qdrant, Milvus, Chroma, pgvector in PostgreSQL) add persistence, metadata filtering (e.g. only documents from 2024, or only this user's files), updates and scaling.</p>
-<h3>Caveats of dense retrieval</h3>
+<h3>The gradient that trains the whole network</h3>
+<p>Differentiate <span class="arithmatex">\(\mathcal{L}_{\text{CE}} = -z_y + \log\sum_j e^{z_j}\)</span> with respect to each logit:</p>
 <ul>
-<li>It <strong>always returns something</strong>, even when nothing relevant exists; use a similarity threshold or let the LLM say "I don't know".</li>
-<li>It can miss <strong>exact matches</strong>: product codes, names, rare jargon, numbers. Keyword search excels at these.</li>
-<li>A general embedding model may do poorly in a specialised domain (legal, medical, internal jargon); fine-tune it (Chapter 31).</li>
-<li>Questions and answers are different kinds of text; models trained on question–passage pairs (with "query:"/"passage:" prefixes in some families) work better than generic similarity models.</li>
+<li>for the true token, <span class="arithmatex">\(\dfrac{\partial\mathcal{L}}{\partial z_y} = -1 + \dfrac{e^{z_y}}{\sum_j e^{z_j}} = p_y - 1\)</span>;</li>
+<li>for any other token <span class="arithmatex">\(k\)</span>, <span class="arithmatex">\(\dfrac{\partial\mathcal{L}}{\partial z_k} = \dfrac{e^{z_k}}{\sum_j e^{z_j}} = p_k\)</span>.</li>
 </ul>
-<h2 id="c30-s3"><span class="secnum">30.3</span> Keyword search and hybrid retrieval</h2>
-<p><strong>BM25</strong> is the classic keyword ranking function behind search engines such as Elasticsearch and Lucene. For a query with terms <span class="arithmatex">\(q_i\)</span>, a document <span class="arithmatex">\(D\)</span> of length <span class="arithmatex">\(|D|\)</span> (average length avgdl) scores</p>
-<div class="arithmatex">\[\text{BM25}(D,Q) = \sum_i\text{IDF}(q_i)\cdot\frac{f(q_i,D)\,(k_1+1)}{f(q_i,D)+k_1\left(1-b+b\frac{|D|}{\text{avgdl}}\right)},\]</div>
-<p>where <span class="arithmatex">\(f(q_i,D)\)</span> is the term's frequency in the document, <span class="arithmatex">\(k_1\approx1.2\)</span>–2 controls how quickly repeated terms saturate, and <span class="arithmatex">\(b\approx0.75\)</span> normalises for document length. Rare terms (high IDF) matter more; repeating a word gives diminishing returns.</p>
-<figure class="fig" id="fig-f29_bm25"><img src="figs/f29_bm25.svg" loading="lazy" decoding="async" alt="BM25&#x27;s two key ideas: saturating term frequency and inverse document frequency."><figcaption><b>Figure 30.4</b> BM25's two key ideas: saturating term frequency and inverse document frequency.</figcaption></figure>
+<p>Together:</p>
+<div class="arithmatex">\[\boxed{\;\nabla_{\mathbf{z}}\mathcal{L}_{\text{CE}} = \mathbf{p} - \mathbf{e}_y\;}\]</div>
+<p><strong>Predicted probabilities minus the one-hot truth.</strong> Wherever the model over-predicts, the gradient pushes that logit down; where it under-predicts, up; and the size of the push is the model's own probability, so confident mistakes produce the biggest corrections.</p>
+<div class="admonition example">
+<p class="admonition-title">Loss and gradient, continuing the example</p>
+<p>With <span class="arithmatex">\(\mathbf{p} = (0.638, 0.235, 0.095, 0.032)\)</span> over {cat, dog, car, cup} and true token <strong>dog</strong>:</p>
+<ul>
+<li>loss <span class="arithmatex">\(= -\log 0.235 = 1.448\)</span> nats;</li>
+<li>gradient <span class="arithmatex">\(= \mathbf{p}-\mathbf{e}_{\text{dog}} = (0.638,\ -0.765,\ 0.095,\ 0.032)\)</span>.</li>
+</ul>
+<p>Gradient descent moves <em>against</em> the gradient: "cat" (+0.638) is pushed down hard, "dog" (−0.765) is pushed up, and "car" and "cup" are nudged down a little, since any mass not on "dog" is misplaced.</p>
+<p>The signal then flows backwards. With <span class="arithmatex">\(\mathbf{g} = \mathbf{p}-\mathbf{e}_y\)</span> and <span class="arithmatex">\(\mathbf{z} = \mathbf{W}_U\mathbf{h}+\mathbf{b}_U\)</span>: <span class="arithmatex">\(\partial\mathcal{L}/\partial\mathbf{W}_U = \mathbf{g}\mathbf{h}^\top\)</span>, <span class="arithmatex">\(\partial\mathcal{L}/\partial\mathbf{b}_U = \mathbf{g}\)</span>, and <span class="arithmatex">\(\partial\mathcal{L}/\partial\mathbf{h} = \mathbf{W}_U^\top\mathbf{g}\)</span>, which continues into the last block as an ordinary backpropagated gradient (Chapter 22). For <span class="arithmatex">\(\mathbf{h} = (0.5, -0.2)\)</span>, row "dog" of <span class="arithmatex">\(\partial\mathcal{L}/\partial\mathbf{W}_U\)</span> is <span class="arithmatex">\(-0.765\times(0.5, -0.2) = (-0.383, 0.153)\)</span>, the largest update of any row.</p>
+</div>
+<figure class="fig" id="fig-fllm_ce_grad"><img src="figs/fllm_ce_grad.svg" loading="lazy" decoding="async" alt="The cross-entropy gradient for the example: predicted probabilities minus the one-hot target. Over-predicted tokens get positive gradients (pushed down), the true token a negative one (pushed up)."><figcaption><b>Figure 30.4</b> The cross-entropy gradient for the example: predicted probabilities minus the one-hot target. Over-predicted tokens get positive gradients (pushed down), the true token a negative one (pushed up).</figcaption></figure>
 
-<p><strong>Hybrid search</strong> runs keyword and dense retrieval and merges the results, getting exact-match precision and semantic recall together. A simple, robust way to merge rankings is <strong>reciprocal rank fusion (RRF)</strong>: each document's score is <span class="arithmatex">\(\sum_{\text{lists}}\frac{1}{k+\text{rank}}\)</span> (with <span class="arithmatex">\(k\approx60\)</span>).</p>
-<figure class="fig" id="fig-f29_rrf"><img src="figs/f29_rrf.svg" loading="lazy" decoding="async" alt="Reciprocal rank fusion rewards documents ranked well by either method, and best by both."><figcaption><b>Figure 30.5</b> Reciprocal rank fusion rewards documents ranked well by either method, and best by both.</figcaption></figure>
+<h2 id="c30-s2"><span class="secnum">30.2</span> Choosing the next token: decoding</h2>
+<p>The model outputs probabilities; how we turn them into text matters a lot.</p>
+<ul>
+<li><strong>Greedy decoding:</strong> always pick the most probable token. Deterministic, good for short factual answers, but tends to be dull and can loop ("I think that I think that…").</li>
+<li><strong>Beam search:</strong> keep the <span class="arithmatex">\(k\)</span> most probable partial sequences (Chapter 25). Good for translation and summarisation; tends to produce generic text in open-ended generation.</li>
+<li><strong>Sampling:</strong> draw the next token at random according to the probabilities. Diverse, but occasionally picks very unlikely tokens and derails.</li>
+<li><strong>Temperature</strong> <span class="arithmatex">\(T\)</span> rescales logits before the softmax, <span class="arithmatex">\(p_i\propto\exp(z_i/T)\)</span>: <span class="arithmatex">\(T&lt;1\)</span> sharpens (more predictable), <span class="arithmatex">\(T&gt;1\)</span> flattens (more creative, more errors), <span class="arithmatex">\(T\to0\)</span> approaches greedy.</li>
+<li><strong>Top-k sampling:</strong> sample only from the <span class="arithmatex">\(k\)</span> most probable tokens.</li>
+<li><strong>Top-p (nucleus) sampling:</strong> sample from the smallest set of tokens whose cumulative probability exceeds <span class="arithmatex">\(p\)</span> (e.g. 0.9). The set adapts: small when the model is confident, large when many continuations are plausible.</li>
+</ul>
+<figure class="fig" id="fig-f27_decoding"><img src="figs/f27_decoding.svg" loading="lazy" decoding="async" alt="Greedy, top-k and top-p decoding on the same distribution."><figcaption><b>Figure 30.5</b> Greedy, top-k and top-p decoding on the same distribution.</figcaption></figure>
 
-<h2 id="c30-s4"><span class="secnum">30.4</span> Reranking</h2>
-<p>Embedding models are <strong>bi-encoders</strong>: query and document are encoded <em>separately</em>, so document vectors can be precomputed and searched fast. But the query and document never "see" each other. A <strong>cross-encoder</strong> feeds the query and a candidate document <em>together</em> into a transformer, which outputs a relevance score using full attention between them. It's much more accurate and much slower (one forward pass per pair, nothing precomputed).</p>
-<figure class="fig" id="fig-f29_bi_cross"><img src="figs/f29_bi_cross.svg" loading="lazy" decoding="async" alt="Bi-encoders embed separately and compare; cross-encoders read query and document together."><figcaption><b>Figure 30.6</b> Bi-encoders embed separately and compare; cross-encoders read query and document together.</figcaption></figure>
+<h3>Beam search, worked</h3>
+<p>Greedy decoding maximises each step locally, which doesn't maximise the probability of the whole sequence: an early, locally best choice can rule out a much better continuation. <strong>Beam search</strong> keeps the <span class="arithmatex">\(k\)</span> best partial sequences (the beam width) at every step, expands each by every possible next token, and keeps the <span class="arithmatex">\(k\)</span> best of all <span class="arithmatex">\(kV\)</span> candidates. Scores are summed <strong>log</strong>-probabilities (multiplying many probabilities underflows), usually divided by a length penalty <span class="arithmatex">\(t^\alpha\)</span> so long sequences aren't unfairly punished.</p>
+<div class="admonition example">
+<p class="admonition-title">Beam search with k = 2</p>
+<p>Vocabulary {A, B}. Step 1: <span class="arithmatex">\(p(A) = 0.6\)</span>, <span class="arithmatex">\(p(B)=0.4\)</span>, so the beams are A (log-prob −0.511) and B (−0.916). Step 2: <span class="arithmatex">\(p(A\mid A)=0.3\)</span>, <span class="arithmatex">\(p(B\mid A)=0.7\)</span>, <span class="arithmatex">\(p(A\mid B)=0.9\)</span>, <span class="arithmatex">\(p(B\mid B)=0.1\)</span>. The four candidates score</p>
+<table>
+<thead>
+<tr>
+<th>AA</th>
+<th>AB</th>
+<th>BA</th>
+<th>BB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−0.511 − 1.204 = −1.715</td>
+<td>−0.511 − 0.357 = <strong>−0.868</strong></td>
+<td>−0.916 − 0.105 = <strong>−1.021</strong></td>
+<td>−0.916 − 2.303 = −3.219</td>
+</tr>
+</tbody>
+</table>
+<p>The top two, <strong>AB</strong> and <strong>BA</strong>, survive. BA beats AA even though A beat B at step 1. Greedy decoding (<span class="arithmatex">\(k=1\)</span>) would have kept only A and could never have found BA.</p>
+</div>
+<figure class="fig" id="fig-fllm_beam"><img src="figs/fllm_beam.svg" loading="lazy" decoding="async" alt="Beam search with k = 2. Both children of the better first beam are not automatically kept: pruning compares all k·V candidates together, so BA survives and AA doesn&#x27;t."><figcaption><b>Figure 30.6</b> Beam search with k = 2. Both children of the better first beam are not automatically kept: pruning compares all k·V candidates together, so BA survives and AA doesn't.</figcaption></figure>
 
-<p>So systems use two stages: a fast first stage retrieves the top 50–100 candidates (BM25, dense, or hybrid), then a <strong>reranker</strong> (cross-encoder, e.g. Cohere Rerank, bge-reranker, ms-marco MiniLM cross-encoders) reorders them and the best few are kept. Adding a reranker is often the single cheapest big improvement to an existing search system.</p>
-<figure class="fig" id="fig-f29_rerank_pipeline"><img src="figs/f29_rerank_pipeline.svg" loading="lazy" decoding="async" alt="Retrieve broadly and cheaply, then rerank precisely."><figcaption><b>Figure 30.7</b> Retrieve broadly and cheaply, then rerank precisely.</figcaption></figure>
+<h3>Top-k vs top-p on one distribution</h3>
+<div class="admonition example">
+<p class="admonition-title">Same distribution, three strategies</p>
+<p>Sorted next-token probabilities <span class="arithmatex">\(\mathbf{p} = (0.40, 0.25, 0.15, 0.10, 0.06, 0.04)\)</span> for tokens <span class="arithmatex">\(t_1,\dots,t_6\)</span>.</p>
+<ul>
+<li><strong>Greedy:</strong> always <span class="arithmatex">\(t_1\)</span>.</li>
+<li><strong>Top-k, k = 3:</strong> keep <span class="arithmatex">\(\{t_1,t_2,t_3\}\)</span> (mass 0.80), renormalise: <span class="arithmatex">\((0.500, 0.3125, 0.1875)\)</span>.</li>
+<li><strong>Top-p, p = 0.9:</strong> cumulative mass 0.40, 0.65, 0.80, <strong>0.90</strong>: keep <span class="arithmatex">\(\{t_1,\dots,t_4\}\)</span>, renormalise by 0.90: <span class="arithmatex">\((0.444, 0.278, 0.167, 0.111)\)</span>.</li>
+</ul>
+<p>Top-p kept one more token than top-k here because it responds to how much mass is still missing, not to a fixed count. Had <span class="arithmatex">\(p_1\)</span> been 0.85, top-p would keep just two tokens, while top-k would still keep three.</p>
+</div>
+<h3>Combining them in practice</h3>
+<p>Inference APIs expose temperature, <code>top_k</code> and <code>top_p</code> as three independent knobs, applied to the logits in this order:</p>
+<figure class="fig" id="fig-fllm_sampling_pipeline"><img src="figs/fllm_sampling_pipeline.svg" loading="lazy" decoding="async" alt="The usual decoding pipeline. Temperature reshapes the distribution first, because that changes which tokens survive the filters; top-k is a cheap first cut; top-p then adapts how many of those to keep."><figcaption><b>Figure 30.7</b> The usual decoding pipeline. Temperature reshapes the distribution first, because that changes which tokens survive the filters; top-k is a cheap first cut; top-p then adapts how many of those to keep.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sentence_transformers</span><span class="w"> </span><span class="kn">import</span> <span class="n">CrossEncoder</span>
-<span class="n">reranker</span> <span class="o">=</span> <span class="n">CrossEncoder</span><span class="p">(</span><span class="s2">"cross-encoder/ms-marco-MiniLM-L-6-v2"</span><span class="p">)</span>
-<span class="n">pairs</span> <span class="o">=</span> <span class="p">[(</span><span class="n">query</span><span class="p">,</span> <span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
-<span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">reranker</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">pairs</span><span class="p">))</span>
-<span class="n">best</span> <span class="o">=</span> <span class="p">[</span><span class="n">pairs</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">order</span><span class="p">[:</span><span class="mi">3</span><span class="p">]]</span>
+<p>Temperature comes first because it changes the relative sharpness and therefore which tokens the filters keep; applying it after filtering would only rescale a fixed candidate set. And because all three work on rescaled or truncated versions of the same ranking, <strong>none of them can rescue a token the model gave negligible probability, or fix a systematically wrong ranking</strong>. They only decide how much of the model's own uncertainty shows up as variety.</p>
+<div class="hl"><pre><span></span><code><span class="n">out</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">max_new_tokens</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">do_sample</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                     <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span><span class="p">,</span> <span class="n">top_p</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">repetition_penalty</span><span class="o">=</span><span class="mf">1.1</span><span class="p">)</span>
 </code></pre></div>
 
-<h2 id="c30-s5"><span class="secnum">30.5</span> Evaluating retrieval</h2>
-<p>You need a <strong>test set</strong> of queries with known relevant documents (human-labelled, or generated synthetically with an LLM and checked). Metrics:</p>
+<p>Rules of thumb: low temperature (0–0.3) for extraction, classification, code and factual Q&A; around 0.7–1.0 with top-p for creative writing and brainstorming. Chapter 31 adds <strong>constrained decoding</strong> (forcing outputs to follow a grammar such as JSON).</p>
+<h2 id="c30-s3"><span class="secnum">30.3</span> Processing tokens in parallel</h2>
+<p>Each input token flows through the stack in its own "stream", and all streams are computed <strong>in parallel</strong>, interacting only through attention. The number of tokens a model can handle at once is its <strong>context window</strong> (or context length): 2,048 for GPT-3, 4,096 for the model above, and hundreds of thousands to millions for some recent models. During generation only the <strong>last</strong> stream's output is used to choose the next token, but the other streams' intermediate results are needed for attention.</p>
+<figure class="fig" id="fig-f27_parallel"><img src="figs/f27_parallel.svg" loading="lazy" decoding="async" alt="Tokens are processed in parallel streams; the last stream predicts the next token."><figcaption><b>Figure 30.8</b> Tokens are processed in parallel streams; the last stream predicts the next token.</figcaption></figure>
+
+<figure class="fig" id="fig-f27_context"><img src="figs/f27_context.svg" loading="lazy" decoding="async" alt="Context windows of a few landmark models at launch."><figcaption><b>Figure 30.9</b> Context windows of a few landmark models at launch.</figcaption></figure>
+
+<h3>The KV cache</h3>
+<p>When generating token 101, the keys and values of tokens 1–100 are exactly the same as when generating token 100 (causal attention means earlier tokens never see later ones). Recomputing them would waste effort. The <strong>KV cache</strong> stores every layer's keys and values for previous tokens, so each new step only computes the new token's query, key and value and attends over the cache. This makes generation dramatically faster, and it's on by default (<code>use_cache=True</code>). The cost is memory: the cache grows with layers × heads × head dimension × sequence length × batch size, and for long contexts it can exceed the model weights themselves.</p>
+<div class="admonition example">
+<p class="admonition-title">How big is a KV cache?</p>
+<p>Storing a key and a value vector of size <span class="arithmatex">\(d_{\text{model}}\)</span> per token per layer costs <span class="arithmatex">\(2\times n_{\text{layers}}\times T\times d_{\text{model}}\times\text{bytes}\)</span>. For 32 layers, <span class="arithmatex">\(d_{\text{model}} = 4{,}096\)</span>, an 8,192-token context and 16-bit numbers: <span class="arithmatex">\(2\times32\times8{,}192\times4{,}096\times2 = 4{,}294{,}967{,}296\)</span> bytes <span class="arithmatex">\(= 4\)</span> GiB, <strong>per sequence</strong>, on top of the weights. That's why serving long contexts to many users is limited by memory, not arithmetic, and why grouped-query attention and paged KV caches (below) matter so much.</p>
+</div>
+<figure class="fig" id="fig-f27_kvcache"><img src="figs/f27_kvcache.svg" loading="lazy" decoding="async" alt="With a KV cache, each generation step processes one token instead of the whole sequence."><figcaption><b>Figure 30.10</b> With a KV cache, each generation step processes one token instead of the whole sequence.</figcaption></figure>
+
+<p>Generation therefore has two phases: <strong>prefill</strong> (process the whole prompt in parallel, filling the cache; compute-bound) and <strong>decode</strong> (one token at a time; memory-bandwidth-bound). That's why long prompts and long outputs have different costs and latencies.</p>
+<h2 id="c30-s4"><span class="secnum">30.4</span> Inside the transformer block, revisited</h2>
+<p>Each block has two parts (Chapter 26):</p>
 <ul>
-<li><strong>Precision@k:</strong> fraction of the top k results that are relevant.</li>
-<li><strong>Recall@k:</strong> fraction of all relevant documents found in the top k.</li>
-<li><strong>Mean Reciprocal Rank (MRR):</strong> average of <span class="arithmatex">\(1/\text{rank}\)</span> of the first relevant result; rewards putting a good answer first.</li>
-<li><strong>Average Precision (AP):</strong> for one query, average the precision at each position where a relevant document appears. <strong>Mean Average Precision (MAP)</strong> averages AP over queries. It rewards ranking <em>all</em> relevant documents high.</li>
-<li><strong>nDCG (normalised discounted cumulative gain):</strong> handles graded relevance (very relevant &gt; somewhat relevant) and discounts gains logarithmically by rank, normalised by the ideal ranking.</li>
+<li><strong>Attention</strong> gathers information from other positions. Alammar and Grootendorst describe two steps: <em>relevance scoring</em> (how much each previous token matters to the current one, via queries and keys) and <em>combining information</em> (summing their value vectors weighted by those scores).</li>
+<li>The <strong>feed-forward network (MLP)</strong> processes each position independently and holds most of the parameters; it's where much of the model's memorised knowledge appears to live. A model that completes "The Shawshank…" with "Redemption" is drawing on patterns stored there.</li>
 </ul>
-<figure class="fig" id="fig-f29_metrics"><img src="figs/f29_metrics.svg" loading="lazy" decoding="async" alt="Retrieval metrics computed for one query&#x27;s results."><figcaption><b>Figure 30.8</b> Retrieval metrics computed for one query's results.</figcaption></figure>
-
-<h2 id="c30-s6"><span class="secnum">30.6</span> Retrieval-Augmented Generation (RAG)</h2>
-<p><strong>RAG</strong> (Lewis et al., 2020) combines a retriever with a generator: retrieve relevant chunks for the user's question, put them in the prompt, and ask the LLM to answer <strong>using only that context</strong>, ideally citing its sources. This is <strong>grounded generation</strong>.</p>
-<figure class="fig" id="fig-f29_rag"><img src="figs/f29_rag.svg" loading="lazy" decoding="async" alt="A RAG pipeline."><figcaption><b>Figure 30.9</b> A RAG pipeline.</figcaption></figure>
-
-<p>Benefits: answers can use private, up-to-date or domain-specific knowledge without retraining; hallucinations drop; answers can cite sources the user can check; and updating knowledge means updating the index, not the model. It's the most common architecture for enterprise chatbots, document Q&amp;A and support assistants.</p>
-<div class="hl"><pre><span></span><code><span class="n">context</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">best</span><span class="p">))</span>
-<span class="n">prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""Answer the question using ONLY the sources below. Cite sources like [1].</span>
-<span class="s2">If the answer is not in the sources, say you don't know.</span>
-
-<span class="s2">Sources:</span>
-<span class="si">{</span><span class="n">context</span><span class="si">}</span>
-
-<span class="s2">Question: </span><span class="si">{</span><span class="n">query</span><span class="si">}</span>
-<span class="s2">Answer:"""</span>
-<span class="n">answer</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
-</code></pre></div>
-
-<p>The book shows RAG both with an LLM API that supports grounded generation natively (passing documents alongside the message and getting citations back) and fully locally: a quantised Phi-3 model via llama.cpp, a local embedding model, a FAISS vector store and a LangChain <code>RetrievalQA</code> chain.</p>
-<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.vectorstores</span><span class="w"> </span><span class="kn">import</span> <span class="n">FAISS</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.embeddings</span><span class="w"> </span><span class="kn">import</span> <span class="n">HuggingFaceEmbeddings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.chains</span><span class="w"> </span><span class="kn">import</span> <span class="n">RetrievalQA</span>
-<span class="n">db</span> <span class="o">=</span> <span class="n">FAISS</span><span class="o">.</span><span class="n">from_texts</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">HuggingFaceEmbeddings</span><span class="p">(</span><span class="n">model_name</span><span class="o">=</span><span class="s2">"thenlper/gte-small"</span><span class="p">))</span>
-<span class="n">rag</span> <span class="o">=</span> <span class="n">RetrievalQA</span><span class="o">.</span><span class="n">from_chain_type</span><span class="p">(</span><span class="n">llm</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span> <span class="n">chain_type</span><span class="o">=</span><span class="s2">"stuff"</span><span class="p">,</span>
-                                  <span class="n">retriever</span><span class="o">=</span><span class="n">db</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}),</span>
-                                  <span class="n">chain_type_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="n">rag_prompt</span><span class="p">})</span>
-<span class="n">rag</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"Income generated"</span><span class="p">)</span>
-</code></pre></div>
-
-<h3>Advanced RAG techniques</h3>
-<p>Naive RAG fails in predictable ways: vague or conversational queries retrieve poorly, comparative questions need several searches, and some questions require reasoning across documents. Improvements:</p>
-<figure class="fig" id="fig-f29_advanced"><img src="figs/f29_advanced.svg" loading="lazy" decoding="async" alt="Advanced RAG patterns."><figcaption><b>Figure 30.10</b> Advanced RAG patterns.</figcaption></figure>
-
+<h3>Recent improvements to the architecture</h3>
+<p>The 2017 Transformer has been refined in many small ways. A typical modern block (Llama-style) uses:</p>
 <ul>
-<li><strong>Query rewriting:</strong> have an LLM turn a chatty or context-dependent message ("what about the sequel?") into a standalone search query.</li>
-<li><strong>Multi-query RAG:</strong> generate several queries (e.g. one per entity or time period in a comparison) and retrieve for each.</li>
-<li><strong>Multi-hop RAG:</strong> retrieve, read, then issue follow-up searches based on what was learned ("Who founded the company that makes X? Where did that person study?").</li>
-<li><strong>Query routing:</strong> send questions to the right source (HR wiki vs CRM vs SQL database).</li>
-<li><strong>Agentic RAG:</strong> let an agent (Chapter 29) decide when to search, which tool to use, and when it has enough information.</li>
-<li><strong>HyDE (hypothetical document embeddings):</strong> have the LLM write a hypothetical answer and search with <em>its</em> embedding, which looks more like the target passages than a short question does.</li>
-<li><strong>Better indexing:</strong> parent–child chunks (retrieve small chunks, give the LLM their larger parent section), metadata filters, summaries per document, knowledge graphs (GraphRAG).</li>
+<li><strong>Pre-normalisation with RMSNorm</strong> instead of post-LayerNorm: normalising <em>before</em> each sub-layer trains more stably, and RMSNorm (no mean subtraction) is cheaper.</li>
+<li><strong>SwiGLU</strong> feed-forward layers: a gated variant, <span class="arithmatex">\(\text{FFN}(\mathbf{x}) = (\text{SiLU}(\mathbf{x}\mathbf{W}_1)\odot\mathbf{x}\mathbf{W}_3)\mathbf{W}_2\)</span>, that consistently improves quality.</li>
+<li><strong>Rotary positional embeddings (RoPE):</strong> instead of adding a position vector at the input, rotate each pair of dimensions of the queries and keys by an angle proportional to the token's position. The dot product between a query and a key then depends only on their <strong>relative</strong> distance. RoPE handles long contexts well and can be extended beyond the training length with scaling tricks.</li>
 </ul>
-<h3>Evaluating RAG</h3>
-<p>A RAG system can fail at retrieval or at generation, so evaluate both. Useful dimensions (popularised by frameworks such as <strong>Ragas</strong>):</p>
-<ul>
-<li><strong>Context relevance / precision:</strong> are the retrieved chunks relevant to the question?</li>
-<li><strong>Faithfulness (groundedness):</strong> is every claim in the answer supported by the retrieved context?</li>
-<li><strong>Answer relevance:</strong> does the answer actually address the question?</li>
-<li><strong>Fluency, citation accuracy</strong> and, where reference answers exist, <strong>correctness</strong>.</li>
-</ul>
-<figure class="fig" id="fig-f29_rag_eval"><img src="figs/f29_rag_eval.svg" loading="lazy" decoding="async" alt="The RAG evaluation triangle."><figcaption><b>Figure 30.11</b> The RAG evaluation triangle.</figcaption></figure>
+<figure class="fig" id="fig-f27_rope"><img src="figs/f27_rope.svg" loading="lazy" decoding="async" alt="RoPE rotates query and key vectors by position-dependent angles."><figcaption><b>Figure 30.11</b> RoPE rotates query and key vectors by position-dependent angles.</figcaption></figure>
 
-<p>Human evaluation is the gold standard; <strong>LLM-as-a-judge</strong> (asking a strong model to grade answers against a rubric) scales it, though judges have biases (preferring longer answers, their own style) and should be spot-checked against humans.</p>
-<div class="admonition pitfall">
-<p class="admonition-title">RAG doesn't fix everything</p>
-<p>Garbage in, garbage out: if the right chunk isn't retrieved, or the documents are outdated or contradictory, the LLM will confidently answer from what it has. Most RAG quality problems are <strong>retrieval</strong> problems; measure retrieval first.</p>
+<h3>More efficient attention</h3>
+<p>Attention's memory and compute grow quadratically with sequence length, and the KV cache grows linearly. Ways to cut the cost:</p>
+<ul>
+<li><strong>Local / sliding-window attention:</strong> each token attends only to the last <span class="arithmatex">\(w\)</span> tokens; stacking layers still propagates information further. <strong>Sparse attention</strong> combines local windows with strided or global tokens (GPT-3 alternated dense and sparse layers).</li>
+<li><strong>Multi-query attention (MQA):</strong> all heads share a single key and value projection, shrinking the KV cache by the number of heads.</li>
+<li><strong>Grouped-query attention (GQA):</strong> a middle ground: groups of query heads share key/value heads (Llama 2 70B and Llama 3 use it). Most of MQA's savings with almost no quality loss.</li>
+<li><strong>FlashAttention:</strong> computes <em>exact</em> attention but reorganises the computation into tiles that stay in the GPU's fast on-chip memory, avoiding writing the <span class="arithmatex">\(n\times n\)</span> matrix to slow memory. Big speedups and memory savings for free; now standard.</li>
+<li><strong>PagedAttention</strong> (vLLM) manages the KV cache like virtual memory pages, serving many requests efficiently.</li>
+</ul>
+<figure class="fig" id="fig-f27_mha_gqa"><img src="figs/f27_mha_gqa.svg" loading="lazy" decoding="async" alt="Multi-head, grouped-query and multi-query attention differ in how many key/value heads the query heads share."><figcaption><b>Figure 30.12</b> Multi-head, grouped-query and multi-query attention differ in how many key/value heads the query heads share.</figcaption></figure>
+
+<figure class="fig" id="fig-f27_sparse_attn"><img src="figs/f27_sparse_attn.svg" loading="lazy" decoding="async" alt="Attention patterns. Purple cells are allowed query–key pairs."><figcaption><b>Figure 30.13</b> Attention patterns. Purple cells are allowed query–key pairs.</figcaption></figure>
+
+<h3>Mixture of experts</h3>
+<p>A <strong>mixture-of-experts (MoE)</strong> layer replaces the single feed-forward network with many "expert" FFNs and a small <strong>router</strong> that sends each token to only the top few experts (often 2 of 8, or 8 of 64+). The model has a huge total parameter count but uses only a fraction per token, so it gets the knowledge capacity of a big model at the compute cost of a smaller one. Mixtral 8×7B and several frontier models use MoE. Challenges: balancing load across experts and the memory needed to hold all of them.</p>
+<figure class="fig" id="fig-f27_moe"><img src="figs/f27_moe.svg" loading="lazy" decoding="async" alt="A mixture-of-experts layer: the router activates only a few experts per token."><figcaption><b>Figure 30.14</b> A mixture-of-experts layer: the router activates only a few experts per token.</figcaption></figure>
+
+<h2 id="c30-s5"><span class="secnum">30.5</span> Pretraining</h2>
+<h3>The objective</h3>
+<p>Pretraining is <strong>self-supervised</strong> next-token prediction: take a huge text corpus, and at every position train the model to predict the following token with cross-entropy loss (Chapter 2). Because of causal masking, one sequence of <span class="arithmatex">\(n\)</span> tokens provides <span class="arithmatex">\(n\)</span> training examples at once. No labels are required, so the data can be trillions of tokens of web pages, books, Wikipedia, scientific papers, code and more, carefully filtered (quality classifiers, deduplication, removing personal data and toxic content) and mixed.</p>
+<p>To predict the next token well across that much text, the model must implicitly learn grammar, facts, reasoning patterns, coding conventions, styles and much else. Pretraining produces a <strong>base model</strong> (or <em>foundation model</em>): a powerful text continuer that doesn't yet follow instructions. Ask it "What is the capital of France?" and it might continue with "What is the capital of Germany?", because that's a plausible continuation of a quiz.</p>
+<h3>Scaling laws</h3>
+<p>In 2020, Kaplan et al. at OpenAI found that an LLM's loss falls smoothly as a <strong>power law</strong> in three quantities: parameters <span class="arithmatex">\(N\)</span>, training tokens <span class="arithmatex">\(D\)</span> and compute <span class="arithmatex">\(C\)</span> (roughly <span class="arithmatex">\(C\approx6ND\)</span> FLOPs), across many orders of magnitude. Bigger, longer-trained models are predictably better, which justified the enormous scale-up.</p>
+<p>In 2022, DeepMind's <strong>Chinchilla</strong> paper refined the recipe: for a fixed compute budget, parameters and training tokens should be scaled <strong>equally</strong>, at roughly <strong>20 tokens per parameter</strong>. Many earlier models (GPT-3: 175B parameters, 300B tokens) were undertrained; Chinchilla (70B parameters, 1.4T tokens) beat much larger models. Since then, models meant to be deployed widely are often trained far <em>beyond</em> compute-optimal (Llama 3 8B on about 15T tokens), because a smaller model that's been trained longer is cheaper to run for millions of users.</p>
+<figure class="fig" id="fig-f27_scaling"><img src="figs/f27_scaling.svg" loading="lazy" decoding="async" alt="Left: schematic scaling curves; each model size eventually plateaus, and the best size grows with compute. Right: tokens per parameter for some well-known models."><figcaption><b>Figure 30.15</b> Left: schematic scaling curves; each model size eventually plateaus, and the best size grows with compute. Right: tokens per parameter for some well-known models.</figcaption></figure>
+
+<h3>Emergent abilities and in-context learning</h3>
+<p>As models scaled, they became able to perform tasks they were never explicitly trained for, simply from instructions or examples in the prompt: <strong>in-context learning</strong> (GPT-3, 2020). Some abilities (multi-step arithmetic, following complex instructions) appear to improve sharply at certain scales; whether these are truly sudden "emergent" jumps or artefacts of how they're measured is debated. In any case, scale plus good data plus the later training stages produced general-purpose models.</p>
+<h2 id="c30-s6"><span class="secnum">30.6</span> The three training stages</h2>
+<figure class="fig" id="fig-f27_stages"><img src="figs/f27_stages.svg" loading="lazy" decoding="async" alt="From base model to assistant: pretraining, supervised fine-tuning, preference tuning."><figcaption><b>Figure 30.16</b> From base model to assistant: pretraining, supervised fine-tuning, preference tuning.</figcaption></figure>
+
+<ol>
+<li><strong>Pretraining:</strong> next-token prediction on massive unlabelled text (this chapter). By far the most compute.</li>
+<li><strong>Supervised fine-tuning (SFT) / instruction tuning:</strong> continue training on curated (instruction, response) pairs so the model learns to follow instructions and adopt a conversational format (Chapter 34).</li>
+<li><strong>Preference tuning / alignment:</strong> further tune with human (or AI) preference judgments, via <strong>RLHF</strong> or <strong>DPO</strong>, to make answers more helpful, honest and harmless (Chapter 34).</li>
+</ol>
+<h2 id="c30-s7"><span class="secnum">30.7</span> Open and closed models</h2>
+<ul>
+<li><strong>Proprietary models</strong> (OpenAI's GPT-4 family, Anthropic's Claude, Google's Gemini) are accessed through APIs: very capable, no GPU needed, but you send data to a provider, pay per token, and can't inspect or fully control the model.</li>
+<li><strong>Open-weight models</strong> (Llama, Mistral/Mixtral, Phi, Gemma, Qwen, DeepSeek, Falcon…) can be downloaded and run locally or fine-tuned, giving control and privacy at the cost of hardware and engineering. <strong>Quantisation</strong> (storing weights in 8, 4 or fewer bits; Chapter 34) makes billion-parameter models fit on consumer GPUs and even laptops (llama.cpp, GGUF files, Ollama).</li>
+<li><strong>Libraries:</strong> Hugging Face <code>transformers</code> for most models; vLLM and TGI for fast serving; LangChain and LlamaIndex for building applications (Chapter 31).</li>
+</ul>
+<h2 id="c30-s8"><span class="secnum">30.8</span> Limitations to keep in mind</h2>
+<ul>
+<li><strong>Hallucinations:</strong> fluent, confident, wrong (next section).</li>
+<li><strong>Knowledge cut-off:</strong> a model knows nothing after its training data was collected unless given tools or retrieved documents.</li>
+<li><strong>Context limits and "lost in the middle":</strong> information in very long prompts may be used less reliably, especially in the middle.</li>
+<li><strong>Bias and safety:</strong> models absorb biases and harmful content from training data; alignment reduces but doesn't remove risks.</li>
+<li><strong>Cost and latency:</strong> large models are expensive to run; smaller, specialised or quantised models are often the practical choice.</li>
+</ul>
+<h2 id="c30-s9"><span class="secnum">30.9</span> Why LLMs hallucinate</h2>
+<p>A <strong>hallucination</strong> is content that is fluent and well-formed but factually wrong or unsupported by any source, produced by exactly the same process, and often with the same apparent confidence, as correct content. It isn't a bug that only bad models have; it follows from what training optimises. Four compounding reasons:</p>
+<ol>
+<li><strong>The objective rewards plausibility, not truth.</strong> Cross-entropy pushes <span class="arithmatex">\(p_\theta(x_t\mid x_{&lt;t})\)</span> towards the distribution of text in the corpus. Nothing in <span class="arithmatex">\(-\log p_\theta(y\mid x)\)</span> distinguishes "this is true" from "this is a likely thing to say here". When the data under-determines a fact (a rare date, an obscure citation), the model must still output <em>some</em> distribution, and a confident-sounding wrong completion can be more likely than "I don't know", simply because confident assertions are far more common in text than admissions of ignorance.</li>
+<li><strong>Exposure bias compounds errors.</strong> In training, the model always conditions on the true prefix (teacher forcing); it never sees its own mistakes as input. At generation time it conditions on its own outputs. One subtly wrong token puts every later step on an out-of-distribution prefix, and nothing tells the model it has gone wrong: locally, continuing the error still looks like normal text, so it elaborates fluently.</li>
+<li><strong>Sampling injects randomness.</strong> Any decoding other than greedy samples from a distribution with some mass on wrong tokens. A well-calibrated model that gives a fact 85% probability will, over enough generations, sample the other 15%. That's the price of the variety sampling exists to provide.</li>
+<li><strong>Softmax always sums to 1.</strong> The model can't express "I have no information" except as a flatter distribution, and even a flat distribution yields a definite, fluent token once sampled or arg-maxed. There's no built-in "abstain" option unless training explicitly taught the model when and how to say it doesn't know.</li>
+</ol>
+<p><figure class="fig" id="fig-fllm_hallucination"><img src="figs/fllm_hallucination.svg" loading="lazy" decoding="async" alt="Four reasons hallucination is structural rather than accidental, and the mitigation that targets each."><figcaption><b>Figure 30.17</b> Four reasons hallucination is structural rather than accidental, and the mitigation that targets each.</figcaption></figure></p>
+<div class="admonition intuition">
+<p class="admonition-title">The takeaway</p>
+<p>The model is doing exactly what it was trained to do (produce high-likelihood continuations) in a regime where "likely text" and "true statement" have come apart: rare facts, its own off-track prefixes, or sampling noise. So the fixes attack that gap directly: <strong>ground</strong> the context in retrieved facts (Chapters 32–33), <strong>reward calibrated abstention</strong> through instruction and preference tuning (Chapter 34), and <strong>constrain or verify</strong> outputs at decoding time (Chapter 31).</p>
 </div>
 <div class="admonition fun">
-<p class="admonition-title">The open-book exam</p>
-<p>Without RAG: "Who won the 2031 cricket world cup?" LLM: "India, by 12 runs, with a spectacular century from…" (it's 2026 and it's making things up). With RAG and no relevant documents: "I couldn't find that in the provided sources." Less exciting. Much better.</p>
+<p class="admonition-title">Ask a base model a question…</p>
+<p>User: "What's the best way to learn machine learning?" Base model: "What's the best way to learn deep learning? What's the best way to learn Python? What's the best way to learn…" It's not being evasive; it's continuing what looks like a list of forum questions. That's why stage two exists.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li><strong>Dense retrieval:</strong> chunk → embed → index (exact or <strong>ANN</strong>: HNSW, IVF-PQ; vector databases) → embed query → nearest neighbours. Matches meaning; may miss exact terms; always returns something.</li>
-<li><strong>BM25</strong> keyword search (saturating TF, IDF, length normalisation); <strong>hybrid search</strong> merges both, e.g. with <strong>reciprocal rank fusion</strong>.</li>
-<li><strong>Bi-encoders</strong> are fast (precomputed vectors); <strong>cross-encoder rerankers</strong> are accurate; use retrieve-then-rerank.</li>
-<li>Evaluate retrieval with <strong>precision@k, recall@k, MRR, MAP, nDCG</strong>.</li>
-<li><strong>RAG</strong> puts retrieved chunks into the prompt for grounded, cited answers; works with APIs or local models.</li>
-<li>Advanced RAG: <strong>query rewriting, multi-query, multi-hop, routing, agentic RAG, HyDE</strong>, better chunking/indexing. Evaluate <strong>context relevance, faithfulness, answer relevance</strong>; LLM-as-judge with care.</li>
+<li>An LLM tokenises the prompt, embeds tokens, passes them through a stack of transformer blocks, and maps the last position's vector to <strong>next-token probabilities</strong> with the LM head; generation repeats this <strong>autoregressively</strong>.</li>
+<li>The chain rule <span class="arithmatex">\(p(x_{1:T}) = \prod_t p(x_t\mid x_{&lt;t})\)</span> reduces language modelling to next-token prediction. Logits <span class="arithmatex">\(\mathbf{z} = \mathbf{W}_U\mathbf{h}\)</span>; softmax (computed stably by subtracting <span class="arithmatex">\(z_{\max}\)</span>); <strong>temperature</strong> <span class="arithmatex">\(e^{z_i/\tau}\)</span> sharpens (<span class="arithmatex">\(\tau&lt;1\)</span>) or flattens (<span class="arithmatex">\(\tau&gt;1\)</span>) without changing the ranking.</li>
+<li><strong>Cross-entropy</strong> <span class="arithmatex">\(-\log p_y\)</span> is maximum likelihood; its gradient is <span class="arithmatex">\(\mathbf{p}-\mathbf{e}_y\)</span>; <strong>perplexity</strong> <span class="arithmatex">\(= e^{\text{mean CE}}\)</span>.</li>
+<li><strong>Decoding:</strong> greedy, beam (log-prob sums, length penalty), temperature, <strong>top-k</strong>, <strong>top-p</strong>, applied in the order temperature → top-k → top-p → sample; low temperature for precise tasks, higher for creative ones. None can fix a wrong ranking.</li>
+<li>Tokens are processed in <strong>parallel streams</strong> up to the <strong>context window</strong>; the <strong>KV cache</strong> avoids recomputation (prefill vs decode phases).</li>
+<li>Modern blocks: <strong>pre-RMSNorm</strong>, <strong>SwiGLU</strong>, <strong>RoPE</strong>; efficient attention via <strong>local/sparse</strong>, <strong>MQA/GQA</strong>, <strong>FlashAttention</strong>, PagedAttention; <strong>mixture of experts</strong> for capacity at lower compute.</li>
+<li><strong>Pretraining</strong> = self-supervised next-token prediction on trillions of filtered tokens → base model. <strong>Scaling laws</strong>: loss falls as a power law; <strong>Chinchilla</strong>: ~20 tokens per parameter for compute-optimal training.</li>
+<li>Three stages: pretraining → <strong>SFT</strong> → <strong>preference tuning</strong>. Open vs proprietary trade-offs; limitations include hallucination, cut-offs, context issues, bias and cost.</li>
+<li><strong>Hallucination is structural:</strong> plausibility ≠ truth in the objective, exposure bias, sampling noise, and a softmax that always commits. Mitigate with retrieval, calibrated abstention in post-training, and constrained or verified decoding.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>Why chunk documents before embedding them? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: embedding models have length limits, and one vector can't capture all of a long document's content precisely.</span></li>
-<li>A user searches for an exact part number and dense retrieval fails. What would you add? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: keyword search (BM25) in a hybrid setup.</span></li>
-<li>Why not use a cross-encoder for the first retrieval stage? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it needs a forward pass per (query, document) pair, far too slow over millions of documents.</span></li>
-<li>Results for a query: relevant at ranks 2 and 4 (2 relevant docs total). Compute MRR and AP. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: RR = 1/2; AP = (1/2 + 2/4)/2 = 0.5.</span></li>
-<li>What does "faithfulness" measure in RAG evaluation? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: whether the answer's claims are supported by the retrieved context.</span></li>
+<li>Which position's output is used to predict the next token? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the last position's.</span></li>
+<li>What does a temperature of 0.2 do compared with 1.0? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it sharpens the distribution, making outputs more deterministic and conservative.</span></li>
+<li>What does the KV cache store, and why is it valid to reuse? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: keys and values of previous tokens at every layer; with causal attention they never change when new tokens are appended.</span></li>
+<li>How does grouped-query attention save memory? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: several query heads share one key/value head, shrinking the KV cache.</span></li>
+<li>Under the Chinchilla rule, roughly how many tokens should a 10B-parameter model be trained on for compute-optimal training? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: about 200 billion.</span></li>
+<li>Logits (3, 1, 0), true token is the second. What is the gradient of the cross-entropy with respect to the logits? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: p = softmax = (0.844, 0.114, 0.042), so p − e_y = (0.844, −0.886, 0.042).</span></li>
+<li>Sorted probabilities (0.5, 0.2, 0.15, 0.1, 0.05). Which tokens does top-p with p = 0.8 keep, and what are their renormalised probabilities? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the first three (0.5, 0.7, 0.85 ≥ 0.8): 0.588, 0.235, 0.176.</span></li>
+<li>Can raising the temperature make the model's second-ranked token more likely than its first? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: no; dividing all logits by the same positive τ preserves their order, so the ranking never changes (τ → ∞ only makes them equal).</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Design a chatbot over our company's internal documents."</em> Ingestion and chunking, embedding model choice, vector DB with metadata, hybrid retrieval + reranker, prompt with citations, access control, evaluation set, monitoring.</li>
-<li><em>"Bi-encoder vs cross-encoder?"</em> Separate vs joint encoding; speed vs accuracy; two-stage pipelines.</li>
-<li><em>"How do you reduce hallucinations?"</em> RAG with grounding instructions, citations, retrieval quality, "I don't know" handling, verification steps, lower temperature.</li>
+<li><em>"Walk me through how an LLM generates text."</em> Tokenise → embed → N blocks → LM head → softmax → decode → append → repeat with a KV cache.</li>
+<li><em>"Top-k vs top-p?"</em> Fixed count vs adaptive probability mass.</li>
+<li><em>"Why do LLMs hallucinate?"</em> Cross-entropy rewards plausible continuations, not verified facts; exposure bias from teacher forcing; sampling noise; softmax has no abstain option; plus knowledge cut-offs. Mitigations: RAG, abstention training, verification, constrained decoding.</li>
+<li><em>"Derive the gradient of softmax cross-entropy."</em> <span class="arithmatex">\(-z_y+\log\sum e^{z_j}\)</span> → <span class="arithmatex">\(p_k - [k=y]\)</span>, i.e. <span class="arithmatex">\(\mathbf{p}-\mathbf{e}_y\)</span>.</li>
+<li><em>"Why subtract the max logit in softmax?"</em> Shift-invariance makes it exact; it prevents overflow.</li>
+<li><em>"What are scaling laws?"</em> Power-law relationships between loss and parameters/data/compute; Chinchilla's compute-optimal ratio.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Alammar &amp; Grootendorst Chapter 8 (overview of semantic search and RAG, dense retrieval with an example, chunking long texts, nearest-neighbour search vs vector databases, fine-tuning embedding models for retrieval, reranking with cross-encoders, retrieval evaluation metrics including MAP, grounded generation with an LLM API, RAG with local models, advanced RAG techniques and RAG evaluation); and Chapter 2 (embeddings).</p>
+<p>Based on Alammar &amp; Grootendorst Chapter 1 (the moving definition of an LLM, the training paradigm, proprietary vs open models, generating your first text) and Chapter 3 (inputs and outputs of a trained transformer LLM, components of the forward pass, sampling/decoding, parallel token processing and context size, caching keys and values, inside the transformer block, recent improvements: efficient attention, the modern transformer block, RoPE, other experiments) and Chapter 12 (the three training steps); 3Blue1Brown <em>Deep Learning</em> chapters 5–7 (GPT structure, unembedding, temperature, MLPs storing facts); and Géron's published 2nd edition, Chapter 16 (an avalanche of transformer models). The sections on the chain-rule factorisation, logits, softmax and temperature, cross-entropy and its gradient, worked decoding examples, KV-cache memory and the causes of hallucination follow the author's own typed notes on LLM fundamentals.</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-29.html"><small>← Previous</small><b>Chapter 29: Using LLMs: Classification, Topics, Prompting and Agents</b></a><a class="nx" href="ch-31.html"><small>Next →</small><b>Chapter 31: Fine-Tuning Language Models</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-29.html"><small>← Previous</small><b>Chapter 29: GPT, from Scratch</b></a><a class="nx" href="ch-31.html"><small>Next →</small><b>Chapter 31: Using LLMs: Classification, Topics, Prompting and Agents</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

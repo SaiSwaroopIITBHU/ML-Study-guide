@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 24: Recurrent Networks, LSTMs and Sequence Models · ML Field Guide</title>
-<meta name="description" content="Chapter 24 of the ML Field Guide: Recurrent Networks, LSTMs and Sequence Models. Networks with memory">
-<meta property="og:title" content="Chapter 24: Recurrent Networks, LSTMs and Sequence Models · ML Field Guide"><meta property="og:description" content="Chapter 24 of the ML Field Guide: Recurrent Networks, LSTMs and Sequence Models. Networks with memory"><meta property="og:type" content="website">
+<title>Chapter 24: Convolutional Neural Networks · ML Field Guide</title>
+<meta name="description" content="Chapter 24 of the ML Field Guide: Convolutional Neural Networks. Teaching computers to see">
+<meta property="og:title" content="Chapter 24: Convolutional Neural Networks · ML Field Guide"><meta property="og:description" content="Chapter 24 of the ML Field Guide: Convolutional Neural Networks. Teaching computers to see"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -36,17 +36,17 @@
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-24" data-k="ch24_rnn" data-title="Chapter 24: Recurrent Networks, LSTMs and Sequence Models">
+<article class="chap" style="--acc:#2EC4B6;--on:#1D3557" data-id="ch-24" data-k="ch23_cnn" data-title="Chapter 24: Convolutional Neural Networks">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>24</b></div>
-<div class="opmain"><h1>Recurrent Networks, LSTMs and Sequence Models</h1><p class="opsub">Networks with memory</p>
+<div class="opmain"><h1>Convolutional Neural Networks</h1><p class="opsub">Teaching computers to see</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#2EC4B6" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -57,192 +57,210 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"A normal network reads every word as if it had amnesia. A recurrent network remembers what it just read. An LSTM remembers what's worth remembering. I remember nothing; please re-read the chapter title."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain recurrent neurons, hidden states and unrolling through time</li><li>Choose sequence-to-sequence, sequence-to-vector, vector-to-sequence and encoder–decoder setups</li><li>Forecast time series with baselines, RNNs and multi-step outputs</li><li>Explain backpropagation through time and why plain RNNs forget</li><li>Describe the LSTM and GRU cells gate by gate</li><li>Build bidirectional and stacked RNNs, 1-D CNN/WaveNet models, character-level generators and encoder–decoder translators with teacher forcing and beam search</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c24-s1">24.1 Why sequences need memory</a><a href="#c24-s2">24.2 Recurrent neurons and layers</a><a href="#c24-s3">24.3 Training: backpropagation through time</a><a href="#c24-s4">24.4 Forecasting time series</a><a href="#c24-s5">24.5 LSTM cells</a><a href="#c24-s6">24.6 GRU cells</a><a href="#c24-s7">24.7 Variations on the theme</a><a href="#c24-s8">24.8 RNNs for natural language</a></nav>
-<div class="prose"><h2 id="c24-s1"><span class="secnum">24.1</span> Why sequences need memory</h2>
-<p>So far every input has been a fixed-size vector processed in one shot. Much data is <strong>sequential</strong>: sentences, speech, stock prices, sensor readings, DNA, user click streams. In a sequence the order matters, lengths vary, and the meaning of each element depends on what came before ("bank" in "river bank" vs "bank loan"). A feedforward network given one word at a time has no memory; given the whole sentence at once it needs a fixed length and learns nothing that transfers between positions.</p>
-<p><strong>Recurrent neural networks (RNNs)</strong> solve this by processing a sequence one step at a time while carrying a <strong>hidden state</strong>, a vector that summarises everything seen so far.</p>
-<h2 id="c24-s2"><span class="secnum">24.2</span> Recurrent neurons and layers</h2>
-<p>A recurrent layer at time step <span class="arithmatex">\(t\)</span> receives the current input <span class="arithmatex">\(\mathbf{x}_{(t)}\)</span> and its own previous output (hidden state) <span class="arithmatex">\(\mathbf{h}_{(t-1)}\)</span>:</p>
-<div class="arithmatex">\[\mathbf{h}_{(t)} = \varphi\left(\mathbf{W}_x^\top\mathbf{x}_{(t)} + \mathbf{W}_h^\top\mathbf{h}_{(t-1)} + \mathbf{b}\right).\]</div>
-<p>The same weights <span class="arithmatex">\(\mathbf{W}_x\)</span>, <span class="arithmatex">\(\mathbf{W}_h\)</span>, <span class="arithmatex">\(\mathbf{b}\)</span> are used at <strong>every</strong> time step (weight sharing through time, just as CNNs share weights through space). The activation is usually tanh. Drawing the network once per time step is called <strong>unrolling the network through time</strong>.</p>
-<figure class="fig" id="fig-f24_unroll"><img src="figs/f24_unroll.svg" loading="lazy" decoding="async" alt="A recurrent layer (left) and the same layer unrolled through time (right). The hidden state h carries information forward."><figcaption><b>Figure 24.1</b> A recurrent layer (left) and the same layer unrolled through time (right). The hidden state h carries information forward.</figcaption></figure>
+</svg><p class="bub">"A convolution is just a tiny magnifying glass that slides over an image looking for one specific thing. Stack enough magnifying glasses and you can find cats."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain why fully connected networks struggle with images and how local connectivity and weight sharing fix it</li><li>Compute convolutions by hand, with padding, stride, multiple channels and filters, and count parameters</li><li>Use pooling layers and assemble a typical CNN architecture</li><li>Describe LeNet, AlexNet, VGG, Inception, ResNet, MobileNet and EfficientNet and their key ideas</li><li>Apply transfer learning with pretrained models</li><li>Understand object detection (IoU, NMS, YOLO) and segmentation (FCN, U-Net)</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c24-s1">24.1 Why images need a different architecture</a><a href="#c24-s2">24.2 The convolution operation</a><a href="#c24-s3">24.3 Pooling layers</a><a href="#c24-s4">24.4 A typical CNN architecture</a><a href="#c24-s5">24.5 Landmark architectures</a><a href="#c24-s6">24.6 Transfer learning with pretrained models</a><a href="#c24-s7">24.7 Beyond classification</a></nav>
+<div class="prose"><h2 id="c24-s1"><span class="secnum">24.1</span> Why images need a different architecture</h2>
+<p>In the 1950s and 60s, David Hubel and Torsten Wiesel discovered that many neurons in the visual cortex have a small <strong>local receptive field</strong>: they react only to stimuli in a limited region of the visual field. Some respond to horizontal lines, some to lines at other orientations; higher-level neurons combine lower-level patterns into more complex ones. This hierarchy inspired the <strong>neocognitron</strong> (1980) and then <strong>convolutional neural networks (CNNs)</strong>, popularised by Yann LeCun's LeNet-5 for reading handwritten cheques in 1998.</p>
+<p>Why not just use an MLP on pixels? Two reasons:</p>
+<ol>
+<li><strong>Size.</strong> A 1000×1000 colour image has 3 million inputs. A first dense layer of 1,000 neurons would need 3 billion weights.</li>
+<li><strong>Structure.</strong> An MLP treats pixels as an unordered list; it has no idea that neighbouring pixels are related, and a cat in the top-left corner is a completely different input from the same cat in the bottom-right.</li>
+</ol>
+<figure class="fig" id="fig-f23_mlp_vs_cnn"><img src="figs/f23_mlp_vs_cnn.svg" loading="lazy" decoding="async" alt="Dense layers waste parameters on images; convolutional layers exploit local structure and reuse the same weights everywhere."><figcaption><b>Figure 24.1</b> Dense layers waste parameters on images; convolutional layers exploit local structure and reuse the same weights everywhere.</figcaption></figure>
 
-<p>Because <span class="arithmatex">\(\mathbf{h}_{(t)}\)</span> depends on <span class="arithmatex">\(\mathbf{h}_{(t-1)}\)</span>, which depends on <span class="arithmatex">\(\mathbf{h}_{(t-2)}\)</span>, and so on, the output at time <span class="arithmatex">\(t\)</span> is a function of all inputs so far. A part of a network that preserves state across time steps is called a <strong>memory cell</strong>. A plain recurrent layer is a very basic cell that can learn short patterns, typically around 10 steps.</p>
-<h3>Input and output configurations</h3>
-<figure class="fig" id="fig-f24_io_types"><img src="figs/f24_io_types.svg" loading="lazy" decoding="async" alt="Four ways to wire a recurrent network."><figcaption><b>Figure 24.2</b> Four ways to wire a recurrent network.</figcaption></figure>
+<p>CNNs build in two assumptions (<strong>inductive biases</strong>) that match images: features are <strong>local</strong> (a neuron looks at a small patch), and the same feature can appear <strong>anywhere</strong> (the same weights are reused at every position: <strong>weight sharing</strong>). The result is far fewer parameters and <strong>translation equivariance</strong>: shift the input and the feature maps shift accordingly.</p>
+<h2 id="c24-s2"><span class="secnum">24.2</span> The convolution operation</h2>
+<p>A <strong>convolutional layer</strong> slides a small grid of weights, a <strong>filter</strong> (or <strong>kernel</strong>), over the input. At each position it computes the dot product between the filter and the patch beneath it (plus a bias), producing one number. Collecting these numbers over all positions gives a <strong>feature map</strong>: a map of where in the image the filter's pattern occurs.</p>
+<figure class="fig" id="fig-f23_conv_numeric"><img src="figs/f23_conv_numeric.svg" loading="lazy" decoding="async" alt="A 3×3 vertical-edge filter slid over a 6×6 input. Each output is the sum of element-wise products in the highlighted window."><figcaption><b>Figure 24.2</b> A 3×3 vertical-edge filter slid over a 6×6 input. Each output is the sum of element-wise products in the highlighted window.</figcaption></figure>
 
-<ul>
-<li><strong>Sequence-to-sequence:</strong> output at every step (predict tomorrow's value at each day; tag each word with its part of speech).</li>
-<li><strong>Sequence-to-vector:</strong> read the whole sequence, output only at the end (sentiment of a review; class of a time series).</li>
-<li><strong>Vector-to-sequence:</strong> feed one input (an image's feature vector) and generate a sequence (a caption).</li>
-<li><strong>Encoder–decoder:</strong> a sequence-to-vector <strong>encoder</strong> compresses the input sentence, then a vector-to-sequence <strong>decoder</strong> generates the output sentence (machine translation). This handles inputs and outputs of different lengths and is the ancestor of the transformer (Chapter 25).</li>
-</ul>
-<h2 id="c24-s3"><span class="secnum">24.3</span> Training: backpropagation through time</h2>
-<p>To train an RNN, unroll it through time and apply ordinary backpropagation to the unrolled graph: <strong>backpropagation through time (BPTT)</strong>. The loss may depend on all outputs or only the last ones; gradients flow back through every time step that contributed. Since the same weights appear at every step, their gradients are summed over time. For long sequences, <strong>truncated BPTT</strong> only backpropagates through a limited window.</p>
-<figure class="fig" id="fig-f24_bptt"><img src="figs/f24_bptt.svg" loading="lazy" decoding="async" alt="BPTT: forward through time, then gradients flow backwards through the unrolled network."><figcaption><b>Figure 24.3</b> BPTT: forward through time, then gradients flow backwards through the unrolled network.</figcaption></figure>
+<p>(Strictly, deep learning uses <em>cross-correlation</em>, without flipping the kernel as mathematical convolution does; since the kernel is learned, the distinction doesn't matter.)</p>
+<p>Classic image processing used hand-designed filters: Sobel kernels detect edges, averaging kernels blur, others sharpen. <strong>A CNN learns its filters from data.</strong> The first layer typically learns edge and colour detectors, very similar to hand-designed ones; deeper layers learn textures, parts and whole objects.</p>
+<figure class="fig" id="fig-f23_edge_maps"><img src="figs/f23_edge_maps.svg" loading="lazy" decoding="async" alt="Hand-designed filters applied to a photo. CNNs learn filters like these automatically."><figcaption><b>Figure 24.3</b> Hand-designed filters applied to a photo. CNNs learn filters like these automatically.</figcaption></figure>
 
-<h3>Why plain RNNs forget</h3>
-<p>Each step backwards multiplies the gradient by the recurrent weights and the activation's derivative. Over <span class="arithmatex">\(k\)</span> steps that's roughly a <span class="arithmatex">\(k\)</span>-th power: if the factor is below 1 the gradient <strong>vanishes</strong>, above 1 it <strong>explodes</strong>. In practice plain RNNs can't learn dependencies more than a few dozen steps long: by the end of a long sentence, the beginning is forgotten. Remedies for instability include gradient clipping, smaller learning rates, saturating activations (tanh rather than ReLU, which can blow up through time), and <strong>layer normalisation</strong> across features. The real fix for long-term memory is a better cell.</p>
-<figure class="fig" id="fig-f24_vanishing_time"><img src="figs/f24_vanishing_time.svg" loading="lazy" decoding="async" alt="Repeated multiplication shrinks or explodes gradients over time; the LSTM&#x27;s cell state keeps a nearly constant path."><figcaption><b>Figure 24.4</b> Repeated multiplication shrinks or explodes gradients over time; the LSTM's cell state keeps a nearly constant path.</figcaption></figure>
+<h3>Padding and stride</h3>
+<p>With a <span class="arithmatex">\(k\times k\)</span> filter on an <span class="arithmatex">\(n\times n\)</span> input and no padding, the output is <span class="arithmatex">\((n-k+1)\times(n-k+1)\)</span>: it shrinks, and border pixels are used less. <strong>Zero padding</strong> adds a border of zeros so the output keeps the same size (<code>padding="same"</code>); no padding is <code>"valid"</code>. The <strong>stride</strong> <span class="arithmatex">\(s\)</span> is how far the filter moves at each step; stride 2 halves the output size.</p>
+<div class="arithmatex">\[\text{output size} = \left\lfloor\frac{n + 2p - k}{s}\right\rfloor + 1 .\]</div>
+<figure class="fig" id="fig-f23_padding_stride"><img src="figs/f23_padding_stride.svg" loading="lazy" decoding="async" alt="Valid convolution shrinks the output; same padding preserves it; stride 2 downsamples."><figcaption><b>Figure 24.4</b> Valid convolution shrinks the output; same padding preserves it; stride 2 downsamples.</figcaption></figure>
 
-<h2 id="c24-s4"><span class="secnum">24.4</span> Forecasting time series</h2>
-<p>Time series are the friendliest place to start with RNNs. Géron's running example forecasts daily ridership of a public transport system with clear <strong>weekly seasonality</strong>.</p>
-<p><strong>Always build baselines first.</strong> The <strong>naive forecast</strong> (copy the last value) or <strong>seasonal naive</strong> forecast (copy the value from one season ago, e.g. last week) is often hard to beat. Classical statistical models such as <strong>ARIMA/SARIMA</strong> are strong too. Measure everything with the same metric (MAE is common) on a validation period <em>after</em> the training period.</p>
-<figure class="fig" id="fig-f24_forecast"><img src="figs/f24_forecast.svg" loading="lazy" decoding="async" alt="A seasonal naive baseline and a learned forecast for the next 20 days."><figcaption><b>Figure 24.5</b> A seasonal naive baseline and a learned forecast for the next 20 days.</figcaption></figure>
+<h3>Channels and multiple filters</h3>
+<p>Real inputs have <strong>channels</strong>: 3 for RGB images, and after the first layer, one channel per filter. A filter always spans <strong>all</strong> input channels: on an RGB image a "3×3" filter is really 3×3×3. Each filter produces <strong>one</strong> output channel; a layer with 64 filters produces 64 feature maps stacked into a 3-D output volume.</p>
+<div class="arithmatex">\[z_{i,j,k} = b_k + \sum_{u=0}^{f_h-1}\sum_{v=0}^{f_w-1}\sum_{k'=0}^{C_{\text{in}}-1}x_{i\cdot s+u,\;j\cdot s+v,\;k'}\cdot w_{u,v,k',k}\]</div>
+<figure class="fig" id="fig-f23_volume"><img src="figs/f23_volume.svg" loading="lazy" decoding="async" alt="A convolutional layer maps a 32×32×3 volume to 32×32×64 with 64 filters of size 3×3×3."><figcaption><b>Figure 24.5</b> A convolutional layer maps a 32×32×3 volume to 32×32×64 with 64 filters of size 3×3×3.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="c1"># windows of 56 days -&gt; predict the next day</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">to_windows</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
-    <span class="n">ds</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">timeseries_dataset_from_array</span><span class="p">(</span>
-        <span class="n">series</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">targets</span><span class="o">=</span><span class="n">series</span><span class="p">[</span><span class="n">length</span><span class="p">:],</span> <span class="n">sequence_length</span><span class="o">=</span><span class="n">length</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">ds</span>
+<p><strong>Parameters</strong> of a conv layer: <span class="arithmatex">\((k\cdot k\cdot C_{\text{in}}+1)\cdot C_{\text{out}}\)</span>. For 64 filters of 3×3 on RGB: <span class="arithmatex">\((27+1)\cdot64 = 1{,}792\)</span>, independent of the image size. Memory for activations, however, does scale with image size and is often the bottleneck during training.</p>
+<h3>Receptive fields grow with depth</h3>
+<p>A neuron in layer 2 sees a 3×3 window of layer 1, each of which sees 3×3 pixels, so it effectively sees 5×5 pixels. Stacking layers (and downsampling) grows the <strong>receptive field</strong>, letting deep neurons respond to large structures built from small ones. Two stacked 3×3 convolutions see as much as one 5×5 but with fewer parameters and an extra non-linearity, which is why modern CNNs use small kernels.</p>
+<figure class="fig" id="fig-f23_receptive"><img src="figs/f23_receptive.svg" loading="lazy" decoding="async" alt="Receptive fields grow layer by layer."><figcaption><b>Figure 24.6</b> Receptive fields grow layer by layer.</figcaption></figure>
 
-<span class="n">model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
-    <span class="n">layers</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>            <span class="c1"># any length, 1 feature per step</span>
-    <span class="n">layers</span><span class="o">.</span><span class="n">SimpleRNN</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-    <span class="n">layers</span><span class="o">.</span><span class="n">SimpleRNN</span><span class="p">(</span><span class="mi">32</span><span class="p">),</span>                     <span class="c1"># deep RNN; last layer returns only the final state</span>
-    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">1</span><span class="p">)])</span>                         <span class="c1"># linear output for regression</span>
+<h3>1×1 convolutions</h3>
+<p>A 1×1 convolution looks at a single pixel position across all channels: it's a tiny dense layer applied at every position. It's used to change the number of channels cheaply (bottleneck layers) and to mix information across channels.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span>
+<span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="n">filters</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">strides</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="n">in_channels</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">out_channels</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 
-<p>Notes:</p>
-<ul>
-<li><code>return_sequences=True</code> makes a recurrent layer output a vector at every step (needed when stacking recurrent layers).</li>
-<li>Scale the series (e.g. divide by a typical value); RNNs with tanh dislike large inputs.</li>
-<li>Add other time series as extra input features (<strong>multivariate</strong> forecasting): weather, holidays, other routes.</li>
-<li><strong>Multi-step forecasting:</strong> either predict one step and feed the prediction back in repeatedly (errors accumulate), or train the model to output all <span class="arithmatex">\(k\)</span> future steps at once (<code>Dense(k)</code>), or use a sequence-to-sequence model that forecasts the next <span class="arithmatex">\(k\)</span> steps at <em>every</em> time step, giving many more training signals.</li>
-</ul>
-<h2 id="c24-s5"><span class="secnum">24.5</span> LSTM cells</h2>
-<p>The <strong>Long Short-Term Memory</strong> cell (Hochreiter and Schmidhuber, 1997; refined by Gers and others) is the cell that made RNNs work. Its state is split into two vectors: a short-term state <span class="arithmatex">\(\mathbf{h}_{(t)}\)</span> and a long-term <strong>cell state</strong> <span class="arithmatex">\(\mathbf{c}_{(t)}\)</span>. The cell state runs along the top like a conveyor belt with only minor, gated interactions, so information (and gradient) can flow across many steps almost unchanged.</p>
-<figure class="fig" id="fig-f24_lstm"><img src="figs/f24_lstm.svg" loading="lazy" decoding="async" alt="Inside an LSTM cell. Three sigmoid gates decide what to forget, what to write and what to output."><figcaption><b>Figure 24.6</b> Inside an LSTM cell. Three sigmoid gates decide what to forget, what to write and what to output.</figcaption></figure>
+<h2 id="c24-s3"><span class="secnum">24.3</span> Pooling layers</h2>
+<p>A <strong>pooling layer</strong> downsamples feature maps to reduce computation, memory and parameters, and to add a little invariance to small shifts. It has no weights: <strong>max pooling</strong> keeps the largest value in each window; <strong>average pooling</strong> keeps the mean. A 2×2 max pool with stride 2 halves height and width, dropping 75% of the values.</p>
+<figure class="fig" id="fig-f23_pooling"><img src="figs/f23_pooling.svg" loading="lazy" decoding="async" alt="Max and average pooling over 2×2 windows."><figcaption><b>Figure 24.7</b> Max and average pooling over 2×2 windows.</figcaption></figure>
 
-<p>Four small layers, all fed with <span class="arithmatex">\(\mathbf{x}_{(t)}\)</span> and <span class="arithmatex">\(\mathbf{h}_{(t-1)}\)</span>, control the flow:</p>
-<div class="arithmatex">\[\begin{aligned}
-\mathbf{f}_{(t)} &amp;= \sigma(\mathbf{W}_{xf}^\top\mathbf{x}_{(t)} + \mathbf{W}_{hf}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_f) &amp;&amp; \text{forget gate}\\
-\mathbf{i}_{(t)} &amp;= \sigma(\mathbf{W}_{xi}^\top\mathbf{x}_{(t)} + \mathbf{W}_{hi}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_i) &amp;&amp; \text{input gate}\\
-\mathbf{g}_{(t)} &amp;= \tanh(\mathbf{W}_{xg}^\top\mathbf{x}_{(t)} + \mathbf{W}_{hg}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_g) &amp;&amp; \text{candidate memory}\\
-\mathbf{o}_{(t)} &amp;= \sigma(\mathbf{W}_{xo}^\top\mathbf{x}_{(t)} + \mathbf{W}_{ho}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_o) &amp;&amp; \text{output gate}\\
-\mathbf{c}_{(t)} &amp;= \mathbf{f}_{(t)}\odot\mathbf{c}_{(t-1)} + \mathbf{i}_{(t)}\odot\mathbf{g}_{(t)} &amp;&amp; \text{update long-term memory}\\
-\mathbf{h}_{(t)} &amp;= \mathbf{o}_{(t)}\odot\tanh(\mathbf{c}_{(t)}) &amp;&amp; \text{short-term state / output}
-\end{aligned}\]</div>
-<p>In words:</p>
-<ul>
-<li>The <strong>forget gate</strong> (values between 0 and 1) decides which parts of the old memory to erase.</li>
-<li>The <strong>input gate</strong> decides which parts of the new candidate <span class="arithmatex">\(\mathbf{g}\)</span> to write.</li>
-<li>The <strong>output gate</strong> decides which parts of the memory to reveal as the output <span class="arithmatex">\(\mathbf{h}\)</span>.</li>
-</ul>
-<p>Because the cell state is updated by <em>addition</em> (scaled by the forget gate) rather than repeated matrix multiplication, gradients can flow back many steps when the forget gate stays near 1. (Initialising the forget gate's bias to 1 encourages this at the start of training.) LSTMs can learn dependencies spanning hundreds of steps.</p>
-<div class="admonition example">
-<p class="admonition-title">An LSTM reading a sentence</p>
-<p>"The <strong>keys</strong> to the old wooden cabinet in the hallway <strong>are</strong> missing." To choose "are" rather than "is", the model must remember that the subject was plural, across nine words. An LSTM can store "plural subject" in its cell state when it reads "keys" (input gate open), keep it unchanged through "to the old wooden cabinet in the hallway" (forget gate ≈ 1, input gate ≈ 0 for that slot), and release it at the verb (output gate open).</p>
-</div>
-<h2 id="c24-s6"><span class="secnum">24.6</span> GRU cells</h2>
-<p>The <strong>Gated Recurrent Unit</strong> (Cho et al., 2014) simplifies the LSTM and often performs just as well:</p>
-<ul>
-<li>It merges the cell state and hidden state into a single vector <span class="arithmatex">\(\mathbf{h}\)</span>.</li>
-<li>A single <strong>update gate</strong> <span class="arithmatex">\(\mathbf{z}\)</span> controls both forgetting and writing: <span class="arithmatex">\(\mathbf{h}_{(t)} = \mathbf{z}\odot\mathbf{h}_{(t-1)} + (1-\mathbf{z})\odot\mathbf{g}_{(t)}\)</span> (one is used exactly where the other isn't).</li>
-<li>A <strong>reset gate</strong> <span class="arithmatex">\(\mathbf{r}\)</span> controls how much of the previous state feeds the candidate <span class="arithmatex">\(\mathbf{g}\)</span>.</li>
-<li>There is no output gate.</li>
-</ul>
-<figure class="fig" id="fig-f24_gru"><img src="figs/f24_gru.svg" loading="lazy" decoding="async" alt="The GRU cell: two gates, one state vector."><figcaption><b>Figure 24.7</b> The GRU cell: two gates, one state vector.</figcaption></figure>
+<p><strong>Global average pooling</strong> averages each entire feature map down to one number, turning a <span class="arithmatex">\(7\times7\times512\)</span> volume into a 512-vector. Modern CNNs use it before the output layer instead of large dense layers, which cuts parameters dramatically. Pooling destroys precise positional information, which is fine for classification but not for segmentation; many recent architectures replace pooling with strided convolutions.</p>
+<h2 id="c24-s4"><span class="secnum">24.4</span> A typical CNN architecture</h2>
+<p>Stack a few convolutional layers (each followed by ReLU, often with batch norm), then a pooling layer, then more convolutional layers, then pooling, and so on. The image gets <strong>smaller but deeper</strong> (more feature maps) as it flows through. At the top, flatten or global-pool, add a dense layer or two (with dropout), and finish with a softmax.</p>
+<figure class="fig" id="fig-f23_arch"><img src="figs/f23_arch.svg" loading="lazy" decoding="async" alt="The classic CNN recipe: convolution blocks that shrink spatially and grow in depth, then a small classifier head."><figcaption><b>Figure 24.8</b> The classic CNN recipe: convolution blocks that shrink spatially and grow in depth, then a small classifier head.</figcaption></figure>
 
-<p>Fewer parameters, slightly faster; try both.</p>
-<div class="hl"><pre><span></span><code><span class="n">layers</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">layers</span><span class="o">.</span><span class="n">GRU</span><span class="p">(</span><span class="mi">64</span><span class="p">)</span>
-<span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="n">input_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">hidden_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">num_layers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<div class="hl"><pre><span></span><code><span class="n">model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">28</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">1</span><span class="p">)),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">MaxPooling2D</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">MaxPooling2D</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="s2">"same"</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">MaxPooling2D</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span> <span class="n">layers</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>  <span class="n">layers</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"softmax"</span><span class="p">)])</span>
 </code></pre></div>
 
-<h2 id="c24-s7"><span class="secnum">24.7</span> Variations on the theme</h2>
-<h3>Deep and bidirectional RNNs</h3>
-<p>Stack recurrent layers for more capacity (<strong>deep RNNs</strong>). In a <strong>bidirectional RNN</strong>, one layer reads the sequence left to right and another right to left, and their outputs are concatenated at each step, so every position sees both past and future context. That's ideal for tagging and classification tasks where the whole sequence is available (but not for forecasting or generating text, where the future is unknown).</p>
-<figure class="fig" id="fig-f24_bidir_stack"><img src="figs/f24_bidir_stack.svg" loading="lazy" decoding="async" alt="Left: a bidirectional layer. Right: three stacked recurrent layers."><figcaption><b>Figure 24.8</b> Left: a bidirectional layer. Right: three stacked recurrent layers.</figcaption></figure>
+<p>On Fashion MNIST this reaches about 92% accuracy, clearly better than the MLP of Chapter 21, with far fewer parameters per layer. Note the common pattern of doubling the filters after each pooling layer.</p>
+<h2 id="c24-s5"><span class="secnum">24.5</span> Landmark architectures</h2>
+<p>The ImageNet Large Scale Visual Recognition Challenge (ILSVRC, 1.2 million images, 1,000 classes) drove a decade of architecture innovation.</p>
+<figure class="fig" id="fig-f23_timeline"><img src="figs/f23_timeline.svg" loading="lazy" decoding="async" alt="Approximate top-5 error of winning or landmark models on ImageNet."><figcaption><b>Figure 24.9</b> Approximate top-5 error of winning or landmark models on ImageNet.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="n">layers</span><span class="o">.</span><span class="n">Bidirectional</span><span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">GRU</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
-</code></pre></div>
-
-<h3>1-D convolutions and WaveNet</h3>
-<p>Even LSTMs struggle with sequences of thousands of steps. A <strong>1-D convolutional layer</strong> slides kernels along the time axis, detecting local patterns, and can downsample long sequences cheaply before an RNN. <strong>WaveNet</strong> (DeepMind, 2016) stacks <strong>causal</strong> 1-D convolutions (each output only sees the past) with <strong>dilation rates</strong> doubling every layer (1, 2, 4, 8, …): the receptive field grows exponentially, so a few layers cover thousands of time steps. WaveNet generated strikingly realistic raw audio.</p>
-<figure class="fig" id="fig-f24_wavenet"><img src="figs/f24_wavenet.svg" loading="lazy" decoding="async" alt="Dilated causal convolutions. Each layer skips more inputs, so the top neuron sees 8 time steps with only 3 layers."><figcaption><b>Figure 24.9</b> Dilated causal convolutions. Each layer skips more inputs, so the top neuron sees 8 time steps with only 3 layers.</figcaption></figure>
-
-<h2 id="c24-s8"><span class="secnum">24.8</span> RNNs for natural language</h2>
-<h3>Turning text into numbers</h3>
-<p>Text must become numbers. Split it into <strong>tokens</strong> (characters, words or subwords; Chapter 26), map each token to an integer ID, then map each ID to a learned dense vector with an <strong>embedding layer</strong>. Embeddings start random and are trained along with the model, so tokens used in similar contexts end up with similar vectors.</p>
-<h3>Generating text with a character-level RNN</h3>
-<p>Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The <strong>temperature</strong> <span class="arithmatex">\(T\)</span> controls randomness: divide the logits by <span class="arithmatex">\(T\)</span> before the softmax. Low <span class="arithmatex">\(T\)</span> gives safe, repetitive text; high <span class="arithmatex">\(T\)</span> gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 28), just with a far better model.</p>
-<figure class="fig" id="fig-f24_temperature"><img src="figs/f24_temperature.svg" loading="lazy" decoding="async" alt="The same next-token distribution at three temperatures."><figcaption><b>Figure 24.10</b> The same next-token distribution at three temperatures.</figcaption></figure>
-
-<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">next_char</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
-    <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">))[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:]</span>          <span class="c1"># logits for the next character</span>
-    <span class="n">rescaled</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">))</span> <span class="o">/</span> <span class="n">temperature</span>
-    <span class="k">return</span> <span class="n">decode</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">categorical</span><span class="p">(</span><span class="n">rescaled</span><span class="p">,</span> <span class="n">num_samples</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
-</code></pre></div>
-
-<p>A <strong>stateful RNN</strong> keeps its hidden state between batches (each batch continues where the previous one left off), letting it learn longer patterns than one training window.</p>
-<h3>Sentiment analysis</h3>
-<p>For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use <strong>masking</strong> so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from <strong>pretrained</strong> word embeddings or, better, a pretrained language model (Chapters 26–31) works far better than training from scratch on 25,000 reviews.</p>
-<h3>Encoder–decoder translation</h3>
-<p>For translation, an <strong>encoder</strong> RNN reads the source sentence ("I drink milk") and its final state summarises it; a <strong>decoder</strong> RNN, initialised with that state, generates the target sentence word by word ("Je bois du lait").</p>
-<figure class="fig" id="fig-f24_seq2seq"><img src="figs/f24_seq2seq.svg" loading="lazy" decoding="async" alt="An encoder–decoder translator. At training time the decoder is fed the true previous target word (teacher forcing)."><figcaption><b>Figure 24.11</b> An encoder–decoder translator. At training time the decoder is fed the true previous target word (teacher forcing).</figcaption></figure>
-
-<p>Key details:</p>
 <ul>
-<li><strong>Teacher forcing:</strong> during training, the decoder's input at each step is the <em>correct</em> previous word, shifted right with a start-of-sequence token, which makes training stable and parallel. At inference, the decoder must feed back its <em>own</em> previous prediction.</li>
-<li><strong>End-of-sequence token</strong> <code>&lt;eos&gt;</code> tells the decoder when to stop.</li>
-<li><strong>Beam search:</strong> greedily taking the most probable word at each step can lead to a poor sentence overall. Beam search keeps the <span class="arithmatex">\(k\)</span> most probable partial translations at each step, extends each, and keeps the best <span class="arithmatex">\(k\)</span> again (scores are products of probabilities, usually with a length normalisation).</li>
+<li><strong>LeNet-5 (1998):</strong> conv–pool–conv–pool–dense on 32×32 digits; the template for everything since.</li>
+<li><strong>AlexNet (2012):</strong> much larger and deeper, trained on GPUs, with <strong>ReLU</strong>, <strong>dropout</strong> and <strong>data augmentation</strong>. It cut the error rate dramatically and kicked off the deep-learning era.</li>
+<li><strong>VGGNet (2014):</strong> extreme simplicity: only 3×3 convolutions, 2×2 pooling, doubling channels; 16–19 layers. Showed that depth with small filters works.</li>
+<li><strong>GoogLeNet / Inception (2014):</strong> <strong>inception modules</strong> run 1×1, 3×3 and 5×5 convolutions and pooling in parallel and concatenate the results; 1×1 "bottleneck" convolutions keep the cost down. Much deeper than AlexNet with 10× fewer parameters.</li>
+<li><strong>ResNet (2015):</strong> see below; 152 layers and a winning top-5 error of about 3.6%.</li>
+<li><strong>Xception and MobileNet:</strong> replace standard convolutions with <strong>depthwise separable convolutions</strong> (a per-channel spatial filter followed by a 1×1 channel-mixing convolution), slashing computation, ideal for phones.</li>
+<li><strong>SENet (2017):</strong> <strong>squeeze-and-excitation</strong> blocks learn to reweight channels based on global context: a cheap attention mechanism.</li>
+<li><strong>EfficientNet (2019):</strong> scales depth, width and resolution together with a <strong>compound scaling</strong> rule; excellent accuracy per FLOP.</li>
+<li><strong>ConvNeXt (2022):</strong> modernises ResNet with ideas borrowed from transformers, competing with <strong>Vision Transformers</strong> (Chapter 35).</li>
 </ul>
-<figure class="fig" id="fig-f24_beam"><img src="figs/f24_beam.svg" loading="lazy" decoding="async" alt="Beam search with k = 2 keeps two hypotheses alive at each step."><figcaption><b>Figure 24.12</b> Beam search with k = 2 keeps two hypotheses alive at each step.</figcaption></figure>
+<figure class="fig" id="fig-f23_inception"><img src="figs/f23_inception.svg" loading="lazy" decoding="async" alt="An inception module: several filter sizes in parallel, concatenated along the depth."><figcaption><b>Figure 24.10</b> An inception module: several filter sizes in parallel, concatenated along the depth.</figcaption></figure>
 
-<h3>The bottleneck that led to attention</h3>
-<p>The basic encoder–decoder squeezes an entire sentence of any length into one fixed-size vector. Short sentences are fine; long ones lose information, and translation quality drops sharply with length. In 2014, Bahdanau, Cho and Bengio let the decoder <strong>look back at all the encoder's hidden states</strong> at every step and focus on the relevant ones. That mechanism, <strong>attention</strong>, is the subject of the next chapter, and it soon made recurrence itself unnecessary.</p>
-<div class="admonition intuition">
-<p class="admonition-title">Where RNNs stand today</p>
-<p>Transformers have replaced RNNs for most language tasks because they train in parallel and handle long-range dependencies better. RNNs and their modern cousins remain useful for streaming data, small on-device models, and some time-series problems; and <strong>state-space models</strong> (S4, Mamba) revive the recurrent idea with efficient parallel training, competing with transformers on very long sequences.</p>
-</div>
+<figure class="fig" id="fig-f23_depthwise"><img src="figs/f23_depthwise.svg" loading="lazy" decoding="async" alt="Depthwise separable convolutions split spatial filtering from channel mixing."><figcaption><b>Figure 24.11</b> Depthwise separable convolutions split spatial filtering from channel mixing.</figcaption></figure>
+
+<h3>ResNet and residual learning</h3>
+<p>You might expect deeper networks to always do at least as well as shallower ones (the extra layers could just learn the identity). In practice, before 2015, a plain 56-layer network had <em>higher training error</em> than a 20-layer one: the <strong>degradation problem</strong>, an optimisation difficulty, not overfitting.</p>
+<p>Kaiming He and colleagues' fix was the <strong>residual block</strong>: add the block's input directly to its output through a <strong>skip (shortcut) connection</strong>, so the block computes</p>
+<div class="arithmatex">\[\mathbf{y} = F(\mathbf{x}) + \mathbf{x}.\]</div>
+<p>The layers now only need to learn the <strong>residual</strong> <span class="arithmatex">\(F(\mathbf{x}) = \mathbf{y}-\mathbf{x}\)</span>. If the identity is best, they just push their weights towards zero, which is easy. And during backprop, gradients flow straight through the shortcuts, so even very deep networks train well. (When shapes differ, the shortcut uses a 1×1 convolution with stride.)</p>
+<figure class="fig" id="fig-f23_resblock"><img src="figs/f23_resblock.svg" loading="lazy" decoding="async" alt="A residual block. The identity shortcut lets information and gradients bypass the convolutions."><figcaption><b>Figure 24.12</b> A residual block. The identity shortcut lets information and gradients bypass the convolutions.</figcaption></figure>
+
+<figure class="fig" id="fig-f23_resnet_curve"><img src="figs/f23_resnet_curve.svg" loading="lazy" decoding="async" alt="Without residual connections, deeper networks train worse; with them, deeper networks train better."><figcaption><b>Figure 24.13</b> Without residual connections, deeper networks train worse; with them, deeper networks train better.</figcaption></figure>
+
+<p>Residual connections are now everywhere, including every transformer layer (Chapter 26).</p>
+<div class="hl"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ResidualUnit</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">c_in</span><span class="p">,</span> <span class="n">c_out</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">main</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="n">c_in</span><span class="p">,</span> <span class="n">c_out</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">stride</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">BatchNorm2d</span><span class="p">(</span><span class="n">c_out</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
+            <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="n">c_out</span><span class="p">,</span> <span class="n">c_out</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">BatchNorm2d</span><span class="p">(</span><span class="n">c_out</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">skip</span> <span class="o">=</span> <span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Identity</span><span class="p">()</span> <span class="k">if</span> <span class="n">stride</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">c_in</span> <span class="o">==</span> <span class="n">c_out</span> <span class="k">else</span>
+                     <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="n">c_in</span><span class="p">,</span> <span class="n">c_out</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">stride</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">BatchNorm2d</span><span class="p">(</span><span class="n">c_out</span><span class="p">)))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">relu</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">main</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">skip</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+</code></pre></div>
+
+<h2 id="c24-s6"><span class="secnum">24.6</span> Transfer learning with pretrained models</h2>
+<p>Training a big CNN from scratch needs millions of labelled images and days of GPU time. But the features a network learns on ImageNet (edges, textures, shapes, object parts) are useful for almost any visual task. <strong>Transfer learning</strong> reuses them:</p>
+<ol>
+<li>Load a model pretrained on ImageNet, <strong>without its top classifier</strong>.</li>
+<li>Add a new head for your classes (global average pooling + dense softmax).</li>
+<li><strong>Freeze</strong> the pretrained layers and train only the head for a few epochs (the random head's large gradients would otherwise wreck the pretrained weights).</li>
+<li><strong>Unfreeze</strong> some or all of the top pretrained blocks and <strong>fine-tune</strong> everything with a much smaller learning rate.</li>
+</ol>
+<figure class="fig" id="fig-f23_transfer"><img src="figs/f23_transfer.svg" loading="lazy" decoding="async" alt="Transfer learning: keep the pretrained feature extractor, replace and train the head, then optionally fine-tune the top layers."><figcaption><b>Figure 24.14</b> Transfer learning: keep the pretrained feature extractor, replace and train the head, then optionally fine-tune the top layers.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="n">base</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">applications</span><span class="o">.</span><span class="n">Xception</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="s2">"imagenet"</span><span class="p">,</span> <span class="n">include_top</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">GlobalAveragePooling2D</span><span class="p">()(</span><span class="n">base</span><span class="o">.</span><span class="n">output</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="n">n_classes</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"softmax"</span><span class="p">)(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="n">base</span><span class="o">.</span><span class="n">input</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="n">base</span><span class="o">.</span><span class="n">layers</span><span class="p">:</span> <span class="n">layer</span><span class="o">.</span><span class="n">trainable</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">optimizer</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="mf">0.9</span><span class="p">),</span>
+              <span class="n">loss</span><span class="o">=</span><span class="s2">"sparse_categorical_crossentropy"</span><span class="p">,</span> <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="s2">"accuracy"</span><span class="p">])</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_ds</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="n">valid_ds</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="n">base</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="mi">56</span><span class="p">:]:</span> <span class="n">layer</span><span class="o">.</span><span class="n">trainable</span> <span class="o">=</span> <span class="kc">True</span>       <span class="c1"># unfreeze the top</span>
+<span class="n">model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">optimizer</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="mf">0.9</span><span class="p">),</span> <span class="o">...</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_ds</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="n">valid_ds</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</code></pre></div>
+
+<p>With only a few thousand images (Géron's flowers example has 3,670), this reaches over 90% accuracy, something impossible from scratch. Preprocess inputs exactly as the pretrained model expects (each model has its own <code>preprocess_input</code>). In PyTorch, <code>torchvision.models</code> and the <code>timm</code> library offer hundreds of pretrained backbones.</p>
+<h2 id="c24-s7"><span class="secnum">24.7</span> Beyond classification</h2>
+<h3>Classification and localisation</h3>
+<p>To predict where an object is, add a second head that outputs a <strong>bounding box</strong> (centre x, y, width, height, usually normalised to 0–1), trained with MSE or a dedicated box loss. Evaluate boxes with <strong>Intersection over Union (IoU)</strong>: overlap area divided by union area.</p>
+<h3>Object detection</h3>
+<p>Detecting <em>multiple</em> objects requires predicting a variable number of boxes. Key ideas:</p>
+<ul>
+<li><strong>Non-max suppression (NMS):</strong> detectors produce many overlapping candidate boxes; keep the most confident box and remove others that overlap it above an IoU threshold (e.g. 0.5); repeat.</li>
+<li><strong>Two-stage detectors</strong> (R-CNN, Fast R-CNN, <strong>Faster R-CNN</strong>): a region proposal network suggests candidate boxes, then a second stage classifies and refines each. Accurate.</li>
+<li><strong>One-stage detectors</strong> (<strong>YOLO</strong>, SSD, RetinaNet): a single pass predicts boxes and classes on a grid. YOLO divides the image into cells; each cell predicts boxes for objects whose centre lies in it, with <strong>anchor boxes</strong> of typical shapes as starting points. Fast enough for real time.</li>
+<li><strong>Detection transformers (DETR)</strong> treat detection as set prediction with attention, removing NMS and anchors.</li>
+<li>Detection is scored with <strong>mean Average Precision (mAP)</strong>: area under the precision–recall curve per class, averaged over classes (and often over IoU thresholds, e.g. mAP@0.5:0.95).</li>
+</ul>
+<figure class="fig" id="fig-f23_iou"><img src="figs/f23_iou.svg" loading="lazy" decoding="async" alt="Left: IoU. Right: non-max suppression keeps the best of overlapping boxes."><figcaption><b>Figure 24.15</b> Left: IoU. Right: non-max suppression keeps the best of overlapping boxes.</figcaption></figure>
+
+<figure class="fig" id="fig-f23_yolo"><img src="figs/f23_yolo.svg" loading="lazy" decoding="async" alt="YOLO&#x27;s grid: the cell containing an object&#x27;s centre is responsible for predicting its box."><figcaption><b>Figure 24.16</b> YOLO's grid: the cell containing an object's centre is responsible for predicting its box.</figcaption></figure>
+
+<h3>Segmentation</h3>
+<p><strong>Semantic segmentation</strong> labels every pixel with a class (road, car, pedestrian); <strong>instance segmentation</strong> also separates individual objects (car 1, car 2). <strong>Fully convolutional networks (FCNs)</strong> replace dense layers with convolutions and <strong>upsample</strong> with <strong>transposed convolutions</strong> to get back to full resolution. <strong>U-Net</strong> adds skip connections from each encoder level to the matching decoder level so fine detail survives; it dominates medical image segmentation. <strong>Mask R-CNN</strong> adds a mask head to Faster R-CNN for instance segmentation. Foundation models such as Segment Anything segment objects from simple prompts.</p>
+<figure class="fig" id="fig-f23_unet"><img src="figs/f23_unet.svg" loading="lazy" decoding="async" alt="U-Net: an encoder downsamples, a decoder upsamples, and skip connections pass details across."><figcaption><b>Figure 24.17</b> U-Net: an encoder downsamples, a decoder upsamples, and skip connections pass details across.</figcaption></figure>
+
+<h3>Seeing what a CNN sees</h3>
+<p>To check that a model uses sensible evidence, visualise <strong>feature maps</strong>, the patterns that maximally activate each filter, or <strong>saliency maps</strong> such as <strong>Grad-CAM</strong>, which weights the last convolutional feature maps by the gradient of the class score to highlight the regions that drove the prediction. A husky classifier that turns out to be a "snow detector" is a classic cautionary tale.</p>
+<figure class="fig" id="fig-f23_gradcam"><img src="figs/f23_gradcam.svg" loading="lazy" decoding="async" alt="A saliency heatmap highlights the image regions most responsible for a prediction (illustrative)."><figcaption><b>Figure 24.18</b> A saliency heatmap highlights the image regions most responsible for a prediction (illustrative).</figcaption></figure>
+
 <div class="admonition fun">
-<p class="admonition-title">RNNs at the dinner table</p>
-<p>A plain RNN listens to a long story and, at the punchline, asks: "Wait, who's Priya?" An LSTM remembers Priya but forgot the dog. A bidirectional LSTM already knows how the story ends and is annoyingly smug about it. A transformer read the whole story at once, in parallel, and is now asking for dessert.</p>
+<p class="admonition-title">CNNs and the tank legend</p>
+<p>A famous (probably apocryphal) story: the army trained a network to spot camouflaged tanks. It was perfect on test data and useless in the field. All the tank photos had been taken on cloudy days and the empty-forest photos on sunny days. The network had learned to detect weather. Whether or not it happened, it happens constantly in miniature: always check <em>what</em> your model is looking at.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li>RNNs process sequences step by step with a <strong>hidden state</strong>; weights are shared through time; unroll to train with <strong>BPTT</strong>.</li>
-<li>Configurations: seq-to-seq, seq-to-vector, vector-to-seq, <strong>encoder–decoder</strong>.</li>
-<li>For <strong>time series</strong>, start with naive/seasonal baselines; use windows, scaling, multivariate inputs and multi-step outputs.</li>
-<li>Plain RNNs suffer <strong>vanishing/exploding gradients</strong> over time; use clipping, layer norm, and gated cells.</li>
-<li><strong>LSTM:</strong> forget, input and output gates plus an additive cell state; <strong>GRU:</strong> update and reset gates, one state.</li>
-<li><strong>Bidirectional</strong> and <strong>stacked</strong> RNNs; <strong>1-D convolutions</strong> and <strong>WaveNet</strong> for long sequences.</li>
-<li>Text: tokens → <strong>embeddings</strong> → RNN; generation with <strong>temperature sampling</strong>; translation with <strong>teacher forcing</strong> and <strong>beam search</strong>. The fixed-vector bottleneck motivated <strong>attention</strong>.</li>
+<li>CNNs use <strong>local receptive fields</strong> and <strong>weight sharing</strong>: few parameters, translation equivariance, hierarchical features.</li>
+<li>A <strong>convolution</strong> slides learned filters over the input; output size <span class="arithmatex">\(\lfloor(n+2p-k)/s\rfloor+1\)</span>; filters span all input channels; each gives one feature map; parameters <span class="arithmatex">\((k^2C_{\text{in}}+1)C_{\text{out}}\)</span>.</li>
+<li><strong>Pooling</strong> (max/average/global) downsamples; typical CNNs shrink spatially and grow in depth, ending with global pooling + dense + softmax.</li>
+<li>Landmarks: <strong>LeNet, AlexNet, VGG, Inception, ResNet</strong> (residual connections fix degradation), <strong>MobileNet/Xception</strong> (depthwise separable), <strong>SENet, EfficientNet, ConvNeXt</strong>.</li>
+<li><strong>Transfer learning:</strong> freeze a pretrained backbone, train a new head, then fine-tune with a small learning rate.</li>
+<li><strong>Detection:</strong> IoU, NMS, two-stage (Faster R-CNN) vs one-stage (YOLO), mAP. <strong>Segmentation:</strong> FCN, transposed convolutions, U-Net, Mask R-CNN. Check models with Grad-CAM.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>What does <code>return_sequences=True</code> do? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: makes a recurrent layer output its hidden state at every time step instead of only the last.</span></li>
-<li>Which LSTM gate decides what to erase from memory? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the forget gate.</span></li>
-<li>Why can't you use a bidirectional RNN to forecast tomorrow's sales? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its backward direction needs future inputs, which aren't available at prediction time.</span></li>
-<li>What is teacher forcing? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: feeding the decoder the true previous target token during training instead of its own prediction.</span></li>
-<li>What does a low sampling temperature do? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: sharpens the distribution: more predictable, less diverse text.</span></li>
+<li>Input 32×32, filter 5×5, padding 0, stride 1. Output size? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 28×28.</span></li>
+<li>How many parameters in a conv layer with 128 filters of 3×3 on a 64-channel input? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: (3·3·64 + 1)·128 = 73,856.</span></li>
+<li>Why do residual connections help? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: layers learn a residual (easy to make near-identity), and gradients flow directly through shortcuts, so very deep networks train well.</span></li>
+<li>Why freeze pretrained layers when you first add a new head? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the randomly initialised head produces large gradients that would destroy the useful pretrained weights.</span></li>
+<li>What does non-max suppression do? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: removes duplicate overlapping detections, keeping the most confident box per object.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Why do LSTMs handle long-term dependencies better than RNNs?"</em> Additive cell-state updates with gates create a near-constant gradient path.</li>
-<li><em>"LSTM vs GRU?"</em> Three gates + cell state vs two gates + one state; GRU is lighter; performance usually similar.</li>
-<li><em>"What problem did attention solve in seq2seq models?"</em> The fixed-length context-vector bottleneck for long inputs.</li>
+<li><em>"Why are CNNs better than MLPs for images?"</em> Local connectivity, weight sharing, hierarchy, translation equivariance, far fewer parameters.</li>
+<li><em>"Explain ResNet."</em> Degradation problem; residual blocks y = F(x) + x; gradient highways.</li>
+<li><em>"How would you build an image classifier with 2,000 labelled images?"</em> Transfer learning from a pretrained backbone + augmentation + fine-tuning.</li>
+<li><em>"What is a 1×1 convolution for?"</em> Channel mixing/dimensionality reduction at every position.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Géron's published 2nd edition, Chapter 15 (recurrent neurons and layers, memory cells, input/output sequences, training RNNs, forecasting time series, handling long sequences, LSTM and GRU cells, 1-D convolutions, WaveNet) and Chapter 16 (char-RNN, stateful RNNs, sentiment analysis, masking, encoder–decoder networks, bidirectional RNNs, beam search); CampusX <em>100 Days of Deep Learning</em> (RNN intuition, forward propagation, types of RNNs, backpropagation in RNNs, problems with RNNs, LSTM architecture with gates, GRU, deep and bidirectional RNNs, encoder–decoder, next-word prediction); and Alammar &amp; Grootendorst Chapter 1 (the history from RNNs to attention).</p>
+<p>Based on Géron's published 2nd edition, Chapter 14 (the visual cortex, convolutional layers, filters, stacking feature maps, pooling, CNN architectures LeNet-5 through SENet, ResNet implementation, pretrained models, transfer learning, classification and localisation, object detection, FCNs, YOLO, mAP, semantic segmentation); CampusX <em>100 Days of Deep Learning</em> (CNN intuition, convolution operation, padding and strides, pooling, CNN vs ANN, backprop in CNNs, LeNet, data augmentation, pretrained models, transfer learning, Keras functional model); and 3Blue1Brown's discussion of convolutions in image processing.</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-23.html"><small>← Previous</small><b>Chapter 23: Convolutional Neural Networks</b></a><a class="nx" href="ch-25.html"><small>Next →</small><b>Chapter 25: Attention and Transformers</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-23.html"><small>← Previous</small><b>Chapter 23: Training Deep Networks</b></a><a class="nx" href="ch-25.html"><small>Next →</small><b>Chapter 25: Recurrent Networks, LSTMs and Sequence Models</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

@@ -17,7 +17,7 @@ mood: happy
 
 @fig f13_vote | The star's prediction depends on k: its three nearest neighbours vote one way, its seven nearest another.
 
-Because all the work happens at prediction time, k-NN is called a **lazy learner**. Despite its simplicity it is a strong baseline, works naturally with any number of classes, makes no assumptions about the shape of the boundary, and is the conceptual core of modern vector search (Chapter 30), where "find the most similar documents" is literally a nearest-neighbour query over embeddings.
+Because all the work happens at prediction time, k-NN is called a **lazy learner**. Despite its simplicity it is a strong baseline, works naturally with any number of classes, makes no assumptions about the shape of the boundary, and is the conceptual core of modern vector search (Chapter 32), where "find the most similar documents" is literally a nearest-neighbour query over embeddings.
 
 ```python
 from sklearn.neighbors import KNeighborsClassifier
@@ -98,7 +98,7 @@ k-NN works beautifully in two or three dimensions and degrades in hundreds. In h
 
 @fig f13_curse | Distances from a query to random points, relative to the farthest one. In 2-D they vary widely; in 1,000-D they're nearly all the same.
 
-That's why k-NN on raw pixels or raw word counts performs poorly, and why we first map data to a lower-dimensional, meaningful space (PCA, Chapter 17; learned embeddings, Chapter 26). In a good embedding space, nearest neighbours really are semantically similar.
+That's why k-NN on raw pixels or raw word counts performs poorly, and why we first map data to a lower-dimensional, meaningful space (PCA, Chapter 18; learned embeddings, Chapter 27). In a good embedding space, nearest neighbours really are semantically similar.
 
 ## Making it fast
 

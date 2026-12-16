@@ -192,3 +192,34 @@ def _():
     hand(ax, 12.1, 2.3, "usually more accurate,\nneeds careful tuning", fs=12, color=CORAL)
     hand(ax, 8.0, 0.6, "Stacking: train a model to combine different models", fs=13, color=PURPLE)
     return f
+
+
+@fig("f16_rf_variance")
+def _():
+    f, axs = plt.subplots(1, 2, figsize=(10, 3.9), gridspec_kw=dict(width_ratios=[1.35, 1]))
+    ax = axs[0]
+    N = np.arange(1, 301)
+    for rho, c in [(0.6, CORAL), (0.3, SKY), (0.1, GREEN)]:
+        ax.plot(N, rho + (1 - rho) / N, color=c, label=f"ρ = {rho}")
+        ax.axhline(rho, color=c, ls="--", lw=1.2, alpha=0.8)
+        ax.text(165, rho + 0.03, f"ρ = {rho}:  floor ρσ² = {rho}", color=c, fontsize=10, ha="center", va="bottom", weight="bold")
+    ax.axvspan(1, 30, color=SOFT[SUN], alpha=0.7, zorder=0, lw=0)
+    hand(ax, 16, 0.86, "great\ngains\nhere", fs=12, color="#B7791F")
+    hand(ax, 165, 0.86, "not much improvement here", fs=12, color=GREY)
+    ax.set_ylim(0, 1.02); ax.set_xlim(1, 300)
+    axes_clean(ax, "number of trees N", "Var(forest) with σ² = 1", "ρσ² + (1 − ρ)σ²/N")
+    ax = axs[1]
+    rng = np.random.default_rng(0); rho = 0.3; R = 20000
+    Ns = [1, 2, 5, 10, 20, 50, 100, 200]
+    emp = []
+    for n in Ns:
+        Z = rng.standard_normal(R); E = rng.standard_normal((R, n))
+        T = np.sqrt(rho) * Z[:, None] + np.sqrt(1 - rho) * E
+        emp.append(T.mean(1).var())
+    xs = np.arange(1, 201)
+    ax.plot(xs, rho + (1 - rho) / xs, color=SKY, label="formula")
+    ax.scatter(Ns, emp, s=46, color=CORAL, zorder=4, label="simulated forest", edgecolor="white", lw=0.8)
+    ax.set_xscale("log"); ax.set_ylim(0, 1.05)
+    axes_clean(ax, "number of trees N (log scale)", None, "Check by simulation (ρ = 0.3)")
+    ax.legend(loc="upper right")
+    f.tight_layout(); return f

@@ -97,7 +97,7 @@ Latitude and longitude as raw numbers can be learned by trees, but derived featu
 
 Before reaching for language models (Part VI), simple features can go a long way: text length, word count, number of capital letters, exclamation marks, presence of keywords, sentiment scores. The classic way to turn text into many numeric features is the **bag of words**: one column per vocabulary word, counting occurrences. **TF-IDF** reweights counts so that words frequent in one document but rare overall get more weight: $\text{tfidf}(w,d) = \text{tf}(w,d)\times\log\frac{N}{\text{df}(w)}$, where $N$ is the number of documents and df is the number of documents containing $w$.
 
-@fig f06_bow | Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 26 shows how embeddings fix this.
+@fig f06_bow | Bag-of-words: each document becomes a vector of word counts. Simple and effective, but blind to word order and meaning. Chapter 27 shows how embeddings fix this.
 
 ```python
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
@@ -109,8 +109,8 @@ TfidfVectorizer(lowercase=True, stop_words="english", ngram_range=(1, 2), min_df
 **Feature extraction** derives a smaller set of informative features from many raw ones.
 
 - **Similarity features:** measure how close each instance is to some landmarks. A Gaussian **radial basis function (RBF)** feature $\exp(-\gamma\,\|\mathbf{x}-\mathbf{c}\|^2)$ is 1 at the landmark $\mathbf{c}$ and decays with distance. Using k-means cluster centres as landmarks gives a compact, non-linear representation (Géron uses exactly this for housing locations).
-- **PCA** and other dimensionality reduction (Chapter 17) compress correlated features into a few uncorrelated components.
-- **Embeddings** from neural networks turn text, images, users or products into dense vectors (Chapter 26); you can feed these to any model.
+- **PCA** and other dimensionality reduction (Chapter 18) compress correlated features into a few uncorrelated components.
+- **Embeddings** from neural networks turn text, images, users or products into dense vectors (Chapter 27); you can feed these to any model.
 
 @fig f06_rbf | An RBF similarity feature centred on age 35. Larger γ makes the bump narrower.
 
@@ -124,7 +124,7 @@ age_simil_35 = rbf_kernel(df[["age"]], [[35]], gamma=0.1)
 Why throw features away? Because irrelevant and redundant features:
 
 - **increase overfitting** (the model can find spurious patterns in noise columns);
-- suffer from the **curse of dimensionality** (in high dimensions data becomes sparse and distances lose meaning; Chapter 17);
+- suffer from the **curse of dimensionality** (in high dimensions data becomes sparse and distances lose meaning; Chapter 18);
 - **slow down** training and inference and cost money to collect and store;
 - make models **harder to explain**.
 

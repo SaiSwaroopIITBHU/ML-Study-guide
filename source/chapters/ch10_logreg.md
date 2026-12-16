@@ -141,7 +141,7 @@ CS229 introduces a historical cousin. The **perceptron** (Rosenblatt, 1957) uses
 
 $$\boldsymbol\theta \leftarrow \boldsymbol\theta + \eta\left(y^{(i)} - h(\mathbf{x}^{(i)})\right)\mathbf{x}^{(i)},$$
 
-which only changes anything when an example is misclassified. If the classes are linearly separable, the perceptron is guaranteed to find a separating boundary in a finite number of mistakes. But it outputs no probabilities, it isn't derived from a likelihood, and on non-separable data it never settles. It is, however, the ancestor of the artificial neuron (Chapter 20).
+which only changes anything when an example is misclassified. If the classes are linearly separable, the perceptron is guaranteed to find a separating boundary in a finite number of mistakes. But it outputs no probabilities, it isn't derived from a likelihood, and on non-separable data it never settles. It is, however, the ancestor of the artificial neuron (Chapter 21).
 
 @fig f10_perceptron | The perceptron learning separable data. Each mistake rotates the boundary until every point is on the right side.
 

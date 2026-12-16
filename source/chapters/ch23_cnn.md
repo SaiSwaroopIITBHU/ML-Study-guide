@@ -98,7 +98,7 @@ model = keras.Sequential([
     layers.Dense(10, activation="softmax")])
 ```
 
-On Fashion MNIST this reaches about 92% accuracy, clearly better than the MLP of Chapter 20, with far fewer parameters per layer. Note the common pattern of doubling the filters after each pooling layer.
+On Fashion MNIST this reaches about 92% accuracy, clearly better than the MLP of Chapter 21, with far fewer parameters per layer. Note the common pattern of doubling the filters after each pooling layer.
 
 ## Landmark architectures
 
@@ -114,7 +114,7 @@ The ImageNet Large Scale Visual Recognition Challenge (ILSVRC, 1.2 million image
 - **Xception and MobileNet:** replace standard convolutions with **depthwise separable convolutions** (a per-channel spatial filter followed by a 1×1 channel-mixing convolution), slashing computation, ideal for phones.
 - **SENet (2017):** **squeeze-and-excitation** blocks learn to reweight channels based on global context: a cheap attention mechanism.
 - **EfficientNet (2019):** scales depth, width and resolution together with a **compound scaling** rule; excellent accuracy per FLOP.
-- **ConvNeXt (2022):** modernises ResNet with ideas borrowed from transformers, competing with **Vision Transformers** (Chapter 32).
+- **ConvNeXt (2022):** modernises ResNet with ideas borrowed from transformers, competing with **Vision Transformers** (Chapter 35).
 
 @fig f23_inception | An inception module: several filter sizes in parallel, concatenated along the depth.
 
@@ -134,7 +134,7 @@ The layers now only need to learn the **residual** $F(\mathbf{x}) = \mathbf{y}-\
 
 @fig f23_resnet_curve | Without residual connections, deeper networks train worse; with them, deeper networks train better.
 
-Residual connections are now everywhere, including every transformer layer (Chapter 25).
+Residual connections are now everywhere, including every transformer layer (Chapter 26).
 
 ```python
 class ResidualUnit(nn.Module):

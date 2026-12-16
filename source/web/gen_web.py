@@ -74,10 +74,11 @@ for roman, ptitle, blurb, keys in PARTS:
 for i, k in enumerate(APPENDICES):
     L = "ABCD"[i]
     pages.append(dict(id=f"app-{L.lower()}", file=f"appendix-{L.lower()}.html", kind="Appendix", label=L, num=L, key=k, part="Appendices"))
-OLD_ORDER = [k for _, _, _, keys in PARTS for k in keys if k != "ch27_bert"]   # numbering before BERT was added
+ADDED_LATER = {"ch27_bert", "ch16_xgboost", "ch27_gpt", "ch29_search"}   # not in the v1 (first-release) numbering
+OLD_ORDER = [k for _, _, _, keys in PARTS for k in keys if k not in ADDED_LATER]
 V1 = {f"ch-{i+1:02d}": k for i, k in enumerate(OLD_ORDER)}
 V1.update({f"app-{'abcd'[i]}": k for i, k in enumerate(APPENDICES)})
-NEW = {"ch27_bert": "Dec 2026"}   # chapters that get a "fresh" tag
+NEW = {"ch27_bert": "Dec 2026", "ch16_xgboost": "Dec 2026", "ch27_gpt": "Dec 2026", "ch29_search": "Dec 2026"}   # chapters that get a "fresh" tag
 for p in pages:
     p["meta"], _ = parse_front(open(os.path.join(CH, p["key"] + ".md"), encoding="utf-8").read())
     p["title"] = p["meta"]["title"]
@@ -218,7 +219,10 @@ lis = "".join(li(p) for p in pages if p["kind"] == "Appendix")
 parts_html.append(f'<div class="part" style="--pc:#8D99AE" data-part="VII"><h3><small>Part VII</small>Appendices</h3><p>A Python crash course, one-page cheat sheets, an interview drill and a glossary.</p>{pbar}<ol>{lis}</ol></div>')
 
 nchap = sum(p["kind"] == "Chapter" for p in pages)
-BERT_FILE = next(pp["file"] for pp in pages if pp["key"] == "ch27_bert")
+BY_KEY = {pp["key"]: pp for pp in pages}
+BERT_FILE = BY_KEY["ch27_bert"]["file"]
+def chref(k): return f'<a href="{BY_KEY[k]["file"]}">Chapter {BY_KEY[k]["label"]}, {html.escape(re.sub("<[^>]+>", "", BY_KEY[k]["title"]))}</a>'
+PART_FIRST = {roman: BY_KEY[keys[0]]["file"] for roman, _, _, keys in PARTS}
 home = f'''<section class="hero">
   <div>
     <span class="kicker">The zero-to-transformers field guide</span>
@@ -234,9 +238,10 @@ home = f'''<section class="hero">
   <div class="tgrid">
     <div class="tnote">{gradi("smirk", size=96)}<div class="bub big"><h2 id="still">This guide is still training.</h2><p>Like any good model, it hasn't converged yet. New chapters get added as the author learns, studies and gets suitably obsessed with them. Think of it as online learning: one mini-batch at a time, with the occasional learning-rate spike when something gets exciting. Check back often. Gradi certainly will.</p></div></div>
     <div class="whatsnew"><h3>Latest weight updates</h3><ul>
-      <li><b>Dec 2026</b> <a href="{BERT_FILE}">Chapter 27, BERT from Scratch</a> (now with 100% more masking)</li>
-      <li><b>Dec 2026</b> Progress bars that remember where you are, and a <a href="sources.html">sources page</a> with all the books and playlists</li>
-      <li><b>Dec 2026</b> Every diagram re-checked: about 120 untangled</li>
+      <li><b>16 Dec</b> Three new chapters from the author's notes: {chref("ch16_xgboost")} (every derivation, plus a from-scratch version that matches the real library), {chref("ch27_gpt")} and {chref("ch29_search")}</li>
+      <li><b>16 Dec</b> Deeper maths in {chref("ch16_ensembles")} (why more trees stop helping), {chref("ch27_llm_inside")} (softmax, the cross-entropy gradient, decoding by hand, why models hallucinate), {chref("ch29_rag")} (agentic RAG with LangGraph and evaluation) and {chref("ch30_finetuning")} (LoRA and QLoRA, number by number)</li>
+      <li><b>9 Dec</b> {chref("ch27_bert")} (now with 100% more masking)</li>
+      <li><b>9 Dec</b> Progress bars that remember where you are, and a <a href="sources.html">sources page</a> with all the books and playlists</li>
     </ul></div>
   </div>
 </section>
@@ -247,7 +252,7 @@ home = f'''<section class="hero">
   <div class="paths">
     <div class="path" style="--pc:var(--teal)"><h3>Complete beginner</h3><p>About 10–12 weeks. New to Python? Start with <a href="appendix-a.html">Appendix A</a>, then read straight through. Do every Quick check; skip "Under the hood" on the first pass.</p></div>
     <div class="path" style="--pc:var(--coral)"><h3>Exam or interview soon</h3><p>Read each chapter's opener, the Intuition boxes, the figures and the TL;DR, then work through the <a href="appendix-c.html">Interview Drill</a>.</p></div>
-    <div class="path" style="--pc:var(--violet)"><h3>Know classic ML already</h3><p>Skim Parts I–IV for the CS229-style derivations, then go deep on <a href="ch-20.html">Parts V</a> and <a href="ch-26.html">VI</a>.</p></div>
+    <div class="path" style="--pc:var(--violet)"><h3>Know classic ML already</h3><p>Skim Parts I–IV for the CS229-style derivations, then go deep on <a href="{PART_FIRST['V']}">Parts V</a> and <a href="{PART_FIRST['VI']}">VI</a>.</p></div>
   </div>
   <figure class="roadmap"><img src="figs/f00_roadmap.svg" alt="Roadmap: how the six parts of the guide build on one another" loading="lazy"></figure>
 </section>
@@ -271,7 +276,7 @@ open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
 
 # ---------- sources page ----------
 SRC_COLS = [("geron", "Géron", r"Géron"), ("alammar", "Alammar & Grootendorst", r"Alammar"), ("cxml", "CampusX ML", r"100 Days of (ML|Machine)"),
-            ("cxdl", "CampusX DL", r"100 Days of Deep"), ("cs229", "CS229", r"CS229"), ("b3", "3Blue1Brown", r"3Blue1Brown"), ("notes", "Author's notes", r"handwritten")]
+            ("cxdl", "CampusX DL", r"100 Days of Deep"), ("cs229", "CS229", r"CS229"), ("b3", "3Blue1Brown", r"3Blue1Brown"), ("notes", "Author's notes", r"handwritten|author's (own )?(typed |handwritten )?notes")]
 used = {c: [] for c, _, _ in SRC_COLS}
 rows = []
 for pp in pages:

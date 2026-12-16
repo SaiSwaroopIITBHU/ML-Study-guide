@@ -36,7 +36,7 @@ The fix is to **stack** neurons. A hidden neuron computing OR and another comput
 
 @fig f20_xor_mlp | A two-layer network solves XOR. The hidden layer creates new features (OR, AND) in which the problem becomes linearly separable.
 
-This is the key insight of deep learning: **hidden layers learn new representations of the data in which the task becomes easy.** Until 1986, though, nobody knew how to *train* the hidden layers' weights; backpropagation (Chapter 21) solved that.
+This is the key insight of deep learning: **hidden layers learn new representations of the data in which the task becomes easy.** Until 1986, though, nobody knew how to *train* the hidden layers' weights; backpropagation (Chapter 22) solved that.
 
 ## The multilayer perceptron
 
@@ -84,7 +84,7 @@ probs = forward(rng.random((5, 784)), params)     # 5 images -> (5, 10) probabil
 
 ### What do hidden layers learn?
 
-The hopeful story (told by 3Blue1Brown, and only partly true in practice) is a **hierarchy of features**: the first hidden layer detects little edges, the second combines edges into loops and lines, and the output combines those into digits ("9 = loop on top + line on the right"). In real trained networks, individual neurons are messier than that, but the principle that **deeper layers compute increasingly abstract features** holds strongly in convolutional networks (Chapter 23) and language models (Chapter 28).
+The hopeful story (told by 3Blue1Brown, and only partly true in practice) is a **hierarchy of features**: the first hidden layer detects little edges, the second combines edges into loops and lines, and the output combines those into digits ("9 = loop on top + line on the right"). In real trained networks, individual neurons are messier than that, but the principle that **deeper layers compute increasingly abstract features** holds strongly in convolutional networks (Chapter 24) and language models (Chapter 30).
 
 @fig f20_hierarchy | The intuition of feature hierarchies: each layer builds on the representations of the previous one.
 
@@ -105,7 +105,7 @@ Without non-linear activations, stacking layers is pointless: a composition of l
 | **SiLU / Swish** | $z\,\sigma(z)$ | ≈(−0.28, ∞) | smooth; strong in CNNs and LLMs (SwiGLU) | more compute |
 | **Softmax** | $\frac{e^{z_k}}{\sum_je^{z_j}}$ | probabilities | multiclass outputs | output layer only |
 
-**Saturation** is the big problem with sigmoid and tanh: for large positive or negative inputs their slope is nearly zero, so gradients flowing back through many such layers shrink towards nothing (the **vanishing gradient problem**, Chapter 22). ReLU's derivative is exactly 1 for positive inputs, which is a big reason deep networks became trainable. Rules of thumb: **ReLU** for hidden layers in general; **GELU/SiLU** in transformers; sigmoid and softmax only in output layers (and in gates of LSTMs).
+**Saturation** is the big problem with sigmoid and tanh: for large positive or negative inputs their slope is nearly zero, so gradients flowing back through many such layers shrink towards nothing (the **vanishing gradient problem**, Chapter 23). ReLU's derivative is exactly 1 for positive inputs, which is a big reason deep networks became trainable. Rules of thumb: **ReLU** for hidden layers in general; **GELU/SiLU** in transformers; sigmoid and softmax only in output layers (and in gates of LSTMs).
 
 ## How powerful are neural networks?
 
@@ -193,7 +193,7 @@ for epoch in range(30):
         logits = model(xb)
         loss = loss_fn(logits, yb)
         opt.zero_grad()                         # clear old gradients
-        loss.backward()                         # backpropagation (Chapter 21)
+        loss.backward()                         # backpropagation (Chapter 22)
         opt.step()                              # gradient-descent update
 ```
 
@@ -202,9 +202,9 @@ Those last three lines, *zero the gradients, backpropagate, step*, are the heart
 ### Hyperparameters of an MLP
 
 - **Number of hidden layers:** start with 1–2 for simple problems; deeper for complex ones. Deeper nets reuse features and often generalise better for the same parameter count.
-- **Neurons per layer:** a common modern practice is to use the same size for all hidden layers and rely on regularisation (Chapter 22). A popular heuristic is the "stretch pants" approach: pick a model a bit bigger than needed, then use early stopping and regularisation to prevent overfitting.
+- **Neurons per layer:** a common modern practice is to use the same size for all hidden layers and rely on regularisation (Chapter 23). A popular heuristic is the "stretch pants" approach: pick a model a bit bigger than needed, then use early stopping and regularisation to prevent overfitting.
 - **Learning rate:** the most important one. Try a range on a log scale.
-- **Batch size, optimiser, activation, epochs:** covered in Chapter 22.
+- **Batch size, optimiser, activation, epochs:** covered in Chapter 23.
 
 !!! intuition "A neural network is a feature learner plus a linear model"
     Everything up to the last hidden layer transforms the input into a new representation; the output layer is just linear/logistic/softmax regression on that representation. Training adjusts both at once so the representation makes the final regression easy. This view explains transfer learning: keep the learned representation, replace the last layer.

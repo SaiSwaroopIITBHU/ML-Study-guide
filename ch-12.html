@@ -67,7 +67,7 @@
 <p>The denominator <span class="arithmatex">\(p(\mathbf{x}) = \sum_y p(\mathbf{x}\mid y)p(y)\)</span> is the same for every class, so we can ignore it when we only need the most likely class.</p>
 <figure class="fig" id="fig-f12_disc_gen"><img src="figs/f12_disc_gen.svg" loading="lazy" decoding="async" alt="Discriminative models learn the boundary; generative models learn a description of each class and derive the boundary from it."><figcaption><b>Figure 12.1</b> Discriminative models learn the boundary; generative models learn a description of each class and derive the boundary from it.</figcaption></figure>
 
-<p>Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low <span class="arithmatex">\(p(\mathbf{x})\)</span>), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 32) takes the "model <span class="arithmatex">\(p(\mathbf{x})\)</span>" idea to its extreme.</p>
+<p>Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low <span class="arithmatex">\(p(\mathbf{x})\)</span>), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 35) takes the "model <span class="arithmatex">\(p(\mathbf{x})\)</span>" idea to its extreme.</p>
 <h2 id="c12-s2"><span class="secnum">12.2</span> Gaussian Discriminant Analysis</h2>
 <h3>The multivariate normal distribution</h3>
 <p>GDA assumes each class's features follow a <strong>multivariate Gaussian</strong> with mean vector <span class="arithmatex">\(\boldsymbol\mu\in\mathbb{R}^n\)</span> and covariance matrix <span class="arithmatex">\(\boldsymbol\Sigma\in\mathbb{R}^{n\times n}\)</span>:</p>
@@ -87,7 +87,7 @@
 <p>Because the two Gaussians share <span class="arithmatex">\(\boldsymbol\Sigma\)</span>, the quadratic terms cancel when you compare their log-densities, and the decision boundary is <strong>linear</strong>. In scikit-learn this is <code>LinearDiscriminantAnalysis</code> (<strong>LDA</strong>). If each class gets its own covariance <span class="arithmatex">\(\boldsymbol\Sigma_k\)</span>, the boundary becomes a quadratic curve: <strong>Quadratic Discriminant Analysis (QDA)</strong>. QDA is more flexible but has many more parameters to estimate (<span class="arithmatex">\(n(n+1)/2\)</span> per class), so it needs more data.</p>
 <figure class="fig" id="fig-f12_lda_qda"><img src="figs/f12_lda_qda.svg" loading="lazy" decoding="async" alt="When one class is tight and the other spread out, QDA&#x27;s curved boundary fits much better than LDA&#x27;s straight line."><figcaption><b>Figure 12.4</b> When one class is tight and the other spread out, QDA's curved boundary fits much better than LDA's straight line.</figcaption></figure>
 
-<p>LDA has a second life as a <strong>supervised dimensionality-reduction</strong> technique: it projects data onto the directions that best separate the classes (at most <span class="arithmatex">\(K-1\)</span> of them), which is useful before visualisation or another classifier (Chapter 17).</p>
+<p>LDA has a second life as a <strong>supervised dimensionality-reduction</strong> technique: it projects data onto the directions that best separate the classes (at most <span class="arithmatex">\(K-1\)</span> of them), which is useful before visualisation or another classifier (Chapter 18).</p>
 <div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.discriminant_analysis</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">LinearDiscriminantAnalysis</span><span class="p">,</span>
                                            <span class="n">QuadraticDiscriminantAnalysis</span><span class="p">)</span>
 <span class="n">lda</span> <span class="o">=</span> <span class="n">LinearDiscriminantAnalysis</span><span class="p">()</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
@@ -232,7 +232,7 @@
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

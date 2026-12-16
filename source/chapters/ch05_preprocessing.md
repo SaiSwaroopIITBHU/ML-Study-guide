@@ -88,7 +88,7 @@ An **outlier** is a value far from the rest. Some are errors (a typo, a broken s
 - **z-score:** for roughly normal data, flag values with $|z| = |x-\mu|/\sigma > 3$.
 - **IQR rule:** flag values below $Q_1 - 1.5\,\text{IQR}$ or above $Q_3 + 1.5\,\text{IQR}$. Works for skewed data and is what box plots use.
 - **Percentiles:** flag values below the 1st or above the 99th percentile (thresholds chosen by domain knowledge).
-- **Model-based:** Isolation Forest, Local Outlier Factor, DBSCAN or Gaussian mixtures for multivariate outliers that look normal on each axis separately (Chapter 18).
+- **Model-based:** Isolation Forest, Local Outlier Factor, DBSCAN or Gaussian mixtures for multivariate outliers that look normal on each axis separately (Chapter 19).
 
 @fig f05_outlier_methods | The z-score rule (left) assumes a bell shape; the IQR rule (right) uses quartiles and works for any shape.
 
@@ -172,7 +172,7 @@ One-hot encoding a column with 10,000 product IDs would create 10,000 sparse col
 - **Count / frequency encoding:** replace each category with how often it appears. Cheap and works well with trees, but different categories with the same count become indistinguishable.
 - **Target (mean) encoding:** replace each category with the average target value for that category. Very powerful, but it uses the target, so it can leak and overfit badly. Rare categories give noisy averages, so **smooth** them towards the global mean, $\text{enc}(c) = \frac{n_c\,\bar{y}_c + m\,\bar{y}}{n_c + m}$, and compute encodings **out-of-fold** (each row's encoding uses only other folds). scikit-learn's `TargetEncoder` does both.
 - **Hashing:** map categories through a hash function into a fixed number of columns. Handles unlimited, ever-growing vocabularies; collisions add a little noise.
-- **Embeddings:** let a neural network learn a small dense vector for each category (Chapter 26). Similar categories end up with similar vectors.
+- **Embeddings:** let a neural network learn a small dense vector for each category (Chapter 27). Similar categories end up with similar vectors.
 
 @fig f05_target_enc | Target encoding. Category C appears once, so its raw mean of 1.00 is unreliable; smoothing shrinks it towards the overall mean.
 

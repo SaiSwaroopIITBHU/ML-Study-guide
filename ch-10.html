@@ -160,7 +160,7 @@
 <h2 id="c10-s6"><span class="secnum">10.6</span> The perceptron</h2>
 <p>CS229 introduces a historical cousin. The <strong>perceptron</strong> (Rosenblatt, 1957) uses a hard threshold instead of the sigmoid: <span class="arithmatex">\(h(\mathbf{x}) = 1\)</span> if <span class="arithmatex">\(\boldsymbol\theta^\top\mathbf{x}\ge0\)</span>, else 0 (or ±1). Its learning rule looks just like logistic regression's:</p>
 <div class="arithmatex">\[\boldsymbol\theta \leftarrow \boldsymbol\theta + \eta\left(y^{(i)} - h(\mathbf{x}^{(i)})\right)\mathbf{x}^{(i)},\]</div>
-<p>which only changes anything when an example is misclassified. If the classes are linearly separable, the perceptron is guaranteed to find a separating boundary in a finite number of mistakes. But it outputs no probabilities, it isn't derived from a likelihood, and on non-separable data it never settles. It is, however, the ancestor of the artificial neuron (Chapter 20).</p>
+<p>which only changes anything when an example is misclassified. If the classes are linearly separable, the perceptron is guaranteed to find a separating boundary in a finite number of mistakes. But it outputs no probabilities, it isn't derived from a likelihood, and on non-separable data it never settles. It is, however, the ancestor of the artificial neuron (Chapter 21).</p>
 <figure class="fig" id="fig-f10_perceptron"><img src="figs/f10_perceptron.svg" loading="lazy" decoding="async" alt="The perceptron learning separable data. Each mistake rotates the boundary until every point is on the right side."><figcaption><b>Figure 10.9</b> The perceptron learning separable data. Each mistake rotates the boundary until every point is on the right side.</figcaption></figure>
 
 <h2 id="c10-s7"><span class="secnum">10.7</span> Generalised Linear Models</h2>
@@ -234,7 +234,7 @@
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

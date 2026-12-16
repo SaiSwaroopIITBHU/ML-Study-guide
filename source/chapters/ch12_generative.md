@@ -19,7 +19,7 @@ The denominator $p(\mathbf{x}) = \sum_y p(\mathbf{x}\mid y)p(y)$ is the same for
 
 @fig f12_disc_gen | Discriminative models learn the boundary; generative models learn a description of each class and derive the boundary from it.
 
-Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low $p(\mathbf{x})$), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 32) takes the "model $p(\mathbf{x})$" idea to its extreme.
+Generative models can do things discriminative ones can't: generate new examples, detect inputs unlike any class (low $p(\mathbf{x})$), and handle missing features naturally. They're also extremely data-efficient when their assumptions are roughly right. Modern generative AI (Chapter 35) takes the "model $p(\mathbf{x})$" idea to its extreme.
 
 ## Gaussian Discriminant Analysis
 
@@ -53,7 +53,7 @@ Because the two Gaussians share $\boldsymbol\Sigma$, the quadratic terms cancel 
 
 @fig f12_lda_qda | When one class is tight and the other spread out, QDA's curved boundary fits much better than LDA's straight line.
 
-LDA has a second life as a **supervised dimensionality-reduction** technique: it projects data onto the directions that best separate the classes (at most $K-1$ of them), which is useful before visualisation or another classifier (Chapter 17).
+LDA has a second life as a **supervised dimensionality-reduction** technique: it projects data onto the directions that best separate the classes (at most $K-1$ of them), which is useful before visualisation or another classifier (Chapter 18).
 
 ```python
 from sklearn.discriminant_analysis import (LinearDiscriminantAnalysis,

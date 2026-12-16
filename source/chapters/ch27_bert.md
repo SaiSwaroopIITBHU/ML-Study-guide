@@ -20,7 +20,7 @@ In October 2018, Jacob Devlin, Ming-Wei Chang, Kenton Lee and Kristina Toutanova
 
 > **B**idirectional **E**ncoder **R**epresentations from **T**ransformers.
 
-- **Encoder only.** BERT keeps the encoder half of the Transformer from Chapter 25 and throws the decoder away. It is built to *understand* text, not to generate it.
+- **Encoder only.** BERT keeps the encoder half of the Transformer from Chapter 26 and throws the decoder away. It is built to *understand* text, not to generate it.
 - **Bidirectional.** Every token attends to every other token, left *and* right, in every layer. There is no causal mask.
 - **Pretrain once, fine-tune everywhere.** The same network, plus one small output layer, set new state-of-the-art results on eleven NLP tasks.
 
@@ -71,7 +71,7 @@ where $\mathbf{T}$ says **what** each token is, $\mathbf{P}$ says **where** it i
 
 BERT doesn't use whole words. A whole-word vocabulary would need to be enormous to cover every word form ("play", "plays", "played", "playing", "replay"…) and would still choke on rare or new words, which all collapse into one useless `[UNK]` token.
 
-BERT uses **WordPiece**, a subword tokeniser (Chapter 26 compares it with BPE). Common words stay whole; rarer words are split into known pieces. A piece that continues the previous one, with no space before it, is marked with **`##`**:
+BERT uses **WordPiece**, a subword tokeniser (Chapter 27 compares it with BPE). Common words stay whole; rarer words are split into known pieces. A piece that continues the previous one, with no space before it, is marked with **`##`**:
 
 - "playing" → `play`, `##ing`
 - "NLP" (after lowercasing) → `nl`, `##p`
@@ -111,7 +111,7 @@ Self-attention, on its own, has no idea of order. It treats its input as a **set
 
 @fig fbert_permutation | Without position information, attention sees a bag of tokens: both sentences give each word exactly the same output vector.
 
-The original Transformer added fixed sinusoidal position codes (Chapter 25). BERT instead **learns** them: a second table
+The original Transformer added fixed sinusoidal position codes (Chapter 26). BERT instead **learns** them: a second table
 
 $$\mathbf{E}_{\text{pos}} \in \mathbb{R}^{n_{\max}\times d},\qquad n_{\max} = 512,$$
 
@@ -171,7 +171,7 @@ We'll walk through it in order, following "[CLS] i love nl ##p [SEP]".
 
 ### Queries, keys and values
 
-Each token needs to ask the others a question, advertise what it has to offer, and hand over content. So each token vector is projected three ways (Chapter 25 has the full story):
+Each token needs to ask the others a question, advertise what it has to offer, and hand over content. So each token vector is projected three ways (Chapter 26 has the full story):
 
 - **Query** $\mathbf{q}_i$: the current token's *question* to the rest of the sequence.
 - **Key** $\mathbf{k}_j$: what token $j$ *offers*, the thing queries are matched against.
@@ -268,7 +268,7 @@ $$\operatorname{LayerNorm}(\mathbf{x}) = \boldsymbol{\gamma}\odot\frac{\mathbf{x
 @fig fbert_layernorm | LayerNorm normalises each token's 768 features (one row); BatchNorm normalises each feature across a batch (one column).
 
 !!! pitfall "Post-LN versus pre-LN"
-    BERT, like the original Transformer, is **post-LN**: LayerNorm comes *after* each residual addition, $\operatorname{LayerNorm}(\mathbf{x}+F(\mathbf{x}))$, and there are **two** per layer, one after attention and one after the feed-forward block. Most modern LLMs (GPT-2 onward, Chapter 28) are **pre-LN**: $\mathbf{x}+F(\operatorname{LayerNorm}(\mathbf{x}))$, which is more stable to train when very deep and needs less learning-rate warm-up. If you read code, check which one you're looking at.
+    BERT, like the original Transformer, is **post-LN**: LayerNorm comes *after* each residual addition, $\operatorname{LayerNorm}(\mathbf{x}+F(\mathbf{x}))$, and there are **two** per layer, one after attention and one after the feed-forward block. Most modern LLMs (GPT-2 onward, Chapter 30) are **pre-LN**: $\mathbf{x}+F(\operatorname{LayerNorm}(\mathbf{x}))$, which is more stable to train when very deep and needs less learning-rate warm-up. If you read code, check which one you're looking at.
 
 ### The feed-forward network and GELU
 
@@ -491,7 +491,7 @@ print(pair["token_type_ids"])    # 0s for sentence A, 1s for sentence B
 logits = model(**pair).logits    # then train: lr 2e-5, 3 epochs, batch 32
 ```
 
-Chapter 31 walks through a full fine-tuning run, freezing layers and SetFit.
+Chapter 34 walks through a full fine-tuning run, freezing layers and SetFit.
 
 ### Feature-based use
 
@@ -522,7 +522,7 @@ The headline: **bidirectionality is what matters most**. A left-to-right model w
 BERT's design has some built-in limits:
 
 - **512 tokens maximum**, because of the learned position table and the $O(n^2)$ attention cost. Long documents must be chunked.
-- **It doesn't generate text.** There's no natural way to write left to right with a bidirectional encoder. For generation, use decoder-only models (Chapter 28).
+- **It doesn't generate text.** There's no natural way to write left to right with a bidirectional encoder. For generation, use decoder-only models (Chapter 29).
 - **Masked tokens are predicted independently.** In "New `[MASK]` `[MASK]`", BERT may guess "York" and "Francisco" separately, even though they don't go together. (XLNet, 2019, attacked this with permutation language modelling.)
 - **The `[MASK]` mismatch** between pretraining and use, which the 80/10/10 recipe softens but doesn't remove.
 
@@ -539,7 +539,7 @@ It also spawned a large family. The main branches:
 | **DeBERTa** | 2020 | **Disentangled attention** (content and relative position handled separately) and an enhanced mask decoder |
 | **ModernBERT** | 2024 | Modern recipe: rotary positions, 8,192-token context, trained on 2 trillion tokens, faster attention |
 
-There are also domain and language variants: **BioBERT** and **SciBERT** (science and medicine), **FinBERT** (finance), **multilingual BERT** (104 languages), and **MuRIL** and **IndicBERT** for Indian languages. And **Sentence-BERT** (Chapter 31) turned BERT into the embedding models that power semantic search and RAG (Chapter 30).
+There are also domain and language variants: **BioBERT** and **SciBERT** (science and medicine), **FinBERT** (finance), **multilingual BERT** (104 languages), and **MuRIL** and **IndicBERT** for Indian languages. And **Sentence-BERT** (Chapter 34) turned BERT into the embedding models that power semantic search and RAG (Chapters 32 and 33).
 
 !!! fun "BERT's exam technique"
     GPT is the student who writes the essay one word at a time and never goes back. BERT is the student who reads the whole question paper first, then fills in the blanks: 15% of them, cleverly chosen so it can't tell which blanks the examiner actually cares about. It also spent a while answering "does sentence B follow sentence A?", which, it turns out, was mostly a test of whether the two sentences were about the same thing. Every family has an embarrassing early photo.

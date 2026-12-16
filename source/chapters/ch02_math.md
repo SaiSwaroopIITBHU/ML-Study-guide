@@ -43,7 +43,7 @@ where $\theta$ is the angle between the arrows. So the dot product is large and 
 @fig f02_vectors | Left: adding vectors tip to tail. Right: the dot product relates to the angle between two vectors and to the projection of one onto the other.
 
 !!! example "Dot product as a recommendation score"
-    Rate a movie on three features (action, romance, comedy): $\mathbf{m} = [0.9, 0.1, 0.4]$. Rate a user's taste on the same features: $\mathbf{u} = [0.8, 0.0, 0.6]$. Their dot product is $0.9\cdot0.8 + 0.1\cdot0 + 0.4\cdot0.6 = 0.96$, high, so recommend it. For a romance lover $\mathbf{u}' = [0.1, 0.9, 0.2]$ the score is $0.09 + 0.09 + 0.08 = 0.26$, low. Recommender systems learn such vectors automatically (Chapter 26).
+    Rate a movie on three features (action, romance, comedy): $\mathbf{m} = [0.9, 0.1, 0.4]$. Rate a user's taste on the same features: $\mathbf{u} = [0.8, 0.0, 0.6]$. Their dot product is $0.9\cdot0.8 + 0.1\cdot0 + 0.4\cdot0.6 = 0.96$, high, so recommend it. For a romance lover $\mathbf{u}' = [0.1, 0.9, 0.2]$ the score is $0.09 + 0.09 + 0.08 = 0.26$, low. Recommender systems learn such vectors automatically (Chapter 27).
 
 ### Norms: how long is a vector?
 
@@ -94,7 +94,7 @@ $$\mathbf{A}\mathbf{v} = \lambda\mathbf{v}.$$
 
 @fig f02_eigen | The matrix [[2,1],[1,2]] turns the unit circle into an ellipse. The two eigenvectors (red, blue) point along the ellipse's axes and are only stretched, by factors 3 and 1.
 
-For a symmetric matrix, the eigenvectors are perpendicular to each other and form a natural set of axes for the data. **Principal Component Analysis** (Chapter 17) is literally "find the eigenvectors of the data's covariance matrix and keep the ones with the largest eigenvalues". Eigenvalues also describe curvature in optimisation (the Hessian's eigenvalues tell you whether a valley is a round bowl or a long narrow ravine) and stability of recurrent networks (Chapter 24).
+For a symmetric matrix, the eigenvectors are perpendicular to each other and form a natural set of axes for the data. **Principal Component Analysis** (Chapter 18) is literally "find the eigenvectors of the data's covariance matrix and keep the ones with the largest eigenvalues". Eigenvalues also describe curvature in optimisation (the Hessian's eigenvalues tell you whether a valley is a round bowl or a long narrow ravine) and stability of recurrent networks (Chapter 25).
 
 A closely related tool is the **singular value decomposition (SVD)**, which factorises *any* matrix as $\mathbf{X} = \mathbf{U}\boldsymbol\Sigma\mathbf{V}^\top$: a rotation, a stretch along the axes, and another rotation. It is how PCA is computed in practice, and it powers recommender systems and data compression.
 
@@ -141,7 +141,7 @@ $$\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}.$$
 
 In words: the overall rate of change is the product of the local rates along the path.
 
-@fig f02_chain | The chain rule. Backpropagation (Chapter 21) is nothing more than applying this rule systematically, from the output back to every weight.
+@fig f02_chain | The chain rule. Backpropagation (Chapter 22) is nothing more than applying this rule systematically, from the output back to every weight.
 
 !!! example "Chain rule by hand"
     Let $y = (3x+1)^2$. Set $u = 3x+1$, so $y = u^2$. Then $dy/du = 2u$ and $du/dx = 3$, so $dy/dx = 2u\cdot3 = 6(3x+1)$. At $x=1$ the slope is 24. A neural network does exactly this, except with millions of nested functions, and a computer keeps track of the bookkeeping.
@@ -229,7 +229,7 @@ The **normal distribution** deserves special attention:
 
 $$p(x) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right).$$
 
-It is symmetric and bell-shaped, centred on the mean $\mu$, with spread set by the standard deviation $\sigma$. Linear regression assumes errors are normal (Chapter 7); Gaussian Discriminant Analysis and Gaussian mixtures assume each class or cluster is normal (Chapters 12, 18); and weights in neural networks are initialised from normal distributions. The **standard normal** has $\mu=0,\sigma=1$, and converting a value to it, $z = (x-\mu)/\sigma$, is called a **z-score**, the basis of *standardisation* in preprocessing (Chapter 5).
+It is symmetric and bell-shaped, centred on the mean $\mu$, with spread set by the standard deviation $\sigma$. Linear regression assumes errors are normal (Chapter 7); Gaussian Discriminant Analysis and Gaussian mixtures assume each class or cluster is normal (Chapters 12, 19); and weights in neural networks are initialised from normal distributions. The **standard normal** has $\mu=0,\sigma=1$, and converting a value to it, $z = (x-\mu)/\sigma$, is called a **z-score**, the basis of *standardisation* in preprocessing (Chapter 5).
 
 @fig f02_normal_rule | For any normal distribution, about 68% of values fall within one standard deviation of the mean, 95% within two and 99.7% within three. Values beyond three standard deviations are often treated as outliers.
 
@@ -330,7 +330,7 @@ The extra surprise caused by using $Q$ instead of $P$ is the **Kullback–Leible
 
 $$D_{\mathrm{KL}}(P\,\|\,Q) = \sum_k p_k\log\frac{p_k}{q_k} = H(P,Q) - H(P) \;\ge 0 .$$
 
-It is zero only when $Q = P$, and it is not symmetric. KL divergence appears in variational autoencoders (Chapter 32), in t-SNE (Chapter 17), in knowledge distillation, and in RLHF, where it stops a fine-tuned LLM from drifting too far from its original behaviour (Chapter 31).
+It is zero only when $Q = P$, and it is not symmetric. KL divergence appears in variational autoencoders (Chapter 35), in t-SNE (Chapter 18), in knowledge distillation, and in RLHF, where it stops a fine-tuned LLM from drifting too far from its original behaviour (Chapter 34).
 
 @fig f02_entropy | Left: entropy is highest when outcomes are equally likely. Right: the binary cross-entropy loss. Predicting 0.01 for the true class costs far more than predicting 0.4.
 

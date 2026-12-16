@@ -186,7 +186,7 @@
 </code></pre></div>
 
 <h2 id="c15-s7"><span class="secnum">15.7</span> Weaknesses: orientation and instability</h2>
-<p><strong>Axis-aligned splits.</strong> Every split is perpendicular to a feature axis. A boundary that is diagonal in feature space must be approximated by a staircase of many splits, which generalises poorly. Rotating the data (or scaling then applying PCA, Chapter 17) can help when the important directions aren't aligned with the features.</p>
+<p><strong>Axis-aligned splits.</strong> Every split is perpendicular to a feature axis. A boundary that is diagonal in feature space must be approximated by a staircase of many splits, which generalises poorly. Rotating the data (or scaling then applying PCA, Chapter 18) can help when the important directions aren't aligned with the features.</p>
 <figure class="fig" id="fig-f15_rotation"><img src="figs/f15_rotation.svg" loading="lazy" decoding="async" alt="The same separable data, original and rotated by 45°. The rotated version needs many splits."><figcaption><b>Figure 15.9</b> The same separable data, original and rotated by 45°. The rotated version needs many splits.</figcaption></figure>
 
 <p><strong>High variance.</strong> Small changes in the training data, or even in the random seed (when <code>max_features</code> is used), can produce very different trees, because one different early split changes everything below it. This instability is the tree's biggest weakness, and it's exactly what <strong>random forests</strong> fix by averaging many trees (Chapter 16).</p>
@@ -268,7 +268,7 @@
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

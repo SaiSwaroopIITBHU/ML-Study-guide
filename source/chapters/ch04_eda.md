@@ -26,7 +26,7 @@ The right summary and the right plot depend on the kind of variable.
 - **Numerical (quantitative)** variables are numbers where arithmetic makes sense. *Continuous* ones can take any value in a range (height, price, temperature); *discrete* ones are counts (number of children, number of purchases).
 - **Categorical (qualitative)** variables are labels. *Nominal* categories have no order (city, blood group, colour). *Ordinal* categories have a natural order but the gaps aren't meaningful numbers (education level, T-shirt size, star rating).
 - **Date/time** values hide many features (day of week, month, hour, holidays, time since an event).
-- **Text, images and audio** need specialised processing (Chapters 23–32), though simple features such as text length can still be explored with ordinary tools.
+- **Text, images and audio** need specialised processing (Chapters 24–35), though simple features such as text length can still be explored with ordinary tools.
 
 !!! pitfall "Numbers that aren't numerical"
     PIN codes, phone numbers, product IDs and "customer segment 1/2/3" are stored as numbers but are categorical. Taking their mean is meaningless, and feeding them to a linear model as numbers implies that PIN 400050 is "bigger" than 110001. Check what each column *means*, not just its dtype.
@@ -128,7 +128,7 @@ With more variables, two tools give you an overview quickly:
 
 @fig f04_pairplot | A pair plot of four measurements of three iris species. Petal length and petal width separate the species almost perfectly; sepal width does not.
 
-For more than a handful of features, use dimensionality reduction (PCA, t-SNE, UMAP; Chapter 17) to project the data to 2-D and colour it by the target.
+For more than a handful of features, use dimensionality reduction (PCA, t-SNE, UMAP; Chapter 18) to project the data to 2-D and colour it by the target.
 
 ## Time series and dates
 
@@ -188,7 +188,7 @@ Also check for **leakage** during EDA. If one feature predicts the target almost
 
 !!! interview
     - *"You get a new dataset. What are the first things you do?"* Walk through the ten-question list above, then target analysis and feature–target plots.
-    - *"How do you detect outliers?"* IQR rule, z-scores (|z| > 3), visual inspection with box plots, and model-based methods such as Isolation Forest (Chapter 18). Then decide whether they are errors or real.
+    - *"How do you detect outliers?"* IQR rule, z-scores (|z| > 3), visual inspection with box plots, and model-based methods such as Isolation Forest (Chapter 19). Then decide whether they are errors or real.
 
 !!! source
     Based on CampusX *100 Days of ML*, Days 19–22 (understanding your data, EDA using univariate, bivariate and multivariate analysis, pandas profiling) using the Titanic and Iris datasets; Géron Chapter 2 (discover and visualise the data); and general statistical-graphics practice (Anscombe 1973).

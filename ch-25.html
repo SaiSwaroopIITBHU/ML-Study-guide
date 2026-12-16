@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 25: Attention and Transformers · ML Field Guide</title>
-<meta name="description" content="Chapter 25 of the ML Field Guide: Attention and Transformers. Attention is (almost) all you need">
-<meta property="og:title" content="Chapter 25: Attention and Transformers · ML Field Guide"><meta property="og:description" content="Chapter 25 of the ML Field Guide: Attention and Transformers. Attention is (almost) all you need"><meta property="og:type" content="website">
+<title>Chapter 25: Recurrent Networks, LSTMs and Sequence Models · ML Field Guide</title>
+<meta name="description" content="Chapter 25 of the ML Field Guide: Recurrent Networks, LSTMs and Sequence Models. Networks with memory">
+<meta property="og:title" content="Chapter 25: Recurrent Networks, LSTMs and Sequence Models · ML Field Guide"><meta property="og:description" content="Chapter 25 of the ML Field Guide: Recurrent Networks, LSTMs and Sequence Models. Networks with memory"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -36,17 +36,17 @@
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#7B61FF" data-id="ch-25" data-k="ch25_transformers" data-title="Chapter 25: Attention and Transformers">
+<article class="chap" style="--acc:#7B61FF" data-id="ch-25" data-k="ch24_rnn" data-title="Chapter 25: Recurrent Networks, LSTMs and Sequence Models">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part V · Deep Learning</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>25</b></div>
-<div class="opmain"><h1>Attention and Transformers</h1><p class="opsub">Attention is (almost) all you need</p>
+<div class="opmain"><h1>Recurrent Networks, LSTMs and Sequence Models</h1><p class="opsub">Networks with memory</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
   <rect x="14" y="22" width="92" height="70" rx="26" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
   <rect x="26" y="32" width="68" height="50" rx="18" fill="#1D3557" opacity="0.92"/>
-  <circle cx="45" cy="47" r="10" fill="#fff"/><circle cx="75" cy="47" r="10" fill="#fff"/><circle cx="45" cy="47" r="5" fill="#1D3557"/><circle cx="75" cy="47" r="5" fill="#1D3557"/>
-  <g transform="translate(0,-4)"><ellipse cx="60" cy="70" rx="7" ry="9" fill="#9ef0e4"/></g>
+  <circle cx="45" cy="48" r="8" fill="#fff"/><circle cx="75" cy="48" r="8" fill="#fff"/><circle cx="47" cy="49" r="4" fill="#1D3557"/><circle cx="77" cy="49" r="4" fill="#1D3557"/>
+  <g transform="translate(0,-4)"><path d="M44 66 Q60 80 76 66" stroke="#9ef0e4" stroke-width="4" fill="none" stroke-linecap="round"/></g>
   <circle cx="22" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/><circle cx="98" cy="62" r="6" fill="#FF6B6B" opacity="0.8"/>
   <rect x="34" y="94" width="52" height="42" rx="14" fill="#7B61FF" stroke="#1D3557" stroke-width="4"/>
   <rect x="48" y="104" width="24" height="16" rx="4" fill="#FFF8E7" stroke="#1D3557" stroke-width="2.5"/>
@@ -57,219 +57,192 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"In 2017 someone looked at RNNs and said: what if every word could just look at every other word, all at once? I've been paying attention ever since."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain attention in encoder–decoder models (Bahdanau and Luong) and read alignment maps</li><li>Derive scaled dot-product self-attention with queries, keys and values, and compute it by hand</li><li>Explain causal masking, multi-head attention and positional encodings</li><li>Draw the full Transformer: encoder blocks, decoder blocks, residual connections, layer norm and feed-forward layers</li><li>Follow 3Blue1Brown's picture of embeddings moving through attention and MLP layers</li><li>Implement attention and a transformer block in PyTorch, and know the encoder-only, decoder-only and encoder–decoder families</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c25-s1">25.1 Attention in encoder–decoder models</a><a href="#c25-s2">25.2 Self-attention</a><a href="#c25-s3">25.3 Positional encodings</a><a href="#c25-s4">25.4 The Transformer architecture</a><a href="#c25-s5">25.5 How a GPT-style transformer thinks (3Blue1Brown&#x27;s picture)</a><a href="#c25-s6">25.6 Implementing a transformer block</a><a href="#c25-s7">25.7 Why transformers won, and their cost</a><a href="#c25-s8">25.8 Three families</a></nav>
-<div class="prose"><h2 id="c25-s1"><span class="secnum">25.1</span> Attention in encoder–decoder models</h2>
-<p>Recall the bottleneck from Chapter 24: an RNN encoder squashes a whole sentence into one vector, and translation quality collapses for long sentences. In 2014, Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio proposed letting the decoder, <strong>at every output step, look at all the encoder's hidden states</strong> and decide which ones matter right now.</p>
-<p>At decoder step <span class="arithmatex">\(t\)</span>, for each encoder state <span class="arithmatex">\(\mathbf{h}_i\)</span>:</p>
-<ol>
-<li>Compute an <strong>alignment score</strong> <span class="arithmatex">\(e_{t,i}\)</span> measuring how relevant source word <span class="arithmatex">\(i\)</span> is for producing output word <span class="arithmatex">\(t\)</span>, using the decoder's previous state <span class="arithmatex">\(\mathbf{s}_{t-1}\)</span>.</li>
-<li>Normalise the scores with a softmax into <strong>attention weights</strong> <span class="arithmatex">\(\alpha_{t,i}\)</span> (positive, summing to 1).</li>
-<li>Build a <strong>context vector</strong> as the weighted sum <span class="arithmatex">\(\mathbf{c}_t = \sum_i\alpha_{t,i}\mathbf{h}_i\)</span> and feed it to the decoder.</li>
-</ol>
-<figure class="fig" id="fig-f25_bahdanau"><img src="figs/f25_bahdanau.svg" loading="lazy" decoding="async" alt="Attention in a translator. When producing &quot;bois&quot;, the decoder puts most of its weight on the encoder state for &quot;drink&quot;."><figcaption><b>Figure 25.1</b> Attention in a translator. When producing "bois", the decoder puts most of its weight on the encoder state for "drink".</figcaption></figure>
+</svg><p class="bub">"A normal network reads every word as if it had amnesia. A recurrent network remembers what it just read. An LSTM remembers what's worth remembering. I remember nothing; please re-read the chapter title."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Explain recurrent neurons, hidden states and unrolling through time</li><li>Choose sequence-to-sequence, sequence-to-vector, vector-to-sequence and encoder–decoder setups</li><li>Forecast time series with baselines, RNNs and multi-step outputs</li><li>Explain backpropagation through time and why plain RNNs forget</li><li>Describe the LSTM and GRU cells gate by gate</li><li>Build bidirectional and stacked RNNs, 1-D CNN/WaveNet models, character-level generators and encoder–decoder translators with teacher forcing and beam search</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c25-s1">25.1 Why sequences need memory</a><a href="#c25-s2">25.2 Recurrent neurons and layers</a><a href="#c25-s3">25.3 Training: backpropagation through time</a><a href="#c25-s4">25.4 Forecasting time series</a><a href="#c25-s5">25.5 LSTM cells</a><a href="#c25-s6">25.6 GRU cells</a><a href="#c25-s7">25.7 Variations on the theme</a><a href="#c25-s8">25.8 RNNs for natural language</a></nav>
+<div class="prose"><h2 id="c25-s1"><span class="secnum">25.1</span> Why sequences need memory</h2>
+<p>So far every input has been a fixed-size vector processed in one shot. Much data is <strong>sequential</strong>: sentences, speech, stock prices, sensor readings, DNA, user click streams. In a sequence the order matters, lengths vary, and the meaning of each element depends on what came before ("bank" in "river bank" vs "bank loan"). A feedforward network given one word at a time has no memory; given the whole sentence at once it needs a fixed length and learns nothing that transfers between positions.</p>
+<p><strong>Recurrent neural networks (RNNs)</strong> solve this by processing a sequence one step at a time while carrying a <strong>hidden state</strong>, a vector that summarises everything seen so far.</p>
+<h2 id="c25-s2"><span class="secnum">25.2</span> Recurrent neurons and layers</h2>
+<p>A recurrent layer at time step <span class="arithmatex">\(t\)</span> receives the current input <span class="arithmatex">\(\mathbf{x}_{(t)}\)</span> and its own previous output (hidden state) <span class="arithmatex">\(\mathbf{h}_{(t-1)}\)</span>:</p>
+<div class="arithmatex">\[\mathbf{h}_{(t)} = \varphi\left(\mathbf{W}_x^\top\mathbf{x}_{(t)} + \mathbf{W}_h^\top\mathbf{h}_{(t-1)} + \mathbf{b}\right).\]</div>
+<p>The same weights <span class="arithmatex">\(\mathbf{W}_x\)</span>, <span class="arithmatex">\(\mathbf{W}_h\)</span>, <span class="arithmatex">\(\mathbf{b}\)</span> are used at <strong>every</strong> time step (weight sharing through time, just as CNNs share weights through space). The activation is usually tanh. Drawing the network once per time step is called <strong>unrolling the network through time</strong>.</p>
+<figure class="fig" id="fig-f24_unroll"><img src="figs/f24_unroll.svg" loading="lazy" decoding="async" alt="A recurrent layer (left) and the same layer unrolled through time (right). The hidden state h carries information forward."><figcaption><b>Figure 25.1</b> A recurrent layer (left) and the same layer unrolled through time (right). The hidden state h carries information forward.</figcaption></figure>
 
-<p>Bahdanau's <strong>additive (concat) attention</strong> scores with a small network, <span class="arithmatex">\(e_{t,i} = \mathbf{v}^\top\tanh(\mathbf{W}[\mathbf{s}_{t-1};\mathbf{h}_i])\)</span>. Luong et al. (2015) proposed simpler <strong>multiplicative (dot-product) attention</strong>, <span class="arithmatex">\(e_{t,i} = \mathbf{s}_t^\top\mathbf{h}_i\)</span> (or <span class="arithmatex">\(\mathbf{s}_t^\top\mathbf{W}\mathbf{h}_i\)</span>), which is faster and works as well. The whole thing is differentiable, so the alignment is learned end to end from translation pairs alone.</p>
-<p>A bonus: attention weights are interpretable. Plotting them as a matrix shows which source words each output word relied on.</p>
-<figure class="fig" id="fig-f25_alignment"><img src="figs/f25_alignment.svg" loading="lazy" decoding="async" alt="Learned alignments for English → French. The model even learned to reverse adjective order (&quot;European Economic Area&quot; → &quot;zone économique européenne&quot;)."><figcaption><b>Figure 25.2</b> Learned alignments for English → French. The model even learned to reverse adjective order ("European Economic Area" → "zone économique européenne").</figcaption></figure>
+<p>Because <span class="arithmatex">\(\mathbf{h}_{(t)}\)</span> depends on <span class="arithmatex">\(\mathbf{h}_{(t-1)}\)</span>, which depends on <span class="arithmatex">\(\mathbf{h}_{(t-2)}\)</span>, and so on, the output at time <span class="arithmatex">\(t\)</span> is a function of all inputs so far. A part of a network that preserves state across time steps is called a <strong>memory cell</strong>. A plain recurrent layer is a very basic cell that can learn short patterns, typically around 10 steps.</p>
+<h3>Input and output configurations</h3>
+<figure class="fig" id="fig-f24_io_types"><img src="figs/f24_io_types.svg" loading="lazy" decoding="async" alt="Four ways to wire a recurrent network."><figcaption><b>Figure 25.2</b> Four ways to wire a recurrent network.</figcaption></figure>
 
-<h2 id="c25-s2"><span class="secnum">25.2</span> Self-attention</h2>
-<p>Attention let the decoder look at the encoder. <strong>Self-attention</strong> lets every word in a sequence look at every other word <em>in the same sequence</em> to build a better representation of itself. Consider:</p>
-<blockquote>
-<p>The animal didn't cross the street because <strong>it</strong> was tired.</p>
-</blockquote>
-<p>What does "it" refer to? To represent "it" well, the model should pull in information from "animal". Change "tired" to "wide" and "it" should attend to "street" instead. Self-attention computes, for every word, a <strong>context-dependent</strong> representation by mixing in information from the words most relevant to it.</p>
-<figure class="fig" id="fig-f25_self_attn_it"><img src="figs/f25_self_attn_it.svg" loading="lazy" decoding="async" alt="Self-attention weights for the word &quot;it&quot;: most attention goes to &quot;animal&quot;."><figcaption><b>Figure 25.3</b> Self-attention weights for the word "it": most attention goes to "animal".</figcaption></figure>
-
-<h3>Queries, keys and values</h3>
-<p>Each token's input vector <span class="arithmatex">\(\mathbf{x}_i\)</span> (its embedding plus position information) is projected into three vectors by three learned matrices:</p>
 <ul>
-<li>a <strong>query</strong> <span class="arithmatex">\(\mathbf{q}_i = \mathbf{x}_i\mathbf{W}_Q\)</span>: <em>what am I looking for?</em></li>
-<li>a <strong>key</strong> <span class="arithmatex">\(\mathbf{k}_i = \mathbf{x}_i\mathbf{W}_K\)</span>: <em>what do I offer / what kind of thing am I?</em></li>
-<li>a <strong>value</strong> <span class="arithmatex">\(\mathbf{v}_i = \mathbf{x}_i\mathbf{W}_V\)</span>: <em>what information do I pass along if selected?</em></li>
+<li><strong>Sequence-to-sequence:</strong> output at every step (predict tomorrow's value at each day; tag each word with its part of speech).</li>
+<li><strong>Sequence-to-vector:</strong> read the whole sequence, output only at the end (sentiment of a review; class of a time series).</li>
+<li><strong>Vector-to-sequence:</strong> feed one input (an image's feature vector) and generate a sequence (a caption).</li>
+<li><strong>Encoder–decoder:</strong> a sequence-to-vector <strong>encoder</strong> compresses the input sentence, then a vector-to-sequence <strong>decoder</strong> generates the output sentence (machine translation). This handles inputs and outputs of different lengths and is the ancestor of the transformer (Chapter 26).</li>
 </ul>
-<p>The relevance of token <span class="arithmatex">\(j\)</span> to token <span class="arithmatex">\(i\)</span> is the dot product <span class="arithmatex">\(\mathbf{q}_i\cdot\mathbf{k}_j\)</span>. A softmax over <span class="arithmatex">\(j\)</span> turns these scores into weights, and token <span class="arithmatex">\(i\)</span>'s output is the weighted average of all value vectors. It's a <strong>soft dictionary lookup</strong>: the query is compared with every key, and instead of returning the single matching value, it returns a blend weighted by match quality.</p>
-<figure class="fig" id="fig-f25_qkv"><img src="figs/f25_qkv.svg" loading="lazy" decoding="async" alt="Each token is projected into a query, a key and a value."><figcaption><b>Figure 25.4</b> Each token is projected into a query, a key and a value.</figcaption></figure>
+<h2 id="c25-s3"><span class="secnum">25.3</span> Training: backpropagation through time</h2>
+<p>To train an RNN, unroll it through time and apply ordinary backpropagation to the unrolled graph: <strong>backpropagation through time (BPTT)</strong>. The loss may depend on all outputs or only the last ones; gradients flow back through every time step that contributed. Since the same weights appear at every step, their gradients are summed over time. For long sequences, <strong>truncated BPTT</strong> only backpropagates through a limited window.</p>
+<figure class="fig" id="fig-f24_bptt"><img src="figs/f24_bptt.svg" loading="lazy" decoding="async" alt="BPTT: forward through time, then gradients flow backwards through the unrolled network."><figcaption><b>Figure 25.3</b> BPTT: forward through time, then gradients flow backwards through the unrolled network.</figcaption></figure>
 
-<h3>Scaled dot-product attention</h3>
-<p>With all tokens stacked as rows of matrices <span class="arithmatex">\(\mathbf{Q}\)</span>, <span class="arithmatex">\(\mathbf{K}\)</span>, <span class="arithmatex">\(\mathbf{V}\)</span> (sequence length <span class="arithmatex">\(n\)</span>, key dimension <span class="arithmatex">\(d_k\)</span>), the whole operation is one formula from Vaswani et al.'s 2017 paper <em>Attention Is All You Need</em>:</p>
-<div class="arithmatex">\[\boxed{\;\text{Attention}(\mathbf{Q},\mathbf{K},\mathbf{V}) = \operatorname{softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_k}}\right)\mathbf{V}\;}\]</div>
+<h3>Why plain RNNs forget</h3>
+<p>Each step backwards multiplies the gradient by the recurrent weights and the activation's derivative. Over <span class="arithmatex">\(k\)</span> steps that's roughly a <span class="arithmatex">\(k\)</span>-th power: if the factor is below 1 the gradient <strong>vanishes</strong>, above 1 it <strong>explodes</strong>. In practice plain RNNs can't learn dependencies more than a few dozen steps long: by the end of a long sentence, the beginning is forgotten. Remedies for instability include gradient clipping, smaller learning rates, saturating activations (tanh rather than ReLU, which can blow up through time), and <strong>layer normalisation</strong> across features. The real fix for long-term memory is a better cell.</p>
+<figure class="fig" id="fig-f24_vanishing_time"><img src="figs/f24_vanishing_time.svg" loading="lazy" decoding="async" alt="Repeated multiplication shrinks or explodes gradients over time; the LSTM&#x27;s cell state keeps a nearly constant path."><figcaption><b>Figure 25.4</b> Repeated multiplication shrinks or explodes gradients over time; the LSTM's cell state keeps a nearly constant path.</figcaption></figure>
+
+<h2 id="c25-s4"><span class="secnum">25.4</span> Forecasting time series</h2>
+<p>Time series are the friendliest place to start with RNNs. Géron's running example forecasts daily ridership of a public transport system with clear <strong>weekly seasonality</strong>.</p>
+<p><strong>Always build baselines first.</strong> The <strong>naive forecast</strong> (copy the last value) or <strong>seasonal naive</strong> forecast (copy the value from one season ago, e.g. last week) is often hard to beat. Classical statistical models such as <strong>ARIMA/SARIMA</strong> are strong too. Measure everything with the same metric (MAE is common) on a validation period <em>after</em> the training period.</p>
+<figure class="fig" id="fig-f24_forecast"><img src="figs/f24_forecast.svg" loading="lazy" decoding="async" alt="A seasonal naive baseline and a learned forecast for the next 20 days."><figcaption><b>Figure 25.5</b> A seasonal naive baseline and a learned forecast for the next 20 days.</figcaption></figure>
+
+<div class="hl"><pre><span></span><code><span class="c1"># windows of 56 days -&gt; predict the next day</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">to_windows</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">length</span><span class="p">):</span>
+    <span class="n">ds</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">timeseries_dataset_from_array</span><span class="p">(</span>
+        <span class="n">series</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">targets</span><span class="o">=</span><span class="n">series</span><span class="p">[</span><span class="n">length</span><span class="p">:],</span> <span class="n">sequence_length</span><span class="o">=</span><span class="n">length</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ds</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">([</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span>            <span class="c1"># any length, 1 feature per step</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">SimpleRNN</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">SimpleRNN</span><span class="p">(</span><span class="mi">32</span><span class="p">),</span>                     <span class="c1"># deep RNN; last layer returns only the final state</span>
+    <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">1</span><span class="p">)])</span>                         <span class="c1"># linear output for regression</span>
+</code></pre></div>
+
+<p>Notes:</p>
 <ul>
-<li><span class="arithmatex">\(\mathbf{Q}\mathbf{K}^\top\)</span> is an <span class="arithmatex">\(n\times n\)</span> matrix of scores: row <span class="arithmatex">\(i\)</span> holds token <span class="arithmatex">\(i\)</span>'s scores against every token.</li>
-<li>The softmax is applied <strong>row by row</strong>, so each row of weights sums to 1.</li>
-<li>Multiplying by <span class="arithmatex">\(\mathbf{V}\)</span> gives each token a weighted mix of value vectors.</li>
+<li><code>return_sequences=True</code> makes a recurrent layer output a vector at every step (needed when stacking recurrent layers).</li>
+<li>Scale the series (e.g. divide by a typical value); RNNs with tanh dislike large inputs.</li>
+<li>Add other time series as extra input features (<strong>multivariate</strong> forecasting): weather, holidays, other routes.</li>
+<li><strong>Multi-step forecasting:</strong> either predict one step and feed the prediction back in repeatedly (errors accumulate), or train the model to output all <span class="arithmatex">\(k\)</span> future steps at once (<code>Dense(k)</code>), or use a sequence-to-sequence model that forecasts the next <span class="arithmatex">\(k\)</span> steps at <em>every</em> time step, giving many more training signals.</li>
 </ul>
-<p>Why divide by <span class="arithmatex">\(\sqrt{d_k}\)</span>? If the components of <span class="arithmatex">\(\mathbf{q}\)</span> and <span class="arithmatex">\(\mathbf{k}\)</span> are roughly independent with unit variance, their dot product has variance <span class="arithmatex">\(d_k\)</span>. With <span class="arithmatex">\(d_k = 64\)</span> or more, scores become large, the softmax saturates into a near one-hot distribution, and its gradients vanish. Scaling keeps the variance around 1.</p>
-<figure class="fig" id="fig-f25_scaling"><img src="figs/f25_scaling.svg" loading="lazy" decoding="async" alt="Without scaling, dot products of 512-dimensional vectors make the softmax almost one-hot. Dividing by √d keeps the weights soft and trainable."><figcaption><b>Figure 25.5</b> Without scaling, dot products of 512-dimensional vectors make the softmax almost one-hot. Dividing by √d keeps the weights soft and trainable.</figcaption></figure>
+<h2 id="c25-s5"><span class="secnum">25.5</span> LSTM cells</h2>
+<p>The <strong>Long Short-Term Memory</strong> cell (Hochreiter and Schmidhuber, 1997; refined by Gers and others) is the cell that made RNNs work. Its state is split into two vectors: a short-term state <span class="arithmatex">\(\mathbf{h}_{(t)}\)</span> and a long-term <strong>cell state</strong> <span class="arithmatex">\(\mathbf{c}_{(t)}\)</span>. The cell state runs along the top like a conveyor belt with only minor, gated interactions, so information (and gradient) can flow across many steps almost unchanged.</p>
+<figure class="fig" id="fig-f24_lstm"><img src="figs/f24_lstm.svg" loading="lazy" decoding="async" alt="Inside an LSTM cell. Three sigmoid gates decide what to forget, what to write and what to output."><figcaption><b>Figure 25.6</b> Inside an LSTM cell. Three sigmoid gates decide what to forget, what to write and what to output.</figcaption></figure>
 
+<p>Four small layers, all fed with <span class="arithmatex">\(\mathbf{x}_{(t)}\)</span> and <span class="arithmatex">\(\mathbf{h}_{(t-1)}\)</span>, control the flow:</p>
+<div class="arithmatex">\[\begin{aligned}
+\mathbf{f}_{(t)} &amp;= \sigma(\mathbf{W}_{xf}^\top\mathbf{x}_{(t)} + \mathbf{W}_{hf}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_f) &amp;&amp; \text{forget gate}\\
+\mathbf{i}_{(t)} &amp;= \sigma(\mathbf{W}_{xi}^\top\mathbf{x}_{(t)} + \mathbf{W}_{hi}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_i) &amp;&amp; \text{input gate}\\
+\mathbf{g}_{(t)} &amp;= \tanh(\mathbf{W}_{xg}^\top\mathbf{x}_{(t)} + \mathbf{W}_{hg}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_g) &amp;&amp; \text{candidate memory}\\
+\mathbf{o}_{(t)} &amp;= \sigma(\mathbf{W}_{xo}^\top\mathbf{x}_{(t)} + \mathbf{W}_{ho}^\top\mathbf{h}_{(t-1)} + \mathbf{b}_o) &amp;&amp; \text{output gate}\\
+\mathbf{c}_{(t)} &amp;= \mathbf{f}_{(t)}\odot\mathbf{c}_{(t-1)} + \mathbf{i}_{(t)}\odot\mathbf{g}_{(t)} &amp;&amp; \text{update long-term memory}\\
+\mathbf{h}_{(t)} &amp;= \mathbf{o}_{(t)}\odot\tanh(\mathbf{c}_{(t)}) &amp;&amp; \text{short-term state / output}
+\end{aligned}\]</div>
+<p>In words:</p>
+<ul>
+<li>The <strong>forget gate</strong> (values between 0 and 1) decides which parts of the old memory to erase.</li>
+<li>The <strong>input gate</strong> decides which parts of the new candidate <span class="arithmatex">\(\mathbf{g}\)</span> to write.</li>
+<li>The <strong>output gate</strong> decides which parts of the memory to reveal as the output <span class="arithmatex">\(\mathbf{h}\)</span>.</li>
+</ul>
+<p>Because the cell state is updated by <em>addition</em> (scaled by the forget gate) rather than repeated matrix multiplication, gradients can flow back many steps when the forget gate stays near 1. (Initialising the forget gate's bias to 1 encourages this at the start of training.) LSTMs can learn dependencies spanning hundreds of steps.</p>
 <div class="admonition example">
-<p class="admonition-title">Attention by hand</p>
-<p>Three tokens, <span class="arithmatex">\(d_k = 4\)</span>, with queries and keys already computed. Token "love" has <span class="arithmatex">\(\mathbf{q} = [0,2,0,1]\)</span>; the keys are <span class="arithmatex">\(\mathbf{k}_{\text{I}} = [1,0,1,0]\)</span>, <span class="arithmatex">\(\mathbf{k}_{\text{love}} = [0,1,0,1]\)</span>, <span class="arithmatex">\(\mathbf{k}_{\text{ML}} = [1,1,1,0]\)</span>. Dot products: 0, 3, 2. Divide by <span class="arithmatex">\(\sqrt4 = 2\)</span>: 0, 1.5, 1.0. Softmax: <span class="arithmatex">\(e^0, e^{1.5}, e^{1} = 1, 4.48, 2.72\)</span>, which normalise to 0.12, 0.55, 0.33. So "love"'s new representation is <span class="arithmatex">\(0.12\,\mathbf{v}_{\text{I}} + 0.55\,\mathbf{v}_{\text{love}} + 0.33\,\mathbf{v}_{\text{ML}}\)</span>.</p>
+<p class="admonition-title">An LSTM reading a sentence</p>
+<p>"The <strong>keys</strong> to the old wooden cabinet in the hallway <strong>are</strong> missing." To choose "are" rather than "is", the model must remember that the subject was plural, across nine words. An LSTM can store "plural subject" in its cell state when it reads "keys" (input gate open), keep it unchanged through "to the old wooden cabinet in the hallway" (forget gate ≈ 1, input gate ≈ 0 for that slot), and release it at the verb (output gate open).</p>
 </div>
-<figure class="fig" id="fig-f25_attn_numeric"><img src="figs/f25_attn_numeric.svg" loading="lazy" decoding="async" alt="The full score matrix and the attention weights for the three-token example."><figcaption><b>Figure 25.6</b> The full score matrix and the attention weights for the three-token example.</figcaption></figure>
+<h2 id="c25-s6"><span class="secnum">25.6</span> GRU cells</h2>
+<p>The <strong>Gated Recurrent Unit</strong> (Cho et al., 2014) simplifies the LSTM and often performs just as well:</p>
+<ul>
+<li>It merges the cell state and hidden state into a single vector <span class="arithmatex">\(\mathbf{h}\)</span>.</li>
+<li>A single <strong>update gate</strong> <span class="arithmatex">\(\mathbf{z}\)</span> controls both forgetting and writing: <span class="arithmatex">\(\mathbf{h}_{(t)} = \mathbf{z}\odot\mathbf{h}_{(t-1)} + (1-\mathbf{z})\odot\mathbf{g}_{(t)}\)</span> (one is used exactly where the other isn't).</li>
+<li>A <strong>reset gate</strong> <span class="arithmatex">\(\mathbf{r}\)</span> controls how much of the previous state feeds the candidate <span class="arithmatex">\(\mathbf{g}\)</span>.</li>
+<li>There is no output gate.</li>
+</ul>
+<figure class="fig" id="fig-f24_gru"><img src="figs/f24_gru.svg" loading="lazy" decoding="async" alt="The GRU cell: two gates, one state vector."><figcaption><b>Figure 25.7</b> The GRU cell: two gates, one state vector.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">attention</span><span class="p">(</span><span class="n">Q</span><span class="p">,</span> <span class="n">K</span><span class="p">,</span> <span class="n">V</span><span class="p">,</span> <span class="n">mask</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-    <span class="n">scores</span> <span class="o">=</span> <span class="n">Q</span> <span class="o">@</span> <span class="n">K</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">Q</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">))</span>   <span class="c1"># (..., n, n)</span>
-    <span class="k">if</span> <span class="n">mask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">scores</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="n">mask</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"-inf"</span><span class="p">))</span>
-    <span class="n">weights</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">weights</span> <span class="o">@</span> <span class="n">V</span><span class="p">,</span> <span class="n">weights</span>
+<p>Fewer parameters, slightly faster; try both.</p>
+<div class="hl"><pre><span></span><code><span class="n">layers</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">layers</span><span class="o">.</span><span class="n">GRU</span><span class="p">(</span><span class="mi">64</span><span class="p">)</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">LSTM</span><span class="p">(</span><span class="n">input_size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">hidden_size</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">num_layers</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
 </code></pre></div>
 
-<h3>Causal masking</h3>
-<p>When a model generates text left to right, token <span class="arithmatex">\(i\)</span> must not see tokens after it (that would be cheating: the answer is in the future). A <strong>causal (look-ahead) mask</strong> sets the scores for <span class="arithmatex">\(j&gt;i\)</span> to <span class="arithmatex">\(-\infty\)</span> before the softmax, so their weights become exactly 0. Decoders and GPT-style models use causal self-attention; encoders and BERT-style models let every token see everything (<strong>bidirectional</strong>). Padding masks similarly hide padding tokens.</p>
-<figure class="fig" id="fig-f25_mask"><img src="figs/f25_mask.svg" loading="lazy" decoding="async" alt="The causal mask: each row (query) may only attend to columns (keys) at or before its own position."><figcaption><b>Figure 25.7</b> The causal mask: each row (query) may only attend to columns (keys) at or before its own position.</figcaption></figure>
+<h2 id="c25-s7"><span class="secnum">25.7</span> Variations on the theme</h2>
+<h3>Deep and bidirectional RNNs</h3>
+<p>Stack recurrent layers for more capacity (<strong>deep RNNs</strong>). In a <strong>bidirectional RNN</strong>, one layer reads the sequence left to right and another right to left, and their outputs are concatenated at each step, so every position sees both past and future context. That's ideal for tagging and classification tasks where the whole sequence is available (but not for forecasting or generating text, where the future is unknown).</p>
+<figure class="fig" id="fig-f24_bidir_stack"><img src="figs/f24_bidir_stack.svg" loading="lazy" decoding="async" alt="Left: a bidirectional layer. Right: three stacked recurrent layers."><figcaption><b>Figure 25.8</b> Left: a bidirectional layer. Right: three stacked recurrent layers.</figcaption></figure>
 
-<h3>Multi-head attention</h3>
-<p>One attention operation computes one kind of relevance. But a word relates to others in many ways at once: its syntactic head, the entity it refers to, nearby modifiers, the topic. <strong>Multi-head attention</strong> runs <span class="arithmatex">\(h\)</span> attention operations in parallel, each with its own <span class="arithmatex">\(\mathbf{W}_Q^{(j)}\)</span>, <span class="arithmatex">\(\mathbf{W}_K^{(j)}\)</span>, <span class="arithmatex">\(\mathbf{W}_V^{(j)}\)</span> projecting to a smaller dimension <span class="arithmatex">\(d_{\text{model}}/h\)</span>, then concatenates the heads' outputs and mixes them with an output matrix <span class="arithmatex">\(\mathbf{W}_O\)</span>:</p>
-<div class="arithmatex">\[\text{MultiHead}(\mathbf{X}) = \text{Concat}(\text{head}_1,\ldots,\text{head}_h)\,\mathbf{W}_O, \qquad \text{head}_j = \text{Attention}(\mathbf{X}\mathbf{W}_Q^{(j)},\mathbf{X}\mathbf{W}_K^{(j)},\mathbf{X}\mathbf{W}_V^{(j)}).\]</div>
-<p>The original Transformer used <span class="arithmatex">\(d_{\text{model}} = 512\)</span> and <span class="arithmatex">\(h = 8\)</span> heads of 64 dimensions each, so the cost is similar to a single full-size head. Analyses of trained models find heads specialising: some track the previous token, some link pronouns to their referents, some follow syntactic relations.</p>
-<figure class="fig" id="fig-f25_multihead"><img src="figs/f25_multihead.svg" loading="lazy" decoding="async" alt="Multi-head attention: several attention heads in parallel, concatenated and projected."><figcaption><b>Figure 25.8</b> Multi-head attention: several attention heads in parallel, concatenated and projected.</figcaption></figure>
-
-<h2 id="c25-s3"><span class="secnum">25.3</span> Positional encodings</h2>
-<p>Self-attention treats its input as a <strong>set</strong>: shuffle the tokens and each output is the same (just shuffled). Word order obviously matters, so position information must be injected. The original Transformer adds a <strong>positional encoding</strong> to each embedding, built from sines and cosines of different frequencies:</p>
-<div class="arithmatex">\[PE_{(p,2i)} = \sin\!\left(\frac{p}{10000^{2i/d}}\right),\qquad PE_{(p,2i+1)} = \cos\!\left(\frac{p}{10000^{2i/d}}\right).\]</div>
-<p>Each dimension oscillates at a different wavelength, giving every position a unique pattern, much like the hands of a clock at different speeds. A fixed offset corresponds to a linear transformation of these features, which makes relative positions easy to learn, and the formula extends to any length. Alternatives: <strong>learned</strong> positional embeddings (BERT, GPT-2), relative position biases (T5), and <strong>rotary position embeddings (RoPE)</strong>, which rotate queries and keys by position-dependent angles and are used in most modern LLMs (Chapter 28).</p>
-<figure class="fig" id="fig-f25_posenc"><img src="figs/f25_posenc.svg" loading="lazy" decoding="async" alt="Sinusoidal positional encodings. Low dimensions change quickly with position; high dimensions change slowly."><figcaption><b>Figure 25.9</b> Sinusoidal positional encodings. Low dimensions change quickly with position; high dimensions change slowly.</figcaption></figure>
-
-<h2 id="c25-s4"><span class="secnum">25.4</span> The Transformer architecture</h2>
-<p>The original Transformer is an encoder–decoder model for translation built <strong>without any recurrence or convolution</strong>.</p>
-<figure class="fig" id="fig-f25_transformer"><img src="figs/f25_transformer.svg" loading="lazy" decoding="async" alt="The Transformer. N = 6 encoder and 6 decoder layers in the original paper."><figcaption><b>Figure 25.10</b> The Transformer. N = 6 encoder and 6 decoder layers in the original paper.</figcaption></figure>
-
-<p><strong>Encoder layer</strong> (repeated N times):</p>
-<ol>
-<li>Multi-head <strong>self-attention</strong> over the input sentence.</li>
-<li><strong>Add &amp; norm:</strong> a residual connection (add the layer's input to its output) followed by layer normalisation.</li>
-<li>A position-wise <strong>feed-forward network</strong>: the same two-layer MLP applied to every token independently, typically expanding to <span class="arithmatex">\(4\times d_{\text{model}}\)</span> with a ReLU/GELU in between, then back.</li>
-<li>Add &amp; norm again.</li>
-</ol>
-<p><strong>Decoder layer</strong> (repeated N times):</p>
-<ol>
-<li><strong>Masked</strong> multi-head self-attention over the output generated so far (causal mask).</li>
-<li>Add &amp; norm.</li>
-<li>Multi-head <strong>cross-attention</strong>: queries come from the decoder; keys and values come from the encoder's final outputs. This is exactly Bahdanau's encoder–decoder attention, in matrix form.</li>
-<li>Add &amp; norm, feed-forward, add &amp; norm.</li>
-</ol>
-<p>A final linear layer and softmax turn each decoder output into next-token probabilities. Training uses teacher forcing (the target sentence shifted right) and cross-entropy; because of the causal mask, <strong>all positions are trained in parallel</strong> in one pass. At inference the decoder generates one token at a time.</p>
-<h3>Why the building blocks matter</h3>
-<ul>
-<li><strong>Residual connections</strong> around every sub-layer let gradients flow through dozens of layers (as in ResNets) and let each layer make small <em>additive</em> refinements. Modern descriptions call the vector flowing through these shortcuts the <strong>residual stream</strong>.</li>
-<li><strong>Layer normalisation</strong> stabilises training. The original paper applied it after the residual addition (<em>post-LN</em>); most modern models apply it before each sub-layer (<em>pre-LN</em>), which trains more stably without careful warm-up, often using RMSNorm.</li>
-<li>The <strong>feed-forward layers</strong> hold most of the parameters and act per token; attention is the only place tokens exchange information.</li>
-</ul>
-<figure class="fig" id="fig-f25_block"><img src="figs/f25_block.svg" loading="lazy" decoding="async" alt="A modern (pre-LN) transformer block: attention lets tokens share information; the MLP processes each token; both add their results to the residual stream."><figcaption><b>Figure 25.11</b> A modern (pre-LN) transformer block: attention lets tokens share information; the MLP processes each token; both add their results to the residual stream.</figcaption></figure>
-
-<h2 id="c25-s5"><span class="secnum">25.5</span> How a GPT-style transformer thinks (3Blue1Brown's picture)</h2>
-<p>3Blue1Brown's visual series on GPT gives a memorable mental model of a decoder-only transformer, the architecture behind ChatGPT:</p>
-<ol>
-<li><strong>Tokens become vectors.</strong> Text is split into tokens, and each token is looked up in an <strong>embedding matrix</strong> (GPT-3: vocabulary of about 50,000 tokens, 12,288 dimensions). Directions in this high-dimensional space carry meaning: famously, the difference between "woman" and "man" is similar to the difference between "queen" and "king".</li>
-<li><strong>Attention lets vectors talk.</strong> Initially the vector for "mole" is the same whether the text is about a burrowing animal, chemistry or skin. Attention blocks let the surrounding tokens move it in the right direction: "one mole of carbon dioxide" pushes it towards the chemistry meaning. Queries ask questions ("are there adjectives before me?"), keys answer them, and values are the <em>changes</em> to add to the embeddings that ask.</li>
-<li><strong>MLPs store facts.</strong> Between attention blocks, each vector passes independently through an MLP. 3Blue1Brown's toy example shows how one row of the first MLP matrix could detect "Michael Jordan" (a combination of "first name Michael" and "last name Jordan" directions) and a column of the second matrix could add a "basketball" direction to the vector. Roughly two-thirds of a GPT's parameters live in these MLPs.</li>
-<li><strong>Repeat</strong> for many layers (GPT-3 has 96), refining every vector with ever richer context.</li>
-<li><strong>Predict.</strong> The last vector of the sequence is multiplied by an <strong>unembedding matrix</strong> to produce one score (logit) per vocabulary token, and a softmax (with a temperature) turns the scores into a probability distribution over the next token.</li>
-</ol>
-<figure class="fig" id="fig-f25_mole"><img src="figs/f25_mole.svg" loading="lazy" decoding="async" alt="In 3Blue1Brown&#x27;s framing, attention nudges a word&#x27;s embedding towards its meaning in context."><figcaption><b>Figure 25.12</b> In 3Blue1Brown's framing, attention nudges a word's embedding towards its meaning in context.</figcaption></figure>
-
-<p>Generation is just this, in a loop: sample a token, append it, run again. Chapter 28 opens up that loop.</p>
-<h2 id="c25-s6"><span class="secnum">25.6</span> Implementing a transformer block</h2>
-<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
-
-<span class="k">class</span><span class="w"> </span><span class="nc">TransformerBlock</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">d_model</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">n_heads</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">d_ff</span><span class="o">=</span><span class="mi">2048</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d_model</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">attn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">MultiheadAttention</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">n_heads</span><span class="p">,</span> <span class="n">dropout</span><span class="o">=</span><span class="n">dropout</span><span class="p">,</span> <span class="n">batch_first</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ln2</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d_model</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_model</span><span class="p">,</span> <span class="n">d_ff</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">GELU</span><span class="p">(),</span>
-                                 <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d_ff</span><span class="p">,</span> <span class="n">d_model</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="n">dropout</span><span class="p">))</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">causal</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-        <span class="n">n</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-        <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">triu</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">bool</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">device</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">causal</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">h</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ln1</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-        <span class="n">a</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">attn</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">attn_mask</span><span class="o">=</span><span class="n">mask</span><span class="p">,</span> <span class="n">need_weights</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>   <span class="c1"># self-attention</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">a</span>                                                        <span class="c1"># residual</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">mlp</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln2</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>                                    <span class="c1"># residual</span>
-        <span class="k">return</span> <span class="n">x</span>
-
-<span class="k">class</span><span class="w"> </span><span class="nc">TinyGPT</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">vocab</span><span class="o">=</span><span class="mi">50257</span><span class="p">,</span> <span class="n">d</span><span class="o">=</span><span class="mi">512</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="mi">1024</span><span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">tok</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">vocab</span><span class="p">,</span> <span class="n">d</span><span class="p">);</span> <span class="bp">self</span><span class="o">.</span><span class="n">pos</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Embedding</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">ModuleList</span><span class="p">(</span><span class="n">TransformerBlock</span><span class="p">(</span><span class="n">d</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">layers</span><span class="p">))</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">ln</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">LayerNorm</span><span class="p">(</span><span class="n">d</span><span class="p">);</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">vocab</span><span class="p">,</span> <span class="n">bias</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ids</span><span class="p">):</span>                                  <span class="c1"># ids: (batch, n)</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tok</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">pos</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">ids</span><span class="o">.</span><span class="n">device</span><span class="p">))</span>
-        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">blocks</span><span class="p">:</span> <span class="n">x</span> <span class="o">=</span> <span class="n">b</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ln</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>                         <span class="c1"># logits for every position</span>
+<div class="hl"><pre><span></span><code><span class="n">layers</span><span class="o">.</span><span class="n">Bidirectional</span><span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">GRU</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="n">return_sequences</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 </code></pre></div>
 
-<p>Trained with cross-entropy on next-token prediction (targets = input shifted left by one), this is a complete, if tiny, GPT. PyTorch also offers <code>nn.TransformerEncoderLayer</code> and <code>nn.Transformer</code>, and Keras offers <code>layers.MultiHeadAttention</code>.</p>
-<h2 id="c25-s7"><span class="secnum">25.7</span> Why transformers won, and their cost</h2>
-<ul>
-<li><strong>Parallelism:</strong> an RNN must process tokens one after another; a transformer processes all positions of a training sequence at once, so it uses GPUs efficiently and scales to enormous datasets.</li>
-<li><strong>Short paths:</strong> any two tokens interact directly in one attention step, instead of through dozens of recurrent steps, so long-range dependencies are easy to learn.</li>
-<li><strong>Generality:</strong> the same architecture works for text, images (Vision Transformers), audio, proteins, code and their combinations.</li>
-</ul>
-<p>The main cost: attention compares every token with every other, so compute and memory grow as <span class="arithmatex">\(O(n^2)\)</span> with sequence length. Much research targets this (sparse and local attention, FlashAttention's memory-efficient exact computation, sliding windows, grouped-query attention; Chapter 28).</p>
-<figure class="fig" id="fig-f25_complexity"><img src="figs/f25_complexity.svg" loading="lazy" decoding="async" alt="Self-attention&#x27;s quadratic cost in sequence length."><figcaption><b>Figure 25.13</b> Self-attention's quadratic cost in sequence length.</figcaption></figure>
+<h3>1-D convolutions and WaveNet</h3>
+<p>Even LSTMs struggle with sequences of thousands of steps. A <strong>1-D convolutional layer</strong> slides kernels along the time axis, detecting local patterns, and can downsample long sequences cheaply before an RNN. <strong>WaveNet</strong> (DeepMind, 2016) stacks <strong>causal</strong> 1-D convolutions (each output only sees the past) with <strong>dilation rates</strong> doubling every layer (1, 2, 4, 8, …): the receptive field grows exponentially, so a few layers cover thousands of time steps. WaveNet generated strikingly realistic raw audio.</p>
+<figure class="fig" id="fig-f24_wavenet"><img src="figs/f24_wavenet.svg" loading="lazy" decoding="async" alt="Dilated causal convolutions. Each layer skips more inputs, so the top neuron sees 8 time steps with only 3 layers."><figcaption><b>Figure 25.9</b> Dilated causal convolutions. Each layer skips more inputs, so the top neuron sees 8 time steps with only 3 layers.</figcaption></figure>
 
-<h2 id="c25-s8"><span class="secnum">25.8</span> Three families</h2>
-<p>The encoder and decoder halves turned out to be useful separately, giving three families that Part VI explores:</p>
-<figure class="fig" id="fig-f25_families"><img src="figs/f25_families.svg" loading="lazy" decoding="async" alt="Encoder-only, decoder-only and encoder–decoder transformers."><figcaption><b>Figure 25.14</b> Encoder-only, decoder-only and encoder–decoder transformers.</figcaption></figure>
+<h2 id="c25-s8"><span class="secnum">25.8</span> RNNs for natural language</h2>
+<h3>Turning text into numbers</h3>
+<p>Text must become numbers. Split it into <strong>tokens</strong> (characters, words or subwords; Chapter 27), map each token to an integer ID, then map each ID to a learned dense vector with an <strong>embedding layer</strong>. Embeddings start random and are trained along with the model, so tokens used in similar contexts end up with similar vectors.</p>
+<h3>Generating text with a character-level RNN</h3>
+<p>Andrej Karpathy's famous "unreasonable effectiveness of RNNs" experiment trained a character-level RNN to predict the next character of Shakespeare's plays. To generate text, feed a seed string, sample the next character from the predicted distribution, append it, and repeat. The <strong>temperature</strong> <span class="arithmatex">\(T\)</span> controls randomness: divide the logits by <span class="arithmatex">\(T\)</span> before the softmax. Low <span class="arithmatex">\(T\)</span> gives safe, repetitive text; high <span class="arithmatex">\(T\)</span> gives creative, error-prone text. This is exactly how today's LLMs sample (Chapter 30), just with a far better model.</p>
+<figure class="fig" id="fig-f24_temperature"><img src="figs/f24_temperature.svg" loading="lazy" decoding="async" alt="The same next-token distribution at three temperatures."><figcaption><b>Figure 25.10</b> The same next-token distribution at three temperatures.</figcaption></figure>
 
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">next_char</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">logits</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">encode</span><span class="p">(</span><span class="n">text</span><span class="p">))[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">:]</span>          <span class="c1"># logits for the next character</span>
+    <span class="n">rescaled</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">softmax</span><span class="p">(</span><span class="n">logits</span><span class="p">))</span> <span class="o">/</span> <span class="n">temperature</span>
+    <span class="k">return</span> <span class="n">decode</span><span class="p">(</span><span class="n">tf</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">categorical</span><span class="p">(</span><span class="n">rescaled</span><span class="p">,</span> <span class="n">num_samples</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+</code></pre></div>
+
+<p>A <strong>stateful RNN</strong> keeps its hidden state between batches (each batch continues where the previous one left off), letting it learn longer patterns than one training window.</p>
+<h3>Sentiment analysis</h3>
+<p>For sequence-to-vector tasks such as classifying IMDb movie reviews as positive or negative: embedding layer → one or two (bidirectional) GRU/LSTM layers → final state → dense sigmoid. Use <strong>masking</strong> so padding tokens (added to make sequences in a batch the same length) are ignored. In practice, starting from <strong>pretrained</strong> word embeddings or, better, a pretrained language model (Chapters 27–34) works far better than training from scratch on 25,000 reviews.</p>
+<h3>Encoder–decoder translation</h3>
+<p>For translation, an <strong>encoder</strong> RNN reads the source sentence ("I drink milk") and its final state summarises it; a <strong>decoder</strong> RNN, initialised with that state, generates the target sentence word by word ("Je bois du lait").</p>
+<figure class="fig" id="fig-f24_seq2seq"><img src="figs/f24_seq2seq.svg" loading="lazy" decoding="async" alt="An encoder–decoder translator. At training time the decoder is fed the true previous target word (teacher forcing)."><figcaption><b>Figure 25.11</b> An encoder–decoder translator. At training time the decoder is fed the true previous target word (teacher forcing).</figcaption></figure>
+
+<p>Key details:</p>
 <ul>
-<li><strong>Encoder-only (BERT and friends):</strong> bidirectional attention, pretrained by predicting masked words. Produce rich contextual embeddings; excellent for classification, named-entity recognition, search and embeddings (Chapter 27 is all about BERT; also Chapters 26 and 29–31).</li>
-<li><strong>Decoder-only (GPT and friends):</strong> causal attention, pretrained to predict the next token. Generate text; with enough scale and instruction tuning they become general-purpose assistants (Chapters 28–31).</li>
-<li><strong>Encoder–decoder (T5, BART, the original Transformer):</strong> for tasks mapping one text to another, such as translation and summarisation.</li>
+<li><strong>Teacher forcing:</strong> during training, the decoder's input at each step is the <em>correct</em> previous word, shifted right with a start-of-sequence token, which makes training stable and parallel. At inference, the decoder must feed back its <em>own</em> previous prediction.</li>
+<li><strong>End-of-sequence token</strong> <code>&lt;eos&gt;</code> tells the decoder when to stop.</li>
+<li><strong>Beam search:</strong> greedily taking the most probable word at each step can lead to a poor sentence overall. Beam search keeps the <span class="arithmatex">\(k\)</span> most probable partial translations at each step, extends each, and keeps the best <span class="arithmatex">\(k\)</span> again (scores are products of probabilities, usually with a length normalisation).</li>
 </ul>
+<figure class="fig" id="fig-f24_beam"><img src="figs/f24_beam.svg" loading="lazy" decoding="async" alt="Beam search with k = 2 keeps two hypotheses alive at each step."><figcaption><b>Figure 25.12</b> Beam search with k = 2 keeps two hypotheses alive at each step.</figcaption></figure>
+
+<h3>The bottleneck that led to attention</h3>
+<p>The basic encoder–decoder squeezes an entire sentence of any length into one fixed-size vector. Short sentences are fine; long ones lose information, and translation quality drops sharply with length. In 2014, Bahdanau, Cho and Bengio let the decoder <strong>look back at all the encoder's hidden states</strong> at every step and focus on the relevant ones. That mechanism, <strong>attention</strong>, is the subject of the next chapter, and it soon made recurrence itself unnecessary.</p>
+<div class="admonition intuition">
+<p class="admonition-title">Where RNNs stand today</p>
+<p>Transformers have replaced RNNs for most language tasks because they train in parallel and handle long-range dependencies better. RNNs and their modern cousins remain useful for streaming data, small on-device models, and some time-series problems; and <strong>state-space models</strong> (S4, Mamba) revive the recurrent idea with efficient parallel training, competing with transformers on very long sequences.</p>
+</div>
 <div class="admonition fun">
-<p class="admonition-title">A transformer at a party</p>
-<p>An RNN at a party listens to each guest in order and tries to remember them all; by guest 40 it has forgotten guest 3. A transformer gives every guest a name tag (query), a sign saying what they're about (key) and a bag of gossip (value), then everyone simultaneously grabs gossip from the people whose signs best match their tags. Then they do it again, 96 times. The party is extremely loud and costs n² in snacks.</p>
+<p class="admonition-title">RNNs at the dinner table</p>
+<p>A plain RNN listens to a long story and, at the punchline, asks: "Wait, who's Priya?" An LSTM remembers Priya but forgot the dog. A bidirectional LSTM already knows how the story ends and is annoyingly smug about it. A transformer read the whole story at once, in parallel, and is now asking for dessert.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li><strong>Attention</strong> lets a decoder weight all encoder states at each step (Bahdanau additive; Luong dot-product), removing the fixed-vector bottleneck and giving interpretable alignments.</li>
-<li><strong>Self-attention:</strong> each token forms a <strong>query, key and value</strong>; <span class="arithmatex">\(\text{softmax}(\mathbf{Q}\mathbf{K}^\top/\sqrt{d_k})\mathbf{V}\)</span>; scaling prevents softmax saturation.</li>
-<li><strong>Causal masks</strong> block future tokens; <strong>multi-head</strong> attention captures several relations at once; <strong>positional encodings</strong> (sinusoidal, learned, RoPE) inject order.</li>
-<li><strong>Transformer layers:</strong> (masked) self-attention, cross-attention (decoder), position-wise MLP, <strong>residual connections</strong> and <strong>layer norm</strong>; trained in parallel with teacher forcing.</li>
-<li>3Blue1Brown's view: embeddings flow along a <strong>residual stream</strong>; attention moves them using context; MLPs add stored knowledge; unembedding + softmax predicts the next token.</li>
-<li>Transformers win on parallelism and long-range modelling; cost is <strong>O(n²)</strong> in sequence length. Families: <strong>encoder-only (BERT)</strong>, <strong>decoder-only (GPT)</strong>, <strong>encoder–decoder (T5)</strong>.</li>
+<li>RNNs process sequences step by step with a <strong>hidden state</strong>; weights are shared through time; unroll to train with <strong>BPTT</strong>.</li>
+<li>Configurations: seq-to-seq, seq-to-vector, vector-to-seq, <strong>encoder–decoder</strong>.</li>
+<li>For <strong>time series</strong>, start with naive/seasonal baselines; use windows, scaling, multivariate inputs and multi-step outputs.</li>
+<li>Plain RNNs suffer <strong>vanishing/exploding gradients</strong> over time; use clipping, layer norm, and gated cells.</li>
+<li><strong>LSTM:</strong> forget, input and output gates plus an additive cell state; <strong>GRU:</strong> update and reset gates, one state.</li>
+<li><strong>Bidirectional</strong> and <strong>stacked</strong> RNNs; <strong>1-D convolutions</strong> and <strong>WaveNet</strong> for long sequences.</li>
+<li>Text: tokens → <strong>embeddings</strong> → RNN; generation with <strong>temperature sampling</strong>; translation with <strong>teacher forcing</strong> and <strong>beam search</strong>. The fixed-vector bottleneck motivated <strong>attention</strong>.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>What is the shape of the attention weight matrix for a sequence of 10 tokens? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 10 × 10 (per head).</span></li>
-<li>Why divide by √d_k? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: dot products grow with dimension; scaling keeps the softmax from saturating and gradients from vanishing.</span></li>
-<li>What would happen without positional encodings? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the model would be permutation-invariant: it couldn't tell "dog bites man" from "man bites dog".</span></li>
-<li>In cross-attention, where do the queries and keys/values come from? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: queries from the decoder, keys and values from the encoder's outputs.</span></li>
-<li>Why can a transformer decoder be trained in parallel but must generate sequentially? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: with teacher forcing and a causal mask all positions are computed at once in training; at inference each new token depends on the previously generated ones.</span></li>
+<li>What does <code>return_sequences=True</code> do? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: makes a recurrent layer output its hidden state at every time step instead of only the last.</span></li>
+<li>Which LSTM gate decides what to erase from memory? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the forget gate.</span></li>
+<li>Why can't you use a bidirectional RNN to forecast tomorrow's sales? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: its backward direction needs future inputs, which aren't available at prediction time.</span></li>
+<li>What is teacher forcing? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: feeding the decoder the true previous target token during training instead of its own prediction.</span></li>
+<li>What does a low sampling temperature do? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: sharpens the distribution: more predictable, less diverse text.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Explain self-attention / the attention formula."</em> Q, K, V projections; scores; scaling; softmax; weighted sum of values.</li>
-<li><em>"Why multi-head attention?"</em> Different heads capture different relations in different subspaces at similar cost.</li>
-<li><em>"Why did transformers replace RNNs?"</em> Parallel training, direct long-range connections, better scaling.</li>
-<li><em>"What's the complexity of self-attention and how is it reduced?"</em> O(n²·d); sparse/local attention, FlashAttention, linear-attention variants, sliding windows.</li>
+<li><em>"Why do LSTMs handle long-term dependencies better than RNNs?"</em> Additive cell-state updates with gates create a near-constant gradient path.</li>
+<li><em>"LSTM vs GRU?"</em> Three gates + cell state vs two gates + one state; GRU is lighter; performance usually similar.</li>
+<li><em>"What problem did attention solve in seq2seq models?"</em> The fixed-length context-vector bottleneck for long inputs.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Géron's published 2nd edition, Chapter 16 (attention mechanisms, Bahdanau and Luong attention, visual attention, <em>Attention Is All You Need</em>: positional encodings, multi-head attention, the Transformer architecture); 3Blue1Brown <em>Deep Learning</em> chapters 5–7 (transformers explained visually; attention in transformers; how might LLMs store facts); CampusX <em>100 Days of Deep Learning</em> (attention mechanism, Bahdanau vs Luong attention, self-attention, scaled dot-product, multi-head attention, positional encoding, layer normalisation, transformer encoder and decoder architecture, masked self-attention, cross-attention); and Alammar &amp; Grootendorst Chapters 1 and 3 (attention, the transformer block, the forward pass).</p>
+<p>Based on Géron's published 2nd edition, Chapter 15 (recurrent neurons and layers, memory cells, input/output sequences, training RNNs, forecasting time series, handling long sequences, LSTM and GRU cells, 1-D convolutions, WaveNet) and Chapter 16 (char-RNN, stateful RNNs, sentiment analysis, masking, encoder–decoder networks, bidirectional RNNs, beam search); CampusX <em>100 Days of Deep Learning</em> (RNN intuition, forward propagation, types of RNNs, backpropagation in RNNs, problems with RNNs, LSTM architecture with gates, GRU, deep and bidirectional RNNs, encoder–decoder, next-word prediction); and Alammar &amp; Grootendorst Chapter 1 (the history from RNNs to attention).</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-24.html"><small>← Previous</small><b>Chapter 24: Recurrent Networks, LSTMs and Sequence Models</b></a><a class="nx" href="ch-26.html"><small>Next →</small><b>Chapter 26: Tokens and Embeddings</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-24.html"><small>← Previous</small><b>Chapter 24: Convolutional Neural Networks</b></a><a class="nx" href="ch-26.html"><small>Next →</small><b>Chapter 26: Attention and Transformers</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

@@ -208,7 +208,7 @@
 <li><strong>Complexity.</strong> <code>LinearSVC</code> (liblinear) scales roughly linearly with instances and features, fine for millions of sparse text features. Kernel <code>SVC</code> (libsvm) is between <span class="arithmatex">\(O(m^2)\)</span> and <span class="arithmatex">\(O(m^3)\)</span> in the number of instances: excellent for small to medium datasets (up to tens of thousands of rows), impractical for millions.</li>
 <li><strong>Multiclass:</strong> <code>SVC</code> uses one-vs-one internally; <code>LinearSVC</code> uses one-vs-rest.</li>
 <li><strong>Outputs:</strong> decision scores; add calibration for probabilities.</li>
-<li><strong>Novelty detection:</strong> <code>OneClassSVM</code> learns a boundary around "normal" data (Chapter 18).</li>
+<li><strong>Novelty detection:</strong> <code>OneClassSVM</code> learns a boundary around "normal" data (Chapter 19).</li>
 <li><strong>Where SVMs shine:</strong> small-to-medium datasets with many features and clear margins (text classification, bioinformatics), and whenever a strong, well-understood baseline is needed. On large tabular datasets, gradient boosting usually wins; on images, text and audio at scale, neural networks do.</li>
 </ul>
 <div class="admonition fun">
@@ -255,7 +255,7 @@
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

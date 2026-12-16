@@ -225,7 +225,7 @@ X_cat_1hot = cat_encoder.fit_transform(X[["ocean_proximity"]])   # sparse matrix
 cat_encoder.categories_
 ```
 
-If a categorical feature has thousands of possible values (country, product ID, profession), one-hot encoding creates thousands of columns. Then consider replacing the category by a meaningful number (e.g. country → population), target encoding, or a learned low-dimensional **embedding** (Chapters 6 and 26).
+If a categorical feature has thousands of possible values (country, product ID, profession), one-hot encoding creates thousands of columns. Then consider replacing the category by a meaningful number (e.g. country → population), target encoding, or a learned low-dimensional **embedding** (Chapters 6 and 27).
 
 ### Feature scaling
 

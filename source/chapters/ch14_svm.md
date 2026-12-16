@@ -169,7 +169,7 @@ svr = make_pipeline(StandardScaler(), SVR(kernel="rbf", C=10, epsilon=0.1))
 - **Complexity.** `LinearSVC` (liblinear) scales roughly linearly with instances and features, fine for millions of sparse text features. Kernel `SVC` (libsvm) is between $O(m^2)$ and $O(m^3)$ in the number of instances: excellent for small to medium datasets (up to tens of thousands of rows), impractical for millions.
 - **Multiclass:** `SVC` uses one-vs-one internally; `LinearSVC` uses one-vs-rest.
 - **Outputs:** decision scores; add calibration for probabilities.
-- **Novelty detection:** `OneClassSVM` learns a boundary around "normal" data (Chapter 18).
+- **Novelty detection:** `OneClassSVM` learns a boundary around "normal" data (Chapter 19).
 - **Where SVMs shine:** small-to-medium datasets with many features and clear margins (text classification, bioinformatics), and whenever a strong, well-understood baseline is needed. On large tabular datasets, gradient boosting usually wins; on images, text and audio at scale, neural networks do.
 
 !!! fun "SVMs at a school dance"

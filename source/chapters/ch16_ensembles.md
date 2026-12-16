@@ -3,7 +3,7 @@ title: Ensemble Learning, Random Forests and Boosting
 short: Ensembles
 subtitle: Many mediocre models, one excellent prediction
 quip: "One decision tree is a wobbly guess. Five hundred decision trees are a democracy. A thousand boosted trees are a Kaggle leaderboard."
-learn: Explain why ensembles work (the wisdom of crowds) and when they help | Build hard- and soft-voting ensembles | Use bagging, pasting, out-of-bag evaluation and random subspaces | Train random forests and extra-trees and read their feature importances | Explain AdaBoost and gradient boosting step by step, including learning rate and early stopping | Use XGBoost, LightGBM, CatBoost and stacking, and compare bagging with boosting
+learn: Explain why ensembles work (the wisdom of crowds) and when they help | Build hard- and soft-voting ensembles | Use bagging, pasting, out-of-bag evaluation and random subspaces | Train random forests and extra-trees, derive why adding trees eventually stops helping, and read their feature importances | Explain AdaBoost and gradient boosting step by step, including learning rate and early stopping | Use XGBoost, LightGBM, CatBoost and stacking, and compare bagging with boosting
 mood: wow
 ---
 
@@ -93,6 +93,57 @@ rnd_clf = RandomForestClassifier(n_estimators=500, max_leaf_nodes=16,
 ```
 
 Key hyperparameters: `n_estimators` (more is better until it plateaus; costs time), `max_features` (smaller = more diversity), and the usual tree controls (`max_depth`, `min_samples_leaf`, `max_leaf_nodes`). Random forests are robust, hard to overfit by adding trees, need little tuning, handle mixed feature types and work out of the box. They're a superb first model for any tabular problem.
+
+### Why more trees stop helping: the variance of a forest
+
+"More trees is better until it plateaus" is a claim you can actually derive. Suppose the forest has $N$ trees $T_1,\dots,T_N$ and predicts their average
+
+$$\bar{T} = \frac{1}{N}\sum_{i=1}^{N}T_i.$$
+
+Make two simple assumptions about the trees' predictions at some input $\mathbf{x}$: each tree has the same variance, $\operatorname{Var}(T_i) = \sigma^2$, and every pair of different trees has the same correlation, $\operatorname{Corr}(T_i,T_j)=\rho$ for $i\neq j$, so $\operatorname{Cov}(T_i,T_j) = \rho\sigma^2$.
+
+**Step 1: pull the $\frac1N$ out.** Variance scales with the square of a constant:
+$$\operatorname{Var}(\bar T) = \frac{1}{N^2}\operatorname{Var}\Big(\sum_i T_i\Big).$$
+
+**Step 2: variance of a sum.** It is the sum of the variances plus every pairwise covariance (twice, once for each order):
+$$\operatorname{Var}\Big(\sum_i T_i\Big) = \sum_i\operatorname{Var}(T_i) + 2\sum_{i<j}\operatorname{Cov}(T_i,T_j).$$
+
+**Step 3: count.** There are $N$ variance terms, each $\sigma^2$, and $\binom{N}{2} = \frac{N(N-1)}{2}$ pairs, each with covariance $\rho\sigma^2$:
+$$\operatorname{Var}\Big(\sum_i T_i\Big) = N\sigma^2 + N(N-1)\rho\sigma^2.$$
+
+**Step 4: divide by $N^2$ and tidy up.** Write $N\sigma^2 + N(N-1)\rho\sigma^2 = N^2\rho\sigma^2 + N(1-\rho)\sigma^2$, so
+$$\boxed{\;\operatorname{Var}(\bar T) = \rho\,\sigma^2 + \frac{1-\rho}{N}\,\sigma^2\;}$$
+
+The formula splits the forest's variance into two parts that behave very differently:
+
+- $\frac{1-\rho}{N}\sigma^2$ is the part that **averaging removes**. It shrinks like $1/N$, so the first few dozen trees buy a lot and later trees buy less and less.
+- $\rho\sigma^2$ is a **floor** that no number of trees can remove: $\lim_{N\to\infty}\operatorname{Var}(\bar T) = \rho\sigma^2$.
+
+Two sanity checks. Independent trees ($\rho=0$): the variance is $\sigma^2/N\to0$, the textbook result for averaging independent estimates. Perfectly correlated trees ($\rho=1$): the variance is $\sigma^2$ whatever $N$ is, because a thousand identical trees are still one tree.
+
+@fig f16_rf_variance | The forest's variance against the number of trees, for three correlations (σ² = 1). Every curve drops fast and then flattens onto its floor ρσ². Lowering ρ lowers the floor; adding trees only gets you closer to it.
+
+!!! example "Putting numbers in"
+    Take $\sigma^2 = 1$ and $\rho = 0.3$:
+
+    | Trees $N$ | $\rho\sigma^2$ | $\frac{1-\rho}{N}\sigma^2$ | $\operatorname{Var}(\bar T)$ |
+    |---|---|---|---|
+    | 1 | 0.30 | 0.70 | 1.000 |
+    | 10 | 0.30 | 0.07 | 0.370 |
+    | 100 | 0.30 | 0.007 | 0.307 |
+    | 500 | 0.30 | 0.0014 | 0.301 |
+
+    Going from 1 to 10 trees cuts the variance by 63%. Going from 100 to 500 trees costs five times the compute and cuts it by another 2%. Halving the correlation to $\rho = 0.15$ with 100 trees would give $0.15 + 0.0085 = 0.159$: far better than any number of trees at $\rho=0.3$.
+
+**What this means in practice:**
+
+- **Adding trees helps a lot at first, then hardly at all.** Compute grows linearly with $N$; the gain does not. Pick $N$ where the out-of-bag or validation score flattens, not "as many as possible".
+- **After that, attack $\rho$, not $N$.** The random forest's whole design is a set of tools for lowering the correlation between trees: **bootstrap sampling** (each tree sees different rows), **random feature selection** at every split (`max_features`; smaller means less correlated trees) and generally **more diverse trees** (extra-trees' random thresholds go further still).
+- **There is a trade-off.** Making each tree more random usually raises its own variance $\sigma^2$ (and a little bias). The best `max_features` balances a lower $\rho$ against a higher $\sigma^2$, which is why it should be **tuned**, not guessed.
+- **Averaging does nothing for bias.** The average of many biased trees is still biased. Forests reduce variance; boosting (below) is the tool that reduces bias.
+
+!!! intuition "Asking friends who read the same newspaper"
+    Averaging opinions helps only if the opinions differ in their mistakes. Ask ten friends who all read the same wrong news article and you get the same wrong answer, just more confidently. That shared article is $\rho$. A random forest hands each tree a different newspaper (its bootstrap rows) and lets it read only some of the pages (a random subset of features) at each decision.
 
 ### Extra-trees
 
@@ -184,7 +235,7 @@ Setting `subsample` below 1 trains each tree on a random fraction of the rows: *
 
 Three libraries dominate gradient boosting in practice, and they win a large share of tabular-data competitions.
 
-- **XGBoost** (Chen and Guestrin, 2016) adds an explicit regularisation term on tree complexity, $\Omega(h) = \gamma T + \frac12\lambda\sum_j w_j^2$ ($T$ leaves with leaf values $w_j$), and uses a **second-order** Taylor expansion of the loss (gradients $g_i$ *and* Hessians $h_i$). The optimal leaf value and the gain of a split then have closed forms:
+- **XGBoost** (Chen and Guestrin, 2016) adds an explicit regularisation term on tree complexity, $\Omega(h) = \gamma T + \frac12\lambda\sum_j w_j^2$ ($T$ leaves with leaf values $w_j$), and uses a **second-order** Taylor expansion of the loss (gradients $g_i$ *and* Hessians $h_i$). The optimal leaf value and the gain of a split then have closed forms (Chapter 17 derives every step and works an example by hand):
 $$w_j^* = -\frac{G_j}{H_j+\lambda}, \qquad \text{Gain} = \tfrac12\left[\frac{G_L^2}{H_L+\lambda}+\frac{G_R^2}{H_R+\lambda}-\frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right]-\gamma,$$
 where $G$ and $H$ are sums of gradients and Hessians in each child. It also handles sparse/missing values (learning a default direction), parallelises split finding, and supports column subsampling.
 - **LightGBM** (Microsoft) uses histogram binning and grows trees **leaf-wise** (always splitting the leaf with the largest gain), which converges faster but can overfit small data without `num_leaves`/`min_data_in_leaf` limits. It adds tricks such as Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling, making it very fast on large data.
@@ -247,6 +298,7 @@ Multi-layer stacks are possible but quickly become slow and hard to maintain; th
     - **Voting:** hard (majority) or soft (average probabilities, usually better).
     - **Bagging** (with replacement) / **pasting** (without); **OOB** evaluation gives a free validation score; **random patches/subspaces** sample features.
     - **Random forests** = bagged trees + random feature subsets at each split; **extra-trees** use random thresholds; both give feature importances.
+    - A forest of $N$ trees with variance $\sigma^2$ and pairwise correlation $\rho$ has variance $\rho\sigma^2 + \frac{1-\rho}{N}\sigma^2$: more trees only remove the second term, so beyond a point you lower $\rho$ (bootstrap, random features, diversity) instead.
     - **AdaBoost** reweights misclassified instances; predictors get weight $\alpha = \eta\log\frac{1-r}{r}$.
     - **Gradient boosting** fits each new tree to the residuals / negative gradient; use **shrinkage** and **early stopping**; **XGBoost, LightGBM, CatBoost** and histogram GBMs are the industrial versions.
     - **Stacking** trains a meta-model on out-of-fold predictions.
@@ -256,12 +308,14 @@ Multi-layer stacks are possible but quickly become slow and hard to maintain; th
     2. What fraction of training instances does each bagged predictor typically not see? <span class="ans">Answer: about 37%.</span>
     3. Your gradient boosting model overfits. Should you raise or lower the learning rate? <span class="ans">Answer: lower it (and use early stopping / fewer trees, shallower trees, subsampling).</span>
     4. Can you speed up AdaBoost training by distributing it across servers? <span class="ans">Answer: not across predictors, since each depends on the previous one; bagging and random forests can be.</span>
-    5. Why use out-of-fold predictions to train a stacking blender? <span class="ans">Answer: to give it predictions that reflect how base models behave on unseen data, avoiding leakage from overfit base models.</span>
+    5. A forest's trees have $\sigma^2 = 4$ and $\rho = 0.25$. What is its variance with 50 trees, and with infinitely many? <span class="ans">Answer: 0.25 × 4 + 0.75 × 4 / 50 = 1.06; the limit is ρσ² = 1.</span>
+    6. Why use out-of-fold predictions to train a stacking blender? <span class="ans">Answer: to give it predictions that reflect how base models behave on unseen data, avoiding leakage from overfit base models.</span>
 
 !!! interview
     - *"Random forest vs gradient boosting?"* Parallel vs sequential; variance vs bias reduction; robustness vs accuracy; tuning effort.
     - *"How does XGBoost differ from classic gradient boosting?"* Regularised objective, second-order gradients, sparsity-aware splits, parallel split finding, column subsampling.
+    - *"Why doesn't adding more trees keep reducing a random forest's error?"* Derive $\operatorname{Var}(\bar T)=\rho\sigma^2+\frac{1-\rho}{N}\sigma^2$; the $\rho\sigma^2$ floor remains; reduce correlation with bootstrapping and `max_features`; averaging doesn't reduce bias.
     - *"What is OOB error?"* Validation score computed on the instances each tree didn't see in its bootstrap.
 
 !!! source
-    Based on Géron Chapter 7 (voting classifiers, bagging and pasting, out-of-bag evaluation, random patches and subspaces, random forests, extra-trees, feature importance, AdaBoost, gradient boosting, stacking); CampusX *100 Days of ML* (ensemble learning introduction, voting, bagging, random forest series, AdaBoost step by step, gradient boosting for regression and classification, XGBoost, stacking and blending); and Stanford CS229 Lecture 10 (bagging, random forests, boosting).
+    Based on Géron Chapter 7 (voting classifiers, bagging and pasting, out-of-bag evaluation, random patches and subspaces, random forests, extra-trees, feature importance, AdaBoost, gradient boosting, stacking); CampusX *100 Days of ML* (ensemble learning introduction, voting, bagging, random forest series, AdaBoost step by step, gradient boosting for regression and classification, XGBoost, stacking and blending); and Stanford CS229 Lecture 10 (bagging, random forests, boosting). The derivation of a forest's variance follows the author's handwritten notes.

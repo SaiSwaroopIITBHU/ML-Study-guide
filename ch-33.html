@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chapter 33: Reinforcement Learning · ML Field Guide</title>
-<meta name="description" content="Chapter 33 of the ML Field Guide: Reinforcement Learning. Learning from rewards, one decision at a time">
-<meta property="og:title" content="Chapter 33: Reinforcement Learning · ML Field Guide"><meta property="og:description" content="Chapter 33 of the ML Field Guide: Reinforcement Learning. Learning from rewards, one decision at a time"><meta property="og:type" content="website">
+<title>Chapter 33: RAG Systems, Agents and Evaluation · ML Field Guide</title>
+<meta name="description" content="Chapter 33 of the ML Field Guide: RAG Systems, Agents and Evaluation. Give the model the right page before it answers, and check that it read it">
+<meta property="og:title" content="Chapter 33: RAG Systems, Agents and Evaluation · ML Field Guide"><meta property="og:description" content="Chapter 33 of the ML Field Guide: RAG Systems, Agents and Evaluation. Give the model the right page before it answers, and check that it read it"><meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -36,10 +36,10 @@
   <div class="sbox"><input id="q" type="search" placeholder="Search the guide…  ( / )" autocomplete="off" aria-label="Search the guide"><div class="res" id="res" hidden></div></div>
 </header>
 <main id="main">
-<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-33" data-k="ch32_rl" data-title="Chapter 33: Reinforcement Learning">
+<article class="chap" style="--acc:#FFB703;--on:#1D3557" data-id="ch-33" data-k="ch29_rag" data-title="Chapter 33: RAG Systems, Agents and Evaluation">
 <p class="crumb"><a href="index.html#contents">Contents</a> › Part VI · Large Language Models &amp; Beyond</p>
 <header class="ophead"><div class="blob"><span>Chapter</span><b>33</b></div>
-<div class="opmain"><h1>Reinforcement Learning</h1><p class="opsub">Learning from rewards, one decision at a time</p>
+<div class="opmain"><h1>RAG Systems, Agents and Evaluation</h1><p class="opsub">Give the model the right page before it answers, and check that it read it</p>
 <div class="bubrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" width="70" height="88">
   <line x1="60" y1="8" x2="60" y2="24" stroke="#1D3557" stroke-width="4"/>
   <circle cx="60" cy="8" r="7" fill="#FF6B6B" stroke="#1D3557" stroke-width="3"/>
@@ -57,180 +57,262 @@
   <circle cx="109" cy="86" r="6" fill="#FF6B6B" stroke="#1D3557" stroke-width="2.5"/>
   <rect x="40" y="136" width="12" height="10" rx="3" fill="#1D3557"/><rect x="68" y="136" width="12" height="10" rx="3" fill="#1D3557"/>
   
-</svg><p class="bub">"Nobody gives me labels in reinforcement learning. I just try things, and occasionally someone gives me a cookie. Mostly I walk into walls. It's very character-building."</p></div></div></header>
-<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Formalise sequential decision problems as Markov decision processes (states, actions, transitions, rewards, discount)</li><li>Define policies and value functions, and write the Bellman equations</li><li>Solve known MDPs with value iteration and policy iteration</li><li>Learn without a model using Q-learning and the exploration–exploitation trade-off</li><li>Scale up with deep Q-networks, policy gradients, actor–critic methods and PPO</li><li>Connect RL to continuous control (LQR) and to RLHF for language models</li></ul></div>
-<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c33-s1">33.1 Learning from rewards</a><a href="#c33-s2">33.2 Markov decision processes</a><a href="#c33-s3">33.3 Policies and value functions</a><a href="#c33-s4">33.4 Solving known MDPs: value and policy iteration</a><a href="#c33-s5">33.5 Model-free learning: Q-learning</a><a href="#c33-s6">33.6 Scaling up: function approximation</a><a href="#c33-s7">33.7 RL in practice</a></nav>
-<div class="prose"><h2 id="c33-s1"><span class="secnum">33.1</span> Learning from rewards</h2>
-<p>In supervised learning someone tells the model the right answer for every example. In many problems nobody can: what is the "correct" move in a game of Go, or the correct motor command for a walking robot at this instant? What we <em>can</em> provide is a <strong>reward</strong> signal that says how well things went, often long after the decisive actions. <strong>Reinforcement learning (RL)</strong> learns behaviour from such rewards by trial and error.</p>
-<figure class="fig" id="fig-f32_loop"><img src="figs/f32_loop.svg" loading="lazy" decoding="async" alt="The reinforcement-learning loop."><figcaption><b>Figure 33.1</b> The reinforcement-learning loop.</figcaption></figure>
-
-<p>RL has produced some of AI's most famous results (TD-Gammon in backgammon, Atari games from pixels with DQN, AlphaGo and AlphaZero), and it controls robots, data-centre cooling and recommendation strategies. For this book's story, its most important modern use is <strong>RLHF</strong>, which turned pretrained language models into helpful assistants (Chapter 31), and the RL training of "reasoning" models.</p>
-<h2 id="c33-s2"><span class="secnum">33.2</span> Markov decision processes</h2>
-<p>CS229 formalises the problem as a <strong>Markov decision process (MDP)</strong>, a tuple <span class="arithmatex">\((S, A, \{P_{sa}\}, \gamma, R)\)</span>:</p>
-<ul>
-<li><span class="arithmatex">\(S\)</span>: the set of <strong>states</strong> (positions on a board, a robot's joint angles).</li>
-<li><span class="arithmatex">\(A\)</span>: the set of <strong>actions</strong>.</li>
-<li><span class="arithmatex">\(P_{sa}\)</span>: the <strong>transition probabilities</strong>: taking action <span class="arithmatex">\(a\)</span> in state <span class="arithmatex">\(s\)</span> leads to state <span class="arithmatex">\(s'\)</span> with probability <span class="arithmatex">\(P_{sa}(s')\)</span>.</li>
-<li><span class="arithmatex">\(\gamma\in[0,1)\)</span>: the <strong>discount factor</strong>.</li>
-<li><span class="arithmatex">\(R\)</span>: the <strong>reward function</strong>, <span class="arithmatex">\(R(s)\)</span> or <span class="arithmatex">\(R(s,a)\)</span>.</li>
-</ul>
-<p>The <strong>Markov property</strong> says the future depends only on the current state and action, not on how you got there. The agent's goal is to choose actions maximising the expected <strong>discounted return</strong>:</p>
-<div class="arithmatex">\[\mathbb{E}\left[R(s_0) + \gamma R(s_1) + \gamma^2R(s_2) + \cdots\right].\]</div>
-<p>Discounting makes the sum finite, expresses a preference for rewards sooner rather than later (money now is worth more than money later), and accounts for uncertainty about the far future. With <span class="arithmatex">\(\gamma = 0.99\)</span>, a reward 100 steps ahead is worth about 37% of an immediate one.</p>
-<figure class="fig" id="fig-f32_discount"><img src="figs/f32_discount.svg" loading="lazy" decoding="async" alt="How much future rewards count for different discount factors."><figcaption><b>Figure 33.2</b> How much future rewards count for different discount factors.</figcaption></figure>
-
-<div class="admonition example">
-<p class="admonition-title">CS229's grid world</p>
-<p>A robot lives in a 4×3 grid with one wall. Two squares are terminal: +1 (goal) and −1 (pit). Actions are N, S, E, W, but the robot is unreliable: it moves in the intended direction with probability 0.8 and slips sideways with probability 0.1 each way (bumping into walls leaves it in place). Every non-terminal step costs a little (reward −0.02), encouraging it to finish.</p>
-</div>
-<figure class="fig" id="fig-f32_grid"><img src="figs/f32_grid.svg" loading="lazy" decoding="async" alt="The grid world MDP and its noisy dynamics."><figcaption><b>Figure 33.3</b> The grid world MDP and its noisy dynamics.</figcaption></figure>
-
-<h2 id="c33-s3"><span class="secnum">33.3</span> Policies and value functions</h2>
-<p>A <strong>policy</strong> <span class="arithmatex">\(\pi\)</span> maps states to actions (or to probabilities of actions, <span class="arithmatex">\(\pi(a\mid s)\)</span>). The <strong>value function</strong> of a policy is the expected return when starting in <span class="arithmatex">\(s\)</span> and following <span class="arithmatex">\(\pi\)</span>:</p>
-<div class="arithmatex">\[V^\pi(s) = \mathbb{E}\left[R(s_0)+\gamma R(s_1)+\gamma^2R(s_2)+\cdots\;\middle|\;s_0 = s,\pi\right].\]</div>
-<p>It satisfies the <strong>Bellman equation</strong>: the value of a state is the immediate reward plus the discounted expected value of the next state,</p>
-<div class="arithmatex">\[V^\pi(s) = R(s) + \gamma\sum_{s'}P_{s\pi(s)}(s')\,V^\pi(s').\]</div>
-<p>For a fixed policy and finite MDP, that's a system of <span class="arithmatex">\(|S|\)</span> linear equations, which you can solve directly.</p>
-<p>The <strong>optimal value function</strong> <span class="arithmatex">\(V^*(s) = \max_\pi V^\pi(s)\)</span> satisfies the <strong>Bellman optimality equation</strong>:</p>
-<div class="arithmatex">\[V^*(s) = R(s) + \max_{a\in A}\gamma\sum_{s'}P_{sa}(s')\,V^*(s'),\]</div>
-<p>and the optimal policy acts greedily with respect to it: <span class="arithmatex">\(\pi^*(s) = \arg\max_a\sum_{s'}P_{sa}(s')V^*(s')\)</span>. Remarkably, one policy is optimal for <em>every</em> starting state.</p>
-<figure class="fig" id="fig-f32_bellman"><img src="figs/f32_bellman.svg" loading="lazy" decoding="async" alt="The Bellman backup: a state&#x27;s value comes from the best action&#x27;s expected next-state values."><figcaption><b>Figure 33.4</b> The Bellman backup: a state's value comes from the best action's expected next-state values.</figcaption></figure>
-
-<p>It's often more convenient to use the <strong>action-value</strong> (Q) function, the expected return after taking action <span class="arithmatex">\(a\)</span> in state <span class="arithmatex">\(s\)</span> and acting optimally afterwards:</p>
-<div class="arithmatex">\[Q^*(s,a) = R(s) + \gamma\sum_{s'}P_{sa}(s')\max_{a'}Q^*(s',a').\]</div>
-<p>With <span class="arithmatex">\(Q^*\)</span> you can act optimally without knowing the transition probabilities: just pick <span class="arithmatex">\(\arg\max_aQ^*(s,a)\)</span>.</p>
-<h2 id="c33-s4"><span class="secnum">33.4</span> Solving known MDPs: value and policy iteration</h2>
-<p>When the MDP (transitions and rewards) is known, dynamic programming finds the optimal policy.</p>
-<p><strong>Value iteration:</strong></p>
+</svg><p class="bub">"An LLM without retrieval is a brilliant student taking a closed-book exam on a book they skimmed two years ago. RAG lets them bring the book. Agentic RAG lets them go back to the library when the book doesn't have it."</p></div></div></header>
+<div class="learn"><h2 class="lh">By the end of this chapter you will be able to…</h2><ul><li>Write RAG as conditioning on retrieved documents and say which two problems it solves</li><li>Design both pipelines: offline ingestion (parsing, chunking, size and overlap, embedding, indexing) and online querying (top-k, context construction, generation)</li><li>Separate retrieval failures from generation failures and know which fix goes with which</li><li>Apply advanced RAG patterns: query rewriting, multi-query, multi-hop, routing and HyDE</li><li>Build agentic RAG with LangGraph: state, nodes, edges, conditional edges, retrieval and evidence loops, bounded execution, tool calling and failure handling</li><li>Evaluate a RAG system end to end: context relevance and precision, faithfulness, answer correctness, citation correctness and hallucination rate</li></ul></div>
+<div class="chgrid"><nav class="side" aria-label="Sections in this chapter"><p>On this page</p><a href="#c33-s1">33.1 What RAG is</a><a href="#c33-s2">33.2 Two pipelines</a><a href="#c33-s3">33.3 When RAG goes wrong</a><a href="#c33-s4">33.4 Advanced RAG patterns</a><a href="#c33-s5">33.5 Agentic RAG with LangGraph</a><a href="#c33-s6">33.6 Evaluating a RAG system</a></nav>
+<div class="prose"><h2 id="c33-s1"><span class="secnum">33.1</span> What RAG is</h2>
+<p><strong>Retrieval-augmented generation</strong> (RAG; Lewis et al., 2020) conditions a language model's answer not only on the user's query <span class="arithmatex">\(q\)</span> but also on documents retrieved for it at inference time from an external corpus <span class="arithmatex">\(\mathcal{C}\)</span>. Instead of sampling from <span class="arithmatex">\(p_\theta(y\mid q)\)</span>, the system samples from</p>
+<div class="arithmatex">\[p_\theta\big(y\mid q,\ \operatorname{retrieve}(q,\mathcal{C})\big),\qquad \operatorname{retrieve}(q,\mathcal{C}) = \{d_1,\dots,d_k\}\subset\mathcal{C}.\]</div>
+<p>It exists to fix two things a model can't fix by itself:</p>
 <ol>
-<li>Initialise <span class="arithmatex">\(V(s) = 0\)</span> for all <span class="arithmatex">\(s\)</span>.</li>
-<li>Repeat until convergence: for every state, <span class="arithmatex">\(V(s) \leftarrow R(s) + \max_a\gamma\sum_{s'}P_{sa}(s')V(s')\)</span>.</li>
+<li><strong>Frozen knowledge.</strong> A model knows nothing after its training cut-off, and nothing private, unless it's retrained.</li>
+<li><strong>Lossy memory.</strong> Parameters are a compressed summary of the training text, so even facts the model saw can be misremembered (Chapter 30's hallucination).</li>
 </ol>
-<p>Each sweep applies the Bellman optimality equation as an update. Because it's a contraction (with <span class="arithmatex">\(\gamma&lt;1\)</span>), <span class="arithmatex">\(V\)</span> converges to <span class="arithmatex">\(V^*\)</span>.</p>
-<figure class="fig" id="fig-f32_value_iter"><img src="figs/f32_value_iter.svg" loading="lazy" decoding="async" alt="Value iteration on the grid world. Values spread outwards from the terminal squares with each sweep."><figcaption><b>Figure 33.5</b> Value iteration on the grid world. Values spread outwards from the terminal squares with each sweep.</figcaption></figure>
+<p>RAG puts the actual relevant text in the context window, so the model's job changes from "recall this from your weights" to the much easier "read this passage and answer from it". The weights <span class="arithmatex">\(\theta\)</span> don't change: RAG is a <strong>prompting-time</strong> technique, not a training-time one. Updating knowledge means updating the index, not the model. It's the most common architecture for enterprise chatbots, document Q&amp;A and support assistants.</p>
+<figure class="fig" id="fig-f29_rag"><img src="figs/f29_rag.svg" loading="lazy" decoding="async" alt="A RAG pipeline."><figcaption><b>Figure 33.1</b> A RAG pipeline.</figcaption></figure>
 
-<p><strong>Policy iteration:</strong></p>
-<ol>
-<li>Initialise <span class="arithmatex">\(\pi\)</span> randomly.</li>
-<li>Repeat: (a) <strong>policy evaluation:</strong> solve the linear Bellman equations for <span class="arithmatex">\(V^\pi\)</span>; (b) <strong>policy improvement:</strong> set <span class="arithmatex">\(\pi(s)\leftarrow\arg\max_a\sum_{s'}P_{sa}(s')V^\pi(s')\)</span>.</li>
-<li>Stop when the policy no longer changes.</li>
-</ol>
-<p>Policy iteration converges in few iterations but each is expensive for large state spaces (a linear solve); value iteration does cheap sweeps. Both are used.</p>
-<figure class="fig" id="fig-f32_policy"><img src="figs/f32_policy.svg" loading="lazy" decoding="async" alt="Optimal policies for two step costs. With a small cost the robot takes the long safe route; with a large cost it risks the pit to finish quickly."><figcaption><b>Figure 33.6</b> Optimal policies for two step costs. With a small cost the robot takes the long safe route; with a large cost it risks the pit to finish quickly.</figcaption></figure>
-
-<h3>Learning a model</h3>
-<p>If you don't know <span class="arithmatex">\(P_{sa}\)</span>, you can <strong>estimate</strong> it from experience: run the agent, count transitions, and set <span class="arithmatex">\(\hat{P}_{sa}(s') = \frac{\#(s\xrightarrow{a}s')}{\#(s,a)}\)</span> (and average observed rewards). Then plan with value iteration on the estimated model, act, collect more data, and repeat. This is <strong>model-based RL</strong>.</p>
-<h2 id="c33-s5"><span class="secnum">33.5</span> Model-free learning: Q-learning</h2>
-<p>Often building a model is impractical. <strong>Model-free</strong> methods learn values or policies directly from experienced transitions <span class="arithmatex">\((s, a, r, s')\)</span>.</p>
-<p><strong>Q-learning</strong> (Watkins, 1989) keeps an estimate <span class="arithmatex">\(Q(s,a)\)</span> and, after each transition, nudges it towards a <strong>temporal-difference (TD) target</strong>:</p>
-<div class="arithmatex">\[Q(s,a)\leftarrow Q(s,a) + \alpha\left[r + \gamma\max_{a'}Q(s',a') - Q(s,a)\right].\]</div>
-<p>The bracket is the <strong>TD error</strong>: the difference between a better-informed estimate (actual reward plus the estimated value of where you landed) and the old estimate. Q-learning is <strong>off-policy</strong>: it learns about the optimal (greedy) policy even while behaving differently, for example while exploring. Its on-policy cousin <strong>SARSA</strong> uses the action actually taken next instead of the max.</p>
-<figure class="fig" id="fig-f32_qlearning"><img src="figs/f32_qlearning.svg" loading="lazy" decoding="async" alt="Q-learning on the grid world: returns improve as the agent learns from its own experience."><figcaption><b>Figure 33.7</b> Q-learning on the grid world: returns improve as the agent learns from its own experience.</figcaption></figure>
-
-<h3>Exploration vs exploitation</h3>
-<p>To learn, the agent must try actions it doesn't yet think are best (<strong>explore</strong>); to earn reward, it should use what it knows (<strong>exploit</strong>). The simplest balance is <strong>ε-greedy</strong>: with probability ε take a random action, otherwise the greedy one, typically decaying ε over time. Alternatives include optimistic initial values, upper confidence bounds (UCB) and Thompson sampling. The pure form of the dilemma is the <strong>multi-armed bandit</strong>: several slot machines with unknown payout rates; which do you play?</p>
-<figure class="fig" id="fig-f32_bandit"><img src="figs/f32_bandit.svg" loading="lazy" decoding="async" alt="On a 5-armed bandit, never exploring (ε = 0) locks onto a mediocre arm; a little exploration finds the best one."><figcaption><b>Figure 33.8</b> On a 5-armed bandit, never exploring (ε = 0) locks onto a mediocre arm; a little exploration finds the best one.</figcaption></figure>
-
-<h2 id="c33-s6"><span class="secnum">33.6</span> Scaling up: function approximation</h2>
-<p>Tables of <span class="arithmatex">\(Q(s,a)\)</span> only work for small, discrete state spaces. A robot's or a game's states are continuous or astronomically many, so we <strong>approximate</strong> values or policies with parameterised functions, typically neural networks.</p>
-<h3>Continuous states and fitted value iteration</h3>
-<p>CS229 discusses <strong>discretisation</strong> (coarse grids, which suffer from the curse of dimensionality) and <strong>fitted value iteration</strong>: sample states, compute Bellman targets using a simulator, and fit a regression model <span class="arithmatex">\(V(s)\approx\boldsymbol\theta^\top\phi(s)\)</span> to them, repeating. For systems with linear dynamics and quadratic costs, the <strong>Linear Quadratic Regulator (LQR)</strong> gives the optimal controller in closed form (a linear feedback law found by solving a Riccati equation), and it's widely used in robotics and control, including locally around non-linear trajectories.</p>
-<h3>Deep Q-networks</h3>
-<p><strong>DQN</strong> (DeepMind, 2013–2015) learned to play dozens of Atari games from raw pixels at human level with a CNN estimating <span class="arithmatex">\(Q(s,\cdot)\)</span> for all actions. Two tricks stabilised training:</p>
+<h2 id="c33-s2"><span class="secnum">33.2</span> Two pipelines</h2>
+<p>A RAG system is really two pipelines on very different schedules:</p>
 <ul>
-<li><strong>Experience replay:</strong> store transitions in a buffer and train on random minibatches, breaking the correlation between consecutive samples.</li>
-<li><strong>Target network:</strong> compute TD targets with a slowly updated copy of the network, so the target doesn't chase itself.</li>
+<li><strong>Offline ingestion</strong> runs once (or whenever the corpus changes) and can be batched and parallelised: parse → chunk → embed → index.</li>
+<li><strong>Online querying</strong> runs for every user request and must be fast: embed the query → retrieve top-k → build the context → generate.</li>
 </ul>
-<p>Improvements followed: Double DQN (reduces overestimation), dueling networks, prioritised replay, and the combined "Rainbow".</p>
-<figure class="fig" id="fig-f32_dqn"><img src="figs/f32_dqn.svg" loading="lazy" decoding="async" alt="The DQN training setup."><figcaption><b>Figure 33.9</b> The DQN training setup.</figcaption></figure>
+<figure class="fig" id="fig-frag_two_pipelines"><img src="figs/frag_two_pipelines.svg" loading="lazy" decoding="async" alt="The offline ingestion pipeline (top) prepares the index once; the online query pipeline (bottom) runs for every question and reads from the same index."><figcaption><b>Figure 33.2</b> The offline ingestion pipeline (top) prepares the index once; the online query pipeline (bottom) runs for every question and reads from the same index.</figcaption></figure>
 
-<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span><span class="o">,</span><span class="w"> </span><span class="nn">torch</span><span class="o">,</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span><span class="o">,</span><span class="w"> </span><span class="nn">random</span><span class="o">,</span><span class="w"> </span><span class="nn">copy</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"CartPole-v1"</span><span class="p">)</span>
-<span class="n">q_net</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
-<span class="n">target</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">q_net</span><span class="p">)</span>                      <span class="c1"># separate target network</span>
-<span class="n">opt</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">Adam</span><span class="p">(</span><span class="n">q_net</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-3</span><span class="p">);</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">gamma</span><span class="p">,</span> <span class="n">eps</span> <span class="o">=</span> <span class="p">[],</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mf">1.0</span>
+<h3>Ingestion: the unglamorous, failure-prone part</h3>
+<p><strong>Document ingestion</strong> turns raw sources (PDFs, HTML, Markdown, database rows) into clean text plus metadata (source, page, section, timestamp). It's the least exciting stage and the one most likely to quietly break: PDF extraction scrambles multi-column layouts and drops table structure, HTML boilerplate (menus, footers, cookie banners) pollutes the corpus, and OCR errors on scans propagate into every later step. Everything downstream treats ingested text as ground truth, so an ingestion error is far costlier, and far harder to diagnose, than an error introduced later. Look at your parsed text before you tune anything else.</p>
+<h3>Chunking</h3>
+<p><strong>Chunking</strong> splits each document into passages <span class="arithmatex">\(c_1,\dots,c_m\)</span> that are embedded and indexed separately. It's needed because embedding models have input limits (often 512 tokens), and because retrieval granularity matters: retrieving a 50-page document when one paragraph is relevant wastes context and dilutes the signal.</p>
+<p>Strategies, from least to most structure-aware:</p>
+<ul>
+<li><strong>Fixed-size:</strong> every <span class="arithmatex">\(N\)</span> tokens. Simplest; happily cuts sentences and arguments in half.</li>
+<li><strong>Sentence-based:</strong> split at sentence boundaries, then group sentences up to a size budget.</li>
+<li><strong>Recursive / hierarchical:</strong> split at paragraphs first, falling back to sentences, then words, only where a piece is still too long.</li>
+<li><strong>Semantic:</strong> embed consecutive sentences and cut where similarity drops sharply, i.e. where the topic actually changes.</li>
+</ul>
+<p>The principle: <strong>a good chunk boundary is a semantic boundary</strong>, but the embedding model's and the context window's length limits cap how far you can follow it. Adding context to each chunk (the document title, section heading or a one-line summary) often helps a lot.</p>
+<figure class="fig" id="fig-f29_chunking"><img src="figs/f29_chunking.svg" loading="lazy" decoding="async" alt="Chunking strategies. Chunk size and overlap are hyperparameters worth tuning."><figcaption><b>Figure 33.3</b> Chunking strategies. Chunk size and overlap are hyperparameters worth tuning.</figcaption></figure>
 
-<span class="k">for</span> <span class="n">episode</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">500</span><span class="p">):</span>
-    <span class="n">s</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">();</span> <span class="n">done</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="k">while</span> <span class="ow">not</span> <span class="n">done</span><span class="p">:</span>
-        <span class="n">a</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">action_space</span><span class="o">.</span><span class="n">sample</span><span class="p">()</span> <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">random</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">eps</span> <span class="k">else</span> <span class="n">q_net</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">s</span><span class="p">))</span><span class="o">.</span><span class="n">argmax</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
-        <span class="n">s2</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">term</span><span class="p">,</span> <span class="n">trunc</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">a</span><span class="p">);</span> <span class="n">done</span> <span class="o">=</span> <span class="n">term</span> <span class="ow">or</span> <span class="n">trunc</span>
-        <span class="n">buffer</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">s</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">s2</span><span class="p">,</span> <span class="n">term</span><span class="p">));</span> <span class="n">s</span> <span class="o">=</span> <span class="n">s2</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1000</span><span class="p">:</span>
-            <span class="n">S</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">S2</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">,</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">random</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span> <span class="mi">64</span><span class="p">)))</span>
-            <span class="n">q</span> <span class="o">=</span> <span class="n">q_net</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">A</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">])</span><span class="o">.</span><span class="n">squeeze</span><span class="p">()</span>
-            <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
-                <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">+</span> <span class="n">gamma</span> <span class="o">*</span> <span class="n">target</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">S2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
-            <span class="n">loss</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">smooth_l1_loss</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">y</span><span class="p">);</span> <span class="n">opt</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">();</span> <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">();</span> <span class="n">opt</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
-    <span class="n">eps</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">eps</span> <span class="o">*</span> <span class="mf">0.99</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">episode</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span> <span class="n">target</span><span class="o">.</span><span class="n">load_state_dict</span><span class="p">(</span><span class="n">q_net</span><span class="o">.</span><span class="n">state_dict</span><span class="p">())</span>
+<p><strong>Chunk size is a trade-off.</strong> Small chunks (100–200 tokens) give sharp, focused embeddings that match precisely, but lose context: a chunk saying "this method" may be useless without the chunk that says which method. Large chunks (1,000+ tokens) keep context together but produce averaged, blurrier embeddings and use more of the context window per chunk, so fewer fit. There's no universal answer: tune it against your retrieval and answer metrics (below).</p>
+<figure class="fig" id="fig-frag_chunk_size"><img src="figs/frag_chunk_size.svg" loading="lazy" decoding="async" alt="Chunk size trades retrieval precision against context. Small chunks embed sharply but lose their neighbours; big chunks keep context but blur the vector and crowd the prompt."><figcaption><b>Figure 33.4</b> Chunk size trades retrieval precision against context. Small chunks embed sharply but lose their neighbours; big chunks keep context but blur the vector and crowd the prompt.</figcaption></figure>
+
+<p><strong>Chunk overlap</strong> repeats a few tokens across each boundary so that an idea straddling it appears whole in at least one chunk: with 500-token chunks and a 50-token overlap, the last 50 tokens of <span class="arithmatex">\(c_i\)</span> are also the first 50 of <span class="arithmatex">\(c_{i+1}\)</span>. The cost is redundancy (more vectors, a little more retrieval noise), so overlap is usually a modest 10–20% of the chunk size.</p>
+<h3>Embedding and indexing</h3>
+<p>Each chunk is embedded once, <span class="arithmatex">\(\mathbf{d}_i = f_\phi(c_i)\)</span>, and added to an index; each query is embedded at query time, <span class="arithmatex">\(\mathbf{q} = f_\phi(q)\)</span>. Chapter 32 covers the similarity measures, the FAISS index types and vector databases. One practical note: the embedding model is what makes <em>semantic</em> retrieval possible at all, and a general-purpose one may need fine-tuning for a specialised domain (Chapter 34).</p>
+<h3>Retrieval: hybrid, top-k and reranking</h3>
+<p>In production, retrieval is usually <strong>hybrid</strong> (dense + BM25, fused with reciprocal rank fusion) followed by a <strong>cross-encoder reranker</strong>, exactly as in Chapter 32. The one RAG-specific knob is <strong>top-k</strong>, the number of chunks passed on:</p>
+<ul>
+<li>larger <span class="arithmatex">\(k\)</span> raises the chance the right chunk is included (<strong>recall</strong>);</li>
+<li>but adds more irrelevant text (lower <strong>precision</strong>), costs more tokens and latency, and can dilute the model's attention: information buried in the middle of a long context is used less reliably (<strong>"lost in the middle"</strong>).</li>
+</ul>
+<p>Typical values: a few dozen candidates from the first stage, narrowed by the reranker to a single-digit <span class="arithmatex">\(k\)</span> for the prompt.</p>
+<h3>Context construction</h3>
+<p><strong>Context construction</strong> assembles the retrieved chunks, the question and the instructions into the final prompt: ordering, formatting, de-duplicating near-identical chunks, and truncating if it's too long. Two details matter more than they look:</p>
+<ul>
+<li><strong>Ordering.</strong> Because models attend most reliably to the beginning and end of a long context, some systems put the most relevant chunk <strong>last</strong>, right before the question, rather than in raw rank order.</li>
+<li><strong>Citation labels.</strong> Numbering chunks <code>[1]</code>, <code>[2]</code>, … is what makes citations possible at all: the model can only cite chunk 3 if chunk 3 has a stable, referable name in the prompt. It's also what makes citation correctness measurable.</li>
+</ul>
+<h3>Generation</h3>
+<p>The model then generates from <span class="arithmatex">\(p_\theta(y\mid q, c_1,\dots,c_k)\)</span>. Good RAG prompts instruct it to (a) answer <strong>only</strong> from the provided context, (b) <strong>say so</strong> if the context doesn't contain the answer instead of falling back on memory, and (c) <strong>cite</strong> the chunk(s) supporting each claim. All three exist to reduce exactly the failures measured later in this chapter.</p>
+<div class="hl"><pre><span></span><code><span class="n">context</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">best</span><span class="p">))</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""Answer the question using ONLY the sources below. Cite sources like [1].</span>
+<span class="s2">If the answer is not in the sources, say you don't know.</span>
+
+<span class="s2">Sources:</span>
+<span class="si">{</span><span class="n">context</span><span class="si">}</span>
+
+<span class="s2">Question: </span><span class="si">{</span><span class="n">query</span><span class="si">}</span>
+<span class="s2">Answer:"""</span>
+<span class="n">answer</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
 </code></pre></div>
 
-<h3>Policy gradients</h3>
-<p>Instead of learning values and acting greedily, <strong>policy-gradient</strong> methods parameterise the policy directly, <span class="arithmatex">\(\pi_\theta(a\mid s)\)</span> (e.g. a network with a softmax over actions), and adjust θ by gradient ascent on the expected return. The <strong>REINFORCE</strong> estimator (Williams, 1992; derived in CS229) is</p>
-<div class="arithmatex">\[\nabla_\theta J(\theta) = \mathbb{E}\left[\sum_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\;G_t\right],\]</div>
-<p>where <span class="arithmatex">\(G_t\)</span> is the return following time <span class="arithmatex">\(t\)</span>. In words: <strong>increase the log-probability of actions in proportion to how good the outcome after them was.</strong> Subtracting a <strong>baseline</strong> (such as the average return, or a learned value <span class="arithmatex">\(V(s)\)</span>) from <span class="arithmatex">\(G_t\)</span> leaves the gradient unbiased but greatly reduces its variance; <span class="arithmatex">\(G_t - V(s_t)\)</span> is called the <strong>advantage</strong>.</p>
-<figure class="fig" id="fig-f32_pg"><img src="figs/f32_pg.svg" loading="lazy" decoding="async" alt="Policy gradient in a picture: after a good outcome, the actions that produced it become more probable."><figcaption><b>Figure 33.10</b> Policy gradient in a picture: after a good outcome, the actions that produced it become more probable.</figcaption></figure>
+<p>Alammar and Grootendorst show RAG both with an LLM API that supports grounded generation natively (pass documents with the message, get citations back) and fully locally: a quantised Phi-3 via llama.cpp, a local embedding model, a FAISS store and a LangChain chain.</p>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.vectorstores</span><span class="w"> </span><span class="kn">import</span> <span class="n">FAISS</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_community.embeddings</span><span class="w"> </span><span class="kn">import</span> <span class="n">HuggingFaceEmbeddings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain.chains</span><span class="w"> </span><span class="kn">import</span> <span class="n">RetrievalQA</span>
+<span class="n">db</span> <span class="o">=</span> <span class="n">FAISS</span><span class="o">.</span><span class="n">from_texts</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="n">HuggingFaceEmbeddings</span><span class="p">(</span><span class="n">model_name</span><span class="o">=</span><span class="s2">"thenlper/gte-small"</span><span class="p">))</span>
+<span class="n">rag</span> <span class="o">=</span> <span class="n">RetrievalQA</span><span class="o">.</span><span class="n">from_chain_type</span><span class="p">(</span><span class="n">llm</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span> <span class="n">chain_type</span><span class="o">=</span><span class="s2">"stuff"</span><span class="p">,</span>
+                                  <span class="n">retriever</span><span class="o">=</span><span class="n">db</span><span class="o">.</span><span class="n">as_retriever</span><span class="p">(</span><span class="n">search_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"k"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}),</span>
+                                  <span class="n">chain_type_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"prompt"</span><span class="p">:</span> <span class="n">rag_prompt</span><span class="p">})</span>
+<span class="n">rag</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"Income generated"</span><span class="p">)</span>
+</code></pre></div>
 
-<p>Policy methods handle continuous actions naturally (output the mean of a Gaussian over torques) and can learn stochastic policies.</p>
-<h3>Actor–critic and PPO</h3>
-<p><strong>Actor–critic</strong> methods combine both: an <strong>actor</strong> (the policy) and a <strong>critic</strong> (a value function) that estimates advantages to reduce variance. Large policy updates can wreck performance, so <strong>Proximal Policy Optimisation (PPO)</strong> (Schulman et al., 2017) limits how far each update moves the policy by <strong>clipping</strong> the probability ratio <span class="arithmatex">\(\rho = \frac{\pi_\theta(a\mid s)}{\pi_{\text{old}}(a\mid s)}\)</span>:</p>
-<div class="arithmatex">\[L^{\text{CLIP}} = \mathbb{E}\left[\min\left(\rho\,\hat{A},\;\text{clip}(\rho,1-\epsilon,1+\epsilon)\,\hat{A}\right)\right].\]</div>
-<p>PPO is robust, simple and the default in many domains, including the RLHF stage of training LLMs: the "state" is the prompt plus tokens so far, an "action" is the next token, and the "reward" comes from a reward model at the end of the response, with a KL penalty to the reference model (Chapter 31).</p>
-<figure class="fig" id="fig-f32_taxonomy"><img src="figs/f32_taxonomy.svg" loading="lazy" decoding="async" alt="A map of RL methods."><figcaption><b>Figure 33.11</b> A map of RL methods.</figcaption></figure>
-
-<h2 id="c33-s7"><span class="secnum">33.7</span> RL in practice</h2>
+<h2 id="c33-s3"><span class="secnum">33.3</span> When RAG goes wrong</h2>
+<h3>Hallucination doesn't go away</h3>
+<p>A common misconception is that retrieval eliminates hallucination. It <strong>reduces</strong> it, by giving the model grounding text, but the model keeps its freedom to generate fluent, ungrounded text (Chapter 30). It can ignore the context in favour of what it "remembers", over-extrapolate from a passage, or stitch several chunks into a claim none of them supports. That's why <strong>faithfulness</strong>, whether the answer is actually entailed by the retrieved context, is measured separately from whether the context was relevant.</p>
+<h3>Retrieval failure vs generation failure</h3>
 <ul>
-<li><strong>Reward design is hard.</strong> Agents optimise exactly what you reward, which may not be what you meant (<strong>reward hacking</strong>): a boat-racing agent famously learned to circle forever collecting bonus points instead of finishing the race.</li>
-<li><strong>Sample inefficiency:</strong> RL often needs millions of interactions; simulators, model-based methods and offline RL (learning from logged data) help.</li>
-<li><strong>Instability and variance:</strong> results vary across random seeds; evaluate over several.</li>
-<li><strong>Tools:</strong> Gymnasium (environments), Stable-Baselines3 and RLlib (algorithms), TRL (RLHF for language models).</li>
+<li>A <strong>retrieval failure</strong>: the chunks needed to answer weren't in the top <span class="arithmatex">\(k\)</span>, whatever the generator did next. No generator, however good, can produce a grounded answer from information it was never given. Causes: vocabulary mismatch between query and documents, a chunk boundary splitting the answer, an embedding model unsuited to the domain, <span class="arithmatex">\(k\)</span> too small.</li>
+<li>A <strong>generation failure</strong>: the right context <strong>was</strong> retrieved, but the answer is still wrong, incomplete, unfaithful or badly cited.</li>
 </ul>
+<p>Telling them apart is <strong>the single most important step when debugging a RAG system</strong>, because the fixes don't overlap. Retrieval failures are fixed with better parsing, chunking, embeddings, hybrid weighting, top-k or reranking. Generation failures are fixed with better prompts, a better generator or better citation behaviour. Tuning the retriever when the generator was unfaithful changes nothing.</p>
+<figure class="fig" id="fig-frag_diagnose"><img src="figs/frag_diagnose.svg" loading="lazy" decoding="async" alt="Debugging a wrong RAG answer. First check whether the needed evidence was retrieved: if not, it&#x27;s a retrieval problem; if it was, it&#x27;s a generation problem. The fixes are completely different."><figcaption><b>Figure 33.5</b> Debugging a wrong RAG answer. First check whether the needed evidence was retrieved: if not, it's a retrieval problem; if it was, it's a generation problem. The fixes are completely different.</figcaption></figure>
+
+<div class="admonition pitfall">
+<p class="admonition-title">RAG doesn't fix everything</p>
+<p>Garbage in, garbage out: if the right chunk isn't retrieved, or the documents are outdated or contradictory, the LLM will confidently answer from what it has. Most RAG quality problems are <strong>retrieval</strong> problems; measure retrieval first.</p>
+</div>
+<h2 id="c33-s4"><span class="secnum">33.4</span> Advanced RAG patterns</h2>
+<p>Naive RAG fails in predictable ways: vague or conversational queries retrieve poorly, comparisons need several searches, and some questions need reasoning across documents.</p>
+<figure class="fig" id="fig-f29_advanced"><img src="figs/f29_advanced.svg" loading="lazy" decoding="async" alt="Advanced RAG patterns."><figcaption><b>Figure 33.6</b> Advanced RAG patterns.</figcaption></figure>
+
+<ul>
+<li><strong>Query rewriting:</strong> an LLM turns a chatty or context-dependent message ("what about the sequel?") into a standalone search query.</li>
+<li><strong>Multi-query RAG:</strong> generate several queries (e.g. one per entity or time period in a comparison) and retrieve for each.</li>
+<li><strong>Multi-hop RAG:</strong> retrieve, read, then issue follow-up searches based on what was learned ("Who founded the company that makes X? Where did that person study?").</li>
+<li><strong>Query routing:</strong> send questions to the right source (HR wiki vs CRM vs SQL database).</li>
+<li><strong>HyDE (hypothetical document embeddings):</strong> have the LLM write a hypothetical answer and search with <em>its</em> embedding, which looks more like the target passages than a short question does.</li>
+<li><strong>Better indexing:</strong> parent–child chunks (retrieve small chunks, give the LLM their parent section), metadata filters, per-document summaries, knowledge graphs (GraphRAG).</li>
+<li><strong>Agentic RAG:</strong> let the model decide when to search, what to search for and when it has enough. That deserves its own section.</li>
+</ul>
+<h2 id="c33-s5"><span class="secnum">33.5</span> Agentic RAG with LangGraph</h2>
+<h3>Chains vs agents</h3>
+<p>A <strong>chain</strong> is a fixed sequence of steps run the same way every time: embed → retrieve → build context → generate, once, with no runtime branching. The developer decides the whole execution path in advance; the LLM only fills in content within each step.</p>
+<p>An <strong>agent</strong> is a system where the <strong>LLM's own output decides the control flow at runtime</strong>: which step comes next, whether to retry, which tool to call, when to stop. "The evidence looks insufficient; let me rewrite the query and search again" is a decision the model makes as it runs. <strong>Agentic RAG</strong> applies this to retrieval: retrieving, judging the evidence and answering become steps the agent can sequence, repeat or skip.</p>
+<h3>The building blocks of a graph</h3>
+<p><strong>LangGraph</strong> expresses such workflows as graphs:</p>
+<ul>
+<li><strong>State:</strong> a typed, shared object (a <code>TypedDict</code> or Pydantic model) passed to and updated by every node: the question, the documents found so far, the number of attempts, intermediate notes, the answer. Formally each node is a function <span class="arithmatex">\(f: S\to S\)</span> returning a partial update that's merged into the state. Because the state persists, a later node can see that "this is attempt 2", and evidence from several rounds can be combined instead of starting from scratch.</li>
+<li><strong>Nodes:</strong> units of work, usually Python functions (which may call an LLM, a retriever or a tool): "retrieve", "grade evidence", "generate".</li>
+<li><strong>Edges:</strong> "after node A, go to node B", always.</li>
+<li><strong>Conditional edges:</strong> a routing function <span class="arithmatex">\(r: S\to\{\text{node}_1,\text{node}_2,\dots\}\)</span> picks the next node from the current state, e.g. "generate" if the evidence is sufficient, "rewrite query" if not.</li>
+</ul>
+<p>A graph with only ordinary edges is just a chain. <strong>Conditional edges are what make it an agent</strong>, and a conditional edge that points back to an earlier node creates a <strong>cycle</strong>: the workflow can loop, which a linear chain can't express. That's exactly what retrieval needs, because the first search often misses.</p>
+<figure class="fig" id="fig-frag_agent_graph"><img src="figs/frag_agent_graph.svg" loading="lazy" decoding="async" alt="A minimal agentic RAG graph with a bounded retrieval loop. The two diamonds are conditional edges: is the evidence sufficient, and have we hit the retry limit?"><figcaption><b>Figure 33.7</b> A minimal agentic RAG graph with a bounded retrieval loop. The two diamonds are conditional edges: is the evidence sufficient, and have we hit the retry limit?</figcaption></figure>
+
+<h3>The loops</h3>
+<ul>
+<li><strong>Query rewriting:</strong> before retrying, the LLM reformulates the query given <em>why</em> the last attempt failed: more specific, different terminology, or several sub-queries. It attacks the vocabulary-mismatch failure directly. But beware <strong>query drift</strong>: a rewrite that absorbs vocabulary from irrelevant evidence it has already seen can wander away from the original question and retrieve confidently wrong, topically adjacent material.</li>
+<li><strong>Retrieval loop:</strong> the cycle retrieve → evaluate → (rewrite) → retrieve. Plain RAG treats retrieval as one function call, so a miss on attempt one is final; a retrieval loop turns it into an iterative search that can adapt.</li>
+<li><strong>Evidence loop:</strong> the evaluation step inside that loop. A separate <strong>evidence grader</strong> (often an LLM call) judges whether the accumulated evidence is enough to answer, and what's missing. It's a narrower, more reliably gradable job than open-ended answering, and splitting it out is what lets the conditional edge make a principled decision instead of always generating from whatever came back.</li>
+</ul>
+<h3>Keeping it safe and finite</h3>
+<ul>
+<li><strong>Bounded execution:</strong> a hard cap (say <code>MAX_ATTEMPTS = 2</code>) tracked in the state and checked by a conditional edge. Cycles give the graph the ability to loop forever: if the corpus simply doesn't contain the answer, the grader will never be satisfied, and an unbounded loop burns latency and API money on a query that was never going to succeed. Once the cap is hit, the graph takes a <strong>fallback</strong> path.</li>
+<li><strong>Tool calling:</strong> given tool signatures (name, description, parameter schema), the LLM outputs a structured call such as <code>search_docs(query="…")</code>; the system runs it and feeds the result back. Retrieval becomes one tool among several (vector search, keyword search, web search, SQL, a calculator), and the model chooses which to use.</li>
+<li><strong>Failure handling:</strong> explicit paths for the things that go wrong: a tool raises an exception, an LLM output doesn't parse into the expected schema, retrieval returns nothing, or the attempt cap is reached. Each needs a defined behaviour (retry with back-off, route elsewhere, or answer "I couldn't find enough to answer that"). Good failure handling turns "gave up after two tries" into graceful degradation, and makes "admit insufficient evidence" a first-class outcome rather than an accident.</li>
+</ul>
+<h4>Code: a bounded agentic RAG graph in LangGraph</h4>
+<div class="hl"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TypedDict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.graph</span><span class="w"> </span><span class="kn">import</span> <span class="n">StateGraph</span><span class="p">,</span> <span class="n">START</span><span class="p">,</span> <span class="n">END</span>
+
+<span class="n">MAX_ATTEMPTS</span> <span class="o">=</span> <span class="mi">2</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">State</span><span class="p">(</span><span class="n">TypedDict</span><span class="p">):</span>
+    <span class="n">question</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">query</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="n">attempts</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">verdict</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rewrite</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>    <span class="c1"># first pass keeps the question; later passes reformulate it</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">s</span><span class="p">[</span><span class="s2">"question"</span><span class="p">]</span> <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s2">"attempts"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">llm_rewrite</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"question"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"docs"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"query"</span><span class="p">:</span> <span class="n">q</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">retrieve</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"docs"</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="s2">"docs"</span><span class="p">]</span> <span class="o">+</span> <span class="n">hybrid_search</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"query"</span><span class="p">],</span> <span class="n">k</span><span class="o">=</span><span class="mi">5</span><span class="p">),</span>
+            <span class="s2">"attempts"</span><span class="p">:</span> <span class="n">s</span><span class="p">[</span><span class="s2">"attempts"</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">grade</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>      <span class="c1"># a narrow LLM judgement: is this enough to answer?</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"verdict"</span><span class="p">:</span> <span class="n">llm_grade</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"question"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"docs"</span><span class="p">])}</span>   <span class="c1"># "enough" / "not_enough"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">route</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>      <span class="c1"># the conditional edge</span>
+    <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s2">"verdict"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"enough"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"generate"</span>
+    <span class="k">return</span> <span class="s2">"rewrite"</span> <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s2">"attempts"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">MAX_ATTEMPTS</span> <span class="k">else</span> <span class="s2">"fallback"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"answer"</span><span class="p">:</span> <span class="n">llm_answer_with_citations</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"question"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"docs"</span><span class="p">])}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fallback</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"answer"</span><span class="p">:</span> <span class="s2">"I couldn't find enough in the documents to answer that."</span><span class="p">}</span>
+
+<span class="n">g</span> <span class="o">=</span> <span class="n">StateGraph</span><span class="p">(</span><span class="n">State</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">fn</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"rewrite"</span><span class="p">,</span> <span class="n">rewrite</span><span class="p">),</span> <span class="p">(</span><span class="s2">"retrieve"</span><span class="p">,</span> <span class="n">retrieve</span><span class="p">),</span> <span class="p">(</span><span class="s2">"grade"</span><span class="p">,</span> <span class="n">grade</span><span class="p">),</span>
+                 <span class="p">(</span><span class="s2">"generate"</span><span class="p">,</span> <span class="n">generate</span><span class="p">),</span> <span class="p">(</span><span class="s2">"fallback"</span><span class="p">,</span> <span class="n">fallback</span><span class="p">)]:</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">fn</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">START</span><span class="p">,</span> <span class="s2">"rewrite"</span><span class="p">);</span> <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">"rewrite"</span><span class="p">,</span> <span class="s2">"retrieve"</span><span class="p">);</span> <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">"retrieve"</span><span class="p">,</span> <span class="s2">"grade"</span><span class="p">)</span>
+<span class="n">g</span><span class="o">.</span><span class="n">add_conditional_edges</span><span class="p">(</span><span class="s2">"grade"</span><span class="p">,</span> <span class="n">route</span><span class="p">,</span> <span class="p">[</span><span class="s2">"generate"</span><span class="p">,</span> <span class="s2">"rewrite"</span><span class="p">,</span> <span class="s2">"fallback"</span><span class="p">])</span>
+<span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">"generate"</span><span class="p">,</span> <span class="n">END</span><span class="p">);</span> <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="s2">"fallback"</span><span class="p">,</span> <span class="n">END</span><span class="p">)</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
+<span class="n">app</span><span class="o">.</span><span class="n">invoke</span><span class="p">({</span><span class="s2">"question"</span><span class="p">:</span> <span class="s2">"What did the 2023 report say about churn?"</span><span class="p">,</span>
+            <span class="s2">"query"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"docs"</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">"attempts"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"verdict"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"answer"</span><span class="p">:</span> <span class="s2">""</span><span class="p">})</span>
+</code></pre></div>
+
+<p>(<code>llm_rewrite</code>, <code>hybrid_search</code>, <code>llm_grade</code> and <code>llm_answer_with_citations</code> stand for your own LLM and retriever calls.)</p>
+<h3>Evaluating an agent</h3>
+<p><strong>Agent evaluation</strong> judges the <strong>trajectory</strong>, not just the final answer: did it retrieve successfully within a reasonable number of attempts, call the right tools with the right arguments, stop at the right time (neither looping needlessly nor giving up early), and were its sufficiency judgments correct? It's harder than evaluating a fixed chain, because different queries legitimately need different trajectories, so there's no single reference path. In practice you judge final outcomes first (recall achieved, answer correctness) and treat trajectory efficiency (loop count, tool-call correctness) as a secondary diagnostic, or label acceptable trajectory patterns per query.</p>
+<h2 id="c33-s6"><span class="secnum">33.6</span> Evaluating a RAG system</h2>
+<p>Because RAG has (at least) two stages that fail independently, a single accuracy number can't tell you where a failure happened. Measure each stage, and the whole.</p>
+<figure class="fig" id="fig-f29_rag_eval"><img src="figs/f29_rag_eval.svg" loading="lazy" decoding="async" alt="The RAG evaluation triangle."><figcaption><b>Figure 33.8</b> The RAG evaluation triangle.</figcaption></figure>
+
+<p><strong>Retrieval stage</strong> (Chapter 32): recall@k, precision@k, MRR, NDCG against labelled relevant documents. <strong>Recall@k is a ceiling</strong> on the whole system.</p>
+<p><strong>Context relevance:</strong> what fraction of the retrieved context is actually pertinent to the question, usually judged per chunk or per sentence by an LLM-as-judge. It's like precision@k but finer-grained, and works without pre-labelled relevance, at the cost of trusting the judge.</p>
+<p><strong>Context precision</strong> (as in the Ragas framework) also rewards <strong>order</strong>: relevant chunks ranked earlier score higher, computed like average precision over the retrieved list with a relevant/irrelevant judgment per chunk. Order matters because context construction and the model's attention are both position-sensitive.</p>
+<p><strong>Faithfulness:</strong> are the answer's claims <strong>entailed by the retrieved context</strong>? Break the answer into atomic claims and have a judge check each:</p>
+<div class="arithmatex">\[\text{Faithfulness} = \frac{\#\{\text{claims supported by the context}\}}{\#\{\text{claims in the answer}\}}.\]</div>
+<p>Note "entailed by the context", not "true". An answer can be unfaithful yet happen to be correct (the model fell back on its own memory), or faithful to a context that is itself wrong. Faithfulness isolates one question: <strong>is the generator using its evidence properly?</strong> Low faithfulness with good retrieval points squarely at generation.</p>
+<p><strong>Answer correctness:</strong> does the answer agree with a reference answer? Usually an LLM judge comparing facts, sometimes with embedding similarity, and often split into precision (no extra unsupported claims) and recall (no missing claims). It's what users care about, but because it sits downstream of everything, a low score alone doesn't say which stage failed.</p>
+<p><strong>Citation correctness:</strong> does each citation point to a chunk that actually supports <strong>that</strong> claim? It's stricter than faithfulness, which only asks whether <em>some</em> retrieved chunk supports the claim. A faithful claim can still cite the wrong chunk; a claim supported by several chunks may cite only one (not wrong, but incomplete).</p>
+<p><strong>Hallucination rate:</strong> the share of claims supported by <strong>no</strong> retrieved context and not flagged as uncertain, i.e. <span class="arithmatex">\(1 - \text{faithfulness}\)</span> at the claim level, or a per-answer flag "contains at least one unsupported claim", since a single ungrounded claim in an otherwise solid answer can badly mislead a reader who can't tell which parts are grounded.</p>
+<p><strong>End-to-end success:</strong> the fraction of test questions the whole system (including any retries and tool calls) answers acceptably. It's the top-line number to track over time, but it's reported <strong>alongside</strong> the stage metrics, never instead of them: a drop is the signal to investigate, and the stage metrics tell you where.</p>
+<figure class="fig" id="fig-frag_faithfulness"><img src="figs/frag_faithfulness.svg" loading="lazy" decoding="async" alt="Scoring one answer. Four of its five claims are supported by the retrieved chunks (faithfulness 0.8, hallucination rate 0.2), and one supported claim cites the wrong chunk, which only citation correctness catches."><figcaption><b>Figure 33.9</b> Scoring one answer. Four of its five claims are supported by the retrieved chunks (faithfulness 0.8, hallucination rate 0.2), and one supported claim cites the wrong chunk, which only citation correctness catches.</figcaption></figure>
+
+<div class="admonition example">
+<p class="admonition-title">Faithful but mis-cited</p>
+<p>Context: [1] "The plant opened in 2019." [2] "It employs 1,200 people." Answer: "The plant opened in 2019 [2] and employs 1,200 people [2]." Both claims are supported by the context (faithfulness 1.0), but the first cites [2] instead of [1] (citation correctness 0.5). Faithfulness alone would have scored this answer as perfect.</p>
+</div>
+<p>Human evaluation is the gold standard; <strong>LLM-as-a-judge</strong> (a strong model grading against a rubric) scales it, though judges have biases (preferring longer answers or their own style) and should be spot-checked against humans.</p>
 <div class="admonition fun">
-<p class="admonition-title">The reward function strikes again</p>
-<p>Researchers rewarded a simulated robot for moving its body forward fast. It discovered that exploiting a physics glitch to vibrate across the floor upside-down scored better than walking. Technically correct. The best kind of correct. Absolutely not what anyone wanted.</p>
+<p class="admonition-title">The open-book exam</p>
+<p>Without RAG: "Who won the 2031 cricket world cup?" LLM: "India, by 12 runs, with a spectacular century from…" (it's 2026 and it's making things up). With RAG and no relevant documents: "I couldn't find that in the provided sources." With agentic RAG: it searches twice, rewrites the query once, and <em>then</em> says it couldn't find it. Less exciting. Much better. Slightly more expensive.</p>
 </div>
 <div class="admonition summary">
 <p class="admonition-title">TL;DR</p>
 <ul>
-<li>RL learns behaviour from <strong>rewards</strong> through interaction; it underlies game-playing AIs, robotics and <strong>RLHF</strong>.</li>
-<li>An <strong>MDP</strong> has states, actions, transitions, rewards and a discount γ; the goal is maximal expected discounted return.</li>
-<li><strong>Value functions</strong> <span class="arithmatex">\(V^\pi\)</span>, <span class="arithmatex">\(V^*\)</span>, <span class="arithmatex">\(Q^*\)</span> satisfy <strong>Bellman equations</strong>; the optimal policy is greedy with respect to <span class="arithmatex">\(V^*\)</span> or <span class="arithmatex">\(Q^*\)</span>.</li>
-<li>With a known model: <strong>value iteration</strong> (repeated Bellman optimality backups) and <strong>policy iteration</strong> (evaluate, improve); or <strong>learn the model</strong> from experience.</li>
-<li>Model-free: <strong>Q-learning</strong> with TD updates (off-policy), <strong>ε-greedy</strong> exploration; bandits illustrate explore vs exploit.</li>
-<li>Scale up with <strong>function approximation</strong>: fitted value iteration, <strong>LQR</strong> for linear-quadratic control, <strong>DQN</strong> (replay buffer, target network), <strong>policy gradients</strong> (REINFORCE with baselines/advantages), <strong>actor–critic</strong> and <strong>PPO</strong> (clipped updates; used in RLHF).</li>
-<li>Beware reward hacking, sample inefficiency and instability.</li>
+<li><strong>RAG</strong> samples from <span class="arithmatex">\(p_\theta(y\mid q,\operatorname{retrieve}(q,\mathcal{C}))\)</span>: fixes frozen and lossy knowledge at prompting time; updating knowledge = updating the index.</li>
+<li><strong>Offline:</strong> ingestion (the most failure-prone stage), <strong>chunking</strong> (fixed, sentence, recursive, semantic; boundaries should be semantic), <strong>chunk size</strong> (precision vs context), <strong>overlap</strong> (10–20%), embedding and indexing. <strong>Online:</strong> hybrid retrieval + reranking, <strong>top-k</strong> (recall vs precision vs "lost in the middle"), <strong>context construction</strong> (ordering, <code>[n]</code> labels, de-duplication), grounded generation with "only from context / say you don't know / cite".</li>
+<li>Retrieval doesn't eliminate hallucination. <strong>Diagnose first:</strong> retrieval failure (evidence missing) vs generation failure (evidence ignored or misused): different fixes.</li>
+<li><strong>Advanced:</strong> query rewriting, multi-query, multi-hop, routing, HyDE, parent–child chunks, GraphRAG.</li>
+<li><strong>Agentic RAG (LangGraph):</strong> shared <strong>state</strong>, <strong>nodes</strong>, <strong>edges</strong>, <strong>conditional edges</strong> (the agent-making feature; back-edges create cycles), <strong>retrieval and evidence loops</strong> with a grader, <strong>bounded execution</strong> with a fallback, <strong>tool calling</strong>, <strong>failure handling</strong>; evaluate trajectories as well as answers.</li>
+<li><strong>Evaluation:</strong> retrieval metrics (recall@k as ceiling), <strong>context relevance/precision</strong>, <strong>faithfulness</strong> (supported claims / claims), <strong>answer correctness</strong>, <strong>citation correctness</strong>, <strong>hallucination rate</strong> ≈ 1 − faithfulness, and end-to-end success alongside them.</li>
 </ul>
 </div>
 <div class="admonition check">
 <p class="admonition-title">Quick check</p>
 <ol>
-<li>What does the discount factor γ = 0 make the agent care about? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: only the immediate reward.</span></li>
-<li>Write the Q-learning update. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: Q(s,a) ← Q(s,a) + α[r + γ max_a′ Q(s′,a′) − Q(s,a)].</span></li>
-<li>Why is Q-learning called off-policy? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it learns the value of the greedy (optimal) policy while following a different, exploratory behaviour policy.</span></li>
-<li>What two tricks stabilise DQN? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: experience replay and a target network.</span></li>
-<li>In RLHF, what plays the role of the reward? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the score from a reward model trained on human preference comparisons (minus a KL penalty).</span></li>
+<li>Why is RAG called a prompting-time technique? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: it changes what the model conditions on (the context), not its weights θ.</span></li>
+<li>You use 500-token chunks with 15% overlap. How many tokens do consecutive chunks share? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 75.</span></li>
+<li>A RAG system answers wrongly, and the needed passage is in the top-5 retrieved chunks. Is this a retrieval or a generation failure, and what would you try? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: generation: tighten the prompt (answer only from context, cite), reorder or trim context, try a stronger generator.</span></li>
+<li>What turns a LangGraph chain into an agent, and why does that make bounded execution necessary? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: conditional edges (runtime routing); edges back to earlier nodes create cycles that could loop forever, so a state-tracked attempt cap with a fallback guarantees termination.</span></li>
+<li>An answer makes 8 claims; 6 are supported by the retrieved context. What are its faithfulness and claim-level hallucination rate? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: 0.75 and 0.25.</span></li>
+<li>Give an example where faithfulness is high but answer correctness is low. <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: the retrieved document is outdated or wrong and the model faithfully repeats it.</span></li>
+<li>Why separate the evidence grader from the answer generator? <button class="ans-btn" type="button">Show answer</button><span class="ans" hidden>Answer: judging sufficiency is a narrower, more reliable task, and its verdict drives the routing decision instead of always generating from whatever was retrieved.</span></li>
 </ol>
 </div>
 <div class="admonition interview">
 <p class="admonition-title">Interview corner</p>
 <ul>
-<li><em>"Explain the Bellman equation."</em> Value = immediate reward + discounted expected value of the next state (max over actions for optimality).</li>
-<li><em>"Value iteration vs policy iteration?"</em> Repeated optimality backups vs alternating exact evaluation and greedy improvement.</li>
-<li><em>"How is RL used to train ChatGPT-style models?"</em> Reward model from preferences + PPO with KL penalty (or DPO as an RL-free alternative).</li>
+<li><em>"Design a chatbot over our company's internal documents."</em> Ingestion and chunking, embedding model choice, vector DB with metadata and access control, hybrid retrieval + reranker, context construction with citations, grounded prompt, evaluation set with retrieval and generation metrics, monitoring.</li>
+<li><em>"Your RAG bot gives a wrong answer. How do you debug it?"</em> Check whether the needed chunk was retrieved (recall@k): if not, fix parsing, chunking, embeddings, hybrid search, k or reranking; if yes, check faithfulness and fix the prompt or generator.</li>
+<li><em>"How do you choose chunk size and overlap?"</em> Precision vs context trade-off; semantic boundaries; 10–20% overlap; tune on retrieval and answer metrics.</li>
+<li><em>"What is agentic RAG?"</em> LLM-driven control flow over retrieval: state, conditional edges, rewrite–retrieve–grade loops, bounded execution, tool calling, fallbacks.</li>
+<li><em>"How do you reduce hallucinations in RAG?"</em> Better retrieval, grounding instructions, citations, explicit abstention, evidence grading before generation, faithfulness monitoring.</li>
+<li><em>"Faithfulness vs answer correctness vs citation correctness?"</em> Supported by context vs matches the reference vs cites the right chunk for each claim.</li>
 </ul>
 </div>
 <div class="admonition source">
 <p class="admonition-title">Where this comes from</p>
-<p>Based on Stanford CS229 Lectures 17–20 (Markov decision processes, value and policy iteration, learning a model, continuous state MDPs and fitted value iteration, state-action rewards, finite-horizon MDPs, LQR, debugging RL, policy search and REINFORCE); Géron's published 2nd edition, Chapter 18 (reinforcement learning, policy gradients, Q-learning, DQN variants); and Alammar &amp; Grootendorst Chapter 12 (PPO in RLHF).</p>
+<p>Based on the author's typed notes on RAG (RAG as conditioning on retrieved documents, the two pipelines, document ingestion, chunking, chunk size and overlap, embeddings and vector databases, hybrid retrieval, top-k, context construction, generation, hallucination in RAG, retrieval vs generation failure; agentic RAG with LangGraph: agent vs chain, state, nodes, edges, conditional edges, graph workflows, query rewriting and drift, retrieval and evidence loops, bounded execution, tool calling, failure handling, agent evaluation; RAG evaluation: context relevance and precision, faithfulness, answer correctness, end-to-end evaluation, citation correctness and hallucination evaluation); Alammar &amp; Grootendorst Chapter 8 (RAG overview, grounded generation with an LLM API, RAG with local models, advanced RAG techniques, RAG evaluation); Lewis et al. (2020) on retrieval-augmented generation; Liu et al. (2023), <em>Lost in the Middle</em>; Gao et al. (2022) on HyDE; Es et al. (2023) on Ragas; and the LangGraph documentation.</p>
 </div>
 <div class="donebox"><div class="dtext"><p><b>Finished?</b> Sections tick themselves off as you scroll past them; this button marks the whole chapter in one go.</p><p class="chprog"><span class="pb"><i></i></span><b>0%</b> of this chapter read</p></div><button class="btn" id="done" type="button" aria-pressed="false">Mark this chapter as done</button></div>
-<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-32.html"><small>← Previous</small><b>Chapter 32: Multimodal and Generative Models</b></a><a class="nx" href="appendix-a.html"><small>Next →</small><b>Appendix A: Python for Machine Learning, a Crash Course</b></a></nav>
+<nav class="pn" aria-label="Chapter navigation"><a class="pv" href="ch-32.html"><small>← Previous</small><b>Chapter 32: Search, from Scratch</b></a><a class="nx" href="ch-34.html"><small>Next →</small><b>Chapter 34: Fine-Tuning Language Models</b></a></nav>
 </div></div></article>
 </main>
 <footer class="foot">
   <p><b>ML Field Guide</b> · The Zero-to-Transformers study guide. Distilled and re-explained from Géron's <i>Hands-On Machine Learning</i>, Alammar &amp; Grootendorst's <i>Hands-On Large Language Models</i>, CampusX's 100 Days of ML and Deep Learning, Stanford CS229 (2018) and 3Blue1Brown's deep learning series. Every explanation and diagram is written fresh; sources are credited in each chapter's "Where this comes from" box.</p>
-  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (47 MB, 643 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
+  <p><a href="downloads/ML-Field-Guide.pdf" download>Download the whole guide as a PDF</a> (54 MB, 757 pages) · <a href="index.html#contents">All chapters</a> · <a href="sources.html">Where Gradi learned all this</a></p>
 </footer>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/contrib/auto-render.min.js"></script>

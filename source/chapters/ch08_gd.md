@@ -145,7 +145,7 @@ For linear and logistic regression the cost is convex, and gradient descent is g
 
 @fig f08_saddle | Left: a saddle point. Right: a plateau slows descent dramatically before the loss drops again.
 
-The optimisers of Chapter 22 (momentum, RMSProp, Adam) are all modifications of gradient descent designed to move faster through ravines, plateaus and saddles.
+The optimisers of Chapter 23 (momentum, RMSProp, Adam) are all modifications of gradient descent designed to move faster through ravines, plateaus and saddles.
 
 ## Newton's method
 
