@@ -13,7 +13,9 @@ OUT = os.path.abspath(sys.argv[1])
 WEB = os.path.join(ROOT, "web")
 NM = os.path.join(ROOT, "assets", "node_modules")
 PDF_SRC = "/home/claude/outputs/Machine Learning Zero to Transformers Field Guide.pdf"
-PDF = "downloads/ML-Field-Guide.pdf"
+# The PDF lives on its own "pdf" branch (one commit, replaced on every update) so that
+# the main branch never accumulates old 50 MB copies in its history.
+PDF = "https://raw.githubusercontent.com/SaiSwaroopIITBHU/ML-Study-guide/pdf/ML-Field-Guide.pdf"
 ACC = build.ACCENTS
 ON = {"#FFB703": "#1D3557", "#2EC4B6": "#1D3557"}
 SITE = "ML Field Guide"
@@ -23,7 +25,7 @@ for d in ["assets", "figs", "downloads"]:
 for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
     if f.endswith(".html"):
         os.remove(os.path.join(OUT, f))
-for d in ["assets/fonts", "assets/katex/contrib", "figs", "downloads"]:
+for d in ["assets/fonts", "assets/katex/contrib", "figs"]:
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
 
 
@@ -58,7 +60,6 @@ css += "\n" + icons_css + "\n" + HtmlFormatter(style="friendly").get_style_defs(
 open(os.path.join(OUT, "assets/site.css"), "w", encoding="utf-8").write(css)
 shutil.copy(os.path.join(WEB, "site.js"), os.path.join(OUT, "assets/site.js"))
 open(os.path.join(OUT, "assets/favicon.svg"), "w").write(gradi("happy", size=64))
-shutil.copy(PDF_SRC, os.path.join(OUT, PDF))
 pdf_mb = os.path.getsize(PDF_SRC) / 1e6
 import fitz
 PDF_PAGES = len(fitz.open(PDF_SRC))
